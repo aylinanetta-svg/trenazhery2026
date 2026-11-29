@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Квадратична функція — урок</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly, clear, classroom-ready; big type for a projector or interactive board
+   IDEA: a squared exercise book (зошит у клітинку) with a blue pen and the teacher's red pen
+   PICTURE: parabolas drawn as live graphs on every slide, the explorer as the centrepiece
+   COLOUR and TYPE: white paper + blue ink, red pen accent, green for "correct"; Nunito + Caveat for handwriting
+   LAYOUT: one slide per screen, sideways snap deck, bottom bar with navigation and a pen */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1830);--ink:light-dark(#15213f,#e9eef9);--muted:light-dark(#56627f,#a8b4cf);
+--pen:light-dark(#2347c9,#8eaeff);--penS:light-dark(#e8eeff,#1b2b57);--red:light-dark(#df3f35,#ff7d72);--redS:light-dark(#fde9e7,#4a1f22);
+--green:light-dark(#178a55,#5fd8a0);--greenS:light-dark(#e3f6ec,#173d2e);--card:light-dark(#ffffff,#15234a);--line:light-dark(#d6ddf0,#2a3a66);
+--grid:light-dark(rgba(35,71,201,.075),rgba(142,174,255,.07));--sun:light-dark(#ffb81c,#ffc94d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:clamp(16px,1.25vw,21px)/1.5 Nunito,system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+.deck{display:flex;height:calc(100dvh - 60px);overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;
+background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:26px 26px;background-attachment:local}
+.deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;height:100%;overflow-y:auto;scroll-snap-align:start;padding:clamp(18px,2.6vw,44px) clamp(16px,4vw,72px);display:flex;flex-direction:column;gap:clamp(12px,1.5vw,22px)}
+.tag{font:700 clamp(20px,1.7vw,28px)/1 Caveat,cursive;color:var(--red)}
+h1{font-size:clamp(32px,4.6vw,76px);line-height:1.04;margin:0;font-weight:900;text-wrap:balance}
+h2{font-size:clamp(26px,2.7vw,46px);line-height:1.08;margin:0;font-weight:900;text-wrap:balance}
+h3{margin:0;font-size:1.08em;font-weight:800}
+p{margin:0}
+.hand{font-family:Caveat,cursive;font-weight:700}
+.m{font-weight:800;white-space:nowrap;color:var(--pen)}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.1;margin:0 .15em}.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 .2em}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:clamp(14px,1.4vw,24px)}
+.btn{border:2px solid var(--pen);background:var(--pen);color:#fff;border-radius:999px;padding:.5em 1.15em;font-weight:800;min-height:44px}
+:root[data-theme=dark] .btn{color:#0e1830}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .btn{color:#0e1830}}
+.btn.ghost{background:transparent;color:var(--pen)}
+.btn.red{background:var(--red);border-color:var(--red)}
+.btn:focus-visible,button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+svg.plot{width:100%;height:auto;display:block}
+/* title */
+.hero{flex:1;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:4vw;align-items:center}
+.hero .sub{font-size:1.35em;color:var(--muted);margin-top:.6em}
+.hero .date{margin-top:1.4em;font-size:1.6em}
+.hero svg{width:100%;height:auto}
+.draw{stroke-dasharray:1400;stroke-dashoffset:1400;animation:d 2.4s .3s ease-out forwards}
+@keyframes d{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.draw{animation:none;stroke-dashoffset:0}}
+/* icebreaker */
+.moods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.3vw,20px);flex:1}
+.mood{position:relative;text-align:left;display:flex;flex-direction:column;gap:4px;transition:transform .15s}
+.mood:hover{transform:translateY(-3px)}
+.mood.sel{border-color:var(--red);box-shadow:0 0 0 3px var(--redS)}
+.mood .eq{font-weight:800;color:var(--pen);font-size:.9em}
+.mood .t{font:700 1.5em/1.05 Caveat,cursive}
+.mood .cnt{position:absolute;top:10px;right:12px;background:var(--red);color:#fff;border-radius:999px;min-width:30px;height:30px;display:grid;place-items:center;font-weight:900;font-size:.85em;padding:0 8px}
+.mood .cnt:empty{display:none}
+.mood svg{max-height:18vh}
+.note{border-left:5px solid var(--red);padding:.5em 1em;background:var(--redS);border-radius:0 12px 12px 0}
+/* explorer */
+.exp{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(14px,2vw,32px);flex:1}
+.sl{display:grid;grid-template-columns:3.2em minmax(0,1fr) 3.4em;align-items:center;gap:10px;margin:.2em 0}
+.sl b{font-size:1.3em;color:var(--pen)}
+input[type=range]{width:100%;accent-color:var(--red);height:44px}
+.out{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.35em 1em;margin-top:.6em}
+.out dt{color:var(--muted)}.out dd{margin:0;font-weight:800}
+.big{font-size:clamp(22px,2.2vw,38px);font-weight:900;color:var(--pen)}
+/* table */
+table{border-collapse:collapse;width:100%}
+th,td{padding:.45em .7em;border-bottom:1.5px solid var(--line);text-align:left}
+th{font-weight:800}
+.pos{background:var(--greenS)}.neg{background:var(--redS)}
+.cols2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(14px,2vw,32px)}
+ol.steps{margin:.3em 0 0;padding-left:1.3em}ol.steps li{margin:.35em 0}
+/* games */
+.game{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,15em);gap:clamp(14px,2vw,32px);align-items:start}
+.stmt{font-size:clamp(24px,2.5vw,42px);font-weight:800;line-height:1.25;min-height:4.2em;display:flex;align-items:center}
+.yn{display:flex;gap:16px;flex-wrap:wrap}
+.yn button{flex:1;min-width:9em;font-size:1.4em;font-weight:900;border-radius:18px;padding:.6em;border:3px solid}
+.yes{background:var(--greenS);border-color:var(--green)!important;color:var(--green)}
+.no{background:var(--redS);border-color:var(--red)!important;color:var(--red)}
+.fb{min-height:3.2em;margin-top:.8em;font-size:1.05em}
+.fb.ok b{color:var(--green)}.fb.bad b{color:var(--red)}
+.score{text-align:center}
+.score .n{font-size:clamp(40px,5vw,84px);font-weight:900;color:var(--pen);line-height:1}
+.dots{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+.dots i{width:16px;height:16px;border-radius:50%;background:var(--line)}
+.dots i.ok{background:var(--green)}.dots i.bad{background:var(--red)}.dots i.cur{outline:3px solid var(--pen)}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:.8em}
+.opts button{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:.7em 1em;font-weight:700;min-height:56px;font-size:1.1em}
+.opts button .l{display:inline-grid;place-items:center;width:1.7em;height:1.7em;border-radius:50%;background:var(--penS);color:var(--pen);font-weight:900;margin-right:.5em}
+.opts button.right{border-color:var(--green);background:var(--greenS)}
+.opts button.wrong{border-color:var(--red);background:var(--redS)}
+/* tasks */
+.th{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
+.tasks{display:grid;grid-template-columns:minmax(0,17em) minmax(0,1fr);gap:clamp(12px,1.5vw,24px);flex:1;min-height:0}
+.cheat{background:var(--penS);border:2px dashed var(--pen);border-radius:18px;padding:clamp(12px,1.2vw,20px);align-self:start;position:relative}
+.cheat .hd{font:700 1.7em/1 Caveat,cursive;color:var(--red);margin-bottom:.3em}
+.cheat p,.cheat li{font-size:.95em}
+.cheat ul{padding-left:1.1em;margin:.3em 0}
+.cheat .ex{margin-top:.6em;padding-top:.6em;border-top:1.5px dashed var(--pen);font-size:.92em}
+.grid4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,1.2vw,18px)}
+.task{display:flex;flex-direction:column;gap:8px;padding:clamp(12px,1.1vw,18px)}
+.task .q{display:flex;gap:10px;align-items:flex-start}
+.num{flex:none;width:1.9em;height:1.9em;border-radius:50%;background:var(--pen);color:var(--bg);display:grid;place-items:center;font-weight:900}
+textarea{width:100%;min-height:5.2em;flex:1;resize:vertical;border:2px dashed var(--line);border-radius:12px;padding:.5em .7em;font:700 1.25em/1.3 Caveat,cursive;color:var(--pen);background:transparent}
+.sol{display:none;border-radius:12px;background:var(--greenS);border:2px solid var(--green);padding:.6em .8em;font-size:.95em}
+.task.open .sol{display:block;animation:pop .25s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}}
+.sol .ans{margin-top:.35em;font-weight:900;color:var(--green)}
+.sol .st div{margin:.12em 0}
+.sol svg{max-width:340px;margin:.4em auto 0}
+.task .btn{align-self:flex-start;font-size:.9em;padding:.35em 1em}
+/* summary / reflection */
+.qa{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.qa button{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:.8em 1em;min-height:56px}
+.qa button b{display:block}
+.qa button span{display:block;color:var(--green);font-weight:800;margin-top:.3em;visibility:hidden}
+.qa button.on span{visibility:visible}
+.refl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;flex:1}
+.refl button{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:1em;display:flex;flex-direction:column;align-items:center;gap:8px;font-weight:800;text-align:center}
+.refl button .c{font-size:2em;font-weight:900;color:var(--pen)}
+.refl svg{width:70%;max-width:150px}
+.hw li{margin:.6em 0}
+/* bar */
+.bar{height:60px;display:flex;align-items:center;gap:10px;padding:0 clamp(8px,2vw,24px);border-top:2px solid var(--line);background:var(--bg);position:relative;z-index:5}
+.bar .ib{width:44px;height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);display:grid;place-items:center;font-weight:900;flex:none}
+.bar .ib.on{border-color:var(--red);background:var(--redS)}
+.bar .ib svg{width:22px;height:22px}
+.prog{flex:1;height:8px;background:var(--line);border-radius:9px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--red);width:0;transition:width .3s}
+.cnt0{font-weight:800;min-width:4.5em;text-align:center}
+.sw{width:26px;height:26px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 2px var(--line);flex:none}
+.pentools{display:none;gap:8px;align-items:center}.pentools.on{display:flex}
+#ink{position:fixed;left:0;top:0;width:100vw;height:calc(100dvh - 60px);z-index:4;pointer-events:none;touch-action:none}
+#ink.on{pointer-events:auto;cursor:crosshair}
+@media(max-width:900px){.hero,.exp,.cols2,.game,.tasks{grid-template-columns:minmax(0,1fr)}.moods{grid-template-columns:repeat(2,minmax(0,1fr))}.refl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.grid4,.opts,.qa{grid-template-columns:minmax(0,1fr)}.prog{display:none}.bar{gap:6px}.moods{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+<!-- 1 Титул -->
+<section class="slide" data-name="Титул">
+  <div class="hero">
+    <div>
+      <div class="tag">Алгебра · 9 клас</div>
+      <h1>Квадратична функція</h1>
+      <p class="sub">Розв’язування вправ і задач</p>
+      <p class="date hand">30 листопада 2026 р.</p>
+    </div>
+    <svg viewBox="0 0 420 340" aria-label="Парабола на координатній площині">
+      <g stroke="var(--line)" stroke-width="1"><path d="M0 300H420M210 0V340"/></g>
+      <path d="M210 0V340M0 300H420" stroke="var(--muted)" stroke-width="2"/>
+      <path class="draw" d="M40 20 Q210 560 380 20" fill="none" stroke="var(--pen)" stroke-width="7" stroke-linecap="round"/>
+      <line x1="210" y1="20" x2="210" y2="290" stroke="var(--red)" stroke-width="2.5" stroke-dasharray="8 7"/>
+      <circle cx="210" cy="290" r="10" fill="var(--red)"/>
+      <text x="228" y="332" font-family="Caveat" font-size="30" fill="var(--red)" font-weight="700">вершина</text>
+      <text x="218" y="40" font-family="Caveat" font-size="26" fill="var(--red)" font-weight="700">вісь симетрії</text>
+      <text x="12" y="330" font-family="Nunito" font-size="22" font-weight="900" fill="var(--pen)">y = ax² + bx + c</text>
+    </svg>
+  </div>
+</section>
+
+<!-- 2 Криголам -->
+<section class="slide" data-name="Криголам">
+  <div class="th"><div><div class="tag">Криголам</div><h2>Який ти сьогодні графік квадратичної функції?</h2></div>
+  <div class="row"><span style="color:var(--muted)">Голосів: <b id="mTotal">0</b></span><button class="btn ghost" id="mReset">Скинути</button></div></div>
+  <div class="moods" id="moods"></div>
+  <p class="note" id="mNote">Обери параболу, яка найкраще описує твій настрій. Кожен клік додає голос.</p>
+</section>
+
+<!-- 3 Мета -->
+<section class="slide" data-name="Мета уроку">
+  <div class="tag">Мета уроку</div>
+  <h2>Повторити властивості квадратичної функції та навчитися швидко читати й будувати параболу</h2>
+  <div class="cols2">
+    <div class="card"><h3>Сьогодні ми:</h3>
+      <ol class="steps">
+        <li>згадаємо теорію у грі «Так чи Ні» та в тесті;</li>
+        <li>знаходитимемо вершину, вісь симетрії й нулі функції;</li>
+        <li>читатимемо властивості функції за графіком;</li>
+        <li>шукатимемо точки перетину параболи з прямою.</li>
+      </ol></div>
+    <div class="card"><h3>План уроку</h3><div class="row" id="plan" style="margin-top:.6em"></div></div>
+  </div>
+</section>
+
+<!-- 4 Дослідник -->
+<section class="slide" data-name="Дослідник параболи">
+  <div class="tag">Теорія · досліджуємо</div>
+  <h2>Як коефіцієнти <span class="m">a</span>, <span class="m">b</span>, <span class="m">c</span> змінюють параболу</h2>
+  <div class="exp">
+    <div class="card" id="expPlot"></div>
+    <div class="card">
+      <div class="big" id="expEq"></div>
+      <div class="sl"><b>a</b><input type="range" id="ka" min="-3" max="3" step="0.5" value="1"><span id="va"></span></div>
+      <div class="sl"><b>b</b><input type="range" id="kb" min="-6" max="6" step="1" value="-4"><span id="vb"></span></div>
+      <div class="sl"><b>c</b><input type="range" id="kc" min="-6" max="6" step="1" value="-5"><span id="vc"></span></div>
+      <dl class="out" id="expOut"></dl>
+    </div>
+  </div>
+</section>
+
+<!-- 5 Таблиця -->
+<section class="slide" data-name="Властивості">
+  <div class="tag">Теорія · пам’ятка</div>
+  <h2>Властивості функції <span class="m">y = ax² + bx + c</span>, a ≠ 0</h2>
+  <div class="cols2">
+    <div class="card" style="padding:6px 10px"><table>
+      <thead><tr><th></th><th class="pos">a &gt; 0</th><th class="neg">a &lt; 0</th></tr></thead>
+      <tbody>
+      <tr><td>Область визначення</td><td colspan="2" style="text-align:center">(−∞; +∞)</td></tr>
+      <tr><td>Напрям гілок</td><td class="pos">угору</td><td class="neg">униз</td></tr>
+      <tr><td>Вершина</td><td colspan="2" style="text-align:center">(x₀; y₀)</td></tr>
+      <tr><td>Область значень</td><td class="pos">[y₀; +∞)</td><td class="neg">(−∞; y₀]</td></tr>
+      <tr><td>Нулі функції</td><td colspan="2" style="text-align:center">корені рівняння ax² + bx + c = 0</td></tr>
+      <tr><td>Зростає</td><td class="pos">[x₀; +∞)</td><td class="neg">(−∞; x₀]</td></tr>
+      <tr><td>Спадає</td><td class="pos">(−∞; x₀]</td><td class="neg">[x₀; +∞)</td></tr>
+      <tr><td>Найменше значення</td><td class="pos">y₀</td><td class="neg">—</td></tr>
+      <tr><td>Найбільше значення</td><td class="pos">—</td><td class="neg">y₀</td></tr>
+      </tbody></table></div>
+    <div class="card"><h3>Алгоритм побудови графіка</h3>
+      <ol class="steps">
+        <li>Визначити напрям гілок за знаком <b>a</b>.</li>
+        <li>Знайти вершину: <span class="m">x₀ = <span class="fr"><span>−b</span><span>2a</span></span></span>, <span class="m">y₀ = f(x₀)</span>.</li>
+        <li>Провести вісь симетрії <span class="m">x = x₀</span>.</li>
+        <li>Знайти нулі функції та точку перетину з Oy: <span class="m">(0; c)</span>.</li>
+        <li>Взяти ще кілька точок і симетричні їм відносно осі.</li>
+        <li>Сполучити точки плавною лінією.</li>
+      </ol></div>
+  </div>
+</section>
+
+<!-- 6 Так чи Ні -->
+<section class="slide" data-name="Гра «Так чи Ні»">
+  <div class="tag">Повторення · частина 1</div>
+  <h2>Гра «Так чи Ні»</h2>
+  <div class="game">
+    <div class="card">
+      <div style="color:var(--muted);font-weight:700" id="ynCount"></div>
+      <div class="stmt" id="ynStmt"></div>
+      <div class="yn" id="ynBtns"><button class="yes" data-v="1">Так</button><button class="no" data-v="0">Ні</button></div>
+      <div class="fb" id="ynFb"></div>
+      <div class="row"><button class="btn" id="ynNext" hidden>Далі →</button><button class="btn ghost" id="ynAgain" hidden>Зіграти ще раз</button></div>
+    </div>
+    <div class="card score"><div style="color:var(--muted)">Правильних відповідей</div><div class="n" id="ynScore">0</div><div class="dots" id="ynDots"></div></div>
+  </div>
+</section>
+
+<!-- 7 Тест -->
+<section class="slide" data-name="Тест">
+  <div class="tag">Повторення · частина 2</div>
+  <h2>Тест: обери правильну відповідь</h2>
+  <div class="game">
+    <div class="card">
+      <div style="color:var(--muted);font-weight:700" id="tCount"></div>
+      <div class="stmt" id="tQ" style="min-height:2.6em"></div>
+      <div class="opts" id="tOpts"></div>
+      <div class="fb" id="tFb"></div>
+      <div class="row"><button class="btn" id="tNext" hidden>Далі →</button><button class="btn ghost" id="tAgain" hidden>Пройти ще раз</button></div>
+    </div>
+    <div class="card score"><div style="color:var(--muted)">Бали</div><div class="n" id="tScore">0</div><div class="dots" id="tDots"></div></div>
+  </div>
+</section>
+
+<!-- task slides inserted here by script -->
+<div id="taskAnchor" hidden></div>
+
+<!-- Підсумок -->
+<section class="slide" data-name="Підсумок">
+  <div class="tag">Підсумок уроку</div>
+  <h2>Перевір себе: натисни на питання, щоб побачити відповідь</h2>
+  <div class="qa" id="qa"></div>
+</section>
+
+<!-- Д/З -->
+<section class="slide" data-name="Домашнє завдання">
+  <div class="tag">Домашнє завдання</div>
+  <h2>Опрацювати теоретичний матеріал з теми «Квадратична функція» та виконати завдання</h2>
+  <div class="card hw"><ol class="steps">
+    <li>Побудуйте графік функції <span class="m">y = x² − 2x − 3</span>. За графіком знайдіть область значень, нулі функції, проміжки знакосталості, зростання і спадання.</li>
+    <li>Графік функції <span class="m">y = ax² − 4x + 1</span> проходить через точку <span class="m">M(−1; 7)</span>. Знайдіть коефіцієнт <b>a</b>.</li>
+    <li>Знайдіть координати точок перетину параболи <span class="m">y = x² − 3x + 2</span> з прямою <span class="m">y = x − 1</span>.</li>
+  </ol></div>
+</section>
+
+<!-- Рефлексія -->
+<section class="slide" data-name="Рефлексія">
+  <div class="tag">Рефлексія</div>
+  <h2>Оціни свій результат уроку</h2>
+  <div class="refl" id="refl"></div>
+  <div class="row"><button class="btn ghost" id="rReset">Скинути голоси</button></div>
+</section>
+
+</div>
+<canvas id="ink"></canvas>
+<nav class="bar">
+  <button class="ib" id="prev" aria-label="Попередній слайд">←</button>
+  <span class="cnt0" id="cnt"></span>
+  <button class="ib" id="next" aria-label="Наступний слайд">→</button>
+  <div class="prog"><i id="progI"></i></div>
+  <div class="pentools" id="pentools">
+    <button class="sw" data-c="#2347c9" style="background:#2347c9" aria-label="Синій"></button>
+    <button class="sw" data-c="#df3f35" style="background:#df3f35" aria-label="Червоний"></button>
+    <button class="sw" data-c="#178a55" style="background:#178a55" aria-label="Зелений"></button>
+    <button class="ib" id="clr" aria-label="Стерти малюнок" title="Стерти">✕</button>
+  </div>
+  <button class="ib" id="pen" aria-label="Олівець" title="Малювати на слайді"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></svg></button>
+  <button class="ib" id="fs" aria-label="На весь екран" title="На весь екран"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+</nav>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const fmt=n=>{n=Math.round(n*100)/100;return (n<0?'−':'')+String(Math.abs(n)).replace('.',',')};
+const sgn=(n,first)=>{if(n===0)return'';const s=n<0?' − ':(first?'':' + ');return s+fmt(Math.abs(n))};
+
+/* ---------- plotting ---------- */
+function plot(o){
+  const W=360,H=270,[x1,x2]=o.x,[y1,y2]=o.y;
+  const sx=x=>(x-x1)/(x2-x1)*W, sy=y=>H-(y-y1)/(y2-y1)*H;
+  const st=(x2-x1)>14||(y2-y1)>14?2:1; let g='',lb='';
+  for(let x=Math.ceil(x1);x<=x2;x++){g+=`<line x1="${sx(x)}" y1="0" x2="${sx(x)}" y2="${H}"/>`;if(x&&x%st===0&&x<x2&&x>x1)lb+=`<text x="${sx(x)}" y="${Math.min(H-4,Math.max(12,sy(0)+14))}" text-anchor="middle">${fmt(x)}</text>`}
+  for(let y=Math.ceil(y1);y<=y2;y++){g+=`<line x1="0" y1="${sy(y)}" x2="${W}" y2="${sy(y)}"/>`;if(y&&y%st===0&&y<y2&&y>y1)lb+=`<text x="${Math.min(W-14,Math.max(4,sx(0)-5))}" y="${sy(y)+4}" text-anchor="end">${fmt(y)}</text>`}
+  const id='c'+Math.random().toString(36).slice(2,8);
+  let cur='';
+  (o.f||[]).forEach(f=>{let d='';for(let i=0;i<=240;i++){const x=x1+(x2-x1)*i/240,y=f.a*x*x+f.b*x+f.c;d+=(i?'L':'M')+sx(x).toFixed(1)+' '+sy(y).toFixed(1)}
+    cur+=`<path d="${d}" fill="none" stroke="${f.col||'var(--pen)'}" stroke-width="3.2" stroke-linecap="round"/>`});
+  let vl=o.v!=null?`<line x1="${sx(o.v)}" y1="0" x2="${sx(o.v)}" y2="${H}" stroke="var(--red)" stroke-width="1.8" stroke-dasharray="6 5"/>`:'';
+  let pts=(o.p||[]).map(([x,y])=>{const px=sx(x),py=sy(y),r=px>W-90;return `<circle cx="${px}" cy="${py}" r="5.5" fill="var(--red)" stroke="var(--card)" stroke-width="2"/><text x="${px+(r?-9:9)}" y="${py-9}" text-anchor="${r?'end':'start'}" font-weight="800" fill="var(--red)" paint-order="stroke" stroke="var(--card)" stroke-width="4">(${fmt(x)}; ${fmt(y)})</text>`}).join('');
+  return `<svg class="plot" viewBox="0 0 ${W} ${H}" font-family="Nunito" font-size="11" fill="var(--muted)"><defs><clipPath id="${id}"><rect width="${W}" height="${H}"/></clipPath></defs>
+  <g stroke="var(--line)" stroke-width="1">${g}</g>
+  <g stroke="var(--muted)" stroke-width="1.8"><line x1="0" y1="${sy(0)}" x2="${W}" y2="${sy(0)}"/><line x1="${sx(0)}" y1="0" x2="${sx(0)}" y2="${H}"/></g>
+  <text x="${W-6}" y="${sy(0)-6}" text-anchor="end" font-size="13" font-weight="800">x</text><text x="${sx(0)+7}" y="13" font-size="13" font-weight="800">y</text>
+  ${lb}<g clip-path="url(#${id})">${vl}${cur}</g>${pts}</svg>`;
+}
+const P=(a,b,c,col)=>({a,b,c,col}), L=(k,m)=>({a:0,b:k,c:m,col:'var(--red)'});
+
+/* ---------- icebreaker ---------- */
+const moods=[
+ {f:P(2,0,-3),x:[-3,3],y:[-4,6],eq:'y = 2x² − 3',t:'Злітаю вгору!',m:'Енергії на максимум: гілки стрімко йдуть угору. Чудового тобі уроку!'},
+ {f:P(0.25,0,0),x:[-5,5],y:[-2,6],eq:'y = ¼x²',t:'Спокійно і рівно',m:'Широка спокійна парабола: працюємо без поспіху, але впевнено.'},
+ {f:P(1,0,2),x:[-3,3],y:[-1,8],eq:'y = x² + 2',t:'Усе на плюс!',m:'Графік ніде не опускається нижче нуля: настрій лише додатний.'},
+ {f:P(1,0,-4),x:[-4,4],y:[-5,6],eq:'y = x² − 4',t:'Шукаю свою вершину',m:'Є і плюси, і мінуси, але вершину ми сьогодні точно знайдемо.'},
+ {f:P(-1,0,3),x:[-3,3],y:[-5,4],eq:'y = −x² + 3',t:'Трохи сумно',m:'Гілки вниз? Не біда: зараз розв’яжемо кілька задач, і настрій зміниться.'},
+ {f:P(1,-2,1),x:[-2,4],y:[-1,6],eq:'y = (x − 1)²',t:'На межі',m:'Торкаєшся осі в одній точці: ще трохи підтримки, і все вийде!'}];
+const mc=moods.map(()=>0);
+$('#moods').innerHTML=moods.map((m,i)=>`<button class="card mood" data-i="${i}"><span class="cnt"></span>${plot({f:[m.f],x:m.x,y:m.y})}<span class="eq">${m.eq}</span><span class="t">${m.t}</span></button>`).join('');
+const mRender=()=>{document.querySelectorAll('.mood').forEach((b,i)=>b.querySelector('.cnt').textContent=mc[i]||'');$('#mTotal').textContent=mc.reduce((a,b)=>a+b,0)};
+$('#moods').addEventListener('click',e=>{const b=e.target.closest('.mood');if(!b)return;const i=+b.dataset.i;mc[i]++;document.querySelectorAll('.mood').forEach(x=>x.classList.toggle('sel',x===b));$('#mNote').textContent=moods[i].m;mRender()});
+$('#mReset').onclick=()=>{mc.fill(0);document.querySelectorAll('.mood').forEach(x=>x.classList.remove('sel'));$('#mNote').textContent='Обери параболу, яка найкраще описує твій настрій. Кожен клік додає голос.';mRender()};
+
+/* ---------- explorer ---------- */
+function expDraw(){
+  let a=+$('#ka').value,b=+$('#kb').value,c=+$('#kc').value;
+  if(a===0){a=0.5;$('#ka').value=0.5}
+  $('#va').textContent=fmt(a);$('#vb').textContent=fmt(b);$('#vc').textContent=fmt(c);
+  const x0=-b/(2*a),y0=a*x0*x0+b*x0+c,D=b*b-4*a*c;
+  const aS=a===1?'':a===-1?'−':fmt(a);
+  const bS=b===0?'':(b<0?' − ':' + ')+(Math.abs(b)===1?'':fmt(Math.abs(b)))+'x';
+  $('#expEq').textContent=`y = ${aS}x²${bS}${sgn(c)}`;
+  let z;if(D<0)z='немає (D < 0)';else if(D===0)z='x = '+fmt(x0);else{const r=Math.sqrt(D);const u=[(-b-r)/(2*a),(-b+r)/(2*a)].sort((p,q)=>p-q);z=u.map(fmt).join('; ')}
+  const up=a>0;
+  $('#expOut').innerHTML=`<dt>Гілки</dt><dd>${up?'угору':'униз'}</dd><dt>Вершина</dt><dd>(${fmt(x0)}; ${fmt(y0)})</dd><dt>Вісь симетрії</dt><dd>x = ${fmt(x0)}</dd><dt>Дискримінант</dt><dd>D = ${fmt(D)}</dd><dt>Нулі</dt><dd>${z}</dd><dt>Область значень</dt><dd>${up?`[${fmt(y0)}; +∞)`:`(−∞; ${fmt(y0)}]`}</dd><dt>Зростає</dt><dd>${up?`[${fmt(x0)}; +∞)`:`(−∞; ${fmt(x0)}]`}</dd><dt>Спадає</dt><dd>${up?`(−∞; ${fmt(x0)}]`:`[${fmt(x0)}; +∞)`}</dd>`;
+  const pts=[[x0,y0]];if(D>0){const r=Math.sqrt(D);pts.push([(-b-r)/(2*a),0],[(-b+r)/(2*a),0])}
+  $('#expPlot').innerHTML=plot({f:[P(a,b,c)],x:[-8,8],y:[-10,10],v:x0,p:pts.filter(([x,y])=>Math.abs(x)<=8&&Math.abs(y)<=10)});
+}
+['#ka','#kb','#kc'].forEach(s=>$(s).addEventListener('input',expDraw));expDraw();
+
+/* ---------- Так / Ні ---------- */
+const yn=[
+ ['Функція y = 3x² − 2x + 1 є квадратичною.',1,'Має вигляд ax² + bx + c, де a = 3 ≠ 0.'],
+ ['Функція y = 2x + 5 є квадратичною.',0,'Тут немає x², це лінійна функція.'],
+ ['Якщо a < 0, гілки параболи напрямлені вгору.',0,'Якщо a < 0, гілки напрямлені вниз.'],
+ ['Абсцису вершини параболи знаходять за формулою x₀ = −b / (2a).',1,'Саме так, а y₀ = f(x₀).'],
+ ['Областю визначення квадратичної функції є всі дійсні числа.',1,'D(y) = (−∞; +∞).'],
+ ['Графік функції y = x² − 4 перетинає вісь Ox у двох точках.',1,'x² − 4 = 0, звідки x = −2 і x = 2.'],
+ ['Якщо дискримінант D < 0, парабола перетинає вісь абсцис.',0,'При D < 0 нулів немає, отже парабола не перетинає Ox.'],
+ ['Графік функції y = ax² + bx + c перетинає вісь Oy у точці (0; c).',1,'Підставляємо x = 0 і отримуємо y = c.'],
+ ['Найбільше значення функції y = x² дорівнює 0.',0,'0 — це найменше значення, найбільшого немає.'],
+ ['Пряма x = x₀ є віссю симетрії параболи.',1,'Вона проходить через вершину параболи.']];
+let yi=0,ys=0,yr=[];
+function ynShow(){
+  $('#ynCount').textContent=`Твердження ${yi+1} з ${yn.length}`;$('#ynStmt').textContent=yn[yi][0];
+  $('#ynFb').innerHTML='';$('#ynFb').className='fb';$('#ynNext').hidden=true;$('#ynAgain').hidden=true;
+  document.querySelectorAll('#ynBtns button').forEach(b=>b.disabled=false);$('#ynBtns').hidden=false;ynDots();
+}
+function ynDots(){$('#ynScore').textContent=ys;$('#ynDots').innerHTML=yn.map((_,i)=>`<i class="${yr[i]===1?'ok':yr[i]===0?'bad':''} ${i===yi&&yr[i]==null?'cur':''}"></i>`).join('')}
+$('#ynBtns').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||yr[yi]!=null)return;const ok=+b.dataset.v===yn[yi][1];yr[yi]=ok?1:0;if(ok)ys++;
+  $('#ynFb').className='fb '+(ok?'ok':'bad');$('#ynFb').innerHTML=`<b>${ok?'Правильно!':'Ні, правильна відповідь: '+(yn[yi][1]?'«Так»':'«Ні»')+'.'}</b> ${yn[yi][2]}`;
+  document.querySelectorAll('#ynBtns button').forEach(x=>x.disabled=true);
+  if(yi<yn.length-1)$('#ynNext').hidden=false;else{$('#ynAgain').hidden=false;$('#ynFb').innerHTML+=`<br><b>Гру завершено: ${ys} з ${yn.length}.</b>`}ynDots()});
+$('#ynNext').onclick=()=>{yi++;ynShow()};$('#ynAgain').onclick=()=>{yi=0;ys=0;yr=[];ynShow()};ynShow();
+
+/* ---------- Тест ---------- */
+const tq=[
+ ['Вершина параболи y = x² − 6x + 5 має координати:',['(3; −4)','(−3; −4)','(3; 4)','(6; 5)'],0,'x₀ = 6 / 2 = 3, y₀ = 9 − 18 + 5 = −4.'],
+ ['Гілки параболи y = −2x² + x + 7 напрямлені:',['угору','униз','праворуч','залежить від c'],1,'a = −2 < 0, тому гілки напрямлені вниз.'],
+ ['Нулі функції y = x² − 5x + 6:',['−2 і −3','1 і 6','2 і 3','−1 і 6'],2,'За теоремою Вієта: x₁ + x₂ = 5, x₁ · x₂ = 6, тож x = 2 і x = 3.'],
+ ['Графік функції y = 4x² − x − 9 перетинає вісь Oy у точці:',['(−9; 0)','(0; 4)','(0; 9)','(0; −9)'],3,'При x = 0 маємо y = c = −9.'],
+ ['Область значень функції y = x² + 2x − 3:',['[−4; +∞)','(−∞; −4]','[−1; +∞)','(−∞; +∞)'],0,'Вершина (−1; −4), a > 0, тому E(y) = [−4; +∞).'],
+ ['Функція y = −x² + 4x спадає на проміжку:',['(−∞; 2]','[2; +∞)','[0; 4]','(−∞; +∞)'],1,'x₀ = 2, a < 0, тому функція спадає на [2; +∞).'],
+ ['Скільки спільних точок має парабола y = x² + 2x + 5 з віссю Ox?',['дві','одну','жодної','безліч'],2,'D = 4 − 20 = −16 < 0, отже спільних точок немає.'],
+ ['Вісь симетрії параболи y = 2x² + 8x − 1:',['x = 2','x = −2','x = −4','x = −1'],1,'x₀ = −8 / (2 · 2) = −2.']];
+let ti=0,ts=0,tr=[];
+function tShow(){
+  const q=tq[ti];$('#tCount').textContent=`Питання ${ti+1} з ${tq.length}`;$('#tQ').textContent=q[0];
+  $('#tOpts').innerHTML=q[1].map((o,i)=>`<button data-i="${i}"><span class="l">${'АБВГ'[i]}</span>${o}</button>`).join('');
+  $('#tFb').innerHTML='';$('#tFb').className='fb';$('#tNext').hidden=true;$('#tAgain').hidden=true;tDots();
+}
+function tDots(){$('#tScore').textContent=ts;$('#tDots').innerHTML=tq.map((_,i)=>`<i class="${tr[i]===1?'ok':tr[i]===0?'bad':''} ${i===ti&&tr[i]==null?'cur':''}"></i>`).join('')}
+$('#tOpts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||tr[ti]!=null)return;const q=tq[ti],k=+b.dataset.i,ok=k===q[2];tr[ti]=ok?1:0;if(ok)ts++;
+  const bs=$('#tOpts').querySelectorAll('button');bs[q[2]].classList.add('right');if(!ok)b.classList.add('wrong');
+  $('#tFb').className='fb '+(ok?'ok':'bad');$('#tFb').innerHTML=`<b>${ok?'Правильно!':'Правильна відповідь: '+'АБВГ'[q[2]]+'.'}</b> ${q[3]}`;
+  if(ti<tq.length-1)$('#tNext').hidden=false;else{$('#tAgain').hidden=false;$('#tFb').innerHTML+=`<br><b>Результат: ${ts} з ${tq.length}.</b>`}tDots()});
+$('#tNext').onclick=()=>{ti++;tShow()};$('#tAgain').onclick=()=>{ti=0;ts=0;tr=[];tShow()};tShow();
+
+/* ---------- typical tasks: 4 per slide ---------- */
+const FR='<span class="fr"><span>−b</span><span>2a</span></span>';
+const T=[
+{t:'Обчисліть значення функції',s:'Обчисліть значення функції в заданій точці.',
+ rule:`<p>Щоб знайти <b>f(x₀)</b>, підстав число x₀ замість x і виконай дії в порядку:</p><ul><li>степінь,</li><li>множення,</li><li>додавання і віднімання.</li></ul><p>Від’ємне число бери в дужки: <span class="m">(−3)² = 9</span>, а <span class="m">−3² = −9</span>.</p>`,
+ ex:`<b>Зразок:</b> f(x) = x² − 3x, f(−1) = (−1)² − 3·(−1) = 1 + 3 = 4`,
+ it:[
+ {q:'f(x) = x² + 2x − 3, &nbsp;f(2)',st:['f(2) = 2² + 2·2 − 3','= 4 + 4 − 3 = 5'],a:'f(2) = 5'},
+ {q:'f(x) = x² − 4x + 1, &nbsp;f(−1)',st:['f(−1) = (−1)² − 4·(−1) + 1','= 1 + 4 + 1 = 6'],a:'f(−1) = 6'},
+ {q:'f(x) = 2x² − 3x, &nbsp;f(−2)',st:['f(−2) = 2·(−2)² − 3·(−2)','= 2·4 + 6 = 14'],a:'f(−2) = 14'},
+ {q:'f(x) = −x² + 5x − 4, &nbsp;f(1,5)',st:['f(1,5) = −(1,5)² + 5·1,5 − 4','= −2,25 + 7,5 − 4 = 1,25'],a:'f(1,5) = 1,25'}]},
+{t:'Знайдіть координати вершини параболи',s:'Знайдіть координати вершини параболи.',
+ rule:`<p>Вершина параболи <b>y = ax² + bx + c</b>:</p><p style="font-size:1.15em;margin:.4em 0"><span class="m">x₀ = ${FR}</span></p><p><span class="m">y₀ = f(x₀)</span> — підстав x₀ у формулу функції.</p>`,
+ ex:`<b>Зразок:</b> y = x² − 2x + 3: x₀ = 2/2 = 1, y₀ = 1 − 2 + 3 = 2. Вершина (1; 2).`,
+ it:[
+ {q:'y = x² − 4x − 5',st:['a = 1, b = −4','x₀ = −(−4) / (2·1) = 2','y₀ = 2² − 4·2 − 5 = −9'],a:'(2; −9)',g:{f:[P(1,-4,-5)],x:[-3,7],y:[-10,6],v:2,p:[[2,-9]]}},
+ {q:'y = x² + 2x − 3',st:['a = 1, b = 2','x₀ = −2 / (2·1) = −1','y₀ = (−1)² + 2·(−1) − 3 = −4'],a:'(−1; −4)',g:{f:[P(1,2,-3)],x:[-5,3],y:[-5,6],v:-1,p:[[-1,-4]]}},
+ {q:'y = −x² + 6x − 5',st:['a = −1, b = 6','x₀ = −6 / (2·(−1)) = 3','y₀ = −9 + 18 − 5 = 4'],a:'(3; 4)',g:{f:[P(-1,6,-5)],x:[-1,7],y:[-6,6],v:3,p:[[3,4]]}},
+ {q:'y = 2x² − 8x + 6',st:['a = 2, b = −8','x₀ = 8 / (2·2) = 2','y₀ = 2·4 − 16 + 6 = −2'],a:'(2; −2)',g:{f:[P(2,-8,6)],x:[-1,5],y:[-3,8],v:2,p:[[2,-2]]}}]},
+{t:'Знайдіть нулі функції',s:'Знайдіть нулі функції.',
+ rule:`<p>Нулі функції — значення x, за яких <b>y = 0</b>.</p><ul><li>Розв’яжи <span class="m">ax² + bx + c = 0</span>.</li><li><span class="m">D = b² − 4ac</span>, <span class="m">x = (−b ± √D) / 2a</span>.</li><li>Неповне рівняння (c = 0): винеси x за дужки.</li><li>Можна застосувати теорему Вієта.</li></ul>`,
+ ex:`<b>Зразок:</b> x² − x − 2 = 0, D = 1 + 8 = 9, x = (1 ± 3)/2, тобто x = 2 і x = −1.`,
+ it:[
+ {q:'y = x² − 4x − 5',st:['x² − 4x − 5 = 0','D = 16 + 20 = 36','x = (4 ± 6) / 2'],a:'x = −1; x = 5',g:{f:[P(1,-4,-5)],x:[-3,7],y:[-10,6],p:[[-1,0],[5,0]]}},
+ {q:'y = x² + 2x − 3',st:['x² + 2x − 3 = 0','D = 4 + 12 = 16','x = (−2 ± 4) / 2'],a:'x = −3; x = 1',g:{f:[P(1,2,-3)],x:[-5,3],y:[-5,6],p:[[-3,0],[1,0]]}},
+ {q:'y = −4x² + 8x',st:['−4x² + 8x = 0','−4x(x − 2) = 0','x = 0 або x − 2 = 0'],a:'x = 0; x = 2',g:{f:[P(-4,8,0)],x:[-2,4],y:[-6,6],p:[[0,0],[2,0]]}},
+ {q:'y = 2x² − 8x + 6',st:['2x² − 8x + 6 = 0 | : 2','x² − 4x + 3 = 0','За Вієтою: x₁ + x₂ = 4, x₁·x₂ = 3'],a:'x = 1; x = 3',g:{f:[P(2,-8,6)],x:[-1,5],y:[-3,8],p:[[1,0],[3,0]]}}]},
+{t:'Побудуйте графік і опишіть властивості',s:'Побудуйте графік функції. Знайдіть область значень, проміжки знакосталості, зростання і спадання.',
+ rule:`<ul><li>Вершина <span class="m">(x₀; y₀)</span>, напрям гілок за знаком a.</li><li><b>a &gt; 0:</b> E(y) = [y₀; +∞), спадає на (−∞; x₀], зростає на [x₀; +∞).</li><li><b>a &lt; 0:</b> E(y) = (−∞; y₀], зростає на (−∞; x₀], спадає на [x₀; +∞).</li><li>Знаки y шукай між нулями та за ними.</li></ul>`,
+ ex:`<b>Підказка:</b> вершину й нулі цих функцій ви вже знайшли на попередніх слайдах.`,
+ it:[
+ {q:'y = x² − 4x − 5',st:['Гілки вгору, вершина (2; −9), нулі −1 і 5','E(y) = [−9; +∞)','y > 0 при x ∈ (−∞; −1) ∪ (5; +∞); y < 0 при x ∈ (−1; 5)','Спадає на (−∞; 2], зростає на [2; +∞)'],a:'',g:{f:[P(1,-4,-5)],x:[-3,7],y:[-10,6],v:2,p:[[2,-9],[-1,0],[5,0]]}},
+ {q:'y = −4x² + 8x',st:['Гілки вниз, вершина (1; 4), нулі 0 і 2','E(y) = (−∞; 4]','y > 0 при x ∈ (0; 2); y < 0 при x ∈ (−∞; 0) ∪ (2; +∞)','Зростає на (−∞; 1], спадає на [1; +∞)'],a:'',g:{f:[P(-4,8,0)],x:[-2,4],y:[-6,6],v:1,p:[[1,4],[0,0],[2,0]]}},
+ {q:'y = 2x² − 8x + 6',st:['Гілки вгору, вершина (2; −2), нулі 1 і 3','E(y) = [−2; +∞)','y > 0 при x ∈ (−∞; 1) ∪ (3; +∞); y < 0 при x ∈ (1; 3)','Спадає на (−∞; 2], зростає на [2; +∞)'],a:'',g:{f:[P(2,-8,6)],x:[-1,5],y:[-3,8],v:2,p:[[2,-2],[1,0],[3,0]]}},
+ {q:'y = −x² + 6x − 5',st:['Гілки вниз, вершина (3; 4), нулі 1 і 5','E(y) = (−∞; 4]','y > 0 при x ∈ (1; 5); y < 0 при x ∈ (−∞; 1) ∪ (5; +∞)','Зростає на (−∞; 3], спадає на [3; +∞)'],a:'',g:{f:[P(-1,6,-5)],x:[-1,7],y:[-6,6],v:3,p:[[3,4],[1,0],[5,0]]}}]},
+{t:'Знайдіть невідомий коефіцієнт',s:'Графік функції проходить через задану точку. Знайдіть невідомий коефіцієнт.',
+ rule:`<p>Точка <b>(x; y)</b> належить графіку, якщо її координати перетворюють формулу функції на правильну рівність.</p><ul><li>Підстав x та y точки у формулу.</li><li>Розв’яжи отримане лінійне рівняння.</li></ul>`,
+ ex:`<b>Зразок:</b> y = ax² + 1, точка (2; 9): 9 = 4a + 1, 4a = 8, a = 2.`,
+ it:[
+ {q:'y = ax² + 2x + 3, &nbsp;B(1; −5)',st:['−5 = a·1² + 2·1 + 3','−5 = a + 5','a = −10'],a:'a = −10'},
+ {q:'y = ax² − 3x + 1, &nbsp;A(2; 3)',st:['3 = a·2² − 3·2 + 1','3 = 4a − 5','4a = 8'],a:'a = 2'},
+ {q:'y = x² + bx − 4, &nbsp;C(1; 2)',st:['2 = 1² + b·1 − 4','2 = b − 3'],a:'b = 5'},
+ {q:'y = 2x² + x + c, &nbsp;D(−1; 4)',st:['4 = 2·(−1)² + (−1) + c','4 = 1 + c'],a:'c = 3'}]},
+{t:'Знайдіть коефіцієнт за віссю симетрії',s:'За якого значення b віссю симетрії параболи є дана пряма?',
+ rule:`<p>Вісь симетрії параболи — пряма <span class="m">x = x₀</span>, де</p><p style="font-size:1.15em;margin:.4em 0"><span class="m">x₀ = ${FR}</span></p><p>Прирівняй формулу до заданого числа й знайди b. Коефіцієнт <b>c</b> на вісь симетрії <b>не впливає</b>.</p>`,
+ ex:`<b>Зразок:</b> y = x² + bx, вісь x = 2: −b/2 = 2, b = −4.`,
+ it:[
+ {q:'y = x² + bx + c, &nbsp;вісь x = −1',st:['x₀ = −b / (2·1) = −b/2','−b/2 = −1'],a:'b = 2'},
+ {q:'y = x² + bx + c, &nbsp;вісь x = 5',st:['−b/2 = 5'],a:'b = −10'},
+ {q:'y = x² + bx + 7, &nbsp;вісь x = 3',st:['−b/2 = 3','c = 7 на відповідь не впливає'],a:'b = −6'},
+ {q:'y = 2x² + bx + 1, &nbsp;вісь x = 1',st:['x₀ = −b / (2·2) = −b/4','−b/4 = 1'],a:'b = −4'}]},
+{t:'Знайдіть точки параболи із заданою умовою',s:'Знайдіть точки параболи, координати яких задовольняють умову.',
+ rule:`<ul><li>Абсциса <b>дорівнює</b> ординаті: <span class="m">y = x</span>.</li><li>Абсциса й ордината — <b>протилежні</b> числа: <span class="m">y = −x</span>.</li></ul><p>Підстав замість y і розв’яжи квадратне рівняння. Потім знайди y для кожного x.</p>`,
+ ex:`<b>Зразок:</b> y = x² − 2, y = x: x² − x − 2 = 0, x = 2 або x = −1. Точки (2; 2), (−1; −1).`,
+ it:[
+ {q:'y = x² − 6x + 10; &nbsp;абсциса дорівнює ординаті',st:['x = x² − 6x + 10','x² − 7x + 10 = 0','За Вієтою: x₁ = 2, x₂ = 5'],a:'(2; 2) і (5; 5)',g:{f:[P(1,-6,10),L(1,0)],x:[-1,7],y:[-1,9],p:[[2,2],[5,5]]}},
+ {q:'y = x² − 7x + 8; &nbsp;абсциса й ордината протилежні',st:['−x = x² − 7x + 8','x² − 6x + 8 = 0','x₁ = 2, x₂ = 4'],a:'(2; −2) і (4; −4)',g:{f:[P(1,-7,8),L(-1,0)],x:[-1,7],y:[-6,6],p:[[2,-2],[4,-4]]}},
+ {q:'y = x² − 3x + 4; &nbsp;абсциса дорівнює ординаті',st:['x = x² − 3x + 4','x² − 4x + 4 = 0','(x − 2)² = 0, x = 2'],a:'(2; 2)',g:{f:[P(1,-3,4),L(1,0)],x:[-2,5],y:[-1,7],p:[[2,2]]}},
+ {q:'y = x² + x − 3; &nbsp;абсциса й ордината протилежні',st:['−x = x² + x − 3','x² + 2x − 3 = 0','x₁ = 1, x₂ = −3'],a:'(1; −1) і (−3; 3)',g:{f:[P(1,1,-3),L(-1,0)],x:[-5,3],y:[-5,6],p:[[1,-1],[-3,3]]}}]},
+{t:'Знайдіть точки перетину параболи з прямою',s:'Знайдіть координати точок перетину параболи з прямою.',
+ rule:`<ul><li>Прирівняй праві частини обох формул.</li><li>Перенеси все в один бік і розв’яжи квадратне рівняння.</li><li>Підстав знайдені x у рівняння <b>прямої</b>, щоб знайти y.</li></ul><p>D &gt; 0: дві точки, D = 0: одна, D &lt; 0: жодної.</p>`,
+ ex:`<b>Зразок:</b> y = x², y = 4: x² = 4, x = ±2. Точки (−2; 4), (2; 4).`,
+ it:[
+ {q:'y = 2x² − 7x + 13 &nbsp;і&nbsp; y = 2x + 3',st:['2x² − 7x + 13 = 2x + 3','2x² − 9x + 10 = 0, D = 81 − 80 = 1','x = (9 ± 1) / 4: x = 2 або x = 2,5','y = 2·2 + 3 = 7; y = 2·2,5 + 3 = 8'],a:'(2; 7) і (2,5; 8)',g:{f:[P(2,-7,13),L(2,3)],x:[-1,5],y:[-1,15],p:[[2,7],[2.5,8]]}},
+ {q:'y = x² − 2x &nbsp;і&nbsp; y = x + 4',st:['x² − 2x = x + 4','x² − 3x − 4 = 0','x = 4 або x = −1','y = 8; y = 3'],a:'(4; 8) і (−1; 3)',g:{f:[P(1,-2,0),L(1,4)],x:[-3,6],y:[-2,10],p:[[4,8],[-1,3]]}},
+ {q:'y = x² + 1 &nbsp;і&nbsp; y = 2x',st:['x² + 1 = 2x','x² − 2x + 1 = 0','(x − 1)² = 0, x = 1, y = 2'],a:'(1; 2)',g:{f:[P(1,0,1),L(2,0)],x:[-3,4],y:[-2,8],p:[[1,2]]}},
+ {q:'y = −x² + 4 &nbsp;і&nbsp; y = x + 2',st:['−x² + 4 = x + 2','x² + x − 2 = 0','x = 1 або x = −2','y = 3; y = 0'],a:'(1; 3) і (−2; 0)',g:{f:[P(-1,0,4),L(1,2)],x:[-4,4],y:[-4,6],p:[[1,3],[-2,0]]}}]}
+];
+const anchor=$('#taskAnchor');
+T.forEach((s,k)=>{
+  const sec=document.createElement('section');sec.className='slide';sec.dataset.name='Завдання '+(k+1);
+  sec.innerHTML=`<div class="th"><div><div class="tag">Розв’язуємо разом</div><h2>Завдання ${k+1}. ${s.t}</h2><p style="color:var(--muted);margin-top:.3em">${s.s}</p></div>
+   <div class="row"><button class="btn ghost" data-all>Показати всі розв’язки</button><button class="btn ghost" data-clear>Очистити чернетки</button></div></div>
+   <div class="tasks"><aside class="cheat"><div class="hd">Шпаргалка</div>${s.rule}<div class="ex">${s.ex}</div></aside>
+   <div class="grid4">${s.it.map((t,i)=>`<div class="card task"><div class="q"><span class="num">${i+1}</span><div><b class="m" style="white-space:normal">${t.q}</b></div></div>
+   <textarea aria-label="Розв’язок завдання ${i+1}" placeholder="Розв’яжи тут…"></textarea>
+   <div class="sol"><div class="st">${t.st.map(x=>`<div>${x}</div>`).join('')}</div>${t.a?`<div class="ans">Відповідь: ${t.a}</div>`:''}${t.g?plot(t.g):''}</div>
+   <button class="btn red" data-show>Показати розв’язок</button></div>`).join('')}</div></div>`;
+  anchor.before(sec);
+});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-show]');
+  if(b){const t=b.closest('.task'),o=t.classList.toggle('open');b.textContent=o?'Сховати розв’язок':'Показати розв’язок';b.classList.toggle('red',!o);b.classList.toggle('ghost',o);return}
+  const a=e.target.closest('[data-all]');
+  if(a){const sl=a.closest('.slide'),ts=sl.querySelectorAll('.task'),open=![...ts].every(t=>t.classList.contains('open'));ts.forEach(t=>{t.classList.toggle('open',open);const bb=t.querySelector('[data-show]');bb.textContent=open?'Сховати розв’язок':'Показати розв’язок';bb.classList.toggle('red',!open);bb.classList.toggle('ghost',open)});a.textContent=open?'Сховати всі розв’язки':'Показати всі розв’язки';return}
+  const c=e.target.closest('[data-clear]');if(c)c.closest('.slide').querySelectorAll('textarea').forEach(t=>t.value='');
+});
+
+/* ---------- summary / reflection ---------- */
+const qa=[['Яку функцію називають квадратичною?','Функцію виду y = ax² + bx + c, де a ≠ 0.'],['Що є графіком квадратичної функції?','Парабола.'],['Як знайти координати вершини параболи?','x₀ = −b / (2a), y₀ = f(x₀).'],['Від чого залежить напрям гілок параболи?','Від знака коефіцієнта a: a > 0 — угору, a < 0 — униз.'],['Як знайти нулі квадратичної функції?','Розв’язати рівняння ax² + bx + c = 0.'],['Як знайти точки перетину параболи з прямою?','Прирівняти праві частини формул і розв’язати рівняння.']];
+$('#qa').innerHTML=qa.map(([q,a])=>`<button><b>${q}</b><span>${a}</span></button>`).join('');
+$('#qa').addEventListener('click',e=>{const b=e.target.closest('button');if(b)b.classList.toggle('on')});
+const rf=[['Усе зрозуміло, можу пояснити іншим',P(1.2,0,-2),'var(--green)'],['Дізнався(-лась) багато нового',P(0.5,0,-1),'var(--pen)'],['Є невеликі труднощі',P(0.15,0,0),'var(--sun)'],['Було складно, потрібна допомога',P(-0.8,0,2),'var(--red)']];
+const rc=rf.map(()=>0);
+const rRender=()=>{$('#refl').innerHTML=rf.map(([t,f,col],i)=>`<button data-i="${i}">${plot({f:[{...f,col}],x:[-3,3],y:[-3,5]})}<span>${t}</span><span class="c">${rc[i]}</span></button>`).join('')};rRender();
+$('#refl').addEventListener('click',e=>{const b=e.target.closest('button');if(b){rc[+b.dataset.i]++;rRender()}});
+$('#rReset').onclick=()=>{rc.fill(0);rRender()};
+
+/* ---------- navigation ---------- */
+const deck=$('#deck'),slides=()=>[...deck.querySelectorAll('.slide')];let cur=0;
+$('#plan').innerHTML=slides().map((s,i)=>i>2?`<button class="btn ghost" style="font-size:.85em" data-go="${i}">${s.dataset.name}</button>`:'').join('');
+$('#plan').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(+b.dataset.go)});
+function go(i){const S=slides();i=Math.max(0,Math.min(S.length-1,i));deck.scrollTo({left:i*deck.clientWidth,behavior:'smooth'})}
+function upd(){const S=slides(),i=Math.round(deck.scrollLeft/deck.clientWidth);if(i!==cur){cur=i;clearInk()}$('#cnt').textContent=`${i+1} / ${S.length}`;$('#progI').style.width=((i+1)/S.length*100)+'%'}
+deck.addEventListener('scroll',upd,{passive:true});
+$('#prev').onclick=()=>go(cur-1);$('#next').onclick=()=>go(cur+1);
+document.addEventListener('keydown',e=>{if(/TEXTAREA|INPUT/.test(e.target.tagName))return;if(['ArrowRight','PageDown'].includes(e.key)){e.preventDefault();go(cur+1)}if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(cur-1)}});
+const onResize=()=>{deck.scrollLeft=cur*deck.clientWidth;sizeInk()};window.addEventListener('resize',onResize);
+$('#fs').onclick=()=>{try{const d=document;if(d.fullscreenElement)d.exitFullscreen().catch(()=>{});else d.documentElement.requestFullscreen().catch(()=>{})}catch(err){}};
+
+/* ---------- pen ---------- */
+const cv=$('#ink'),cx=cv.getContext('2d');let col='#df3f35',drawing=false,penOn=false;
+function sizeInk(){const r=devicePixelRatio||1;cv.width=innerWidth*r;cv.height=(innerHeight-60)*r;cx.setTransform(r,0,0,r,0,0);cx.lineCap='round';cx.lineJoin='round'}
+function clearInk(){cx.clearRect(0,0,cv.width,cv.height)}
+sizeInk();
+$('#pen').onclick=()=>{penOn=!penOn;cv.classList.toggle('on',penOn);$('#pen').classList.toggle('on',penOn);$('#pentools').classList.toggle('on',penOn)};
+$('#pentools').addEventListener('click',e=>{const s=e.target.closest('.sw');if(s)col=s.dataset.c});
+$('#clr').onclick=clearInk;
+cv.addEventListener('pointerdown',e=>{drawing=true;cv.setPointerCapture(e.pointerId);cx.strokeStyle=col;cx.lineWidth=4;cx.beginPath();cx.moveTo(e.clientX,e.clientY)});
+cv.addEventListener('pointermove',e=>{if(!drawing)return;cx.lineTo(e.clientX,e.clientY);cx.stroke()});
+['pointerup','pointercancel'].forEach(t=>cv.addEventListener(t,()=>drawing=false));
+upd();
+}
+</script>
+</body>
+</html>
