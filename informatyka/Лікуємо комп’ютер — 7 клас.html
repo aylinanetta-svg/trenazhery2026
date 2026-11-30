@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Лікуємо комп’ютер</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap&subset=cyrillic" rel="stylesheet">
+<style>
+/* VOICE: жвавий урок-тренажер для 7 класу, чіткий як сервісний центр
+   IDEA: «комп’ютерна лікарня» — учні ставлять діагноз і лікують симульований Windows
+   PICTURE: живий робочий стіл зі збоями, який треба полагодити інструментами системи
+   COLOUR and TYPE: сталева панель, чорний, білий, сигнальний червоний; синій Windows у симуляторі; Inter Tight + Inter
+   LAYOUT: горизонтальна колода слайдів; симулятор зліва, місії справа; на телефоні стовпчиком */
+:root{color-scheme:light dark;--bg:light-dark(#d5dbe0,#16191c);--card:light-dark(#ffffff,#22272b);--ink:light-dark(#0d0f11,#f2f4f6);--mute:light-dark(#4a535b,#a7b0b8);--line:light-dark(#b9c2ca,#353c42);--red:#e8251a;--ok:light-dark(#11804a,#3ccf86);--H:"Inter Tight",Inter,system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:var(--H);line-height:1.08;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(34px,5.4vw,62px);font-weight:700}
+h2{font-size:clamp(26px,3.2vw,40px);font-weight:700}
+h3{font-size:20px;font-weight:600}
+p{margin:0 0 .8em;max-width:70ch}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.top{height:56px;display:flex;align-items:center;gap:16px;padding:0 max(3vw,12px);border-bottom:1px solid var(--line);background:var(--card)}
+.top b{font-family:var(--H);font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+.prog{position:absolute;left:0;top:55px;height:3px;background:var(--red);transition:width .3s}
+.pts{display:flex;align-items:center;gap:8px;font-weight:700;white-space:nowrap}
+.pts span{background:var(--red);color:#fff;border-radius:99px;padding:2px 12px;min-width:44px;text-align:center}
+.pts span.bump{animation:bump .5s}
+@keyframes bump{50%{transform:scale(1.35)}}
+.ib{min-height:40px;min-width:40px;border:1px solid var(--line);background:transparent;border-radius:10px}
+.deck{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;height:calc(100svh - 120px);scrollbar-width:none}
+.deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;overflow-y:auto;padding:clamp(18px,3vw,44px) max(4vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.bot{height:64px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 max(3vw,12px);border-top:1px solid var(--line);background:var(--card)}
+.nav{min-height:44px;padding:0 20px;border-radius:12px;border:0;background:var(--ink);color:var(--bg);font-weight:600}
+.nav:disabled{opacity:.3}
+.dots{display:flex;gap:6px;overflow-x:auto;padding:4px}
+.dots button{flex:none;width:12px;height:12px;border-radius:50%;border:0;background:var(--line);padding:0}
+.dots button.on{background:var(--red);transform:scale(1.3)}
+.kick{color:var(--red);font-weight:700;font-size:15px;margin-bottom:6px}
+.lead{font-size:18px;color:var(--mute)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.card{background:var(--card);border-radius:16px;padding:18px 20px;border:1px solid var(--line)}
+.btn{min-height:44px;padding:8px 18px;border-radius:12px;border:2px solid var(--ink);background:var(--card);font-weight:600}
+.btn.pri{background:var(--red);border-color:var(--red);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.fb{min-height:1.6em;font-weight:600;margin-top:10px}
+.fb.ok{color:var(--ok)}.fb.no{color:var(--red)}
+.big{font-family:var(--H);font-weight:700;font-size:clamp(48px,7vw,88px);line-height:1;color:var(--red)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center;min-height:100%}
+.hero svg{width:100%;height:auto}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 14px;font-size:14px;font-weight:500}
+/* test */
+.timer{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin:14px 0}
+.timer i{display:block;height:100%;background:var(--red);width:100%}
+.opts{display:grid;gap:8px}
+.opts button{text-align:left;min-height:48px;padding:10px 16px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-size:16px}
+.opts button.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.opts button.no{border-color:var(--red);background:color-mix(in srgb,var(--red) 12%,var(--card))}
+.qn{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.qn i{width:26px;height:8px;border-radius:4px;background:var(--line)}
+.qn i.ok{background:var(--ok)}.qn i.no{background:var(--red)}.qn i.cur{background:var(--ink)}
+.rev li{margin:6px 0}
+/* symptoms */
+.sym .card{display:flex;flex-direction:column;gap:6px}
+.sym svg{width:44px;height:44px;color:var(--red)}
+.sym .vote{margin-top:auto;display:flex;align-items:center;gap:10px}
+.sym .vote button{min-height:40px;border-radius:10px;border:2px solid var(--line);background:transparent;padding:0 12px;font-weight:600;font-size:14px}
+.sym .vote b{font-family:var(--H);font-size:24px;color:var(--red)}
+/* flip */
+.flip{perspective:900px;min-height:240px;cursor:pointer}
+.flip .fi{position:relative;height:100%;min-height:240px;transition:transform .5s;transform-style:preserve-3d}
+.flip.on .fi{transform:rotateY(180deg)}
+.flip .fa,.flip .fbk{position:absolute;inset:0;backface-visibility:hidden;border-radius:16px;padding:18px;border:1px solid var(--line);background:var(--card);overflow:auto}
+.flip .fbk{transform:rotateY(180deg);background:var(--ink);color:var(--bg)}
+.flip .fa svg{width:48px;height:48px;color:var(--red)}
+.flip p{font-size:14px;margin-bottom:6px}
+/* ladder */
+.lad{display:grid;gap:10px;max-width:860px}
+.step{display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;opacity:.25;transition:opacity .3s,transform .3s}
+.step.on{opacity:1}
+.step.now{border-color:var(--red);box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 25%,transparent)}
+.step .n{width:44px;height:44px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-family:var(--H);font-weight:700;font-size:20px}
+.step.now .n{background:var(--red);color:#fff}
+.step p{margin:0;font-size:15px;color:var(--mute)}
+/* tools */
+.tools{display:grid;grid-template-columns:260px minmax(0,1fr);gap:20px}
+.tools nav button{display:block;width:100%;text-align:left;min-height:48px;margin-bottom:8px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:600}
+.tools nav button.on{border-color:var(--red);background:var(--ink);color:var(--bg)}
+kbd{display:inline-block;border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:0 7px;font:600 14px Inter,sans-serif;background:var(--card)}
+/* simulator */
+.sim{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;margin-top:10px}
+.scr{position:relative;aspect-ratio:16/10;min-height:380px;border-radius:12px;overflow:hidden;border:10px solid #111;background:#000;font:13px/1.4 "Segoe UI",Inter,sans-serif;color:#111;user-select:none;box-shadow:0 18px 40px -20px #000;--acc:#0067c0}
+.scr:focus-visible{outline:3px solid var(--red)}
+.vis{position:absolute;inset:0}
+.wp{position:absolute;inset:0;width:100%;height:100%}
+.icons{position:absolute;left:10px;top:10px;display:grid;gap:4px}
+.ico{display:flex;flex-direction:column;align-items:center;width:68px;color:#fff;text-shadow:0 1px 2px #000;font-size:11px;text-align:center;padding:3px;border-radius:4px;cursor:pointer}
+.ico svg{width:34px;height:34px}
+.ico:hover{background:#ffffff33}
+.task{position:absolute;left:0;right:0;bottom:0;height:40px;background:#1c1c1c;display:flex;align-items:center;gap:6px;padding:0 6px;color:#fff;z-index:20}
+.stbtn{width:40px;height:34px;border:0;background:transparent;display:grid;place-items:center;border-radius:4px}
+.stbtn:hover{background:#ffffff26}
+.tray{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:12px;padding-right:6px}
+.menu{position:absolute;background:#2b2b2b;color:#fff;border:1px solid #444;border-radius:6px;padding:4px;min-width:200px;z-index:30;box-shadow:0 8px 24px #0008}
+.menu button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:7px 12px;border-radius:4px;font:inherit;color:#fff}
+.menu button:hover{background:var(--acc)}
+.menu hr{border:0;border-top:1px solid #8885;margin:4px 0}
+.win{position:absolute;left:6%;top:5%;width:88%;height:calc(90% - 40px);background:#fff;color:#111;border-radius:8px;box-shadow:0 16px 40px #0009;display:flex;flex-direction:column;z-index:10;overflow:hidden;font-size:12.5px}
+.wt{height:32px;flex:none;display:flex;align-items:center;justify-content:space-between;padding-left:12px;font-size:12px;border-bottom:1px solid #8883;background:#f6f6f6}
+.wt button{border:0;background:transparent;width:44px;height:32px}
+.wt button:hover{background:#e81123;color:#fff}
+.wb{flex:1;display:flex;min-height:0}
+.wn{width:34%;max-width:200px;border-right:1px solid #8883;padding:8px;overflow:auto;background:#f3f3f3}
+.wn button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:6px 8px;border-radius:4px;font:inherit}
+.wn button.on{background:#8882;font-weight:600;box-shadow:inset 3px 0 var(--acc)}
+.wc{flex:1;padding:12px 16px;overflow:auto}
+.wc h4{font-size:1.6em;font-weight:400;margin:0 0 .5em}
+.wc h5{font-size:1.05em;margin:1em 0 .3em}
+.wbtn{border:1px solid #8886;background:#8881;padding:5px 12px;border-radius:4px;font:inherit;margin:2px 4px 2px 0}
+.wbtn:hover{background:#8883}
+.wbtn.acc{background:var(--acc);color:#fff;border-color:var(--acc)}
+.hung{position:absolute;left:24%;top:14%;width:56%;height:52%;background:#fff;border-radius:6px;box-shadow:0 10px 30px #0008;z-index:5;overflow:hidden;cursor:progress}
+.hung .wt{background:#ddd}
+.hung .fog{position:absolute;inset:32px 0 0;background:#ffffffb3;display:grid;place-items:center}
+.ad{position:absolute;right:14%;top:12%;width:220px;background:linear-gradient(135deg,#ffde00,#ff3d77);color:#111;border-radius:8px;z-index:8;padding:12px;font-weight:700;box-shadow:0 10px 30px #0009;text-align:center;animation:wob 1s infinite}
+@keyframes wob{50%{transform:rotate(-2deg) scale(1.03)}}
+.ad .x{position:absolute;right:4px;top:2px;border:0;background:transparent;font-size:16px}
+.ad .get{margin-top:8px;border:0;border-radius:6px;background:#111;color:#ffde00;padding:6px 10px;font-weight:700}
+.toasts{position:absolute;right:8px;bottom:48px;display:grid;gap:6px;z-index:45;width:min(270px,62%)}
+.toast{background:#2b2b2b;color:#fff;border-radius:6px;padding:8px 12px;font-size:12px;box-shadow:0 6px 20px #0008;border-left:4px solid var(--acc)}
+.toast.err{border-left-color:#e81123}
+.toast.good{border-left-color:#16c60c}
+.dlg{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);width:min(440px,88%);background:#fff;color:#111;border-radius:8px;box-shadow:0 20px 50px #000a;padding:16px;z-index:50;font-size:13px}
+.dlg h5{font-size:15px;margin:0 0 8px}
+.dlg label{display:flex;gap:8px;align-items:flex-start;padding:6px;border-radius:4px;cursor:pointer}
+.dlg label:hover{background:#8882}
+.dlg select{font:inherit;padding:4px;border:1px solid #888;border-radius:4px}
+.bar{height:6px;background:#8884;border-radius:3px;overflow:hidden;margin:10px 0}
+.bar i{display:block;height:100%;background:var(--acc);animation:grow 1.6s linear forwards}
+@keyframes grow{from{width:0}to{width:100%}}
+.boot{position:absolute;inset:0;background:#0b2a6b;color:#fff;display:grid;place-items:center;z-index:60;font-size:16px;text-align:center;padding:20px}
+.spin{width:34px;height:34px;border-radius:50%;border:4px solid #fff4;border-top-color:#fff;animation:sp 1s linear infinite;margin:0 auto 12px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.glitch .vis{animation:gl 3.2s infinite}
+@keyframes gl{0%,92%,100%{transform:none;filter:none}93%{transform:translate(4px,-2px);filter:hue-rotate(90deg)}95%{transform:translate(-5px,3px)}97%{transform:translate(2px,0);filter:invert(.15)}}
+.err{position:absolute;left:30%;top:22%;width:min(300px,60%);background:#fff;color:#111;border-radius:6px;box-shadow:0 10px 30px #000a;z-index:9;font-size:12px;overflow:hidden}
+.err b{display:block;background:#e81123;color:#fff;padding:6px 10px}
+.err div{padding:10px}
+.tbl{width:100%;border-collapse:collapse}
+.tbl td,.tbl th{padding:5px 6px;border-bottom:1px solid #8883;text-align:left}
+.tbl .r{text-align:right;white-space:nowrap}
+.tbl .hg{color:#c50f1f;font-weight:600}
+.ram{height:14px;background:#8883;border-radius:3px;overflow:hidden;margin:4px 0 10px}
+.ram i{display:block;height:100%;transition:width .4s}
+.tree div{padding:3px 6px;border-radius:3px}
+.tree .dv{padding-left:26px;cursor:pointer;display:flex;align-items:center;gap:6px}
+.tree .dv.sel{background:var(--acc);color:#fff}
+.warn{display:inline-grid;place-items:center;width:15px;height:15px;background:#ffcc00;color:#000;font-weight:800;font-size:11px;clip-path:polygon(50% 0,100% 100%,0 100%);padding-top:3px}
+.ms{list-style:none;padding:0;margin:0 0 12px;display:grid;gap:8px}
+.ms li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px 10px 40px;position:relative;font-size:15px;line-height:1.35}
+.ms li::before{content:"";position:absolute;left:12px;top:11px;width:18px;height:18px;border-radius:50%;border:2px solid var(--line)}
+.ms li.done{border-color:var(--ok)}
+.ms li.done::before{background:var(--ok);border-color:var(--ok);box-shadow:inset 0 0 0 3px var(--card)}
+.ms li.cur{border-color:var(--red);box-shadow:0 0 0 2px color-mix(in srgb,var(--red) 30%,transparent)}
+.hintbox{font-size:14px;background:color-mix(in srgb,var(--red) 10%,var(--card));border-radius:10px;padding:10px 12px;margin:8px 0;display:none}
+.hintbox.show{display:block}
+.win-all{background:var(--ok);color:#fff;border-radius:12px;padding:10px 14px;font-weight:600;display:none}
+.win-all.show{display:block}
+.side .btn{min-height:40px;padding:6px 12px;font-size:14px}
+/* timeline */
+.hs{cursor:pointer}.hs circle{fill:var(--red)}
+.hs text{fill:#fff;font:700 15px Inter,sans-serif;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+/* match */
+.match{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}
+.match button{display:block;width:100%;text-align:left;min-height:48px;margin:6px 0;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-size:15px}
+.match button.sel{border-color:var(--red)}
+.match button.ok{border-color:var(--ok);opacity:.55;pointer-events:none}
+.shake{animation:shk .35s}
+@keyframes shk{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.chat{display:grid;gap:12px;max-width:760px}
+.bub{background:var(--card);border:1px solid var(--line);border-radius:18px 18px 18px 4px;padding:14px 18px;font-size:18px}
+.who{font-weight:700;color:var(--red);font-size:14px}
+.ord button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;min-height:46px;margin:6px 0;padding:8px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-size:15px}
+.ord button b{display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:50%;background:var(--line);font-size:14px}
+.ord button.ok{border-color:var(--ok)}
+.ord button.ok b{background:var(--ok);color:#fff}
+/* gym */
+.gym{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;align-items:start}
+.gymbox{background:#0d0f11;border-radius:18px;aspect-ratio:16/9;position:relative;overflow:hidden}
+.gymbox svg{position:absolute;inset:0;width:100%;height:100%}
+.gl{padding:0}.gl li{padding:6px 10px;border-radius:8px;list-style:none}
+.gl li.on{background:var(--red);color:#fff;font-weight:600}
+/* envelopes */
+.envs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
+.env{aspect-ratio:3/2;border:0;border-radius:10px;background:var(--card);position:relative;overflow:hidden;box-shadow:0 8px 20px -12px #000}
+.env svg{position:absolute;inset:0;width:100%;height:100%}
+.env span{position:absolute;left:0;right:0;bottom:10px;text-align:center;font-family:var(--H);font-weight:700;font-size:22px}
+.env.open{opacity:.4}
+.letter{background:var(--card);border:2px solid var(--red);border-radius:16px;padding:20px 24px;font-size:clamp(20px,2.2vw,28px);font-family:var(--H);font-weight:600;margin-top:18px;min-height:100px}
+.stars button{border:0;background:transparent;font-size:34px;color:var(--line);padding:0 4px}
+.stars button.on{color:var(--red)}
+@media(max-width:980px){.sim,.grid2,.hero,.gym,.match,.tools{grid-template-columns:minmax(0,1fr)}.scr{min-height:300px}}
+@media(max-width:600px){.top b{font-size:14px}.dots{display:none}.scr{border-width:6px;min-height:280px;aspect-ratio:4/5}.wn{width:38%}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="top">
+  <b>Що робити, коли програми працюють нестабільно</b>
+  <div class="pts">Бали класу <span id="pts">0</span></div>
+  <button class="ib" id="fs" title="На весь екран" aria-label="На весь екран"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+</div>
+<div class="prog" id="prog"></div>
+<main class="deck" id="deck">
+
+<!-- 0 TITLE -->
+<section class="slide" id="start"><div class="in hero">
+  <div>
+    <div class="kick">Інформатика · 7 клас</div>
+    <h1>Комп’ютер «захворів»? Лікуємо!</h1>
+    <p class="lead">Що робити, коли встановлені програми працюють нестабільно. Усунення проблем у роботі комп’ютера.</p>
+    <div class="chips"><span class="chip">Тест з минулої теми</span><span class="chip">4 симулятори Windows</span><span class="chip">Сходинки допомоги</span><span class="chip">Служба техпідтримки</span></div>
+    <div class="row" style="margin-top:22px"><button class="btn pri" data-go="1">Почати урок</button></div>
+  </div>
+  <svg viewBox="0 0 520 400" aria-hidden="true">
+    <defs><linearGradient id="hs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f7fd8"/><stop offset="1" stop-color="#0a3d8f"/></linearGradient></defs>
+    <ellipse cx="250" cy="372" rx="210" ry="16" fill="#0003"/>
+    <rect x="50" y="30" width="380" height="250" rx="16" fill="#111"/>
+    <rect x="64" y="44" width="352" height="222" rx="6" fill="url(#hs)"/>
+    <rect x="96" y="76" width="230" height="140" rx="6" fill="#fff"/>
+    <rect x="96" y="76" width="230" height="24" rx="6" fill="#ddd"/>
+    <text x="108" y="93" font-size="11" font-family="Inter" fill="#333">Фоторедактор (Не відповідає)</text>
+    <rect x="96" y="100" width="230" height="116" fill="#fff" opacity=".7"/>
+    <circle cx="211" cy="158" r="18" fill="none" stroke="#0067c0" stroke-width="5" stroke-dasharray="70 40"/>
+    <rect x="64" y="244" width="352" height="22" fill="#1c1c1c"/>
+    <rect x="216" y="280" width="48" height="60" fill="#2a2a2a"/>
+    <rect x="160" y="336" width="160" height="16" rx="6" fill="#2a2a2a"/>
+    <g transform="translate(380 200)"><circle cx="50" cy="50" r="58" fill="#e8251a"/><rect x="38" y="16" width="24" height="68" rx="4" fill="#fff"/><rect x="16" y="38" width="68" height="24" rx="4" fill="#fff"/></g>
+    <path d="M330 40c30-10 60 0 70 30" stroke="#111" stroke-width="5" fill="none" opacity=".0"/>
+  </svg>
+</div></section>
+
+<!-- 1 TEST -->
+<section class="slide" id="test"><div class="in">
+  <div class="kick">Актуалізація знань · тестова перевірка</div>
+  <h2>Що ви пам’ятаєте з минулого уроку?</h2>
+  <p class="lead">Налаштування екрана, персоналізація та підключення пристроїв. 10 питань, на кожне — 30 секунд. Оцінка за 12-бальною шкалою.</p>
+  <div class="card" style="max-width:900px" id="tst"></div>
+</div></section>
+
+<!-- 2 GOALS -->
+<section class="slide" id="goals"><div class="in">
+  <div class="kick">Мета уроку</div>
+  <h2>Сьогодні ви — лікарі комп’ютерної лікарні</h2>
+  <p class="lead">Навчимося розпізнавати «симптоми», знаходити причини збоїв і виправляти їх інструментами Windows.</p>
+  <div class="grid3">
+    <div class="card"><h3>Розпізнати</h3><p>Як виглядає нестабільна робота програм і чому вона виникає.</p></div>
+    <div class="card"><h3>Діяти за алгоритмом</h3><p>Від простого до складного: від «зачекати» до відновлення системи.</p></div>
+    <div class="card"><h3>Використати інструменти</h3><p>Диспетчер завдань, Диспетчер пристроїв, оновлення, режим сумісності, антивірус.</p></div>
+    <div class="card"><h3>Повернути систему</h3><p>Відновлення системи до точки, коли все працювало стабільно.</p></div>
+  </div>
+</div></section>
+
+<!-- 3 SYMPTOMS -->
+<section class="slide" id="symptoms"><div class="in">
+  <div class="kick">Теорія · симптоми</div>
+  <h2>Як зрозуміти, що програма працює нестабільно</h2>
+  <p class="lead">Опитування класу: натискайте «У мене було!», якщо траплялося таке з вашим комп’ютером чи телефоном.</p>
+  <div class="grid3 sym" id="syms"></div>
+</div></section>
+
+<!-- 4 CAUSES -->
+<section class="slide" id="causes"><div class="in">
+  <div class="kick">Теорія · причини</div>
+  <h2>П’ять причин нестабільної роботи програм</h2>
+  <p class="lead">Натисніть на картку, щоб перевернути її й дізнатися, що робити.</p>
+  <div class="grid3" id="flips"></div>
+</div></section>
+
+<!-- 5 LADDER -->
+<section class="slide" id="ladder"><div class="in grid2">
+  <div>
+    <div class="kick">Алгоритм</div>
+    <h2>Сходинки допомоги: від простого до складного</h2>
+    <p class="lead">Програма зависла або «вилітає». Починаємо з найпростішого. Якщо не допомогло — піднімаємось на наступну сходинку.</p>
+    <div class="row"><button class="btn pri" id="ladNext">Не допомогло — далі</button><button class="btn" id="ladOk">Допомогло!</button><button class="btn" id="ladRe">Спочатку</button></div>
+    <div class="fb" id="ladFb"></div>
+  </div>
+  <div class="lad" id="lad"></div>
+</div></section>
+
+<!-- 6 TOOLS -->
+<section class="slide" id="tools"><div class="in">
+  <div class="kick">Теорія · інструменти</div>
+  <h2>Аптечка Windows: де що шукати</h2>
+  <div class="tools"><nav id="tNav"></nav><div class="card" id="tBody"></div></div>
+</div></section>
+
+<!-- 7 SIM HANG -->
+<section class="slide" id="sim-hang"><div class="in">
+  <div class="kick">Симулятор 1 · програма зависла</div>
+  <h2>Фоторедактор «Не відповідає», а все гальмує</h2>
+  <p class="lead"><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Esc</kbd> або праве клацання на <b>Пуск</b> → <b>Диспетчер завдань</b>. Системні процеси не закривайте!</p>
+  <div class="simhost" data-sim="hang"></div>
+</div></section>
+
+<!-- 8 SIM DRIVERS -->
+<section class="slide" id="sim-drivers"><div class="in">
+  <div class="kick">Симулятор 2 · драйвери та оновлення</div>
+  <h2>Не працює Wi-Fi, не друкує принтер</h2>
+  <p class="lead">Праве клацання на <b>Пуск</b> → <b>Диспетчер пристроїв</b>: шукайте жовтий знак оклику. Оновлення Windows — <b>Пуск → Параметри → Windows Update</b>.</p>
+  <div class="simhost" data-sim="drivers"></div>
+</div></section>
+
+<!-- 9 SIM APPS -->
+<section class="slide" id="sim-apps"><div class="in">
+  <div class="kick">Симулятор 3 · конфлікти, сумісність, віруси</div>
+  <h2>Програми «сваряться», стара програма не запускається, вискакує реклама</h2>
+  <p class="lead">Інструменти: <b>Параметри → Програми</b>, <b>Безпека у Windows</b>, праве клацання на значку програми → <b>Властивості → Сумісність</b>.</p>
+  <div class="simhost" data-sim="apps"></div>
+</div></section>
+
+<!-- 10 RESTORE THEORY -->
+<section class="slide" id="restore"><div class="in grid2">
+  <div>
+    <div class="kick">Теорія · відновлення системи</div>
+    <h2>«Машина часу» для комп’ютера</h2>
+    <p>Буває, що після встановлення програми або зміни системних налаштувань комп’ютер починає працювати нестабільно. Тоді систему можна <b>повернути до попереднього стану</b> — до точки відновлення.</p>
+    <p>Особисті файли (фото, документи) залишаються. Повертаються програми, драйвери й налаштування.</p>
+    <p><b>Важливо:</b> функція доступна, лише якщо користувач із <b>правами адміністратора</b> заздалегідь увімкнув <b>захист системи</b>.</p>
+  </div>
+  <div class="card">
+    <h3>До якої точки варто повернутися?</h3>
+    <p style="font-size:14px;color:var(--mute)">Нову програму встановили 25.11, і відтоді комп’ютер зависає.</p>
+    <svg viewBox="0 0 460 150" style="width:100%;height:auto" id="tl">
+      <line x1="20" y1="70" x2="440" y2="70" stroke="currentColor" stroke-opacity=".4" stroke-width="4"/>
+      <g data-t="0" class="hs"><circle cx="70" cy="70" r="16"/><text x="70" y="70">A</text></g>
+      <g data-t="1" class="hs"><circle cx="190" cy="70" r="16"/><text x="190" y="70">B</text></g>
+      <rect x="282" y="52" width="36" height="36" rx="6" fill="#ffcc00"/><text x="300" y="71" text-anchor="middle" dominant-baseline="central" font-weight="800" font-family="Inter" fill="#000">!</text>
+      <g data-t="2" class="hs"><circle cx="400" cy="70" r="16"/><text x="400" y="70">C</text></g>
+      <text x="70" y="112" text-anchor="middle" font-size="13" fill="currentColor" font-family="Inter">18.11</text>
+      <text x="190" y="112" text-anchor="middle" font-size="13" fill="currentColor" font-family="Inter">24.11</text>
+      <text x="300" y="112" text-anchor="middle" font-size="13" fill="currentColor" font-family="Inter">25.11 · нова програма</text>
+      <text x="400" y="132" text-anchor="middle" font-size="13" fill="currentColor" font-family="Inter">26.11</text>
+    </svg>
+    <div class="fb" id="tlFb"></div>
+  </div>
+</div></section>
+
+<!-- 11 SIM HOSPITAL -->
+<section class="slide" id="sim-restore"><div class="in">
+  <div class="kick">Симулятор 4 · реанімація</div>
+  <h2>Після встановлення GameBooster усе «глючить»</h2>
+  <p class="lead">Пройдіть сходинки допомоги: спершу перезавантаження, потім видалення програми, і якщо не допоможе — <b>Пуск → Параметри → Відновлення</b>.</p>
+  <div class="simhost" data-sim="restore"></div>
+</div></section>
+
+<!-- 12 GYM -->
+<section class="slide" id="gym"><div class="in">
+  <div class="kick">Фізхвилинка</div>
+  <h2>Гімнастика для очей</h2>
+  <p class="lead">Голова нерухома — рухаються лише очі. Стежте поглядом за червоною точкою.</p>
+  <div class="gym">
+    <div class="gymbox"><svg viewBox="0 0 1600 900"><circle id="gDot" cx="800" cy="450" r="34" fill="#e8251a"/><text id="gTxt" x="800" y="840" text-anchor="middle" fill="#fff" font-size="44" font-family="Inter,sans-serif" font-weight="600">Натисніть «Старт»</text></svg></div>
+    <div><ul class="gl" id="gList"></ul><div class="row"><button class="btn pri" id="gGo">Старт</button><button class="btn" id="gStop">Стоп</button></div></div>
+  </div>
+</div></section>
+
+<!-- 13 DIAGNOSE -->
+<section class="slide" id="diagnose"><div class="in">
+  <div class="kick">Практика · постав діагноз</div>
+  <h2>Який симптом — яка причина?</h2>
+  <p class="lead">Оберіть симптом ліворуч, потім причину праворуч.</p>
+  <div class="match"><div id="mS"></div><div id="mC"></div></div>
+  <div class="fb" id="matchFb"></div>
+</div></section>
+
+<!-- 14 SUPPORT -->
+<section class="slide" id="support"><div class="in">
+  <div class="kick">Практика · служба техпідтримки</div>
+  <h2>Вам пишуть користувачі. Що порадите?</h2>
+  <div class="chat" id="chat"></div>
+</div></section>
+
+<!-- 15 ORDER -->
+<section class="slide" id="order"><div class="in">
+  <div class="kick">Інтерактивне завдання</div>
+  <h2>Розставте кроки в правильному порядку</h2>
+  <p class="lead">Натискайте на кроки по черзі — від першого до останнього.</p>
+  <div class="grid2"><div class="card ord" id="ordA"></div><div class="card ord" id="ordB"></div></div>
+</div></section>
+
+<!-- 16 QUIZ -->
+<section class="slide" id="quiz"><div class="in">
+  <div class="kick">Підсумок</div>
+  <h2>Підсумковий квіз з теми уроку</h2>
+  <div class="card" style="max-width:860px" id="qz"></div>
+</div></section>
+
+<!-- 17 HOMEWORK -->
+<section class="slide" id="homework"><div class="in grid2">
+  <div>
+    <div class="kick">Домашнє завдання</div>
+    <h2>Опрацювати підручник, с. 82–86</h2>
+    <p class="lead">Повторіть п’ять причин нестабільної роботи програм і сходинки допомоги.</p>
+  </div>
+  <div class="card">
+    <h3>За бажанням — творче завдання</h3>
+    <p><b>Варіант А.</b> Створіть пам’ятку-комікс «Що робити, якщо програма зависла» для молодших школярів.</p>
+    <p style="margin:0"><b>Варіант Б.</b> З дозволу дорослих відкрийте вдома Диспетчер завдань і запишіть, яка програма використовує найбільше пам’яті. Нічого не закривайте!</p>
+  </div>
+</div></section>
+
+<!-- 18 REFLECTION -->
+<section class="slide" id="reflect"><div class="in">
+  <div class="kick">Рефлексія</div>
+  <h2>Загадкові листи</h2>
+  <p class="lead">Оберіть лист і дайте відповідь уголос.</p>
+  <div class="envs" id="envs"></div>
+  <div class="letter" id="letter">Тут з’явиться ваше запитання.</div>
+  <div class="card" style="margin-top:18px">
+    <div class="row" style="justify-content:space-between"><b>Оцініть урок</b><div class="stars" id="stars"></div></div>
+    <div class="row" style="justify-content:space-between;margin-top:8px"><span>Разом зароблено балів класом:</span><span class="big" id="finalPts">0</span></div>
+  </div>
+</div></section>
+
+</main>
+<div class="bot">
+  <button class="nav" id="prev">Назад</button>
+  <div class="dots" id="dots"></div>
+  <button class="nav" id="next">Далі</button>
+</div>
+
+<script>
+{
+const $=(q,r=document)=>r.querySelector(q), $$=(q,r=document)=>[...r.querySelectorAll(q)];
+let PTS=0;
+const addPts=n=>{PTS+=n;const p=$('#pts');p.textContent=PTS;$('#finalPts').textContent=PTS;p.classList.remove('bump');void p.offsetWidth;p.classList.add('bump')};
+const shake=el=>{el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')};
+
+/* ---------- deck ---------- */
+const deck=$('#deck'),slides=$$('.slide'),dots=$('#dots');
+dots.innerHTML=slides.map((s,i)=>`<button aria-label="Слайд ${i+1}" data-go="${i}"></button>`).join('');
+let cur=-1;
+const go=i=>{i=Math.max(0,Math.min(slides.length-1,i));deck.scrollTo({left:i*deck.clientWidth,behavior:'smooth'})};
+const sync=()=>{const i=Math.round(deck.scrollLeft/deck.clientWidth);if(i===cur)return;cur=i;
+ $$('button',dots).forEach((b,j)=>b.classList.toggle('on',j===i));$('#prev').disabled=i===0;$('#next').disabled=i===slides.length-1;
+ $('#prog').style.width=((i+1)/slides.length*100)+'%';try{history.replaceState(null,'','#'+slides[i].id)}catch(e){}
+ if(slides[i].id==='test')tStart()};
+deck.addEventListener('scroll',()=>{clearTimeout(deck._t);deck._t=setTimeout(sync,80)});
+window.addEventListener('resize',()=>deck.scrollTo({left:Math.max(cur,0)*deck.clientWidth}));
+$('#prev').onclick=()=>go(cur-1);$('#next').onclick=()=>go(cur+1);
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)go(+g.dataset.go)});
+document.addEventListener('keydown',e=>{if(e.target.closest('input,select,textarea,.scr'))return;if(e.key==='ArrowRight'||e.key==='PageDown')go(cur+1);if(e.key==='ArrowLeft'||e.key==='PageUp')go(cur-1)});
+$('#fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
+setTimeout(()=>{const k=slides.findIndex(s=>'#'+s.id===location.hash);if(k>0)deck.scrollTo({left:k*deck.clientWidth});sync()},50);
+
+/* ---------- test of previous lesson ---------- */
+const TST=[
+ ['Як швидко відкрити налаштування дисплея?',['Праве клацання на Пуск → Система → Дисплей','Двічі клацнути на годиннику','Відкрити Кошик → Дисплей'],0],
+ ['Нові налаштування екрана погіршили роботу. Що обрати?',['Найбільші значення','Параметри з позначкою «рекомендовано»','Найменші значення'],1],
+ ['Які параметри треба правильно налаштувати, щоб очі менше втомлювались?',['Фон робочого стола і колір значків','Яскравість і контрастність, частоту оновлення, відстань до монітора','Гучність і швидкість миші'],1],
+ ['Яка відстань від очей до монітора правильна?',['20–30 см','50–70 см','1,5–2 метри'],1],
+ ['Як найшвидше відкрити Персоналізацію?',['Праве клацання на порожньому місці робочого стола → Персоналізація','Праве клацання на Кошику','Натиснути Ctrl + P'],0],
+ ['Для чого в Windows контрастні теми?',['Щоб економити заряд батареї','Щоб допомогти людям зі слабким зором','Щоб прискорити роботу програм'],1],
+ ['Пристрій не знайшовся автоматично. Куди йти?',['Пуск → Налаштування → Пристрої → Bluetooth та інші пристрої','Пуск → Персоналізація → Фон','Диспетчер завдань → Процеси'],0],
+ ['Що зробити, перш ніж витягнути флешку?',['Вимкнути монітор','Нічого, можна просто витягнути','Скористатися «Безпечним вилученням пристрою»'],2],
+ ['Де налаштовують принтери і сканери?',['У розділі «Пристрої»','У Кошику','У Персоналізації'],0],
+ ['Що означає правило 20-20-20?',['20 хвилин гри, 20 хвилин уроків, 20 хвилин сну','Кожні 20 хвилин 20 секунд дивитися на предмет за 6 метрів (20 футів)','Яскравість 20%, контраст 20%, масштаб 20%'],1]];
+let ti=0,tRes=[],tTimer=null,tLeft=30,tStarted=false;
+const tBox=$('#tst');
+const tStart=()=>{if(tStarted)return;tStarted=true;tShow()};
+const tDots=()=>`<div class="qn">${TST.map((_,i)=>`<i class="${tRes[i]===true?'ok':tRes[i]===false?'no':i===ti?'cur':''}"></i>`).join('')}</div>`;
+const tShow=()=>{clearInterval(tTimer);
+ if(ti>=TST.length){const ok=tRes.filter(x=>x).length,g=Math.max(1,Math.round(ok/TST.length*12));
+  tBox.innerHTML=`${tDots()}<div class="row" style="justify-content:space-between;align-items:flex-end"><div><div style="color:var(--mute)">Правильних відповідей</div><div class="big">${ok} / ${TST.length}</div></div><div style="text-align:right"><div style="color:var(--mute)">Оцінка</div><div class="big">${g}</div></div></div>
+  <h3 style="margin-top:16px">${g>=10?'Високий рівень! Ви готові до нової теми.':g>=7?'Достатній рівень. Повторіть питання з помилками.':'Варто повторити минулу тему — підручник с. 82–86.'}</h3>
+  ${ok<TST.length?`<p><b>Правильні відповіді на питання з помилками:</b></p><ul class="rev">${TST.map((q,i)=>tRes[i]?'':`<li>${q[0]} — <b>${q[1][q[2]]}</b></li>`).join('')}</ul>`:''}
+  <button class="btn" id="tAgain">Пройти ще раз</button>`;$('#tAgain').onclick=()=>{ti=0;tRes=[];tShow()};return}
+ const q=TST[ti];tLeft=30;
+ tBox.innerHTML=`${tDots()}<div class="row" style="justify-content:space-between"><b>Питання ${ti+1} з ${TST.length}</b><b id="tSec">30 с</b></div><div class="timer"><i id="tBar"></i></div><h3 style="font-size:23px;margin:10px 0 14px">${q[0]}</h3><div class="opts">${q[1].map((o,i)=>`<button data-q="${i}">${o}</button>`).join('')}</div><div class="fb"></div>`;
+ const bar=$('#tBar');bar.style.transition='none';bar.style.width='100%';void bar.offsetWidth;bar.style.transition='width 30s linear';bar.style.width='0%';
+ let done=false;
+ const finish=k=>{if(done)return;done=true;clearInterval(tTimer);const ok=k===q[2];tRes[ti]=ok;if(ok)addPts(1);
+  $$('[data-q]',tBox).forEach(x=>{x.disabled=true;if(+x.dataset.q===q[2])x.classList.add('ok');if(+x.dataset.q===k&&!ok)x.classList.add('no')});
+  bar.style.transition='none';const f=$('.fb',tBox);f.textContent=ok?'Правильно!':k<0?'Час вийшов. Правильна відповідь підсвічена.':'Помилка. Правильна відповідь підсвічена.';f.className='fb '+(ok?'ok':'no');
+  const n=document.createElement('button');n.className='btn pri';n.style.marginTop='10px';n.textContent=ti<TST.length-1?'Наступне питання':'Результат';n.onclick=()=>{ti++;tShow()};tBox.appendChild(n)};
+ $('.opts',tBox).onclick=e=>{const b=e.target.closest('[data-q]');if(b)finish(+b.dataset.q)};
+ tTimer=setInterval(()=>{tLeft--;const s=$('#tSec');if(s)s.textContent=tLeft+' с';if(tLeft<=0)finish(-1)},1000)};
+
+/* ---------- symptoms ---------- */
+const SVG={
+ hang:'<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2.5" stroke-dasharray="30 20"/>',
+ crash:'<path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2.5"/>',
+ slow:'<path d="M3 17h4l3-8 4 10 3-6h4" fill="none" stroke="currentColor" stroke-width="2.5"/>',
+ err:'<path d="M12 3l10 18H2z" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M12 10v5M12 17v1" stroke="currentColor" stroke-width="2.5"/>',
+ ad:'<rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M7 15l2-6 2 6M8 13h2M14 9h2a3 3 0 0 1 0 6h-2z" fill="none" stroke="currentColor" stroke-width="1.8"/>',
+ conf:'<path d="M4 4l7 7M20 4l-7 7M4 20l7-7M20 20l-7-7" stroke="currentColor" stroke-width="2.5" fill="none"/>',
+ ram:'<rect x="3" y="7" width="18" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2.5"/><rect x="5" y="9" width="12" height="6" fill="currentColor"/>',
+ os:'<rect x="3" y="4" width="18" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="2.5"/>',
+ virus:'<circle cx="12" cy="12" r="5" fill="currentColor"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5M5 5l3 3M16 16l3 3M19 5l-3 3M5 19l3-3" stroke="currentColor" stroke-width="2.5"/>',
+ drv:'<path d="M14 4l6 6-9 9H5v-6z" fill="none" stroke="currentColor" stroke-width="2.5"/>'};
+const SYMS=[['hang','Зависає','Не реагує на клацання, у заголовку — «Не відповідає», курсор-коло крутиться.'],['crash','«Вилітає»','Програма раптово закривається, і незбережена робота втрачається.'],['slow','Гальмує','Усе відкривається повільно, звук і відео «заїкаються».'],['err','Повідомлення про помилки','Вікна з кодами помилок або «Програму не можна запустити».'],['ad','Дивна поведінка','Сама відкривається реклама, змінилася стартова сторінка браузера.']];
+$('#syms').innerHTML=SYMS.map(([k,t,d],i)=>`<div class="card"><svg viewBox="0 0 24 24">${SVG[k]}</svg><h3>${t}</h3><p style="font-size:15px">${d}</p><div class="vote"><button data-v="${i}">У мене було!</button><b>0</b></div></div>`).join('');
+$('#syms').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;const n=b.nextElementSibling;n.textContent=+n.textContent+1};
+
+/* ---------- causes ---------- */
+const CAUSES=[
+ ['conf','Конфлікт програм','Програми «сваряться», бо використовують спільні ресурси або бібліотеки. Наприклад, два антивіруси одночасно.','Перевір, чи всі програми оновлені до останніх версій: у нових випусках виправляють відомі конфлікти. Не встановлюй дві програми однакового призначення.'],
+ ['ram','Недостатні ресурси','Бракує оперативної пам’яті (RAM) для великих програм. Або програмі потрібен інтернет, а він обмежений.','Закрий зайві програми в Диспетчері завдань. Перевір інтернет-з’єднання.'],
+ ['os','Проблеми з ОС','Програма несумісна з цією версією операційної системи, або несправна сама система.','Переглянь документацію програми: яку ОС вона підтримує. Спробуй режим сумісності. Онови Windows.'],
+ ['virus','Віруси','Шкідливі програми заважають роботі, показують рекламу, крадуть дані.','Перевір систему антивірусом (Безпека у Windows) і видали знайдені загрози.'],
+ ['drv','Драйвери','Застарілі або неправильно встановлені драйвери апаратного забезпечення.','Праве клацання на Пуск → Диспетчер пристроїв. Жовтий знак оклику — онови драйвер.']];
+$('#flips').innerHTML=CAUSES.map(c=>`<div class="flip" tabindex="0" role="button" aria-label="${c[1]}"><div class="fi"><div class="fa"><svg viewBox="0 0 24 24">${SVG[c[0]]}</svg><h3 style="margin-top:10px">${c[1]}</h3><p>${c[2]}</p></div><div class="fbk"><h3>Що робити?</h3><p>${c[3]}</p></div></div></div>`).join('');
+$$('.flip').forEach(f=>{f.onclick=()=>f.classList.toggle('on');f.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f.classList.toggle('on')}}});
+
+/* ---------- ladder ---------- */
+const LAD=[['Зачекай 10–30 секунд','Можливо, програма просто виконує важку дію: зберігає файл, обробляє фото.'],['Закрий програму і запусти знову','Звичайним хрестиком. Якщо Windows питає «Закрити програму?» — погоджуйся.'],['Диспетчер завдань → «Зняти завдання»','Ctrl + Shift + Esc. Там же видно, яка програма «з’їдає» пам’ять.'],['Перезавантаж комп’ютер','Через Пуск → Перезавантажити, а не кнопкою живлення.'],['Онови програму, Windows і драйвери','Перевір інтернет-з’єднання та сумісність програми з твоєю ОС.'],['Перевір комп’ютер антивірусом','Безпека у Windows → Швидка перевірка.'],['Віднови систему','До точки, коли все працювало стабільно.'],['Звернися до дорослих або сервісного центру','Не розбирай комп’ютер і не видаляй системні файли самостійно.']];
+let li=0;
+const ladDraw=()=>{$('#lad').innerHTML=LAD.map((l,i)=>`<div class="step ${i<=li?'on':''} ${i===li?'now':''}"><div class="n">${i+1}</div><div><b>${l[0]}</b><p>${l[1]}</p></div></div>`).join('')};
+$('#ladNext').onclick=()=>{if(li<LAD.length-1){li++;ladDraw();$('#ladFb').textContent=''}else{$('#ladFb').textContent='Ми пройшли всі сходинки — час кликати фахівця.';$('#ladFb').className='fb no'}};
+$('#ladOk').onclick=()=>{$('#ladFb').textContent=`Проблему розв’язано на сходинці ${li+1}! Не варто одразу братися за складне.`;$('#ladFb').className='fb ok'};
+$('#ladRe').onclick=()=>{li=0;ladDraw();$('#ladFb').textContent=''};
+ladDraw();
+
+/* ---------- tools ---------- */
+const TOOLS=[
+ ['Диспетчер завдань','<p><b>Як відкрити:</b> <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Esc</kbd> або праве клацання на Пуск → Диспетчер завдань.</p><p><b>Що показує:</b> усі запущені програми, скільки пам’яті й процесора вони використовують. Зависла програма позначена «Не відповідає».</p><p><b>Що робити:</b> виділити програму → «Зняти завдання». Системні процеси Windows не закривай!</p>'],
+ ['Диспетчер пристроїв','<p><b>Як відкрити:</b> праве клацання на Пуск → Диспетчер пристроїв.</p><p><b>Що показує:</b> усі пристрої комп’ютера та стан їхніх драйверів. Жовтий знак оклику означає проблему.</p><p><b>Що робити:</b> виділити пристрій → «Оновити драйвер» → «Автоматичний пошук драйверів».</p>'],
+ ['Оновлення','<p><b>Windows:</b> Пуск → Параметри → Windows Update → «Перевірити наявність оновлень».</p><p><b>Програми:</b> у меню самої програми або в магазині застосунків. У нових версіях виправляють помилки й конфлікти.</p>'],
+ ['Режим сумісності','<p>Для старих програм, створених для попередніх версій Windows.</p><p><b>Як увімкнути:</b> праве клацання на значку програми → Властивості → Сумісність → «Запустити програму в режимі сумісності з…» → обрати версію Windows.</p>'],
+ ['Безпека у Windows','<p><b>Як відкрити:</b> Пуск → Параметри → Безпека у Windows → Захист від вірусів і загроз.</p><p><b>Що робити:</b> «Швидка перевірка», а знайдені загрози видалити. Детальніше про антивіруси — у наступних класах.</p>'],
+ ['Відновлення системи','<p><b>Де:</b> Пуск → Параметри → Оновлення та захист → Відновлення.</p><p>Повертає систему до точки відновлення. Працює, лише якщо адміністратор заздалегідь увімкнув захист системи.</p>']];
+let tsel=0;const tDraw=()=>{$('#tNav').innerHTML=TOOLS.map((t,i)=>`<button class="${i===tsel?'on':''}" data-ts="${i}">${t[0]}</button>`).join('');$('#tBody').innerHTML=`<h3>${TOOLS[tsel][0]}</h3>${TOOLS[tsel][1]}`};
+$('#tNav').onclick=e=>{const b=e.target.closest('[data-ts]');if(b){tsel=+b.dataset.ts;tDraw()}};tDraw();
+
+/* ---------- timeline ---------- */
+const TL=['Можна, але втратите й корисні зміни після 18.11. Краще найближча точка до проблеми.','Саме так! Точка B — найближча ДО встановлення програми.','Ні: 26.11 програма вже встановлена, і збої залишаться.'];let tlDone=false;
+$$('#tl [data-t]').forEach(g=>g.addEventListener('click',()=>{const t=+g.dataset.t,f=$('#tlFb');f.textContent=TL[t];f.className='fb '+(t===1?'ok':'no');if(t===1&&!tlDone){tlDone=true;addPts(1)}}));
+
+/* ---------- Windows simulator ---------- */
+const WP=`<svg class="wp" viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="g1" cx=".7" cy=".3" r=".9"><stop offset="0" stop-color="#9fd3ff"/><stop offset=".45" stop-color="#2f7fd8"/><stop offset="1" stop-color="#062c6e"/></radialGradient></defs><rect width="160" height="100" fill="url(#g1)"/><path d="M60 100 L118 18 L130 100Z" fill="#ffffff22"/><path d="M90 100 L126 30 L150 100Z" fill="#ffffff18"/></svg>`;
+const IC={
+ bin:'<svg viewBox="0 0 24 24" fill="#dfe7ee" stroke="#556" stroke-width="1"><path d="M6 7h12l-1 14H7z"/><path d="M4 7h16M9 4h6v3" fill="none"/></svg>',
+ doc:'<svg viewBox="0 0 24 24"><path d="M3 6h7l2 2h9v12H3z" fill="#f8c545"/><path d="M3 9h18v11H3z" fill="#ffd862"/></svg>',
+ br:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#1a73e8"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" stroke="#fff" fill="none" stroke-width="1.2"/></svg>',
+ ph:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3" fill="#00a2b8"/><circle cx="9" cy="10" r="2" fill="#fff"/><path d="M4 18l6-5 4 3 3-2 4 4" fill="#fff"/></svg>',
+ t9:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" fill="#6b7a8c"/><path d="M7 8h10M7 12h10M7 16h6" stroke="#fff" stroke-width="2"/></svg>',
+ gb:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3" fill="#7b2ff7"/><path d="M8 9v6M5 12h6" stroke="#fff" stroke-width="2"/><circle cx="16" cy="11" r="1.5" fill="#fff"/><circle cx="18" cy="14" r="1.5" fill="#fff"/></svg>',
+ wifi:ok=>`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 9a15 15 0 0 1 20 0M5 13a10 10 0 0 1 14 0M8.5 16.5a5 5 0 0 1 7 0"/><circle cx="12" cy="20" r="1" fill="currentColor"/>${ok?'':'<path d="M16 2l6 6M22 2l-6 6" stroke="#ff4d4d"/>'}</svg>`,
+ start:'<svg viewBox="0 0 24 24" width="20" height="20"><path d="M2 4.5l8-1.1v7.9H2zM11 3.3L22 2v9.3H11zM2 12.4h8v7.9l-8-1.1zM11 12.4h11V22l-11-1.5z" fill="#4cc2ff"/></svg>'};
+const ICN={bin:'Кошик',doc:'Документи',br:'Браузер',ph:'Фоторедактор',t9:'Тест-2009',gb:'GameBooster'};
+const POINTS=[['18.11.2026 10:12','Автоматична точка відновлення',0],['24.11.2026 16:40','Оновлення Windows — усе працювало стабільно',0],['25.11.2026 19:05','Встановлено GameBooster 2.0 — після цього почалися збої',1]];
+const BASEP=[['Браузер',.9,3,0,0],['Провідник',.1,1,1,0],['Системні процеси Windows',1.2,4,1,0]];
+const SETS={
+ hang:{init:{procs:[['Фоторедактор',1.9,38,0,1],['Браузер (37 вкладок)',2.6,22,0,0],['Гра (згорнута)',1.3,18,0,0],['Месенджер',.3,2,0,0],['Провідник',.1,1,1,0],['Системні процеси Windows',1.2,6,1,0]],icons:['bin','doc','br','ph']},list:[
+  ['Відкрийте Диспетчер завдань (Ctrl + Shift + Esc або праве клацання на Пуск)',s=>s.f.tm,'Натисніть кнопку «Ctrl + Shift + Esc» під місіями або клацніть ПРАВОЮ кнопкою на Пуск → «Диспетчер завдань».'],
+  ['Зніміть завдання з програми, що «Не відповідає»',s=>!hungAlive(s),'У списку знайдіть рядок із червоним статусом «Не відповідає» і натисніть «Зняти завдання».'],
+  ['Звільніть пам’ять до 70% і менше',s=>ram(s)<=70,'Закрийте найважчі непотрібні програми (браузер з 37 вкладками, згорнуту гру). Системні процеси не чіпайте!'],
+  ['Запустіть Фоторедактор знову — тепер він працює',s=>s.f.relaunch,'Закрийте Диспетчер завдань і натисніть на значок «Фоторедактор» на робочому столі.']]},
+ drivers:{init:{drv:{wifi:0,print:0},upd:'avail',icons:['bin','doc','br']},list:[
+  ['Відкрийте Диспетчер пристроїв',s=>s.f.dm,'Праве клацання на кнопці Пуск → «Диспетчер пристроїв».'],
+  ['Оновіть драйвер Wi-Fi адаптера',s=>s.drv.wifi,'Розділ «Мережеві адаптери» → пристрій із жовтим знаком → «Оновити драйвер» → «Автоматичний пошук».'],
+  ['Оновіть драйвер принтера',s=>s.drv.print,'Розділ «Черги друку» → принтер із жовтим знаком → «Оновити драйвер».'],
+  ['Встановіть оновлення Windows і перезавантажте комп’ютер',s=>s.upd==='done','Пуск → Параметри → Windows Update → «Завантажити й установити» → «Перезавантажити зараз».']]},
+ apps:{init:{apps:['br','av1','av2','ph','t9'],brOld:1,threat:'yes',icons:['bin','doc','br','t9']},list:[
+  ['Оновіть браузер до останньої версії',s=>!s.brOld,'Пуск → Параметри → Програми → «Браузер» → «Оновити».'],
+  ['Усуньте конфлікт: залиште лише один антивірус',s=>!(s.apps.includes('av1')&&s.apps.includes('av2')),'Два антивіруси одночасно «сваряться». Параметри → Програми → видаліть один із них.'],
+  ['Запустіть «Тест-2009» у режимі сумісності з Windows 7',s=>s.f.legacy,'Праве клацання на значку «Тест-2009» → Властивості → поставте позначку сумісності, оберіть Windows 7 → OK. Потім запустіть програму.'],
+  ['Перевірте систему антивірусом і видаліть загрозу',s=>s.threat==='clean','Пуск → Параметри → Безпека у Windows → «Швидка перевірка» → «Видалити загрози».']]},
+ restore:{init:{unstable:true,apps:['br','ph','gb'],icons:['bin','doc','br','gb']},list:[
+  ['Спершу найпростіше: перезавантажте комп’ютер',s=>s.f.rebooted,'Клацніть на Пуск → «Перезавантажити».'],
+  ['Видаліть GameBooster у Параметри → Програми',s=>!s.apps.includes('gb'),'Пуск → Параметри → Програми → GameBooster 2.0 → «Видалити».'],
+  ['Не допомогло? Відновіть систему до точки ДО встановлення програми',s=>!s.unstable,'Пуск → Параметри → Відновлення → «Відновлення системи…». Оберіть точку, створену до 25.11.']]}};
+const ram=s=>{let t=0;s.procs.forEach((p,i)=>{if(!s.killed.includes(i))t+=p[1]});return Math.round(t/8*100)};
+const hungAlive=s=>s.procs.some((p,i)=>p[4]&&!s.killed.includes(i));
+
+function Sim(host,key){
+ const cfg=SETS[key];
+ const fresh=()=>Object.assign({procs:BASEP,killed:[],icons:['bin','doc','br'],apps:['br','ph'],brOld:0,threat:'no',drv:{wifi:1,print:1},upd:'none',unstable:false,cmpOn:false,cmpOs:'xp',
+   menu:null,win:null,page:'home',dlg:null,toasts:[],boot:false,sel:null,rmb:false,adOff:false,f:{},done:[],hint:false},JSON.parse(JSON.stringify(cfg.init)));
+ let s=fresh();
+ host.innerHTML=`<div class="sim"><div class="scr" tabindex="0" aria-label="Симулятор Windows"></div><aside class="side">
+  <h3>Місії</h3><ol class="ms"></ol><div class="hintbox"></div><div class="win-all">Усі місії виконано! Комп’ютер здоровий.</div>
+  <div class="row" style="margin-top:12px">${key==='hang'?'<button class="btn" data-x="cse">Ctrl + Shift + Esc</button>':''}<button class="btn" data-x="hint">Підказка</button><button class="btn" data-x="rmb">Режим правої кнопки</button><button class="btn" data-x="reset">Почати знову</button></div>
+  <p style="font-size:13px;color:var(--mute);margin-top:8px">«Режим правої кнопки» — для інтерактивної дошки чи планшета: наступне натискання спрацює як праве клацання.</p></aside></div>`;
+ const scr=$('.scr',host),side=$('.side',host);
+ const toast=(t,k='')=>{const id=Math.random();s.toasts.push({id,t,k});if(s.toasts.length>3)s.toasts=s.toasts.slice(-3);draw();setTimeout(()=>{s.toasts=s.toasts.filter(x=>x.id!==id);draw()},4000)};
+ const later=(ms,fn)=>setTimeout(()=>{fn();draw()},ms);
+ const winHTML=()=>{
+  if(s.win==='settings'){
+   const navs=[['home','Домашня сторінка'],['update','Windows Update'],['apps','Програми'],['security','Безпека у Windows'],['recovery','Відновлення']];
+   let c='';
+   if(s.page==='home')c=`<h4>Параметри Windows</h4>${navs.slice(1).map(([p,n])=>`<button class="wbtn" style="padding:12px 16px" data-a="nav" data-v="${p}">${n}</button>`).join('')}`;
+   if(s.page==='update'){c=`<h4>Windows Update</h4>`;
+    if(s.upd==='avail')c+=`<p>Доступні оновлення:</p><ul><li>Накопичувальне оновлення безпеки Windows</li><li>Оновлення стабільності системи</li></ul><button class="wbtn acc" data-a="updgo">Завантажити й установити</button>`;
+    else if(s.upd==='installing')c+=`<p>Встановлення оновлень…</p><div class="bar"><i></i></div>`;
+    else if(s.upd==='reboot')c+=`<p><b>Потрібне перезавантаження</b>, щоб завершити встановлення оновлень.</p><button class="wbtn acc" data-a="reboot">Перезавантажити зараз</button>`;
+    else c+=`<p><b>У вас установлено найновіші оновлення.</b></p><button class="wbtn" data-a="updcheck">Перевірити наявність оновлень</button>`}
+   if(s.page==='apps'){const AP={br:['Браузер',s.brOld?'118.0 · доступне оновлення 131.0':'131.0'],av1:['Антивірус SafeGuard','5.2'],av2:['Антивірус DefendPro','9.1'],ph:['Фоторедактор','3.4'],t9:['Тест-2009','1.0 (для Windows 7)'],gb:['GameBooster 2.0','2.0 · встановлено 25.11']};
+    c=`<h4>Програми та можливості</h4><table class="tbl">${s.apps.map(a=>`<tr><td><b>${AP[a][0]}</b><br><span style="opacity:.7">${AP[a][1]}</span></td><td class="r">${a==='br'&&s.brOld?'<button class="wbtn acc" data-a="appupd">Оновити</button>':''}<button class="wbtn" data-a="appdel" data-v="${a}">Видалити</button></td></tr>`).join('')}</table>`}
+   if(s.page==='security'){c=`<h4>Безпека у Windows</h4><h5>Захист від вірусів і загроз</h5>`;
+    if(s.threat==='found')c+=`<p style="color:#c50f1f"><b>Знайдено загрозу:</b> Adware:Win32/PopUpPrize — рекламна шкідлива програма. Рівень: серйозний.</p><button class="wbtn acc" data-a="clean">Видалити загрози</button>`;
+    else c+=`<p>${s.threat==='clean'?'Загроз немає. Пристрій захищено.':'Остання перевірка: давно.'}</p><button class="wbtn acc" data-a="scan">Швидка перевірка</button>`}
+   if(s.page==='recovery')c=`<h4>Відновлення</h4><h5>Відновлення системи</h5><p>Захист системи: <b>Увімкнуто</b> (налаштував адміністратор). Повертає програми й налаштування до точки, коли все працювало. Особисті файли не видаляються.</p><button class="wbtn acc" data-a="rs">Відновлення системи…</button><h5>Відновлення початкового стану ПК</h5><p style="opacity:.8">Перевстановлює Windows. Це крайній захід.</p><button class="wbtn" data-a="reinstall">Почати</button>`;
+   return `<div class="win"><div class="wt"><span>Параметри</span><button data-a="close" aria-label="Закрити">✕</button></div><div class="wb"><nav class="wn">${navs.map(([p,n])=>`<button class="${s.page===p?'on':''}" data-a="nav" data-v="${p}">${n}</button>`).join('')}</nav><div class="wc">${c}</div></div></div>`}
+  if(s.win==='tm'){const r=ram(s);
+   return `<div class="win"><div class="wt"><span>Диспетчер завдань</span><button data-a="close" aria-label="Закрити">✕</button></div><div class="wc">
+    <b>Пам’ять: ${r}%</b> використано з 8 ГБ<div class="ram"><i style="width:${r}%;background:${r>80?'#e81123':r>70?'#f0a500':'#16c60c'}"></i></div>
+    <table class="tbl"><tr><th>Ім’я</th><th>Стан</th><th class="r">ЦП</th><th class="r">Пам’ять</th><th></th></tr>${s.procs.map((p,i)=>s.killed.includes(i)?'':`<tr><td>${p[0]}</td><td class="${p[4]?'hg':''}">${p[4]?'Не відповідає':''}</td><td class="r">${p[2]}%</td><td class="r">${p[1].toFixed(1)} ГБ</td><td class="r"><button class="wbtn" data-a="kill" data-v="${i}">Зняти завдання</button></td></tr>`).join('')}</table></div></div>`}
+  if(s.win==='dm'){
+   const g=[['Відеоадаптери',[['gpu','Intel UHD Graphics',1]]],['Клавіатури',[['kb','Стандартна клавіатура',1]]],['Мережеві адаптери',[['wifi','Wi-Fi 6 AX201',s.drv.wifi]]],['Миші та інші вказівні пристрої',[['ms','HID-сумісна миша',1]]],['Черги друку',[['print','Принтер LaserJet 1020',s.drv.print]]]];
+   const all=g.flatMap(x=>x[1]);
+   return `<div class="win"><div class="wt"><span>Диспетчер пристроїв</span><button data-a="close" aria-label="Закрити">✕</button></div>
+    <div style="padding:6px 10px;border-bottom:1px solid #8883"><button class="wbtn" data-a="upd">Оновити драйвер</button><span style="opacity:.7">${s.sel?'Вибрано: '+all.find(d=>d[0]===s.sel)[1]:'Спершу виберіть пристрій'}</span></div>
+    <div class="wc tree"><div><b>DESKTOP-SCHOOL</b></div>${g.map(([n,ds])=>`<div>▾ ${n}</div>${ds.map(d=>`<div class="dv ${s.sel===d[0]?'sel':''}" data-a="sel" data-v="${d[0]}">${d[2]?'':'<span class="warn">!</span>'}${d[1]}</div>`).join('')}`).join('')}</div></div>`}
+  return '';
+ };
+ const dialog=()=>{const d=s.dlg;if(!d)return'';
+  if(d.t==='hung')return `<div class="dlg"><h5>Фоторедактор не відповідає</h5><p>Якщо закрити програму, незбережені зміни може бути втрачено.</p><button class="wbtn acc" data-a="hungclose">Закрити програму</button><button class="wbtn" data-a="hungwait">Дочекатися відповіді</button></div>`;
+  if(d.t==='drv'&&d.st==='pick')return `<div class="dlg"><h5>Як шукати драйвери?</h5><label data-a="drvauto"><b>Автоматичний пошук драйверів</b> — Windows знайде драйвер з офіційного джерела</label><label data-a="drvman"><b>Знайти драйвери на цьому комп’ютері</b> — лише якщо у вас уже є файл драйвера</label><div style="text-align:right"><button class="wbtn" data-a="dlgx">Скасувати</button></div></div>`;
+  if(d.t==='wait')return `<div class="dlg"><h5>${d.title}</h5><div class="bar"><i></i></div></div>`;
+  if(d.t==='compat')return `<div class="dlg"><h5>Властивості: Тест-2009 · Сумісність</h5><p>Якщо програма працює неправильно на цій версії Windows, запустіть її в режимі сумісності.</p>
+    <label data-a="cmpon"><input type="checkbox" ${s.cmpOn?'checked':''} tabindex="-1" style="pointer-events:none"> Запустити програму в режимі сумісності з:</label>
+    <select data-c="cmpOs" ${s.cmpOn?'':'disabled'}>${[['xp','Windows XP'],['w7','Windows 7'],['w8','Windows 8']].map(([v,n])=>`<option value="${v}" ${s.cmpOs===v?'selected':''}>${n}</option>`).join('')}</select>
+    <div style="text-align:right;margin-top:12px"><button class="wbtn" data-a="dlgx">Скасувати</button><button class="wbtn acc" data-a="dlgx">OK</button></div></div>`;
+  if(d.t==='rs')return `<div class="dlg" style="width:min(520px,92%)"><h5>Відновлення системи</h5><p>Виберіть точку відновлення. Програми, встановлені після неї, буде видалено.</p>${POINTS.map((p,i)=>`<label data-a="rpick" data-v="${i}" style="${d.pick===i?'background:var(--acc);color:#fff':''}"><span style="white-space:nowrap">${p[0]}</span><span>${p[1]}</span></label>`).join('')}${d.err?`<p style="color:#e81123">${d.err}</p>`:''}<div style="text-align:right"><button class="wbtn" data-a="dlgx">Скасувати</button><button class="wbtn acc" data-a="rgo">Готово</button></div></div>`;
+  if(d.t==='msg')return `<div class="dlg"><h5>${d.title}</h5><p>${d.text}</p><div style="text-align:right"><button class="wbtn acc" data-a="dlgx">OK</button></div></div>`;
+  return '';
+ };
+ const draw=()=>{
+  scr.className='scr'+(s.unstable?' glitch':'');
+  const m=s.menu;let menu='';
+  if(m){const st=`left:${m.x}px;${m.up?`bottom:${m.up}px`:`top:${m.y}px`}`;
+   if(m.t==='start')menu=`<div class="menu" style="${st}"><button data-a="o-apps">Програми та можливості</button><button data-a="o-dm">Диспетчер пристроїв</button><button data-a="o-tm">Диспетчер завдань</button><button data-a="o-settings">Параметри</button><hr><button data-a="reboot">Завершення роботи ▸ Перезавантажити</button></div>`;
+   if(m.t==='startL')menu=`<div class="menu" style="${st}"><button data-a="o-settings">Параметри</button><button data-a="reboot">Перезавантажити</button><hr><div style="padding:6px 12px;font-size:11px;opacity:.75">Порада: інші інструменти — праве клацання на Пуск</div></div>`;
+   if(m.t==='desk')menu=`<div class="menu" style="${st}"><button data-a="close-m">Оновити</button><button data-a="o-settings">Параметри</button></div>`;
+   if(m.t==='ico')menu=`<div class="menu" style="${st}"><button data-a="launch" data-v="${m.id}">Відкрити</button><button data-a="props" data-v="${m.id}">Властивості</button></div>`;
+  }
+  const t=new Date();
+  const showAd=s.threat==='yes'&&!s.adOff&&!s.win;
+  scr.innerHTML=`<div class="vis">${WP}
+   <div class="icons">${s.icons.filter(k=>k!=='gb'||s.apps.includes('gb')).map(k=>`<div class="ico" data-a="launch" data-v="${k}" data-ico="${k}">${IC[k]}<span>${ICN[k]}</span></div>`).join('')}</div>
+   ${hungAlive(s)&&!s.win?`<div class="hung" data-a="hungclick"><div class="wt"><span>Фоторедактор (Не відповідає)</span><span style="padding-right:12px">✕</span></div><div class="fog"><div class="spin" style="border-color:#0067c033;border-top-color:#0067c0"></div></div></div>`:''}
+   ${s.unstable&&!s.win?`<div class="err"><b>GameBooster 2.0 — помилка</b><div>Помилка 0xC0000005. Програма змінила системні налаштування…</div></div>`:''}
+   ${showAd?`<div class="ad"><button class="x" data-a="adx" aria-label="Закрити рекламу">✕</button>ВИ ВИГРАЛИ ПРИЗ!<br><span style="font-weight:500;font-size:12px">Ви мільйонний відвідувач</span><br><button class="get" data-a="adget">Отримати приз</button></div>`:''}
+   ${winHTML()}</div>
+   ${menu}${dialog()}
+   <div class="task"><button class="stbtn" data-a="start" aria-label="Пуск">${IC.start}</button><span style="font-size:12px;opacity:.75">${s.rmb?'Режим правої кнопки: увімкнено':''}</span>
+    <div class="tray"><span title="Wi-Fi">${IC.wifi(s.drv.wifi)}</span><span>${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}</span></div></div>
+   <div class="toasts">${s.toasts.map(x=>`<div class="toast ${x.k}">${x.t}</div>`).join('')}</div>
+   ${s.boot?`<div class="boot"><div><div class="spin"></div>${s.boot}</div></div>`:''}`;
+  let first=-1;
+  cfg.list.forEach((mm,i)=>{if(!s.done[i]&&mm[1](s)){s.done[i]=true;addPts(2);setTimeout(()=>toast('Місію виконано: '+mm[0],'good'),10)}if(!s.done[i]&&first<0)first=i});
+  $('.ms',side).innerHTML=cfg.list.map((mm,i)=>`<li class="${s.done[i]?'done':''} ${i===first?'cur':''}">${mm[0]}</li>`).join('');
+  const hb=$('.hintbox',side);if(s.hint&&first>=0){hb.textContent=cfg.list[first][2];hb.classList.add('show')}else hb.classList.remove('show');
+  $('.win-all',side).classList.toggle('show',first<0);
+  $('[data-x="rmb"]',side).classList.toggle('pri',s.rmb);
+ };
+ const openMenu=(t,ev,id)=>{const r=scr.getBoundingClientRect();
+  if(t==='start'||t==='startL'){s.menu={t,x:4,up:44}}
+  else{let x=ev.clientX-r.left-6,y=ev.clientY-r.top-6;s.menu={t,id,x:Math.max(4,Math.min(x,r.width-225)),y:Math.max(4,Math.min(y,r.height-140))}}draw()};
+ const ctx=ev=>{if(ev.target.closest('[data-a="start"]')){openMenu('start',ev);return true}
+  const ic=ev.target.closest('[data-ico]');if(ic){openMenu('ico',ev,ic.dataset.ico);return true}
+  if(!ev.target.closest('.win,.task,.menu,.dlg,.err,.hung,.ad')){openMenu('desk',ev);return true}return false};
+ const openTM=()=>{s.menu=null;s.win='tm';s.f.tm=1;draw()};
+ const reboot=()=>{s.menu=null;s.win=null;s.dlg=null;s.boot=s.upd==='reboot'?'Налаштування оновлень… Не вимикайте комп’ютер':'Перезавантаження…';
+  later(2200,()=>{s.boot=false;s.f.rebooted=1;s.killed=s.procs.map((p,i)=>i).filter(i=>s.procs[i][4]||(!s.procs[i][3]&&s.procs[i][1]>1));
+   if(s.upd==='reboot'){s.upd='done';toast('Оновлення встановлено. Система працює стабільніше.','good')}
+   if(s.unstable)setTimeout(()=>toast('Перезавантаження не допомогло: збої залишилися. Піднімаємось на наступну сходинку!','err'),300)})};
+ scr.addEventListener('contextmenu',e=>{e.preventDefault();if(s.dlg||s.boot)return;ctx(e)});
+ scr.addEventListener('keydown',e=>{if(e.ctrlKey&&e.shiftKey&&e.key==='Escape'){e.preventDefault();openTM()}});
+ scr.addEventListener('change',e=>{const c=e.target.dataset.c;if(c){s[c]=e.target.value;draw()}});
+ scr.addEventListener('click',e=>{
+  if(s.boot)return;
+  if(s.rmb&&!e.target.closest('.menu,.dlg,.win')){s.rmb=false;if(!ctx(e))draw();return}
+  const el=e.target.closest('[data-a]');const a=el?el.dataset.a:null,v=el?el.dataset.v:null;
+  if(s.dlg&&!e.target.closest('.dlg'))return;
+  const fromMenu=s.menu?s.menu.t:null;
+  if(!a){if(s.menu){s.menu=null;draw()}return}
+  if(a!=='start')s.menu=null;
+  switch(a){
+   case'start':if(fromMenu==='startL'){s.menu=null;break}openMenu('startL',e);return;
+   case'o-settings':s.win='settings';s.page='home';break;
+   case'o-apps':s.win='settings';s.page='apps';break;
+   case'o-dm':s.win='dm';s.f.dm=1;break;
+   case'o-tm':openTM();return;
+   case'close':s.win=null;break;
+   case'nav':s.page=v;break;
+   case'reboot':reboot();return;
+   case'kill':{const i=+v,p=s.procs[i];if(p[3]){toast('Це системний процес! Якщо його закрити, Windows може вимкнутися або втратити дані. Залиште його.','err');break}s.killed.push(i);toast('Завдання «'+p[0]+'» знято');break}
+   case'hungclick':s.dlg={t:'hung'};break;
+   case'hungclose':{const i=s.procs.findIndex(p=>p[4]);s.killed.push(i);s.dlg=null;toast('Фоторедактор закрито');break}
+   case'hungwait':s.dlg=null;toast('Програма все ще не відповідає… Спробуйте Диспетчер завдань.','err');break;
+   case'launch':
+    if(v==='ph'){if(hungAlive(s)){toast('Фоторедактор уже запущений, але не відповідає','err');break}if(ram(s)>70){toast('Фоторедактор відкривається дуже повільно: бракує пам’яті','err');break}s.f.relaunch=1;toast('Фоторедактор запущено — працює швидко!','good');break}
+    if(v==='t9'){if(s.cmpOn&&s.cmpOs==='w7'){s.f.legacy=1;toast('Тест-2009 запущено в режимі сумісності з Windows 7. Працює!','good')}
+      else if(s.cmpOn)s.dlg={t:'msg',title:'Тест-2009',text:'Програма запустилась, але з помилками. Вона створена для Windows 7 — оберіть саме цю версію.'};
+      else s.dlg={t:'msg',title:'Тест-2009 — помилка',text:'Ця програма не підтримує вашу версію Windows. Спробуйте режим сумісності: праве клацання на значку → Властивості.'};break}
+    if(v==='gb'){toast('GameBooster 2.0 не відповідає…','err');break}
+    if(v==='br'&&key==='drivers'&&!s.drv.wifi){toast('Немає підключення до інтернету. Перевірте Wi-Fi адаптер.','err');break}
+    toast(ICN[v]+': відкрито');break;
+   case'props':if(v==='t9')s.dlg={t:'compat'};else toast('Для цієї програми режим сумісності не потрібен');break;
+   case'cmpon':s.cmpOn=!s.cmpOn;break;
+   case'dlgx':s.dlg=null;break;
+   case'sel':s.sel=v;break;
+   case'upd':if(!s.sel){toast('Спершу виберіть пристрій у списку','err');break}if(!(s.sel in s.drv)||s.drv[s.sel]){toast('Найкращий драйвер для цього пристрою вже встановлено.');break}s.dlg={t:'drv',st:'pick',dev:s.sel};break;
+   case'drvman':toast('Файлу драйвера на комп’ютері немає. Оберіть автоматичний пошук.','err');break;
+   case'drvauto':{const dev=s.dlg.dev;s.dlg={t:'wait',title:'Пошук і встановлення драйвера…'};later(1700,()=>{s.dlg=null;s.drv[dev]=1;toast(dev==='wifi'?'Драйвер Wi-Fi оновлено. Інтернет працює!':'Драйвер принтера оновлено. Можна друкувати!','good')});break}
+   case'updgo':s.upd='installing';later(1800,()=>{s.upd='reboot'});break;
+   case'updcheck':toast('Оновлень не знайдено');break;
+   case'appupd':s.dlg={t:'wait',title:'Оновлення браузера до версії 131.0…'};later(1700,()=>{s.dlg=null;s.brOld=0;toast('Браузер оновлено. Помилки старої версії виправлено.','good')});break;
+   case'appdel':
+    if(v==='av1'||v==='av2'){if(!(s.apps.includes('av1')&&s.apps.includes('av2'))){toast('Не можна залишати комп’ютер зовсім без антивіруса!','err');break}s.apps=s.apps.filter(x=>x!==v);toast('Антивірус видалено. Конфлікту більше немає.','good');break}
+    if(v==='gb'){s.dlg={t:'wait',title:'Видалення GameBooster 2.0…'};later(1600,()=>{s.dlg=null;s.apps=s.apps.filter(x=>x!=='gb');toast('Програму видалено, але збої залишилися: вона змінила системні налаштування. Потрібне відновлення системи!','err')});break}
+    toast('Ця програма потрібна — не видаляйте її','err');break;
+   case'scan':s.dlg={t:'wait',title:'Швидка перевірка…'};later(1800,()=>{s.dlg=null;if(s.threat==='yes')s.threat='found';else toast('Загроз не знайдено','good')});break;
+   case'clean':s.threat='clean';toast('Загрозу видалено. Реклама більше не з’являтиметься.','good');break;
+   case'adx':s.adOff=true;setTimeout(()=>{s.adOff=false;draw()},6000);break;
+   case'adget':toast('Ніколи не натискайте на таку рекламу! Це ознака шкідливої програми.','err');break;
+   case'rs':s.dlg={t:'rs',pick:null};break;
+   case'rpick':s.dlg.pick=+v;s.dlg.err='';break;
+   case'rgo':{const p=s.dlg.pick;if(p===null){s.dlg.err='Виберіть точку відновлення.';break}
+    if(POINTS[p][2]){s.dlg.err='Ця точка створена вже ПІСЛЯ встановлення GameBooster — збої залишаться. Оберіть ранішу.';break}
+    s.dlg=null;s.win=null;s.boot='Відновлення системи… Не вимикайте комп’ютер';
+    later(2600,()=>{s.boot=false;s.unstable=false;s.apps=s.apps.filter(x=>x!=='gb');toast('Систему відновлено до '+POINTS[p][0].split(' ')[0]+'. Особисті файли збережено.','good')});break}
+   case'reinstall':toast('Стоп! Перевстановлення — крайній захід. Спершу «Відновлення системи».','err');break;
+  }
+  draw()});
+ side.addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;const x=b.dataset.x;
+  if(x==='hint')s.hint=true;if(x==='rmb')s.rmb=!s.rmb;if(x==='reset')s=fresh();if(x==='cse'){openTM();return}draw()});
+ setInterval(()=>{const r=host.getBoundingClientRect();if(r.right<0||r.left>innerWidth||s.boot||s.dlg)return;
+  if(s.apps.includes('av1')&&s.apps.includes('av2')&&key==='apps'&&Math.random()<.5)toast('SafeGuard: конфлікт з DefendPro. Програму буде аварійно закрито.','err');
+  if(s.unstable&&Math.random()<.4)toast('Програма «Браузер» не відповідає…','err')},8000);
+ draw();
+}
+$$('.simhost').forEach(h=>Sim(h,h.dataset.sim));
+
+/* ---------- gym ---------- */
+const EX=[['Погляд вліво — вправо',t=>[800+600*Math.sin(t*2),450,34]],['Погляд вгору — вниз',t=>[800,450+330*Math.sin(t*2),34]],['Коло за годинниковою стрілкою',t=>[800+520*Math.cos(t*1.6),450+300*Math.sin(t*1.6),34]],['Вісімка',t=>[800+560*Math.sin(t*1.4),450+260*Math.sin(t*2.8),34]],['Далеко — близько: фокусуйся на точці',t=>[800,420,34+110*(.5+.5*Math.sin(t*1.5))]],['Швидко кліпай, потім заплющ очі',t=>[800,420,t%2<1?34:4]]];
+$('#gList').innerHTML=EX.map(x=>`<li>${x[0]}</li>`).join('');
+let gRaf=null,gT0=0;
+const gStop=()=>{cancelAnimationFrame(gRaf);$('#gTxt').textContent='Готово! Очі відпочили.';$$('#gList li').forEach(l=>l.classList.remove('on'))};
+const gLoop=ts=>{const el=(ts-gT0)/1000,k=Math.floor(el/10);if(k>=EX.length){gStop();addPts(1);return}
+ const [x,y,r]=EX[k][1](el);const d=$('#gDot');d.setAttribute('cx',x);d.setAttribute('cy',y);d.setAttribute('r',Math.max(3,r));
+ $('#gTxt').textContent=EX[k][0]+' · '+(10-Math.floor(el%10));$$('#gList li').forEach((l,j)=>l.classList.toggle('on',j===k));gRaf=requestAnimationFrame(gLoop)};
+$('#gGo').onclick=()=>{cancelAnimationFrame(gRaf);gT0=performance.now();gRaf=requestAnimationFrame(gLoop)};
+$('#gStop').onclick=gStop;
+
+/* ---------- diagnose ---------- */
+const SYMM=[['Два антивіруси «сваряться», і обидва аварійно закриваються',0],['Під час запуску гри все зависає, пам’ять завантажена на 95%',1],['Програма пише: «Ця версія не підтримує вашу Windows»',2],['Сама відкривається реклама «Ви виграли приз!»',3],['Біля принтера в Диспетчері пристроїв жовтий знак оклику',4],['Онлайн-словник «зависає», коли зникає Wi-Fi',1]];
+let sSel=null,mOk=0;
+$('#mS').innerHTML=SYMM.map((x,i)=>`<button data-s="${i}">${x[0]}</button>`).join('');
+$('#mC').innerHTML=[3,0,4,1,2].map(i=>`<button data-c="${i}"><b>${CAUSES[i][1]}</b></button>`).join('');
+$('#mS').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;$$('#mS button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');sSel=+b.dataset.s};
+$('#mC').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;const f=$('#matchFb');if(sSel===null){f.textContent='Спершу оберіть симптом ліворуч';f.className='fb no';return}
+ if(SYMM[sSel][1]===+b.dataset.c){const sb=$(`#mS [data-s="${sSel}"]`);sb.classList.remove('sel');sb.classList.add('ok');sb.textContent+=' → '+CAUSES[+b.dataset.c][1];mOk++;addPts(1);sSel=null;
+  f.textContent=mOk===SYMM.length?'Усі діагнози поставлено правильно!':'Правильно!';f.className='fb ok'}else{shake(b);f.textContent='Не зовсім. Подумайте ще.';f.className='fb no'}};
+
+/* ---------- support cases ---------- */
+const CASES=[
+ ['Сестра','Я малювала, і програма застигла. Пише «Не відповідає». Що робити?!',['Одразу витягнути шнур живлення','Зачекати трохи, а якщо не допоможе — зняти завдання в Диспетчері завдань','Видалити програму назавжди'],1,'Починаємо з найпростіших сходинок.'],
+ ['Друг','Запустив гру, а все гальмує. Ще відкриті 40 вкладок і відеоредактор.',['Закрити зайві програми, щоб звільнити оперативну пам’ять','Змінити фон робочого стола','Увімкнути контрастну тему'],0,'Бракує ресурсів — звільніть пам’ять.'],
+ ['Тато','Після встановлення нової програми комп’ютер став зависати.',['Відновити систему до точки перед встановленням програми','Видалити всі документи','Вимикати комп’ютер з розетки, коли зависає'],0,'Відновлення скасує зміни, а особисті файли залишаться.'],
+ ['Вчителька','Принтер не друкує. У Диспетчері пристроїв біля нього жовтий знак оклику.',['Купити новий папір','Оновити або перевстановити драйвер принтера','Перезапустити браузер'],1,'Жовтий знак — проблема з драйвером.'],
+ ['Дідусь','Моя стара програма для кросвордів не запускається на новому ноутбуці.',['Спробувати режим сумісності зі старою версією Windows','Перевстановити Windows','Нічого не вийде, викинути програму'],0,'Режим сумісності — для старих програм.'],
+ ['Однокласник','У браузері постійно вискакує «Ви виграли телефон!». Я на неї не натискав.',['Натиснути, раптом справді приз','Перевірити комп’ютер антивірусом і видалити загрози','Зменшити яскравість екрана'],1,'Нав’язлива реклама — ознака шкідливої програми.']];
+let ci=0;const chat=$('#chat');
+const caseShow=()=>{const c=CASES[ci];const w=document.createElement('div');w.className='chat';
+ w.innerHTML=`<div class="who">${c[0]} · запит ${ci+1} з ${CASES.length}</div><div class="bub">${c[1]}</div><div class="opts">${c[2].map((o,i)=>`<button data-o="${i}">${o}</button>`).join('')}</div><div class="fb"></div>`;
+ chat.appendChild(w);let done=false;
+ $('.opts',w).onclick=e=>{const b=e.target.closest('[data-o]');if(!b||done)return;const ok=+b.dataset.o===c[3],f=$('.fb',w);
+  if(ok){done=true;b.classList.add('ok');f.textContent='Чудова порада! '+c[4];f.className='fb ok';addPts(1);
+   if(ci<CASES.length-1){const n=document.createElement('button');n.className='btn pri';n.textContent='Наступний запит';n.style.marginTop='8px';n.onclick=()=>{n.remove();ci++;caseShow();chat.lastElementChild.scrollIntoView({behavior:'smooth',block:'nearest'})};w.appendChild(n)}
+   else{const d=document.createElement('p');d.innerHTML='<b>Усі запити закрито! Служба підтримки працює на «відмінно».</b>';w.appendChild(d)}}
+  else{b.classList.add('no');f.textContent='Ця порада не допоможе. Спробуйте інший варіант.';f.className='fb no'}}};
+caseShow();
+
+/* ---------- order ---------- */
+const ORD=(el,title,steps)=>{const sh=steps.map((s,i)=>[s,i]).sort(()=>Math.random()-.5);let n=0;
+ el.innerHTML=`<h3>${title}</h3>${sh.map(([s,i])=>`<button data-i="${i}"><b></b>${s}</button>`).join('')}<div class="fb"></div>`;
+ el.onclick=e=>{const b=e.target.closest('[data-i]');if(!b||b.classList.contains('ok'))return;const f=$('.fb',el);
+  if(+b.dataset.i===n){b.classList.add('ok');b.querySelector('b').textContent=++n;if(n===steps.length){f.textContent='Правильно! Послідовність зібрано.';f.className='fb ok';addPts(2)}else f.textContent=''}
+  else{shake(b);f.textContent='Цей крок має бути пізніше';f.className='fb no'}}};
+ORD($('#ordA'),'Програма зависла',['Зачекати 10–30 секунд','Спробувати закрити програму звичайним способом','Відкрити Диспетчер завдань (Ctrl + Shift + Esc)','Виділити програму зі станом «Не відповідає»','Натиснути «Зняти завдання»']);
+ORD($('#ordB'),'Оновлення драйвера',['Праве клацання на кнопці Пуск','Обрати «Диспетчер пристроїв»','Знайти пристрій із жовтим знаком оклику','Натиснути «Оновити драйвер»','Обрати «Автоматичний пошук драйверів»']);
+
+/* ---------- quiz ---------- */
+const QZ=[
+ ['Яке поєднання клавіш відкриває Диспетчер завдань?',['Ctrl + Alt + P','Ctrl + Shift + Esc','Alt + F4 + Del'],1],
+ ['Програма в Диспетчері завдань має стан «Не відповідає». Що робити?',['Зняти завдання','Закрити «Системні процеси Windows»','Змінити тему'],0],
+ ['Що НЕ можна закривати в Диспетчері завдань?',['Браузер','Гру','Системні процеси Windows'],2],
+ ['Програми «сваряться» між собою. Що допоможе першим?',['Оновити програми до останніх версій','Збільшити яскравість','Перевстановити Windows'],0],
+ ['Жовтий знак оклику в Диспетчері пристроїв означає…',['Пристрій новий','Проблему з драйвером пристрою','Пристрій заряджається'],1],
+ ['Стара програма не запускається на новій Windows. Що спробувати?',['Режим сумісності','Контрастну тему','Безпечне вилучення'],0],
+ ['Коли доступне відновлення системи?',['Завжди','Якщо адміністратор заздалегідь увімкнув захист системи','Лише з інтернетом'],1],
+ ['Що станеться з фото й документами після відновлення системи?',['Видаляться','Залишаться на місці','Перемістяться в Кошик'],1]];
+let qi=0,qok=0;
+const qShow=()=>{const q=$('#qz');if(qi>=QZ.length){q.innerHTML=`<div class="big">${qok} / ${QZ.length}</div><h3 style="margin-top:12px">${qok===QZ.length?'Бездоганно! Ви — сертифіковані комп’ютерні лікарі.':qok>=6?'Чудовий результат!':'Непогано! Перегляньте теорію ще раз.'}</h3><button class="btn" id="qAgain">Пройти ще раз</button>`;$('#qAgain').onclick=()=>{qi=0;qok=0;qShow()};return}
+ const c=QZ[qi];q.innerHTML=`<div class="row" style="justify-content:space-between"><b>Питання ${qi+1} з ${QZ.length}</b><span class="kick" style="margin:0">Правильно: ${qok}</span></div><h3 style="font-size:23px;margin:14px 0">${c[0]}</h3><div class="opts">${c[1].map((o,i)=>`<button data-q="${i}">${o}</button>`).join('')}</div><div class="fb"></div>`;
+ let done=false;$('.opts',q).onclick=e=>{const b=e.target.closest('[data-q]');if(!b||done)return;done=true;const ok=+b.dataset.q===c[2];
+  $$('[data-q]',q).forEach(x=>{if(+x.dataset.q===c[2])x.classList.add('ok')});if(!ok)b.classList.add('no');else{qok++;addPts(1)}
+  const f=$('.fb',q);f.textContent=ok?'Правильно!':'Правильна відповідь підсвічена.';f.className='fb '+(ok?'ok':'no');
+  const n=document.createElement('button');n.className='btn pri';n.style.marginTop='10px';n.textContent=qi<QZ.length-1?'Наступне питання':'Результат';n.onclick=()=>{qi++;qShow()};q.appendChild(n)}};
+qShow();
+
+/* ---------- reflection ---------- */
+const LET=['Яка «сходинка допомоги» здається тобі найкориснішою?','Що ти зробиш першим, якщо програма зависне вдома?','Чому не можна закривати системні процеси?','Яке завдання в симуляторі було найскладнішим?','Що залишилося незрозумілим? Сформулюй питання.','Кому з рідних ти допоможеш «вилікувати» комп’ютер і як?'];
+const envSvg='<svg viewBox="0 0 150 100" preserveAspectRatio="none"><rect width="150" height="100" fill="currentColor" opacity=".08"/><path d="M0 0 L75 55 L150 0" fill="none" stroke="#e8251a" stroke-width="4"/><path d="M0 100 L60 45M150 100 L90 45" stroke="currentColor" stroke-opacity=".25" stroke-width="2"/></svg>';
+$('#envs').innerHTML=LET.map((_,i)=>`<button class="env" data-e="${i}" aria-label="Лист ${i+1}">${envSvg}<span>${i+1}</span></button>`).join('');
+$('#envs').onclick=e=>{const b=e.target.closest('[data-e]');if(!b)return;b.classList.add('open');$('#letter').textContent=LET[+b.dataset.e]};
+$('#stars').innerHTML=[1,2,3,4,5].map(i=>`<button data-st="${i}" aria-label="${i} з 5">★</button>`).join('');
+$('#stars').onclick=e=>{const b=e.target.closest('[data-st]');if(!b)return;const v=+b.dataset.st;$$('#stars button').forEach((x,j)=>x.classList.toggle('on',j<v))};
+}
+</script>
+</body>
+</html>
