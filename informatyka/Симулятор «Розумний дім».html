@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Симулятор «Розумний дім»</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500..800&family=Nunito:wght@400..800&display=swap">
+<style>
+/* VOICE: гра-лабораторія для школярів, бадьора, але охайна
+   IDEA: пульт інженера розумного дому — три місії, як рівні гри
+   PICTURE: будинок у розрізі, що оживає під час симуляції доби
+   COLOUR and TYPE: темно-синій, теплий папір, помаранчевий акцент, лайм для успіху; Unbounded + Nunito
+   LAYOUT: шапка з кроками, одна колонка місії, сертифікат наприкінці */
+:root{color-scheme:light dark;--bg:light-dark(#F6F3EC,#10142C);--card:light-dark(#FFFDF8,#1B2147);--ink:light-dark(#14193A,#F2EEE4);--mut:light-dark(#4A5068,#B8C1E0);--line:light-dark(#E2DCCD,#2F3870);--or:#FF6B3D;--lime:#C8F169;--bl:#5B8CFF;--bad:light-dark(#FFD9CC,#4A2430);--good:light-dark(#E3F7BE,#26401F)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Unbounded,Verdana,sans-serif;line-height:1.1;margin:0}
+h1{font-size:clamp(24px,4vw,40px)}h2{font-size:clamp(20px,3vw,28px)}h3{font-size:17px}
+.hero{background:#14193A;color:#F6F3EC;padding:clamp(24px,4vw,48px) max(5vw,16px)}
+.wrap{max-width:1000px;margin:0 auto}
+.hero p{color:#B8C1E0;margin:10px 0 18px;max-width:640px}
+.name{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input[type=text]{font:inherit;font-size:16px;padding:10px 14px;border-radius:12px;border:2px solid #343E7A;background:#1F2650;color:#F6F3EC;min-width:240px}
+.steps{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}
+.steps button{font:600 15px Nunito,sans-serif;border:2px solid #343E7A;background:transparent;color:#F6F3EC;padding:10px 16px;border-radius:30px;cursor:pointer;min-height:44px}
+.steps button.on{background:var(--or);border-color:var(--or);color:#14193A}
+.steps button.done::after{content:" ✓";color:var(--lime)}.steps button.on.done::after{color:#14193A}
+button:focus-visible,input:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
+main{padding:clamp(20px,4vw,44px) max(5vw,16px)}
+.panel{display:none}.panel.on{display:block}
+.intro{color:var(--mut);margin:8px 0 22px;max-width:700px}
+.task{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:18px 20px;margin-bottom:14px}
+.task.ok{background:var(--good);border-color:#8CC63F}.task.no{background:var(--bad);border-color:var(--or)}
+.task p{margin:0 0 12px;font-weight:700}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts button,.btn{font:700 15px Nunito,sans-serif;padding:10px 14px;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.opts button:hover{border-color:var(--bl)}
+.opts button.pick{border-color:var(--ink)}
+.fb{margin-top:10px;font-size:15px;color:var(--ink)}
+.btn.main{background:var(--or);border-color:var(--or);color:#14193A;font-family:Unbounded,Verdana,sans-serif;font-size:15px;padding:14px 22px}
+.btn.next{background:var(--lime);border-color:var(--lime);color:#14193A}
+.score{font-family:Unbounded,Verdana,sans-serif;font-size:15px;margin:16px 0}
+.lab{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,0.9fr);gap:20px}
+@media(max-width:760px){.lab{grid-template-columns:minmax(0,1fr)}}
+.rule{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:12px}
+.rule b{font-family:Unbounded,Verdana,sans-serif;font-size:14px}
+.rule input{width:100%;accent-color:var(--or);height:32px}
+.rule .v{font-weight:800;color:var(--or)}
+.house{background:#14193A;border-radius:22px;padding:16px;color:#F6F3EC}
+.house svg{width:100%;height:auto;display:block}
+.read{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.read div{background:#1F2650;border-radius:12px;padding:8px;text-align:center;font-size:13px;color:#B8C1E0}
+.read b{display:block;font-size:18px;color:#F6F3EC;white-space:nowrap}
+.fig{position:relative;height:190px;margin-top:14px;background:var(--card);border:2px solid var(--line);border-radius:18px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.goals{margin-top:16px;display:grid;gap:10px}
+.goal{padding:12px 16px;border-radius:14px;background:var(--card);border:2px solid var(--line)}
+.goal.ok{background:var(--good);border-color:#8CC63F}.goal.no{background:var(--bad);border-color:var(--or)}
+.scroll{overflow-x:auto;max-height:220px;margin-top:12px;border:2px solid var(--line);border-radius:14px}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:6px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}th{position:sticky;top:0;background:var(--card)}
+.cert{max-width:720px;margin:10px auto;background:#14193A;color:#F6F3EC;border-radius:28px;padding:clamp(24px,5vw,48px);text-align:center;border:6px solid var(--lime)}
+.cert h2{color:var(--lime);margin:10px 0}.cert .who{font-family:Unbounded,Verdana,sans-serif;font-size:clamp(22px,4vw,34px);margin:14px 0}
+.cert .code{font-family:Unbounded,Verdana,sans-serif;letter-spacing:3px;background:#1F2650;display:inline-block;padding:8px 16px;border-radius:12px;margin-top:12px}
+.cert p{color:#B8C1E0}
+.lock{padding:20px;border-radius:18px;background:var(--card);border:2px dashed var(--line);color:var(--mut)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+<h1>Симулятор «Розумний дім»</h1>
+<p>Ти — інженер даних. Пройди чотири місії: розберися з методами збору даних, підбери датчики, запрограмуй будинок і наведи лад у файлах. Наприкінці отримаєш сертифікат — зроби його скриншот і надішли вчителю.</p>
+<div class="name"><label for="nm">Твоє ім’я та клас:</label><input id="nm" type="text" placeholder="Напр.: Оля Коваль, 8-А" autocomplete="off"></div>
+<nav class="steps" id="steps"></nav>
+</div></header>
+<main><div class="wrap">
+
+<section class="panel" id="pm">
+<h2>Місія 1 · Детектив методів</h2>
+<p class="intro">Петренки хочуть зібрати дані для різних справ. Який метод збору даних підходить найкраще?</p>
+<div id="t0"></div>
+<div class="score" id="s0"></div>
+</section>
+
+<section class="panel" id="p0">
+<h2>Місія 2 · Підбери датчик</h2>
+<p class="intro">Для кожного пристрою обери датчик, без якого він не працюватиме. Бали даються за правильну відповідь з першої спроби.</p>
+<div id="t1"></div>
+<div class="score" id="s1"></div>
+</section>
+
+<section class="panel" id="p1">
+<h2>Місія 3 · Запрограмуй будинок</h2>
+<p class="intro">Родина Петренків просить: щоб удома не було спекотніше 26 °C, вологість не падала нижче 40 %, а світло в коридорі вмикалося, коли хтось іде в темряві — але не горіло даремно вдень. Налаштуй правила й запусти добу.</p>
+<div class="lab">
+<div>
+<div class="rule"><b>❄️ Кондиціонер</b><br>Увімкнути, якщо температура вища за <span class="v" id="vT"></span> °C<input type="range" id="rT" min="16" max="34" value="31"></div>
+<div class="rule"><b>💧 Зволожувач</b><br>Увімкнути, якщо вологість нижча за <span class="v" id="vH"></span> %<input type="range" id="rH" min="10" max="70" value="20"></div>
+<div class="rule"><b>💡 Світло в коридорі</b><br>Увімкнути, якщо є рух і освітленість нижча за <span class="v" id="vL"></span> лк<input type="range" id="rL" min="0" max="500" step="10" value="400"></div>
+<button class="btn main" id="run">▶ Запустити добу</button>
+</div>
+<div class="house">
+<svg viewBox="0 0 400 260" aria-label="Будинок у розрізі з кондиціонером, зволожувачем і світлом у коридорі">
+<rect x="0" y="0" width="400" height="260" rx="14" id="sky" fill="#2A3266"/>
+<circle id="sun" cx="340" cy="40" r="22" fill="#FFC83D"/>
+<path d="M40 110 L200 30 L360 110 Z" fill="#FF6B3D"/>
+<rect x="60" y="110" width="280" height="135" fill="#F6F3EC"/>
+<line x1="200" y1="110" x2="200" y2="245" stroke="#14193A" stroke-width="4"/>
+<rect x="80" y="130" width="70" height="26" rx="6" id="ac" fill="#B8C1E0"/>
+<path id="acw" d="M90 166 q8 8 16 0 q8 -8 16 0 q8 8 16 0" fill="none" stroke="#5B8CFF" stroke-width="4" opacity="0"/>
+<rect x="95" y="190" width="40" height="55" rx="10" id="hum" fill="#B8C1E0"/>
+<circle id="humw" cx="115" cy="178" r="8" fill="#5B8CFF" opacity="0"/>
+<circle cx="270" cy="128" r="16" id="lamp" fill="#B8C1E0"/>
+<path id="beam" d="M254 136 L230 245 L310 245 L286 136 Z" fill="#FFC83D" opacity="0"/>
+<circle id="man" cx="270" cy="205" r="14" fill="#14193A" opacity="0"/>
+<rect id="manb" x="258" y="218" width="24" height="27" rx="8" fill="#14193A" opacity="0"/>
+</svg>
+<div class="read"><div>Час<b id="oC">—</b></div><div>Темп.<b id="oT">—</b></div><div>Волог.<b id="oH">—</b></div><div>Світло<b id="oL">—</b></div></div>
+</div>
+</div>
+<div class="fig" id="fig"><svg id="chart" aria-label="Графік температури за добу та поріг кондиціонера"></svg></div>
+<div class="goals" id="goals"></div>
+<div class="scroll"><table><thead><tr><th>Година</th><th>°C</th><th>Волог., %</th><th>Світло, лк</th><th>Рух</th><th>Що ввімкнено</th></tr></thead><tbody id="log"></tbody></table></div>
+<p class="intro" style="margin-top:12px">Таблиця вище — це журнал даних з датчиків. Саме такі записи зберігаються в базах даних справжніх розумних будинків.</p>
+</section>
+
+<section class="panel" id="p2">
+<h2>Місія 4 · Сортувальник файлів</h2>
+<p class="intro">На комп’ютері Петренків безлад. Визнач тип кожного файлу за розширенням.</p>
+<div id="t3"></div>
+<div class="score" id="s3"></div>
+</section>
+
+<section class="panel" id="p3">
+<div id="certBox"></div>
+</section>
+
+</div></main>
+<script>
+{
+const METH=['Спостереження','Інтерв’ю','Анкетування','Графік','Опитування'];
+const T0=[
+['📝 Роздати всім учням школи письмові анкети про нове меню їдальні',2,'Анкетування — письмові запитання для багатьох людей.'],
+['🚗 Порахувати, скільки машин проїжджає повз школу за годину',0,'Спостереження — дивимося й фіксуємо, що відбувається.'],
+['👵 Розпитати бабусю, якою була школа 50 років тому',1,'Інтерв’ю — розмова з людиною, запитання наживо.'],
+['📚 Показати, як змінювалася кількість читачів бібліотеки щомісяця',3,'Графік наочно показує, як змінюється величина.'],
+['🙋 Швидко усно з’ясувати в класі, хто їде на екскурсію',4,'Опитування — швидкі запитання до групи людей.']];
+const SENS=['Термометр','Гігрометр','Акселерометр','Датчик освітленості','Датчик руху'];
+const T1=[
+['❄️ Кондиціонер сам вмикається, коли в кімнаті спекотно',0,'Термометр вимірює температуру.'],
+['💧 Зволожувач вмикається, коли повітря надто сухе',1,'Гігрометр вимірює вологість повітря.'],
+['💡 Світло в коридорі вмикається, коли хтось проходить',4,'Датчик руху помічає людину.'],
+['📱 Екран телефону повертається, коли кладеш його набік',2,'Акселерометр відчуває нахил і прискорення.'],
+['🌆 Вуличний ліхтар загоряється, коли сутеніє',3,'Датчик освітленості вимірює, скільки світла навколо.'],
+['⌚ Фітнес-браслет рахує кроки',2,'Акселерометр фіксує рухи руки під час ходьби.']];
+const CAT=['Графічний','Аудіо','Відео','Текстовий','Файл проєкту','Системний'];
+const T3=[['gory.png',0],['podcast.wav',1],['trailer.avi',2],['konspekt.txt',3],['referat.docx',3],['kit_gra.sb3',4],['kernel32.dll',5],['logo.svg',0]];
+const D={t:[19,18,18,17,17,18,19,21,23,24,26,27,28,29,30,29,28,27,25,24,23,21,20,19],
+h:[45,46,47,48,48,47,44,40,36,33,30,28,27,28,30,33,36,38,41,43,45,46,46,45],
+l:[0,0,0,0,0,5,40,120,300,450,600,700,750,700,650,500,350,180,90,30,10,5,0,0],
+m:[0,0,1,0,0,0,1,1,1,0,0,0,1,0,0,1,1,1,1,1,1,1,0,0]};
+let S={a0:{},a1:{},a3:{},m2:null,name:''};
+try{const s=JSON.parse(localStorage.getItem('smartHomeSim2')||'null');if(s&&s.a0)S=s}catch(e){}
+const save=()=>{try{localStorage.setItem('smartHomeSim2',JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nm=$('nm');nm.value=S.name||'';nm.addEventListener('input',()=>{S.name=nm.value;save();if(cur===4)cert()});
+const titles=['1 · Методи','2 · Датчики','3 · Програмування','4 · Файли','🏆 Сертифікат'];
+let cur=0;
+const done=i=>i===0?Object.keys(S.a0).length===T0.length:i===1?Object.keys(S.a1).length===T1.length:i===2?!!S.m2:i===3?Object.keys(S.a3).length===T3.length:false;
+function nav(){$('steps').innerHTML=titles.map((t,i)=>`<button data-i="${i}" class="${i===cur?'on':''} ${done(i)?'done':''}">${t}</button>`).join('')}
+function go(i){cur=i;document.querySelectorAll('.panel').forEach((p,k)=>p.classList.toggle('on',k===i));nav();if(i===4)cert();if(i===2)chart(-1)}
+$('steps').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)});
+
+function quiz(box,items,opts,store,scoreEl,expl,nxt){
+ const render=()=>{
+  box.innerHTML=items.map((it,i)=>{const a=store[i];const st=a?(a.first?'ok':'no'):'';
+   return `<div class="task ${a&&a.solved?(a.first?'ok':'no'):''}"><p>${it[0]}</p><div class="opts">${opts.map((o,k)=>`<button data-q="${i}" data-k="${k}" ${a&&a.solved?'disabled':''}>${o}</button>`).join('')}</div>${a?`<div class="fb">${a.solved?(a.first?'✅ Правильно! ':'✔️ Тепер правильно. ')+(expl?it[2]:''):'❌ Не зовсім. Спробуй інший варіант.'}</div>`:''}</div>`}).join('');
+  const n=items.length,ok=Object.values(store).filter(a=>a.solved&&a.first).length,all=Object.values(store).filter(a=>a.solved).length;
+  scoreEl.innerHTML=`Бали: ${ok} з ${n}`+(all===n?` <button class="btn next" data-go="${nxt}">Далі →</button>`:'');
+ };
+ box.addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(!b)return;const q=+b.dataset.q,k=+b.dataset.k;
+  const a=store[q]||{first:true,solved:false};if(a.solved)return;
+  if(k===items[q][1]){a.solved=true}else{a.first=false}
+  store[q]=a;save();render();nav()});
+ scoreEl.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(+b.dataset.go)});
+ render();
+}
+quiz($('t0'),T0,METH,S.a0,$('s0'),true,1);
+quiz($('t1'),T1,SENS,S.a1,$('s1'),true,2);
+quiz($('t3'),T3.map(f=>[`📁 ${f[0]}`,f[1]]),CAT,S.a3,$('s3'),false,4);
+
+const rT=$('rT'),rH=$('rH'),rL=$('rL');
+const sync=()=>{$('vT').textContent=rT.value;$('vH').textContent=rH.value;$('vL').textContent=rL.value;chart(-1)};
+[rT,rH,rL].forEach(r=>r.addEventListener('input',sync));
+function state(i){const T=+rT.value,H=+rH.value,L=+rL.value;return{ac:D.t[i]>T,hu:D.h[i]<H,li:D.m[i]===1&&D.l[i]<L}}
+function chart(upto){const s=$('chart'),W=s.clientWidth||600,H=s.clientHeight||190,p=34;
+ const x=i=>p+(W-p-12)*i/23,y=v=>H-26-(H-44)*(v-14)/(34-14);
+ let pts=D.t.map((v,i)=>`${x(i)},${y(v)}`).join(' ');
+ const ty=y(+rT.value);
+ let g=`<line x1="${p}" x2="${W-12}" y1="${y(26)}" y2="${y(26)}" stroke="#FF6B3D" stroke-dasharray="4 5" stroke-width="1.5"/>`;
+ g+=`<line x1="${p}" x2="${W-12}" y1="${ty}" y2="${ty}" stroke="#5B8CFF" stroke-width="3"/>`;
+ g+=`<polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>`;
+ if(upto>=0)g+=`<circle cx="${x(upto)}" cy="${y(D.t[upto])}" r="7" fill="#FF6B3D"/>`;
+ [0,6,12,18,23].forEach(i=>{g+=`<text x="${x(i)}" y="${H-6}" font-size="12" text-anchor="${i===0?'start':i===23?'end':'middle'}" fill="currentColor">${i}:00</text>`});
+ g+=`<text x="${p}" y="16" font-size="12" fill="#5B8CFF">синя — твій поріг (${rT.value} °C)</text><text x="${W-14}" y="16" font-size="12" text-anchor="end" fill="#FF6B3D">пунктир — 26 °C</text>`;
+ s.innerHTML=g}
+new ResizeObserver(()=>chart(-1)).observe($('fig'));
+function paint(i,st){$('oC').textContent=i+':00';$('oT').textContent=D.t[i]+' °C';$('oH').textContent=D.h[i]+' %';$('oL').textContent=D.l[i]+' лк';
+ const day=D.l[i]>100;$('sky').setAttribute('fill',day?'#5B8CFF':'#2A3266');$('sun').setAttribute('fill',day?'#FFC83D':'#E8ECF8');
+ $('ac').setAttribute('fill',st.ac?'#5B8CFF':'#B8C1E0');$('acw').setAttribute('opacity',st.ac?1:0);
+ $('hum').setAttribute('fill',st.hu?'#C8F169':'#B8C1E0');$('humw').setAttribute('opacity',st.hu?1:0);
+ $('lamp').setAttribute('fill',st.li?'#FFC83D':'#B8C1E0');$('beam').setAttribute('opacity',st.li?0.55:0);
+ ['man','manb'].forEach(id=>$(id).setAttribute('opacity',D.m[i]?1:0))}
+let timer=null;
+$('run').addEventListener('click',()=>{clearInterval(timer);$('log').innerHTML='';$('goals').innerHTML='';let i=0;$('run').disabled=true;
+ const step=()=>{const st=state(i);paint(i,st);chart(i);
+  const on=[st.ac&&'кондиціонер',st.hu&&'зволожувач',st.li&&'світло'].filter(Boolean).join(', ')||'—';
+  $('log').insertAdjacentHTML('beforeend',`<tr><td>${i}:00</td><td>${D.t[i]}</td><td>${D.h[i]}</td><td>${D.l[i]}</td><td>${D.m[i]?'так':'—'}</td><td style="text-align:left">${on}</td></tr>`);
+  $('log').parentElement.parentElement.scrollTop=1e5;
+  i++;if(i>23){clearInterval(timer);$('run').disabled=false;judge()}};
+ step();timer=setInterval(step,350)});
+function judge(){const r=[];let hot=0,cold=0,dry=0,wetw=0,dark=0,wasteL=0;
+ for(let i=0;i<24;i++){const s=state(i);if(D.t[i]>26&&!s.ac)hot++;if(s.ac&&D.t[i]<=23)cold++;if(D.h[i]<40&&!s.hu)dry++;if(s.hu&&D.h[i]>=45)wetw++;
+  if(D.m[i]&&D.l[i]<50&&!s.li)dark++;if(s.li&&D.l[i]>=150)wasteL++}
+ r.push([hot===0&&cold===0,'❄️ Температура',hot?`${hot} год було спекотніше за 26 °C. Знизь поріг.`:cold?`Кондиціонер працював ${cold} год, коли й так було прохолодно — марна витрата енергії. Підніми поріг.`:'Комфортно й економно!']);
+ r.push([dry===0&&wetw===0,'💧 Вологість',dry?`${dry} год повітря було сухішим за 40 %. Підніми поріг.`:wetw?`Зволожувач працював ${wetw} год без потреби. Знизь поріг.`:'Повітря саме таке, як треба!']);
+ r.push([dark===0&&wasteL===0,'💡 Світло',dark?`${dark} раз хтось ішов у темряві. Підніми поріг освітленості.`:wasteL?`Світло ${wasteL} год горіло вдень даремно. Знизь поріг.`:'Світло вмикається саме тоді, коли потрібно!']);
+ const ok=r.filter(a=>a[0]).length;
+ $('goals').innerHTML=r.map(a=>`<div class="goal ${a[0]?'ok':'no'}"><b>${a[1]}:</b> ${a[0]?'✅':'❌'} ${a[2]}</div>`).join('')+`<div class="score">Виконано цілей: ${ok} з 3 ${ok===3?'— будинок налаштовано! <button class="btn next" data-go="3">Далі →</button>':'— зміни пороги й запусти ще раз.'}</div>`;
+ S.tries=(S.tries||0)+1;if(ok===3&&!S.m2){S.m2={tries:S.tries};save();nav()}}
+$('goals').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(+b.dataset.go)});
+
+function hash(s){let h=2166136261;for(const c of s){h^=c.codePointAt(0);h=Math.imul(h,16777619)}return(h>>>0).toString(36).toUpperCase().padStart(7,'0').slice(0,7)}
+function cert(){const b=$('certBox');
+ if(!(done(0)&&done(1)&&done(2)&&done(3))){b.innerHTML=`<div class="lock"><h2>Сертифікат поки закритий</h2><p>Заверши всі три місії: ${[0,1,2,3].map(i=>titles[i]+(done(i)?' ✓':' — ще ні')).join(' · ')}</p></div>`;return}
+ const p0=Object.values(S.a0).filter(a=>a.first).length,p1=Object.values(S.a1).filter(a=>a.first).length,p3=Object.values(S.a3).filter(a=>a.first).length,p2=Math.max(1,4-S.m2.tries)*2;
+ const tot=p0+p1+p2+p3,max=T0.length+T1.length+6+T3.length,name=(S.name||'').trim()||'Інженер без імені';
+ const d=new Date().toLocaleDateString('uk-UA');
+ b.innerHTML=`<div class="cert"><div style="font-size:48px">🏆</div><h2>Сертифікат інженера даних</h2><p>Цим засвідчується, що</p><div class="who">${esc(name)}</div><p>успішно налаштував(-ла) розумний дім Петренків</p>
+ <p>Методи: <b>${p0}/${T0.length}</b> · Датчики: <b>${p1}/${T1.length}</b> · Програмування: <b>${p2}/6</b> · Файли: <b>${p3}/${T3.length}</b></p>
+ <h2>${tot} / ${max} балів</h2><p>${esc(d)}</p><div class="code">КОД ${hash(name+'|'+tot+'|'+d)}</div>
+ <p style="margin-top:16px">📸 Зроби скриншот цього сертифіката й надішли вчителю.</p></div>
+ <p style="text-align:center"><button class="btn" id="reset">Пройти заново</button></p>`;
+ $('reset').onclick=()=>{S={a0:{},a1:{},a3:{},m2:null,name:S.name};save();location.reload()}}
+sync();go(0);
+}
+</script>
+</body>
+</html>
