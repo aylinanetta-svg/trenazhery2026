@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Діагностувальна робота: Сосюра, Багряний</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Golos+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: спокійний, шкільний, урочистий у сертифікаті
+   IDEA: бланк відповідей діагностувальної роботи + грамота
+   PICTURE: смуга з васильками (Сосюра) і тигровою смугою (Багряний) у шапці
+   COLOUR and TYPE: волошково-синій, білий папір, тигрово-оранжевий акцент; Unbounded + Golos Text
+   LAYOUT: одна спокійна колонка, липкий прогрес, завдання карткам-бланкам */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f6fd,#0e1328);--paper:light-dark(#fff,#161d3a);--ink:light-dark(#141a33,#e9ecfa);--mute:light-dark(#5a6286,#a3abd0);
+--blue:light-dark(#2f4fd6,#7f97ff);--blue2:light-dark(#e3e9ff,#222c5c);--line:light-dark(#d5dbf2,#2c3566);
+--tiger:light-dark(#e8730c,#ff9a3c);--ok:light-dark(#18864b,#4fd18b);--okbg:light-dark(#e2f6ea,#13382a);--bad:light-dark(#c42b2b,#ff7a7a);--badbg:light-dark(#fde6e6,#3d1a20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:Unbounded,"Golos Text",sans-serif;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(24px,4.4vw,40px);font-weight:700}
+h2{font-size:clamp(18px,2.6vw,22px);font-weight:500;margin:36px 0 6px}
+.wrap{max-width:820px;margin:0 auto;padding:0 max(4vw,14px)}
+header{background:#2f4fd6;color:#fff}
+header .wrap{padding-top:28px;padding-bottom:22px}
+header p{margin:8px 0 0;opacity:.92;max-width:60ch}
+.strip{display:block;width:100%;height:46px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,3vw,24px);margin:14px 0}
+.lead{color:var(--mute);margin:0 0 6px}
+.qn{display:flex;gap:10px;align-items:baseline;margin-bottom:12px;font-weight:500}
+.qn b{flex:none;font-family:Unbounded,sans-serif;font-size:14px;color:var(--blue);background:var(--blue2);border-radius:8px;padding:3px 8px}
+.qn .pt{margin-left:auto;flex:none;font-size:13px;color:var(--mute);font-weight:400}
+.opt{display:flex;gap:12px;align-items:center;min-height:48px;padding:10px 14px;border:1.5px solid var(--line);border-radius:10px;margin:8px 0;cursor:pointer;transition:border-color .15s,background .15s}
+.opt:hover{border-color:var(--blue)}
+.opt input{accent-color:var(--blue);width:20px;height:20px;flex:none;margin:0}
+.opt:has(input:checked){border-color:var(--blue);background:var(--blue2)}
+.opt .l{flex:none;font-weight:700;color:var(--blue);width:1.3em}
+.row{display:grid;grid-template-columns:2.2em minmax(0,1fr) 7.5em;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.row .n{font-weight:700;color:var(--blue)}
+.quote{font-style:italic}
+select,input[type=text]{font:inherit;font-size:16px;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:10px;min-height:46px;padding:8px 10px;width:100%}
+select:focus,input:focus,button:focus-visible,.opt:has(input:focus-visible){outline:3px solid var(--tiger);outline-offset:2px}
+.keys{display:grid;gap:6px;margin-top:12px;padding:12px 14px;background:var(--blue2);border-radius:10px;font-size:15px}
+.keys span b{color:var(--blue)}
+.seq{list-style:none;padding:0;margin:0}
+.seq li{display:flex;gap:10px;align-items:center;padding:8px 8px 8px 14px;border:1.5px solid var(--line);border-radius:10px;margin:8px 0;background:var(--paper)}
+.seq li .p{flex:none;font-family:Unbounded,sans-serif;font-size:14px;color:var(--tiger);width:1.4em}
+.seq li .t{flex:1}
+.seq li button{flex:none;width:44px;height:44px;padding:0;font-size:18px}
+button{font:inherit;font-weight:500;cursor:pointer;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);min-height:44px;padding:10px 18px}
+button:disabled{opacity:.35;cursor:default}
+.primary{background:var(--blue);border-color:var(--blue);color:#fff;font-size:17px;padding:13px 26px}
+.primary:hover{filter:brightness(1.08)}
+.bar{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;gap:14px;min-height:56px}
+.meter{flex:1;height:10px;border-radius:9px;background:var(--blue2);overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--tiger);transition:width .3s}
+.bar small{flex:none;color:var(--mute);font-size:14px}
+.warn{display:none;border-color:var(--tiger);background:light-dark(#fff4e8,#33240f)}
+.warn.on{display:block}
+.err{color:var(--bad);font-size:14px;min-height:1.4em;margin:6px 0 0}
+.form{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px;margin:14px 0}
+label.f{display:grid;gap:6px;font-size:14px;color:var(--mute)}
+.hidden{display:none!important}
+/* сертифікат */
+.cert{position:relative;background:var(--paper);border:2px solid var(--blue);border-radius:18px;padding:clamp(20px,4vw,40px);margin:24px 0;overflow:hidden}
+.cert::before{content:"";position:absolute;inset:8px;border:1px dashed var(--line);border-radius:12px;pointer-events:none}
+.cert h1{color:var(--blue);font-size:clamp(26px,5vw,44px)}
+.who{font-size:clamp(20px,3.4vw,28px);font-weight:700;margin:14px 0 2px}
+.res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:22px 0 6px}
+.res div{background:var(--blue2);border-radius:12px;padding:14px}
+.res small{display:block;color:var(--mute);font-size:13px}
+.res .big{font-size:clamp(26px,5vw,40px);color:var(--blue);white-space:nowrap}
+.res .grade .big{color:var(--tiger)}
+.rv{border-top:1px solid var(--line);padding:16px 0}
+.rv .qn{margin-bottom:8px}
+.ro{padding:8px 12px;border-radius:8px;margin:5px 0;border:1.5px solid transparent;font-size:15px}
+.ro.pick.good{background:var(--okbg);border-color:var(--ok)}
+.ro.pick.badp{background:var(--badbg);border-color:var(--bad)}
+.ro.right:not(.pick){border-color:var(--ok);border-style:dashed}
+.tag{font-size:12px;font-weight:700;margin-left:8px;white-space:nowrap}
+.tag.g{color:var(--ok)}.tag.r{color:var(--bad)}
+.mt{width:100%;border-collapse:collapse;font-size:15px}
+.mt td,.mt th{text-align:left;padding:8px;border-top:1px solid var(--line);vertical-align:top}
+.mt th{font-size:13px;color:var(--mute);font-weight:500;border-top:0}
+.c-ok{color:var(--ok);font-weight:700}.c-bad{color:var(--bad);font-weight:700;text-decoration:line-through}
+.imgbox{min-height:120px;display:grid;place-items:center;color:var(--mute);background:var(--blue2);border-radius:12px;overflow:hidden}
+.certimg{display:block;width:100%;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:var(--mute);margin:6px 0 0}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px;border:1.5px solid}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 40px}
+footer{color:var(--mute);font-size:13px;padding:10px 0 40px}
+.guard{position:fixed;inset:0;z-index:50;background:rgba(10,14,35,.72);display:flex;align-items:center;justify-content:center;padding:16px}
+.guard .card{max-width:460px;border:2px solid var(--bad);margin:0}
+.guard h3{font-size:20px;color:var(--bad);margin-bottom:8px}
+.lv{color:var(--bad);font-weight:700}
+.nosel{-webkit-user-select:none;user-select:none}
+.integ{border-radius:12px;padding:14px 16px;margin:16px 0 4px;border:1.5px solid}
+.integ.ok{background:var(--okbg);border-color:var(--ok)}
+.integ.bad{background:var(--badbg);border-color:var(--bad)}
+.integ ul{margin:6px 0 0;padding-left:20px;font-size:15px}
+@media(max-width:600px){.form{grid-template-columns:1fr}.row{grid-template-columns:1.6em minmax(0,1fr)}.row select{grid-column:2}.res{grid-template-columns:1fr 1fr}.res .grade{grid-column:1/-1;order:-1}.mt th{display:none}.mt tr{display:grid;padding:6px 0;border-top:1px solid var(--line)}.mt td{border:0;padding:2px 0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+<div class="wrap">
+<h1>Українська література 1920–1940-х рр.</h1>
+<p>Контрольна (діагностувальна) робота · тест · ГР4 · 9 клас<br>«Розстріляне відродження», лірика Володимира Сосюри, «Тигролови» Івана Багряного</p>
+</div>
+<svg class="strip" viewBox="0 0 800 46" preserveAspectRatio="none" aria-hidden="true">
+<defs><pattern id="tg" width="34" height="46" patternUnits="userSpaceOnUse"><rect width="34" height="46" fill="#e8730c"/><path d="M4 0 Q14 23 6 46 L16 46 Q22 23 14 0Z" fill="#1b1206"/></pattern></defs>
+<rect width="800" height="46" fill="#2f4fd6"/><rect y="30" width="800" height="16" fill="url(#tg)"/>
+</svg>
+</header>
+
+<section id="start" class="wrap">
+<div class="card">
+<p class="lead">Перед початком</p>
+<p style="margin:0">Робота складається з <b>20 завдань</b> трьох типів: вибір однієї правильної відповіді, встановлення відповідності та встановлення послідовності. Максимум — <b>24 бали</b>, які переводяться в 12-бальну оцінку (бали ÷ 2). Перевірка автоматична; наприкінці ви отримаєте сертифікат з оцінкою (його можна завантажити як зображення) та аркуш з усіма вашими відповідями. <b>Роботу можна виконати лише один раз.</b></p><p style="margin:10px 0 0"><b class="lv">Увага!</b> Після початку роботи кожен перехід на іншу вкладку, у інше вікно чи застосунок фіксується (час і тривалість) і буде вказаний у сертифікаті. Копіювання тексту завдань вимкнено.</p>
+<form id="who" class="form" novalidate>
+<label class="f">Прізвище та ім'я<input type="text" id="nm" autocomplete="name" placeholder="Наприклад: Коваленко Марія"></label>
+<label class="f">Клас<input type="text" id="cl" placeholder="9-А"></label>
+</form>
+<p class="err" id="e1"></p>
+<button class="primary" id="go">Почати роботу</button>
+</div>
+</section>
+
+<div class="bar hidden" id="bar"><div class="wrap"><div class="meter"><i id="mi"></i></div><small id="lv" class="lv"></small><small id="ms">0 / 20</small></div></div>
+
+<main id="test" class="wrap hidden nosel">
+<h2>Частина 1. Оберіть одну правильну відповідь</h2>
+<p class="lead">Завдання 1–16 · по 1 балу · 1–5: літературний процес 1920–1940-х, 6–11: лірика В. Сосюри, 12–16: «Тигролови» І. Багряного</p>
+<div id="p1"></div>
+<h2>Частина 2. Установіть відповідність</h2>
+<p class="lead">Завдання 17–19 · по 2 бали (0,5 за кожну правильну пару)</p>
+<div id="p2"></div>
+<h2>Частина 3. Установіть послідовність</h2>
+<p class="lead">Завдання 20 · 2 бали (частина бала за кожну подію на своєму місці)</p>
+<div id="p3"></div>
+<div class="card warn" id="warn"><p style="margin:0 0 12px" id="wt"></p><div class="actions" style="margin:0"><button class="primary" id="force">Так, завершити</button><button id="back">Повернутися до завдань</button></div></div>
+<div class="actions"><button class="primary" id="done">Завершити й перевірити</button></div>
+</main>
+
+<div class="guard hidden" id="guard" role="alertdialog" aria-modal="true" aria-labelledby="gh"><div class="card"><h3 id="gh">Ви залишали сторінку тестування</h3><p id="gt" style="margin:0 0 14px"></p><button class="primary" id="gb">Продовжити роботу</button></div></div>
+<section id="out" class="wrap hidden"></section>
+<footer class="wrap">За підручником О. Авраменка «Українська література. 9 клас», § 13–18.</footer>
+
+<script>
+{
+const S=[
+{t:"«Розстріляне відродження» — це",o:["умовна назва літературно-мистецької генерації 20-х — початку 30-х років ХХ ст., репресованої більшовицьким режимом","назва літературного угруповання, яке очолював М. Хвильовий","період відродження української літератури після Другої світової війни","назва збірки поезій, виданої в Празі емігрантами"],a:0},
+{t:"Приводом для літературної дискусії 1925–1928 рр. стала стаття",o:["Миколи Хвильового","Миколи Зерова","Леся Курбаса","Михайля Семенка"],a:0},
+{t:"Спрямування футуристів можна визначити «трьома м»:",o:["місто, машина, маса","мир, мова, мистецтво","модерн, міф, музика","молодь, мужність, мета"],a:0},
+{t:"Київські неокласики (М. Зеров, М. Рильський, М. Драй-Хмара) у своїй творчості",o:["використовували античні теми й образи, культивували вишукані поетичні форми","експериментували з формою: рвані слова, алогічна мова, тавтології","оспівували індустріалізацію та колективізацію","писали переважно пригодницькі романи"],a:0},
+{t:"1937 року в урочищі Сандармох було розстріляно 1111 в'язнів Соловків, серед них",o:["130 письменників, зокрема М. Зерова, М. Куліша, Леся Курбаса, В. Підмогильного","лише членів «празької школи» поетів","В. Сосюру та І. Багряного","письменників-емігрантів із Чехословаччини"],a:0},
+{t:"Рядок вірша «Так ніхто не кохав...», який свідчить про епоху індустріалізації, —",o:["«я — поет робітничої рані»","«Я для неї зірву Оріон золотий»","«Гей, ви, зорі ясні!.. Тихий місяцю мій!..»","«і земля убирається зрання»"],a:0},
+{t:"Вірш «Так ніхто не кохав...» поєднує такі види лірики:",o:["інтимну (любовну) і пейзажну","патріотичну і філософську","пейзажну і громадянську","філософську і сатиричну"],a:0},
+{t:"У рядку «і у тебе, мила, васильки з-під вій» з вірша «Васильки» васильками названо",o:["сині очі коханої","квіти, що їх подарував поет","синє небо над полем","сльози закоханих"],a:0},
+{t:"Як розуміти рядки з вірша «Сад»: «І з нас співців собі купили, щоб грали їм на струнах тих»?",o:["поневолювачі змушували митців служити собі й оспівувати їх","поети продавали свої вірші за кордон","співці навчали катів гри на музичних інструментах","народ купував пісні в мандрівних музик"],a:0},
+{t:"У вірші «Сад» чорний крук, що «кричав і плакав» над полями,",o:["кричав «про волі гнів», закликаючи народ повстати","провіщав прихід весни","символізував нового співця","охороняв зрубаний сад"],a:0},
+{t:"Завершальні строфи вірша «Сад» («Його рубали, а він ріс!») мають",o:["оптимістичний пафос: віру у відродження рідного краю","трагічний пафос: сад загинув назавжди","сатиричний пафос: висміювання катів","елегійний пафос: сум за минулим"],a:0},
+{t:"Справжнє прізвище Івана Багряного —",o:["Лозов'ягін","Губенко","Рудченко","Тобілевич"],a:0},
+{t:"«Драконом», що «дихаючи полум'ям і димом, летів на схід», у романі «Тигролови» названо",o:["ешелон, що везе в'язнів на каторгу","уссурійського тигра","ведмедя, який напав на Грицька","«Тихоокеанський експрес номер один»"],a:0},
+{t:"Життєве кредо Григорія Многогрішного:",o:["«Ліпше вмирати біжучи, ніж жити гниючи»","«Тихше їдеш — далі будеш»","«Моя хата — твоя хата»","«Хто не ризикує, той не виграє»"],a:0},
+{t:"Скільки сюжетних ліній у романі «Тигролови» і які вони?",o:["дві: переслідування Григорія Медвином і кохання Григорія та Наталки","одна: полювання Сірків на тигра","три: утеча, полювання, повернення в Україну","дві: історія роду Сірків і кар'єра Медвина"],a:0},
+{t:"Чим Григорій урятував Грицька від ведмедя?",o:["старим мисливським ножем, знайденим між камінням біля річки","рушницею, яку йому дала Наталка","сокирою з Сіркового намету","кілком, яким ловили тигрів"],a:0}
+];
+const L="АБВГД";
+const M=[
+{t:"Установіть відповідність між митцем і літературно-мистецьким угрупованням / явищем, з яким пов'язана його творчість.",
+ rows:["Михайль Семенко","Микола Зеров","Лесь Курбас","Олена Теліга"],
+ keys:["«Нова генерація» (футуристи)","київські неокласики","театр «Березіль»","«празька школа» поетів","ВАПЛІТЕ"],a:[0,1,2,3]},
+{t:"Установіть відповідність між уривком з поезії В. Сосюри та художнім засобом.",
+ rows:["«Одсіяють роки, мов хмарки над нами, і ось так же в полі будуть двоє йти...»","«Гей, ви, зорі ясні!.. Тихий місяцю мій!.. Де ви бачили більше кохання?..»","«Так ніхто не кохав. Через тисячі літ лиш приходить подібне кохання»","«А струни плакали... Не в бій — вони нас кликали в утому...»"],
+ keys:["анафора","гіпербола","порівняння","персоніфікація","риторичне звертання"],a:[2,4,1,3]},
+{t:"Установіть відповідність між реплікою з роману «Тигролови» та героєм / героїнею, якому / якій вона належить.",
+ rows:["«У сміливих щастя завжди є!.. От хоч би й ми. Приїхали сюди...»","«Ну, усе, таваріщ слєдоватєль! Усе. Закінчую слідство... Тут я тобі й трибунал!»","«Я ще не знаю, хто ти, але моя хата — твоя хата. Лежи ж собі — такий закон тут»","«Батько все бурчали, що немає попа тебе висповідати...»"],
+ keys:["Григорій Многогрішний","майор НКВД Медвин","Денис Сірко","Наталка","Сірчиха"],a:[4,0,2,3]}
+];
+const Q={sh:["втеча з ешелону","порятунок від ведмедя","одужання в Сірків","лови тигра","смерть Медвина","перехід кордону"],t:"Розташуйте події роману «Тигролови» в правильній послідовності (кнопками ↑ ↓).",
+ ev:["Григорій вистрибує на ходу з ешелону й тікає в тайгу","Знайденим ножем Григорій рятує молодого мисливця від ведмедя","Григорій одужує в родині Сірків і дізнається, що вони — переселенці з України","Біля скель «Собор» мисливці ловлять живого тигра","Григорій убиває Медвина й залишає напис на снігу","Григорій і Наталка переходять маньчжурський кордон"]};
+const sh=a=>{const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+const N=S.length+M.length+1, MAX=S.length+M.length*2+2;
+const K="gr4-lit-1920-1940-sosiura-bahrianyi-v2";
+const load=()=>{try{return JSON.parse(localStorage.getItem(K)||"null")}catch(e){return null}};
+let st=load();
+const store=()=>{try{st.seen=Date.now();localStorage.setItem(K,JSON.stringify(st))}catch(e){}};
+if(!st||!st.perm||st.perm.length!==S.length){let o=sh(Q.ev.map((_,i)=>i));while(o.every((v,i)=>v===i))o=sh(o);
+ st={phase:"new",perm:S.map(q=>sh(q.o.map((_,i)=>i))),order:o,touched:false,ans:{s:S.map(()=>null),m:M.map(m=>m.rows.map(()=>null))},leaves:[],who:null,t0:0}}
+let active=false,away=null;
+const dlP=(window.claude&&typeof window.claude.use==="function")?window.claude.use("downloads").catch(()=>null):Promise.resolve(null);
+
+$("p1").innerHTML=S.map((q,i)=>`<div class="card" id="q${i}"><div class="qn"><b>${i+1}</b><span>${esc(q.t)}</span><span class="pt">1 б.</span></div>${st.perm[i].map((oi,k)=>`<label class="opt"><input type="radio" name="s${i}" value="${oi}" ${st.ans.s[i]===oi?"checked":""}><span class="l">${L[k]}</span><span>${esc(q.o[oi])}</span></label>`).join("")}</div>`).join("");
+$("p2").innerHTML=M.map((m,i)=>`<div class="card" id="m${i}"><div class="qn"><b>${S.length+1+i}</b><span>${esc(m.t)}</span><span class="pt">2 б.</span></div>${m.rows.map((r,k)=>`<div class="row"><span class="n">${k+1}</span><span class="quote">${esc(r)}</span><select id="m${i}r${k}" data-i="${i}" data-k="${k}" aria-label="Відповідь до ${k+1}"><option value="">—</option>${m.keys.map((_,j)=>`<option value="${j}" ${st.ans.m[i][k]===j?"selected":""}>${L[j]}</option>`).join("")}</select></div>`).join("")}<div class="keys">${m.keys.map((k,j)=>`<span><b>${L[j]}</b> — ${esc(k)}</span>`).join("")}</div></div>`).join("");
+const drawSeq=()=>{const o=st.order;$("p3").innerHTML=`<div class="card"><div class="qn"><b>${N}</b><span>${esc(Q.t)}</span><span class="pt">2 б.</span></div><ol class="seq">${o.map((e,k)=>`<li><span class="p">${k+1}</span><span class="t">${esc(Q.ev[e])}</span><button data-k="${k}" data-d="-1" aria-label="Вище" ${k===0?"disabled":""}>↑</button><button data-k="${k}" data-d="1" aria-label="Нижче" ${k===o.length-1?"disabled":""}>↓</button></li>`).join("")}</ol></div>`};
+drawSeq();
+$("p3").addEventListener("click",e=>{const b=e.target.closest("button[data-k]");if(!b||!active)return;const k=+b.dataset.k,d=+b.dataset.d,j=k+d,o=st.order;if(j<0||j>=o.length)return;[o[k],o[j]]=[o[j],o[k]];st.touched=true;store();drawSeq();const nb=$("p3").querySelector(`button[data-k="${j}"][data-d="${d}"]`)||$("p3").querySelector(`button[data-k="${j}"]`);nb&&nb.focus();prog()});
+
+const answered=()=>{let n=0;st.ans.s.forEach(v=>{if(v!==null)n++});st.ans.m.forEach(r=>{if(r.every(v=>v!==null))n++});if(st.touched)n++;return n};
+const prog=()=>{const n=answered();$("mi").style.width=(n/N*100)+"%";$("ms").textContent=n+" / "+N};
+$("test").addEventListener("change",e=>{const t=e.target;if(!active)return;
+ if(t.type==="radio")st.ans.s[+t.name.slice(1)]=+t.value;
+ else if(t.tagName==="SELECT")st.ans.m[+t.dataset.i][+t.dataset.k]=t.value===""?null:+t.value;
+ store();prog()});
+
+const showTest=()=>{$("start").classList.add("hidden");$("test").classList.remove("hidden");$("bar").classList.remove("hidden");active=true;prog();$("lv").textContent=st.leaves.length?"Виходів: "+st.leaves.length:""};
+$("who").addEventListener("submit",e=>e.preventDefault());
+$("go").addEventListener("click",()=>{const n=$("nm").value.trim(),c=$("cl").value.trim();if(n.length<3){$("e1").textContent="Будь ласка, введіть прізвище та ім'я.";$("nm").focus();return}
+ st.who={n,c};st.t0=Date.now();st.phase="test";store();showTest();window.scrollTo(0,0)});
+
+$("done").addEventListener("click",()=>{const n=answered();if(n<N){$("wt").textContent=`Ви виконали ${n} з ${N} завдань. Невиконані завдання отримають 0 балів. Після завершення змінити відповіді чи пройти роботу повторно буде неможливо. Завершити?`}else{$("wt").textContent="Після завершення змінити відповіді чи пройти роботу повторно буде неможливо. Завершити роботу?"}$("warn").classList.add("on");$("warn").scrollIntoView({behavior:"smooth",block:"center"})});
+$("back").addEventListener("click",()=>{$("warn").classList.remove("on");const f=st.ans.s.findIndex(v=>v===null);const mi=st.ans.m.findIndex(r=>r.some(v=>v===null));const el=f>=0?$("q"+f):mi>=0?$("m"+mi):$("p3");el.scrollIntoView({behavior:"smooth",block:"center"})});
+$("force").addEventListener("click",finish);
+
+const mmss=ms=>{const t=Math.max(0,Math.round(ms/1000));return Math.floor(t/60)+" хв "+(t%60)+" с"};
+const addLeave=(at,d,why)=>{st.leaves.push({at,d,why});store();$("lv").textContent="Виходів: "+st.leaves.length;
+ $("gt").textContent=`Зафіксовано вихід №${st.leaves.length} (${why}), тривалість — ${mmss(d)}. Усі виходи буде вказано в сертифікаті. Будь ласка, не залишайте сторінку до завершення роботи.`;
+ $("guard").classList.remove("hidden");$("gb").focus()};
+const goAway=why=>{if(!active||away)return;away={t:Date.now(),why};store()};
+const comeBack=()=>{if(!active||!away)return;const d=Date.now()-away.t,w=away.why;away=null;if(d<150)return;addLeave(Date.now()-d-st.t0,d,w)};
+document.addEventListener("visibilitychange",()=>{document.hidden?goAway("інша вкладка або згорнуте вікно"):comeBack()});
+window.addEventListener("blur",()=>goAway("перехід до іншого вікна чи програми"));
+window.addEventListener("focus",comeBack);
+$("gb").addEventListener("click",()=>$("guard").classList.add("hidden"));
+for(const ev of ["copy","cut","contextmenu"])$("test").addEventListener(ev,e=>{if(active)e.preventDefault()});
+setInterval(()=>{if(st.phase==="test"&&active&&!away)store()},3000);
+
+const fmt=x=>(Math.round(x*100)/100).toString().replace(".",",");
+const level=g=>g>=10?"високий":g>=7?"достатній":g>=4?"середній":"початковий";
+const hash=str=>{let h=2166136261;for(const ch of str){h^=ch.codePointAt(0);h=Math.imul(h,16777619)>>>0}return h};
+
+function compute(){
+ const items=[];let tot=0;
+ S.forEach((q,i)=>{const p=st.ans.s[i],ok=p===q.a,pts=ok?1:0;tot+=pts;const k=st.perm[i].indexOf(p);
+  items.push({n:i+1,kind:"s",q:q.t,pts,max:1,state:ok?"ok":"bad",ans:p===null?"відповідь не надано":L[k]+" — "+q.o[p],opts:st.perm[i].map((oi,k)=>({l:L[k],t:q.o[oi],pick:oi===p,ok:oi===p&&ok}))})});
+ M.forEach((m,i)=>{let c=0;const rows=m.rows.map((r,k)=>{const v=st.ans.m[i][k],ok=v===m.a[k];if(ok)c++;return {r,v,ok}});const pts=c*.5;tot+=pts;
+  items.push({n:S.length+1+i,kind:"m",q:m.t,pts,max:2,state:c===4?"ok":c===0?"bad":"part",ans:rows.map((x,k)=>(k+1)+"–"+(x.v===null?"?":L[x.v])).join(", "),note:`${c} з 4 пар`,rows,keys:m.keys})});
+ const o=st.order;let c=0;const list=o.map((e,k)=>{const ok=st.touched&&e===k;if(ok)c++;return {t:Q.ev[e],ok}});const sp=st.touched?c*2/6:0;tot+=sp;
+ items.push({n:N,kind:"q",q:Q.t,pts:sp,max:2,state:!st.touched||c===0?"bad":c===6?"ok":"part",ans:st.touched?o.map(e=>Q.sh[e]).join(" → "):"не виконано",note:st.touched?`${c} з 6 на своєму місці`:"",list});
+ tot=Math.round(tot*100)/100;const g=Math.min(12,Math.max(1,Math.round(tot/2+1e-9)));
+ const d=new Date(st.fin.at),ds=d.toLocaleDateString("uk-UA",{day:"numeric",month:"long",year:"numeric"})+", "+d.toLocaleTimeString("uk-UA",{hour:"2-digit",minute:"2-digit"});
+ const dur=mmss(st.fin.at-st.t0),awayT=st.leaves.reduce((x,l)=>x+l.d,0);
+ const integT=st.leaves.length?`Виходи зі сторінки: ${st.leaves.length} (поза тестом ${mmss(awayT)})\n${st.leaves.map((l,i)=>`  №${i+1}: на ${mmss(l.at)} — ${l.why}, ${mmss(l.d)}`).join("\n")}`:"Виходи зі сторінки: не зафіксовано";
+ const body=`Учень/учениця: ${st.who.n}${st.who.c?", "+st.who.c:""}\nДата: ${ds} · Час виконання: ${dur}\nБали: ${fmt(tot)} з ${MAX} · Оцінка: ${g} (${level(g)} рівень)\n${integT}\n\n${items.map(it=>`${it.n}. ${it.ans} — ${fmt(it.pts)} б.`).join("\n")}`;
+ const h=hash(body+st.t0).toString(36).toUpperCase().padStart(7,"0"),code="ГР4-"+h.slice(0,4)+"-"+h.slice(4,8);
+ const summary=`Діагностувальна робота (ГР4): Українська література 1920–1940-х рр. (В. Сосюра, І. Багряний)\nКод роботи: ${code}\n${body}`;
+ return {items,tot,g,ds,dur,awayT,summary,code}}
+
+function finish(){active=false;away=null;$("guard").classList.add("hidden");st.phase="done";st.fin={at:Date.now()};store();showDone(true)}
+
+function showDone(justNow){
+ const R=compute(),lv=st.leaves;
+ const integ=lv.length?`<div class="integ bad"><b>Контроль самостійності: зафіксовано виходів зі сторінки — ${lv.length}</b> (загалом поза тестом ${mmss(R.awayT)})<ul>${lv.map((l,i)=>`<li>№${i+1}: на ${mmss(l.at)} роботи — ${esc(l.why)}, тривалість ${mmss(l.d)}</li>`).join("")}</ul></div>`:`<div class="integ ok"><b>Контроль самостійності:</b> виходів зі сторінки під час роботи не зафіксовано.</div>`;
+ const rev=R.items.map(it=>{let b="";
+  if(it.kind==="s")b=it.opts.map(o=>`<div class="ro ${o.pick?"pick "+(o.ok?"good":"badp"):""}"><b>${o.l}</b> ${esc(o.t)}${o.pick?`<span class="tag ${o.ok?"g":"r"}">${o.ok?"ваша відповідь ✓":"ваша відповідь ✗"}</span>`:""}</div>`).join("")+(it.ans==="відповідь не надано"?`<p class="err" style="margin:4px 0 0">Відповідь не надано.</p>`:"");
+  else if(it.kind==="m")b=`<table class="mt"><tr><th>Завдання</th><th>Ваша відповідь</th></tr>${it.rows.map((x,k)=>`<tr><td>${k+1}. <span class="quote">${esc(x.r)}</span></td><td class="${x.ok?"c-ok":"c-bad"}">${x.v===null?"—":L[x.v]+" "+esc(it.keys[x.v])} ${x.ok?"✓":"✗"}</td></tr>`).join("")}</table>`;
+  else b=st.touched?it.list.map((x,k)=>`<div class="ro pick ${x.ok?"good":"badp"}"><b>${k+1}.</b> ${esc(x.t)}<span class="tag ${x.ok?"g":"r"}">${x.ok?"✓ на своєму місці":"✗ не на своєму місці"}</span></div>`).join(""):`<p class="err">Завдання не виконано.</p>`;
+  return `<div class="rv"><div class="qn"><b>${it.n}</b><span>${esc(it.q)}</span><span class="pt">${fmt(it.pts)} / ${it.max}</span></div>${b}</div>`});
+ $("out").innerHTML=`${justNow?"":`<div class="card warn on" style="margin-top:24px"><b>Цю роботу вже виконано.</b> Повторне проходження неможливе — нижче ваш сертифікат.</div>`}
+ <div class="card" style="margin-top:24px"><p class="lead" style="margin:0 0 12px">Сертифікат про результат — збережіть його та надішліть учителю</p><div id="imgbox" class="imgbox">Готуємо сертифікат…</div>
+ <div class="actions" style="margin:14px 0 0"><button class="primary" id="dl">Завантажити сертифікат (PNG)</button><button id="cp">Копіювати результат текстом</button></div><p class="err" id="cpm" style="color:var(--mute)"></p></div>
+ <div class="cert"><p class="lead">Аркуш відповідей · код роботи ${esc(R.code)}</p><h1>Ваші відповіді</h1><p class="who">${esc(st.who.n)}${st.who.c?`, ${esc(st.who.c)}`:""}</p>
+ <div class="res"><div><small>Набрано балів</small><span class="big">${fmt(R.tot)}</span> <small style="display:inline">з ${MAX}</small></div><div class="grade"><small>Оцінка</small><span class="big">${R.g}</span><small>${level(R.g)} рівень</small></div><div><small>Дата й час</small><b>${esc(R.ds)}</b><small>Виконано за ${R.dur}</small></div></div>${integ}
+ <div class="legend"><span><i style="background:var(--okbg);border-color:var(--ok)"></i>ваша правильна відповідь</span><span><i style="background:var(--badbg);border-color:var(--bad)"></i>ваша помилкова відповідь</span></div>
+ <h2>Частина 1</h2>${rev.slice(0,S.length).join("")}<h2>Частина 2</h2>${rev.slice(S.length,S.length+M.length).join("")}<h2>Частина 3</h2>${rev[rev.length-1]}</div>`;
+ $("start").classList.add("hidden");$("test").classList.add("hidden");$("bar").classList.add("hidden");$("out").classList.remove("hidden");window.scrollTo(0,0);
+ let canvas=null;
+ drawCert(R).then(c=>{canvas=c;const im=new Image();im.src=c.toDataURL("image/png");im.alt="Сертифікат: "+st.who.n+", оцінка "+R.g;im.className="certimg";$("imgbox").textContent="";$("imgbox").appendChild(im)}).catch(()=>{$("imgbox").textContent="Не вдалося створити зображення сертифіката. Скористайтеся кнопкою «Копіювати результат текстом» або зробіть знімок екрана."});
+ $("cp").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(R.summary);$("cpm").textContent="Скопійовано. Вставте текст у повідомлення вчителю."}catch(e){$("cpm").textContent="Не вдалося скопіювати автоматично — зробіть знімок екрана сертифіката."}});
+ $("dl").addEventListener("click",async()=>{const m=$("cpm");if(!canvas){m.textContent="Сертифікат ще готується, спробуйте за мить.";return}
+  const blob=await new Promise(r=>canvas.toBlob(r,"image/png"));const ns=await dlP;
+  const hint="Збережіть зображення вище: клацніть по ньому правою кнопкою миші (на телефоні — натисніть і утримуйте) → «Зберегти зображення».";
+  if(!ns){m.textContent="Завантаження недоступне в цьому вікні. "+hint;return}
+  try{await ns.save({filename:("Сертифікат ГР4 "+st.who.n).replace(/[\\/:*?"<>|]+/g," ").trim()+".png",data:blob});m.textContent="Сертифікат збережено."}
+  catch(e){m.textContent=(e&&e.code==="declined")?"Збереження скасовано.":(e&&e.code==="rate_limited")?"Зачекайте кілька секунд і спробуйте ще раз.":"Не вдалося завантажити файл. "+hint}});
+}
+
+async function drawCert(R){
+ try{await Promise.all(['700 60px Unbounded','500 24px Unbounded','400 22px "Golos Text"','700 22px "Golos Text"'].map(f=>document.fonts.load(f)))}catch(e){}
+ const W=1240,P=90,U='Unbounded,"Golos Text",sans-serif',G='"Golos Text",system-ui,sans-serif';
+ const C={blue:"#2f4fd6",pale:"#e3e9ff",ink:"#141a33",mute:"#5a6286",tiger:"#e8730c",ok:"#18864b",okb:"#e2f6ea",bad:"#c42b2b",badb:"#fde6e6",part:"#b86200",partb:"#fff1dd",line:"#d5dbf2"};
+ const lv=st.leaves,lvN=Math.min(lv.length,6),rowH=50;
+ const integH=lv.length?84+lvN*30+(lv.length>6?30:0):74;
+ const tTop=720+integH+40, H=tTop+70+R.items.length*rowH+150;
+ const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
+ const rr=(X,Y,w,h,r,fill,stroke)=>{x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath();if(fill){x.fillStyle=fill;x.fill()}if(stroke){x.strokeStyle=stroke;x.lineWidth=2;x.stroke()}};
+ const T=(s,X,Y,f,col,al)=>{x.font=f;x.fillStyle=col;x.textAlign=al||"left";x.fillText(s,X,Y)};
+ const fit=(s,f,w)=>{x.font=f;if(x.measureText(s).width<=w)return s;while(s.length>1&&x.measureText(s+"…").width>w)s=s.slice(0,-1);return s+"…"};
+ x.fillStyle="#fff";x.fillRect(0,0,W,H);
+ x.fillStyle=C.blue;x.fillRect(0,0,W,170);
+ x.fillStyle=C.tiger;x.fillRect(0,170,W,26);x.fillStyle="#1b1206";
+ for(let X=6;X<W;X+=36){x.beginPath();x.moveTo(X,170);x.quadraticCurveTo(X+12,183,X+4,196);x.lineTo(X+13,196);x.quadraticCurveTo(X+19,183,X+12,170);x.fill()}
+ x.strokeStyle=C.blue;x.lineWidth=4;x.strokeRect(14,14,W-28,H-28);x.strokeStyle="#fff";x.lineWidth=1.5;x.setLineDash([6,6]);x.strokeRect(26,26,W-52,144-12);x.setLineDash([]);
+ T("СЕРТИФІКАТ",W/2,118,"700 64px "+U,"#fff","center");
+ T("про результат контрольної (діагностувальної) роботи · ГР4",W/2,258,"400 26px "+G,C.mute,"center");
+ T("Українська література 1920–1940-х рр.: «розстріляне відродження»,",W/2,300,"700 24px "+G,C.ink,"center");
+ T("лірика В. Сосюри, роман І. Багряного «Тигролови» · 9 клас",W/2,334,"700 24px "+G,C.ink,"center");
+ T("засвідчує, що",W/2,400,"400 24px "+G,C.mute,"center");
+ T(fit(st.who.n,"700 46px "+U,W-2*P),W/2,466,"700 46px "+U,C.blue,"center");
+ if(st.who.c)T(st.who.c+" клас",W/2,506,"400 24px "+G,C.ink,"center");
+ const bw=(W-2*P-40)/3,by=550,bh=140;
+ rr(P,by,bw,bh,16,"#fff1e4");T("Оцінка",P+24,by+38,"500 20px "+G,C.mute);T(String(R.g),P+24,by+112,"700 64px "+U,C.tiger);T(level(R.g)+" рівень",P+bw-20,by+112,"500 20px "+G,C.ink,"right");
+ rr(P+bw+20,by,bw,bh,16,C.pale);T("Набрано балів",P+bw+44,by+38,"500 20px "+G,C.mute);T(fmt(R.tot),P+bw+44,by+112,"700 52px "+U,C.blue);x.font="700 52px "+U;T("з "+MAX,P+bw+44+x.measureText(fmt(R.tot)).width+14,by+112,"500 22px "+G,C.mute);
+ const X3=P+2*bw+40;rr(X3,by,bw,bh,16,C.pale);T("Дата та тривалість",X3+24,by+38,"500 20px "+G,C.mute);const dd=new Date(st.fin.at);T(dd.toLocaleDateString("uk-UA",{day:"numeric",month:"long",year:"numeric"}),X3+24,by+80,"700 22px "+G,C.ink);T(fit("о "+dd.toLocaleTimeString("uk-UA",{hour:"2-digit",minute:"2-digit"})+" · за "+R.dur,"400 20px "+G,bw-48),X3+24,by+114,"400 20px "+G,C.ink);
+ const iy=720;rr(P,iy,W-2*P,integH,14,lv.length?C.badb:C.okb,lv.length?C.bad:C.ok);
+ if(!lv.length)T("Контроль самостійності: виходів зі сторінки під час роботи не зафіксовано",P+24,iy+46,"700 22px "+G,C.ok);
+ else{T(`Контроль самостійності: виходів зі сторінки — ${lv.length}, загалом поза тестом ${mmss(R.awayT)}`,P+24,iy+44,"700 22px "+G,C.bad);
+  lv.slice(0,6).forEach((l,i)=>T(fit(`№${i+1}: на ${mmss(l.at)} роботи — ${l.why}, тривалість ${mmss(l.d)}`,"400 20px "+G,W-2*P-48),P+24,iy+84+i*30,"400 20px "+G,C.ink));
+  if(lv.length>6)T(`…і ще ${lv.length-6}`,P+24,iy+84+6*30,"400 20px "+G,C.ink)}
+ T("Відповіді учня / учениці",P,tTop+10,"500 26px "+U,C.ink);
+ const c1=P,c2=P+70,c4=W-P,c3=c4-140,hy=tTop+50;
+ T("№",c1+10,hy,"500 18px "+G,C.mute);T("Ваша відповідь",c2,hy,"500 18px "+G,C.mute);T("Результат",c3,hy,"500 18px "+G,C.mute,"right");T("Бали",c4-10,hy,"500 18px "+G,C.mute,"right");
+ R.items.forEach((it,i)=>{const y=hy+16+i*rowH,bg=it.state==="ok"?C.okb:it.state==="part"?C.partb:C.badb,fg=it.state==="ok"?C.ok:it.state==="part"?C.part:C.bad;
+  rr(c1,y,W-2*P,rowH-6,8,bg);x.fillStyle=fg;x.fillRect(c1,y,6,rowH-6);
+  T(String(it.n),c1+22,y+30,"700 20px "+G,C.ink);T(fit(it.ans,"400 19px "+G,c3-c2-190),c2,y+30,"400 19px "+G,C.ink);
+  T(it.kind==="s"?(it.state==="ok"?"✓ правильно":"✗ помилка"):(it.note||"✗ не виконано"),c3,y+30,"700 18px "+G,fg,"right");
+  T(fmt(it.pts)+" / "+it.max,c4-14,y+30,"700 19px "+G,C.ink,"right")});
+ const fy=hy+16+R.items.length*rowH+50;
+ x.strokeStyle=C.line;x.lineWidth=1.5;x.beginPath();x.moveTo(P,fy-20);x.lineTo(W-P,fy-20);x.stroke();
+ T("Код роботи: "+R.code,P,fy+14,"700 20px "+G,C.ink);T("Перевірено автоматично · підручник О. Авраменка, 9 клас, § 13–18",W-P,fy+14,"400 18px "+G,C.mute,"right");
+ return c}
+
+if(st.phase==="done"&&st.fin)showDone(false);
+else if(st.phase==="test"&&st.who){showTest();const seen=st.seen||Date.now();addLeave(seen-st.t0,Date.now()-seen,"сторінку закрито або перезавантажено")}
+}
+</script>
+</body>
+</html>
