@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Вектори: типові задачі</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700&family=Nunito:wght@400;600;800&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly classroom, clear at the back row
+   IDEA: a squared school notebook (зошит у клітинку) — every slide is a page
+   PICTURE: vectors drawn in pen on the grid; the work zone is a real drawable grid
+   COLOUR and TYPE: paper white, ballpoint-blue ink, red margin line, highlighter yellow for the cheat sheet; Rubik titles, Nunito text, Caveat for handwritten notes
+   LAYOUT: 1280x720 stage scaled to fit, horizontal snap scroller, toolbar at the bottom */
+:root{color-scheme:light dark;
+ --bg:light-dark(#dfe6ee,#0f141b);--paper:light-dark(#ffffff,#18202b);--grid:light-dark(#d6e4f3,#26344a);
+ --ink:light-dark(#18233a,#e8eef8);--muted:light-dark(#5a6780,#9fb0c8);--pen:light-dark(#1d48c9,#7fa2ff);
+ --margin:light-dark(#e0464a,#ff7a7d);--hl:light-dark(#fff1a8,#4a4216);--hlb:light-dark(#e8c21a,#b49b2a);
+ --ok:light-dark(#178a45,#4ad387);--okbg:light-dark(#e2f6ea,#163a26);--bad:light-dark(#d23434,#ff7676);--badbg:light-dark(#fde6e6,#4a1c1c);
+ --card:light-dark(#ffffff,#1f2a38);--line:light-dark(#dde4ee,#2d3a4d);--chip:light-dark(#eef2f8,#263244)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.4 Nunito,system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
+.deck{position:fixed;inset:0 0 56px 0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;position:relative;overflow:hidden}
+.stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;margin:-360px 0 0 -640px;transform:scale(var(--k,1));
+ background:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:32px 32px;
+ border-radius:14px;box-shadow:0 10px 40px rgba(10,20,40,.18);padding:34px 44px 30px 84px;display:flex;flex-direction:column}
+.stage::before{content:"";position:absolute;left:62px;top:0;bottom:0;width:2px;background:var(--margin);opacity:.75}
+.tag{font:600 26px/1 Caveat,cursive;color:var(--margin)}
+h1,h2{font-family:Rubik,sans-serif;margin:4px 0 4px;line-height:1.05;text-wrap:balance}
+h2{font-size:40px}
+.sub{color:var(--muted);font-size:19px;margin:0 0 16px}
+.v{position:relative;display:inline-block;font-style:italic;font-weight:800}
+.v::before{content:"";position:absolute;left:8%;right:0;top:-.08em;height:.12em;border-top:2px solid currentColor}
+.v::after{content:"";position:absolute;right:-.06em;top:-.22em;border:.13em solid transparent;border-left:.22em solid currentColor;border-right:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 8px rgba(10,20,40,.06)}
+.num{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--pen);color:#fff;font:700 16px Rubik,sans-serif;flex:none}
+.btn{border-radius:999px;padding:10px 20px;font-weight:800;background:var(--pen);color:#fff;min-height:44px}
+.btn.ghost{background:var(--chip);color:var(--ink)}
+.hint{font:600 22px Caveat,cursive;color:var(--muted)}
+/* toolbar */
+.bar{position:fixed;left:0;right:0;bottom:0;height:56px;display:flex;align-items:center;gap:8px;padding:0 12px;background:var(--paper);border-top:1px solid var(--line)}
+.bar .count{font-weight:800;min-width:70px;text-align:center}
+.bar .t{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--muted)}
+.ib{width:44px;height:44px;border-radius:10px;background:var(--chip);font-size:20px;font-weight:800}
+/* grids of cards */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:18px;flex:1}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+/* icebreaker */
+.mood{display:flex;gap:14px;align-items:center;padding:14px;text-align:left;min-height:150px;transition:transform .15s}
+.mood svg{width:110px;height:110px;flex:none}
+.mood b{display:block;font-size:20px}.mood span{color:var(--muted);font-size:15px}.mood .num{color:#fff;font-size:14px}
+.mood.sel{outline:4px solid var(--pen);transform:translateY(-3px)}
+.reveal{display:none}.reveal.on{display:block;animation:pop .35s ease}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.banner{background:var(--pen);color:#fff;border-radius:14px;padding:14px 20px;text-align:center;font-size:24px;font-weight:800}
+.banner small{display:block;font-size:17px;font-weight:600;opacity:.9}
+/* facts */
+.fact{padding:22px;display:flex;flex-direction:column;justify-content:center;text-align:left;font-size:18px}
+.fact .k{color:var(--margin);font-weight:800}
+.fact .f{font-size:30px;font-weight:800;margin:6px 0}
+.fact .q{font:600 30px Caveat,cursive;color:var(--muted)}
+.fact:not(.open) .f,.fact:not(.open) .e{display:none}.fact.open .q{display:none}
+/* yes/no */
+.yn{padding:18px 20px;display:flex;flex-direction:column;gap:10px}
+.yn .s{font-size:24px;font-weight:800;display:flex;gap:12px;align-items:flex-start}
+.yn .row{display:flex;gap:10px;margin-top:auto}
+.yn .row button{flex:1;min-height:52px;border-radius:12px;font-weight:800;font-size:20px;background:var(--chip)}
+.res{border-radius:12px;padding:10px 14px;font-size:17px}
+.res.good{background:var(--okbg);color:var(--ok)}.res.wrong{background:var(--badbg);color:var(--bad)}
+.res b{font-size:19px}
+/* test */
+.tq{padding:12px 18px;margin-bottom:12px}
+.tq .qq{font-size:21px;font-weight:800;display:flex;gap:12px;align-items:center;margin-bottom:10px}
+.opts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding-left:50px}
+.opt{min-height:52px;border-radius:12px;background:var(--chip);border:2px solid var(--line);font-size:18px;font-weight:700;text-align:left;padding:6px 12px}
+.opt.good{background:var(--ok);border-color:var(--ok);color:#fff}.opt.wrong{background:var(--bad);border-color:var(--bad);color:#fff}
+.tq .ex{padding-left:50px;margin-top:8px;color:var(--ok);font-weight:700;font-size:17px}
+/* tasks */
+.task{display:grid;grid-template-columns:370px minmax(0,1fr) 290px;gap:18px;flex:1;min-height:0;position:relative}
+.tasks{display:flex;flex-direction:column;gap:10px}
+.tc{flex:1;padding:10px 12px;display:flex;gap:10px;align-items:flex-start;position:relative}
+.tc .tx{font-size:18px;line-height:1.35}
+.tc .num{width:48px;height:48px;font-size:15px;background:var(--margin)}
+.tc .sb{position:absolute;right:10px;bottom:8px;border-radius:999px;padding:6px 14px;min-height:36px;background:var(--okbg);color:var(--ok);font-weight:800;font-size:15px;border:1.5px solid var(--ok)}
+.ws{position:relative;border:2px dashed var(--pen);border-radius:14px;background:var(--paper);overflow:hidden}
+.ws .lbl{position:absolute;left:12px;top:8px;font:600 22px Caveat,cursive;color:var(--pen);pointer-events:none;z-index:2}
+.ws canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair;z-index:1}
+.ws .tools{position:absolute;right:8px;top:6px;display:flex;gap:6px;z-index:3}
+.ws .tools button{min-height:36px;padding:4px 12px;border-radius:999px;background:var(--chip);font-weight:800;font-size:14px}
+.ws .tools button.on{background:var(--pen);color:#fff}
+.ws .gsvg{position:absolute;inset:0;width:100%;height:100%}
+.cheat{background:var(--hl);border:2px solid var(--hlb);border-radius:14px;padding:14px 16px;font-size:16.5px;overflow:hidden}
+.cheat h3{margin:0 0 8px;font:600 28px Caveat,cursive;color:light-dark(#8a6a00,#ffd95a)}
+.cheat ul{margin:0;padding-left:18px}.cheat li{margin-bottom:8px}
+.sol{position:absolute;left:388px;right:0;top:0;bottom:0;z-index:5;background:var(--card);border:3px solid var(--ok);border-radius:14px;padding:22px 28px;font-size:23px;box-shadow:0 10px 30px rgba(10,20,40,.2);display:none}
+.sol.on{display:block;animation:pop .3s ease}
+.sol h4{margin:0 0 10px;font:700 26px Rubik,sans-serif;color:var(--ok)}
+.sol p{margin:0 0 10px}.sol .ans{font-weight:800;color:var(--ok);margin-top:16px}
+.sol .x{position:absolute;right:14px;top:12px}
+/* summary */
+.qa{padding:0;overflow:hidden;margin-bottom:14px}
+.qa button{width:100%;text-align:left;padding:16px 20px;font-size:22px;font-weight:800;display:flex;gap:14px;align-items:center;min-height:64px}
+.qa .a{padding:0 20px 16px 72px;font-size:20px;color:var(--ok);display:none}.qa.open .a{display:block;animation:pop .3s}
+/* reflection */
+.compass button{position:absolute;padding:12px 22px;border-radius:999px;font-weight:800;font-size:20px;background:var(--chip);border:2px solid var(--line);min-height:52px}
+.compass button.sel{color:#fff}
+</style>
+</head>
+<body>
+<div class="deck" id="deck"></div>
+<nav class="bar" aria-label="Навігація">
+  <button class="ib" id="prev" aria-label="Попередній слайд">‹</button>
+  <span class="count" id="count">1 / 1</span>
+  <button class="ib" id="next" aria-label="Наступний слайд">›</button>
+  <span class="t" id="ttl"></span>
+  <span class="t" style="flex:none;font-size:13px">← → або клікер — перемикання</span>
+  <button class="ib" id="fs" aria-label="На весь екран" title="На весь екран">⛶</button>
+</nav>
+<script>
+{
+const v = s => `<span class="v">${s}</span>`;
+const a=v('a'),b=v('b'),c=v('c'),d=v('d'),m=v('m');
+const S=[]; // slides: {t, html, init}
+const head=(tag,title,sub)=>`<div class="tag">${tag}</div><h2>${title}</h2>${sub?`<p class="sub">${sub}</p>`:''}`;
+const arrowSvg=(x1,y1,x2,y2,col,w=5,dash='')=>{const id='m'+Math.random().toString(36).slice(2,8);return `<defs><marker id="${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="${w>3?4:5}" markerHeight="${w>3?4:5}" orient="auto"><path d="M0 0L10 5L0 10z" fill="${col}"/></marker></defs><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="${w}" stroke-linecap="round" ${dash?'stroke-dasharray="6 5"':''} marker-end="url(#${id})"/>`;};
+
+/* 1 title */
+S.push({t:'Титул',html:`<div style="display:grid;grid-template-columns:1fr 480px;gap:30px;flex:1;align-items:center">
+<div><div class="tag" style="font-size:32px">1 грудня 2026 · Геометрія · Урок № 24</div>
+<h1 style="font-size:60px;margin:14px 0">Розв’язування типових вправ і задач</h1>
+<p style="font-size:26px;color:var(--muted);margin:0 0 26px">Множення вектора на число. Колінеарні вектори</p>
+<p class="hint" style="font-size:28px">Сьогодні: криголам → гра «Так чи Ні» → тест → 6 серій задач</p></div>
+<svg viewBox="0 0 480 420" aria-label="Вектори a, 2a та −a на сітці">
+<rect x="10" y="10" width="460" height="400" rx="16" fill="var(--card)" stroke="var(--line)"/>
+${arrowSvg(60,330,160,250,'var(--pen)',6)}<text x="88" y="270" font-size="34" font-weight="800" font-style="italic" fill="var(--pen)">a</text>
+${arrowSvg(200,330,400,170,'var(--margin)',6)}<text x="270" y="232" font-size="34" font-weight="800" font-style="italic" fill="var(--margin)">2a</text>
+${arrowSvg(330,110,230,190,'var(--ok)',6)}<text x="296" y="186" font-size="34" font-weight="800" font-style="italic" fill="var(--ok)">−a</text>
+<text x="40" y="70" font-size="34" font-family="Caveat" fill="var(--muted)">λa ∥ a</text></svg></div>`});
+
+/* 2 icebreaker */
+const moods=[['Тільки вгору!','Повний енергії, готовий до складних задач',arrowSvg(55,95,55,18,'#178a45',7)],
+['Рівно й упевнено','Спокійний настрій, рухаюся у своєму темпі',arrowSvg(10,55,98,55,'#1d48c9',7)],
+['Набираю швидкість','Ще розганяюсь, але напрям правильний',arrowSvg(18,92,92,20,'#0e9f8f',7)],
+['2·a — подвійна енергія','Перший сніг, скоро свята — я на хвилі!',arrowSvg(10,35,55,35,'#e39b00',6)+arrowSvg(10,75,100,75,'#e39b00',7)],
+['Трохи вниз','Сумую за канікулами, потрібна підтримка',arrowSvg(55,15,55,95,'#d23d7c',7)],
+['Нульовий вектор','Ще прокидаюсь: довжина 0, напрям — шукаю','<circle cx="55" cy="55" r="12" fill="#5a6780"/>']];
+S.push({t:'Криголам',html:`${head('Криголам · перший день зими','Який ти сьогодні вектор?','Натисни на свою картку або покажи напрям рукою.')}
+<div class="g3">${moods.map((x,i)=>`<button class="card mood"><svg viewBox="0 0 110 110">${x[2]}</svg><div><span class="num" style="width:30px;height:30px;font-size:14px;margin-bottom:6px">${i+1}</span><b>${x[0]}</b><span>${x[1]}</span></div></button>`).join('')}</div>
+<div style="margin-top:18px;text-align:center"><button class="btn" data-show="cls">❄ Показати вектор нашого класу</button>
+<div class="reveal banner" id="cls">Наш вектор на урок: λ · (знання), де λ > 0<small>Множимо на додатне число — рухаємося лише вперед і стаємо «довшими»!</small></div></div>`,
+init(el){el.querySelectorAll('.mood').forEach(x=>x.onclick=()=>x.classList.toggle('sel'));}});
+
+/* 3 goal */
+S.push({t:'Мета уроку',html:`${head('Мета уроку','Що робимо сьогодні')}
+<p style="font-size:26px;max-width:1000px;margin:0 0 30px">Закріпити вміння множити вектор на число, знаходити координати й модулі нових векторів та застосовувати умову колінеарності до розв’язування задач.</p>
+<div class="g3">${[['Повторюємо','Гра «Так чи Ні» та тест з теорії'],['Розв’язуємо','6 серій по 4 однотипні задачі, шпаргалка поруч'],['Перевіряємо себе','Правильний розв’язок відкривається після спроби']].map((x,i)=>`<div class="card" style="padding:24px"><span class="num" style="width:54px;height:54px;font-size:22px;background:${['var(--pen)','var(--margin)','var(--ok)'][i]}">${i+1}</span><h3 style="font:700 26px Rubik;margin:14px 0 6px">${x[0]}</h3><div style="font-size:19px;color:var(--muted)">${x[1]}</div></div>`).join('')}</div>`});
+
+/* 4 facts */
+const facts=[['Добуток вектора на число',`λ · ${a}(x; y) = (λx; λy)`,`Напр.: 3 · ${a}(−5; 4) = (−15; 12)`],
+['Властивості',`(α + β)${a} = α${a} + β${a}`,`α(${a} + ${b}) = α${a} + α${b}`],
+['Модуль і напрям',`|λ${a}| = |λ| · |${a}|`,`λ > 0 → співнапрямлені ↑↑; λ < 0 → протилежно ↑↓`],
+['Умова колінеарності',`${b} = λ${a}, λ ≠ 0`,`У координатах: x₂ / x₁ = y₂ / y₁ = λ`]];
+S.push({t:'Опорні факти',html:`${head('Згадаймо головне','Опорні факти','Спершу учні формулюють самі, потім натисніть на картку.')}
+<div class="g2">${facts.map(f=>`<button class="card fact"><div class="k">${f[0]}</div><div class="q">натисни, щоб відкрити</div><div class="f">${f[1]}</div><div class="e" style="color:var(--muted)">${f[2]}</div></button>`).join('')}</div>`,
+init(el){el.querySelectorAll('.fact').forEach(x=>x.onclick=()=>x.classList.add('open'));}});
+
+/* 5-6 yes/no */
+const yn=[[`3 · ${a}(2; −3) = (6; −9)`,1,'Кожну координату множимо на 3.'],
+[`Якщо λ < 0, то вектори λ${a} і ${a} співнапрямлені.`,0,'При λ < 0 вони протилежно напрямлені.'],
+[`|−4${a}| = −4 · |${a}|`,0,`Модуль не буває від’ємним: |−4${a}| = 4|${a}|.`],
+[`Вектори ${a}(1; 2) і ${b}(3; 6) колінеарні.`,1,'3/1 = 6/2 = 3 — координати пропорційні.'],
+[`0 · ${a} — нульовий вектор.`,1,`0 · ${a}(x; y) = (0; 0).`],
+[`(α + β)${a} = α${a} + β${a} для будь-яких чисел α і β.`,1,'Це розподільна властивість.'],
+[`Вектори ${a}(2; 4) і ${b}(−1; 2) колінеарні.`,0,'−1/2 ≠ 2/4 — координати не пропорційні.'],
+[`Якщо ${b} = −2${a}, то |${b}| удвічі більший за |${a}|.`,1,`|${b}| = |−2| · |${a}| = 2|${a}|.`]];
+for(let p=0;p<2;p++)S.push({t:'Гра «Так чи Ні» '+(p+1)+'/2',html:`${head('Повторення · гра '+(p+1)+'/2','Так чи Ні?','Клас голосує руками, потім натисніть «Так» або «Ні».')}
+<div class="g2">${yn.slice(p*4,p*4+4).map((x,i)=>`<div class="card yn" data-a="${x[1]}" data-e="${x[2].replace(/"/g,'&quot;')}"><div class="s"><span class="num">${p*4+i+1}</span><span>${x[0]}</span></div><div class="out"></div><div class="row"><button data-v="1">👍 Так</button><button data-v="0">👎 Ні</button></div></div>`).join('')}</div>`,
+init(el){el.querySelectorAll('.yn').forEach(cd=>cd.querySelectorAll('.row button').forEach(bt=>bt.onclick=()=>{const ok=bt.dataset.v===cd.dataset.a;const right=cd.dataset.a==='1'?'ТАК':'НІ';
+cd.querySelector('.out').innerHTML=`<div class="res ${ok?'good':'wrong'}"><b>${ok?'✓ Правильно!':'✗ Ні, правильна відповідь —'} ${right}</b><br>${cd.dataset.e}</div>`;}));}});
+
+/* 7-8 test */
+const T=[[`Знайдіть координати вектора −2${a}, якщо ${a}(3; −1).`,['(−6; 2)','(6; −2)','(−6; −2)','(1; −3)'],0,'−2 · (3; −1) = (−6; 2)'],
+[`Відомо, що |${a}| = 5. Знайдіть |−3${a}|.`,['−15','15','8','2'],1,`|−3${a}| = |−3| · 5 = 15`],
+[`За якого x вектори ${a}(2; 5) і ${b}(x; 15) колінеарні?`,['5','3','6','10'],2,'k = 15 : 5 = 3, тому x = 2 · 3 = 6'],
+[`Як напрямлені вектори ${a}(4; −2) і ${b}(−2; 1)?`,['співнапрямлені','протилежно напрямлені','неколінеарні','рівні'],1,'k = −2/4 = 1/(−2) = −½ < 0'],
+['Яка з рівностей правильна?',[`3(${a} + ${b}) = 3${a} + ${b}`,`(2 + 5)${a} = 7${a}`,`|−2${a}| = −2|${a}|`,`(−1)${a} = ${a}`],1,'Розподільна властивість: (α + β)a = αa + βa'],
+[`${a}(1; 2), ${b}(−1; 3). Знайдіть координати вектора ${a} + 2${b}.`,['(0; 5)','(1; 8)','(−1; 8)','(−1; 5)'],2,`2${b} = (−2; 6), ${a} + 2${b} = (1 − 2; 2 + 6) = (−1; 8)`]];
+for(let p=0;p<2;p++)S.push({t:'Тест '+(p+1)+'/2',html:`${head('Повторення · тест '+(p+1)+'/2','Оберіть правильну відповідь','Натисніть на варіант: зелений — правильно, червоний — помилка.')}
+${T.slice(p*3,p*3+3).map((q,i)=>`<div class="card tq" data-r="${q[2]}"><div class="qq"><span class="num">${p*3+i+1}</span><span>${q[0]}</span></div><div class="opts">${q[1].map((o,j)=>`<button class="opt" data-j="${j}">${'АБВГ'[j]}) ${o}</button>`).join('')}</div><div class="ex reveal">✓ ${q[3]}</div></div>`).join('')}`,
+init(el){el.querySelectorAll('.tq').forEach(q=>q.querySelectorAll('.opt').forEach(o=>o.onclick=()=>{const ok=o.dataset.j===q.dataset.r;o.classList.add(ok?'good':'wrong');if(ok)q.querySelector('.ex').classList.add('on');}));}});
+
+/* 9 eye gym */
+S.push({t:'Гімнастика для очей',html:`${head('Пауза','Гімнастика для очей','Голову не повертай — стеж за точкою лише очима. 30–40 секунд.')}
+<div style="flex:1;display:grid;place-items:center"><svg id="eye" viewBox="0 0 900 420" style="width:900px;height:420px">
+<path id="lem" d="M450 210 C 560 40, 820 40, 820 210 C 820 380, 560 380, 450 210 C 340 40, 80 40, 80 210 C 80 380, 340 380, 450 210 Z" fill="none" stroke="var(--grid)" stroke-width="4" stroke-dasharray="10 10"/>
+<circle r="22" fill="var(--margin)"><animateMotion dur="7s" repeatCount="indefinite" rotate="auto"><mpath href="#lem"/></animateMotion></circle></svg></div>
+<div style="text-align:center"><button class="btn" id="eyeb">⏸ Пауза</button></div>`,
+init(el){const s=el.querySelector('#eye'),bt=el.querySelector('#eyeb');let on=true;bt.onclick=()=>{on=!on;try{on?s.unpauseAnimations():s.pauseAnimations()}catch(e){}bt.textContent=on?'⏸ Пауза':'▶ Старт';};}});
+
+/* 10 how */
+S.push({t:'Як працюємо',html:`${head('Розв’язуємо разом','Як працюємо із задачами','На кожному слайді — 4 однотипні задачі, робоча зона та шпаргалка.')}
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:10px">${[['Розв’яжи','у зошиті або прямо в робочій зоні — по сітці можна писати мишкою, пером чи пальцем','var(--pen)'],['Підглянь у шпаргалку','жовта картка праворуч — лише правила, без відповідей','var(--hlb)'],['Перевір','кнопка «Розв’язок» біля задачі відкриває повне рішення','var(--ok)'],['Закрий','хрестик ховає рішення — беремося за наступну задачу','var(--margin)']].map((x,i)=>`<div class="card" style="padding:22px;min-height:260px"><span class="num" style="width:60px;height:60px;font-size:24px;background:${x[2]}">${i+1}</span><h3 style="font:700 25px Rubik;margin:16px 0 8px">${x[0]}</h3><div style="font-size:18px;color:var(--muted)">${x[1]}</div></div>`).join('')}</div>`});
+
+/* task slides */
+function task(n,title,sub,tasks,cheat,sols,opt={}){
+ S.push({t:'Завдання '+n,html:`${head('Завдання '+n,title,sub)}
+<div class="task"><div class="tasks">${tasks.map((t,i)=>`<div class="card tc"><span class="num">${n}.${i+1}</span><div class="tx">${t}</div><button class="sb" data-s="${i}">Розв’язок ▸</button></div>`).join('')}</div>
+<div class="ws"><span class="lbl">✎ ${opt.wsLabel||'Місце для розв’язання'}</span>${opt.svg?`<svg class="gsvg" viewBox="0 0 ${opt.vw} ${opt.vh}" preserveAspectRatio="xMidYMid meet">${opt.svg}</svg>`:''}<canvas></canvas><div class="tools"><button class="pen on">Ручка</button><button class="clr">Очистити</button></div></div>
+<div class="cheat"><h3>Шпаргалка</h3>${opt.fig||''}<ul>${cheat.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+${sols.map((s,i)=>s.lines?`<div class="sol" data-i="${i}"><button class="btn ghost x">✕ Закрити</button><h4>Розв’язання ${n}.${i+1}</h4>${s.lines.map(l=>`<p>${l}</p>`).join('')}<p class="ans">Відповідь: ${s.ans}</p></div>`:'').join('')}</div>`,
+ init(el){const sols2=el.querySelectorAll('.sol');
+  el.querySelectorAll('.sb').forEach(bt=>bt.onclick=()=>{const i=+bt.dataset.s;if(sols[i].draw){el.querySelectorAll('.ans'+i).forEach(g=>g.style.display='inline');return;}
+    sols2.forEach(s=>s.classList.toggle('on',+s.dataset.i===i));});
+  sols2.forEach(s=>s.querySelector('.x').onclick=()=>s.classList.remove('on'));
+  pad(el.querySelector('.ws'));}});
+}
+function pad(ws){const cv=ws.querySelector('canvas'),cx=cv.getContext('2d');let drawing=false,last=null;
+ const fit=()=>{const r=cv.getBoundingClientRect();if(!r.width)return;const W=Math.round(cv.offsetWidth*2),H=Math.round(cv.offsetHeight*2);if(cv.width!==W||cv.height!==H){const img=cv.width?cx.getImageData(0,0,cv.width,cv.height):null;cv.width=W;cv.height=H;if(img)cx.putImageData(img,0,0);}};
+ fit();new ResizeObserver(fit).observe(cv);
+ const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height];};
+ cv.onpointerdown=e=>{fit();drawing=true;last=pt(e);try{cv.setPointerCapture(e.pointerId)}catch(_){} };
+ cv.onpointermove=e=>{if(!drawing)return;const p=pt(e);cx.strokeStyle=getComputedStyle(ws.querySelector('.lbl')).color||'#1d48c9';cx.lineWidth=5;cx.lineCap='round';cx.beginPath();cx.moveTo(...last);cx.lineTo(...p);cx.stroke();last=p;};
+ cv.onpointerup=cv.onpointercancel=()=>drawing=false;
+ ws.querySelector('.clr').onclick=()=>cx.clearRect(0,0,cv.width,cv.height);}
+
+task(1,'Модуль лінійної комбінації векторів','Знайдіть модуль вектора.',
+ [`${a}(−2; 3), ${b}(−5; 1).<br>Знайдіть |${a} + 2${b}|.`,`${a}(−2; 3), ${b}(−5; 1).<br>Знайдіть |4${a} − 3${b}|.`,`${a}(1; 2), ${b}(3; −1).<br>Знайдіть |3${a} − ${b}|.`,`${a}(4; −6), ${b}(−2; 0), ${c}(−7; −1).<br>Знайдіть |½${a} − 4${b} + ${c}|.`],
+ [`λ${a} = (λx; λy)`,`${a} ± ${b} = (x₁ ± x₂; y₁ ± y₂)`,`|${a}| = √(x² + y²)`,'Спершу знайди координати нового вектора, потім — його модуль'],
+ [{lines:[`2${b} = (−10; 2)`,`${a} + 2${b} = (−2 − 10; 3 + 2) = (−12; 5)`,`|${a} + 2${b}| = √((−12)² + 5²) = √(144 + 25) = √169 = 13`],ans:'13'},
+  {lines:[`4${a} = (−8; 12), 3${b} = (−15; 3)`,`4${a} − 3${b} = (−8 + 15; 12 − 3) = (7; 9)`,`|4${a} − 3${b}| = √(49 + 81) = √130`],ans:'√130'},
+  {lines:[`3${a} = (3; 6)`,`3${a} − ${b} = (3 − 3; 6 − (−1)) = (0; 7)`,`|3${a} − ${b}| = √(0² + 7²) = 7`],ans:'7'},
+  {lines:[`½${a} = (2; −3), 4${b} = (−8; 0)`,`${m} = ½${a} − 4${b} + ${c} = (2 + 8 − 7; −3 − 0 − 1) = (3; −4)`,`|${m}| = √(9 + 16) = √25 = 5`],ans:'5'}]);
+
+task(2,'Колінеарність: знайдіть параметр','За якого значення параметра вектори колінеарні? Як вони напрямлені?',
+ [`${a}(−4; 5) і ${b}(−12; m)`,`${c}(m; −1) і ${d}(−4; 2)`,`${a}(3; −2) і ${b}(x; 6)`,`${a}(1; p) і ${b}(p; 16).<br>За якого p вони протилежно напрямлені?`],
+ [`${a}(x₁; y₁) ∥ ${b}(x₂; y₂), якщо x₂ / x₁ = y₂ / y₁ = k`,'k > 0 — співнапрямлені (↑↑)','k < 0 — протилежно напрямлені (↑↓)','Знайди k з відомої пари координат, потім — невідому координату'],
+ [{lines:['k = −12 / (−4) = 3','m = 3 · 5 = 15',`k > 0, отже ${a} ↑↑ ${b}`],ans:'m = 15, вектори співнапрямлені'},
+  {lines:[`${d} = k · ${c}: k = 2 / (−1) = −2`,'−4 = −2 · m, m = 2',`k < 0, отже ${c} ↑↓ ${d}`],ans:'m = 2, вектори протилежно напрямлені'},
+  {lines:['k = 6 / (−2) = −3','x = −3 · 3 = −9',`k < 0, отже ${a} ↑↓ ${b}`],ans:'x = −9, вектори протилежно напрямлені'},
+  {lines:['p / 1 = 16 / p, p² = 16, p = ±4',`p = 4: ${b}(4; 16) = 4 · ${a}(1; 4) — співнапрямлені, не підходить`,`p = −4: ${b}(−4; 16) = −4 · ${a}(1; −4) — протилежно напрямлені`],ans:'p = −4'}]);
+
+task(3,'Колінеарний вектор заданої довжини',`Знайдіть координати вектора ${a}, колінеарного вектору ${b}, якщо:`,
+ [`${b}(−8; 6), |${a}| = 5`,`${b}(3; 4), |${a}| = 10,<br>${a} і ${b} співнапрямлені`,`${b}(5; −12), |${a}| = 26,<br>${a} і ${b} протилежно напрямлені`,`${b}(−6; 8), |${a}| = 15`],
+ [`${a} ∥ ${b} ⇒ ${a} = k · ${b} = (kx; ky)`,`|${a}| = |k| · |${b}| ⇒ |k| = |${a}| : |${b}|`,'↑↑ — k > 0; ↑↓ — k < 0','Напрям не вказано — дві відповіді'],
+ [{lines:[`|${b}| = √(64 + 36) = 10, |k| = 5 : 10 = ½, k = ±½`,`k = ½: ${a} = (−4; 3)`,`k = −½: ${a} = (4; −3)`],ans:'(−4; 3) або (4; −3)'},
+  {lines:[`|${b}| = √(9 + 16) = 5, |k| = 10 : 5 = 2`,'Співнапрямлені ⇒ k = 2',`${a} = 2 · (3; 4) = (6; 8)`],ans:`${a}(6; 8)`},
+  {lines:[`|${b}| = √(25 + 144) = 13, |k| = 26 : 13 = 2`,'Протилежно напрямлені ⇒ k = −2',`${a} = −2 · (5; −12) = (−10; 24)`],ans:`${a}(−10; 24)`},
+  {lines:[`|${b}| = √(36 + 64) = 10, |k| = 15 : 10 = 1,5, k = ±1,5`,`k = 1,5: ${a} = (−9; 12)`,`k = −1,5: ${a} = (9; −12)`],ans:'(−9; 12) або (9; −12)'}]);
+
+{ /* task 4: construction on grid */
+ const C=34,O=[14,40],P=(x,y)=>[O[0]+x*C,O[1]+y*C];
+ let grid='';for(let i=0;i<=13;i++)grid+=`<line x1="${O[0]+i*C}" y1="${O[1]}" x2="${O[0]+i*C}" y2="${O[1]+14*C}" stroke="var(--grid)" stroke-width="1.5"/>`;
+ for(let j=0;j<=14;j++)grid+=`<line x1="${O[0]}" y1="${O[1]+j*C}" x2="${O[0]+13*C}" y2="${O[1]+j*C}" stroke="var(--grid)" stroke-width="1.5"/>`;
+ const sols=[[[[1,1],[3,5],'#178a45'],`2c = (2; −4)`,[3.3,3.2]],[[[11,1],[9,5],'#d23d7c'],`−d = (−2; −4)`,[6.2,6]],
+  [[[1,11],[2,13],'#5a6780',1],[[2,13],[4,9],'#5a6780',1],[[1,11],[4,9],'#1d48c9'],`c + d = (3; 2)`,[0.3,8.4]],
+  [[[7,8],[9,12],'#5a6780',1],[[9,12],[10,10],'#5a6780',1],[[7,8],[10,10],'#e39b00'],`2c + ½d = (3; −2)`,[7.2,13.6]]];
+ let ans='';sols.forEach((s,i)=>{const segs=s.slice(0,-2),lab=s[s.length-2],lp=P(...s[s.length-1]);
+  ans+=`<g class="ans${i}" style="display:none">${segs.map(g=>{const p1=P(...g[0]),p2=P(...g[1]);return arrowSvg(p1[0],p1[1],p2[0],p2[1],g[2],g[3]?3:5,g[3]);}).join('')}<text x="${lp[0]}" y="${lp[1]}" font-size="20" font-weight="800" fill="${segs[segs.length-1][2]}" paint-order="stroke" stroke="var(--paper)" stroke-width="5">${lab}</text></g>`;});
+ const M=26,mg=(x,y)=>[10+x*M,10+y*M];let mini='';for(let i=0;i<=9;i++)mini+=`<line x1="${10+i*M}" y1="10" x2="${10+i*M}" y2="${10+5*M}" stroke="var(--grid)"/>`;for(let j=0;j<=5;j++)mini+=`<line x1="10" y1="${10+j*M}" x2="${10+9*M}" y2="${10+j*M}" stroke="var(--grid)"/>`;
+ const c1=mg(1.5,1),c2=mg(2.5,3),d1=mg(5,4.5),d2=mg(7,0.5);
+ const fig=`<svg viewBox="0 0 254 150" style="width:100%;background:var(--paper);border-radius:8px;margin-bottom:8px">${mini}${arrowSvg(...c1,...c2,'var(--ink)',3)}<text x="${c1[0]+12}" y="${c1[1]+30}" font-size="20" font-weight="800" font-style="italic" fill="var(--ink)">c</text>${arrowSvg(...d1,...d2,'var(--ink)',3)}<text x="${d1[0]+36}" y="${d1[1]-60}" font-size="20" font-weight="800" font-style="italic" fill="var(--ink)">d</text></svg>`;
+ task(4,'Побудова векторів',`Дано вектори ${c} і ${d} (у шпаргалці). Побудуйте вектор:`,
+  [`2${c}`,`−${d}`,`${c} + ${d}`,`2${c} + ½${d}`],
+  [`${c}(1; −2), ${d}(2; 4)`,`k${c}, k > 0 — той самий напрям, довжина × k`,`−${d} — протилежний напрям, та сама довжина`,'Сума: від кінця першого відкладаємо другий'],
+  sols.map(()=>({draw:1})),{svg:grid+ans,vw:470,vh:530,fig,wsLabel:'Будуйте тут (1 клітинка = 1)'});
+}
+{ /* task 5 parallelogram */
+ const A=[30,140],B=[80,22],Cc=[240,22],D=[190,140],Oo=[135,81];
+ const fig=`<svg viewBox="0 0 262 175" style="width:100%;margin-bottom:6px"><polyline points="${A} ${B} ${Cc}" fill="none" stroke="var(--ink)" stroke-width="2"/><line x1="${A[0]}" y1="${A[1]}" x2="${Cc[0]}" y2="${Cc[1]}" stroke="var(--muted)"/><line x1="${B[0]}" y1="${B[1]}" x2="${D[0]}" y2="${D[1]}" stroke="var(--muted)"/>
+ ${arrowSvg(...D,...A,'#1d48c9',3)}${arrowSvg(...D,...Cc,'#d23d7c',3)}
+ ${[['A',A,-18,8],['B',B,-18,-4],['C',Cc,6,-4],['D',D,6,14],['O',Oo,-6,22]].map(x=>`<text x="${x[1][0]+x[2]}" y="${x[1][1]+x[3]}" font-size="17" font-weight="800" fill="var(--ink)">${x[0]}</text>`).join('')}
+ <text x="104" y="166" font-size="19" font-weight="800" font-style="italic" fill="#1d48c9">a</text><text x="222" y="92" font-size="19" font-weight="800" font-style="italic" fill="#d23d7c">b</text></svg>`;
+ const V2=s=>v(s);
+ task(5,'Вектори в паралелограмі',`ABCD — паралелограм, O — точка перетину діагоналей, ${V2('DA')} = ${a}, ${V2('DC')} = ${b}. Виразіть через ${a} і ${b}:`,
+  [`вектор ${V2('DB')}`,`вектор ${V2('BO')}`,`вектор ${V2('AC')}`,`вектор ${V2('OC')}`],
+  [`Трикутник: ${V2('AB')} + ${V2('BC')} = ${V2('AC')}`,'Паралелограм: сума векторів зі спільним початком — діагональ',`${V2('AB')} = −${V2('BA')}`,'Діагоналі точкою перетину діляться навпіл'],
+  [{lines:[`${V2('DA')} і ${V2('DC')} мають спільний початок D — правило паралелограма:`,`${V2('DB')} = ${V2('DA')} + ${V2('DC')} = ${a} + ${b}`],ans:`${V2('DB')} = ${a} + ${b}`},
+   {lines:[`O — середина BD, тому ${V2('BO')} = ½ ${V2('BD')}`,`${V2('BD')} = −${V2('DB')} = −(${a} + ${b})`,`${V2('BO')} = −½(${a} + ${b}) = −½${a} − ½${b}`],ans:`${V2('BO')} = −½${a} − ½${b}`},
+   {lines:[`За правилом трикутника: ${V2('AC')} = ${V2('AD')} + ${V2('DC')}`,`${V2('AD')} = −${V2('DA')} = −${a}`,`${V2('AC')} = −${a} + ${b} = ${b} − ${a}`],ans:`${V2('AC')} = ${b} − ${a}`},
+   {lines:[`O — середина AC, тому ${V2('OC')} = ½ ${V2('AC')}`,`${V2('AC')} = ${b} − ${a} (задача 5.3)`,`${V2('OC')} = ½(${b} − ${a}) = ½${b} − ½${a}`],ans:`${V2('OC')} = ½${b} − ½${a}`}],{fig});
+
+ task(6,'Чи паралельні сторони AB і CD?','Дано вершини чотирикутника ABCD. Чи паралельні його сторони AB і CD?',
+  ['A(−1; 4), B(5; 7), C(5; 2), D(−3; −2)','A(1; 1), B(3; 2), C(4; 5), D(0; 3)','A(0; 2), B(3; 5), C(6; 1), D(1; −1)','A(−2; 0), B(0; 4), C(5; 3), D(2; −3)'],
+  [`${V2('AB')} = (x<sub>B</sub> − x<sub>A</sub>; y<sub>B</sub> − y<sub>A</sub>)`,`AB ∥ CD, якщо ${V2('AB')} і ${V2('DC')} колінеарні (координати пропорційні)`,'Трапеція — паралельна лише одна пара протилежних сторін'],
+  [{lines:[`${V2('AB')} = (5 + 1; 7 − 4) = (6; 3), ${V2('DC')} = (5 + 3; 2 + 2) = (8; 4)`,'8 / 6 = 4 / 3 — пропорційні ⇒ AB ∥ CD',`Додатково: ${V2('BC')}(0; −5) і ${V2('AD')}(−2; −6) не колінеарні ⇒ ABCD — трапеція`],ans:'так, AB ∥ CD (ABCD — трапеція з основами AB і CD)'},
+   {lines:[`${V2('AB')} = (2; 1), ${V2('DC')} = (4 − 0; 5 − 3) = (4; 2)`,'4 / 2 = 2 / 1 = 2 — пропорційні'],ans:'так, AB ∥ CD'},
+   {lines:[`${V2('AB')} = (3; 3), ${V2('DC')} = (6 − 1; 1 + 1) = (5; 2)`,'5 / 3 ≠ 2 / 3 — не пропорційні'],ans:'ні, AB і CD не паралельні'},
+   {lines:[`${V2('AB')} = (0 + 2; 4 − 0) = (2; 4), ${V2('DC')} = (5 − 2; 3 + 3) = (3; 6)`,'3 / 2 = 6 / 4 = 1,5 — пропорційні'],ans:'так, AB ∥ CD'}]);
+}
+
+/* summary */
+const QA=[[`Який вектор називають добутком вектора ${a}(x; y) на число λ?`,`Вектор λ${a} з координатами (λx; λy).`],
+[`Чому дорівнює модуль вектора λ${a} і як він напрямлений?`,`|λ${a}| = |λ| · |${a}|; при λ > 0 — співнапрямлений з ${a}, при λ < 0 — протилежно напрямлений.`],
+['Сформулюйте умову колінеарності векторів.',`${a} і ${b} колінеарні, якщо ${b} = λ${a}; у координатах x₂ / x₁ = y₂ / y₁.`]];
+S.push({t:'Підсумок',html:`${head('Підсумок','Перевір себе','Натисніть на запитання, щоб відкрити відповідь.')}
+${QA.map((q,i)=>`<div class="card qa"><button><span class="num">${i+1}</span><span>${q[0]}</span></button><div class="a">${q[1]}</div></div>`).join('')}`,
+init(el){el.querySelectorAll('.qa').forEach(x=>x.querySelector('button').onclick=()=>x.classList.toggle('open'));}});
+
+/* homework */
+S.push({t:'Домашнє завдання',html:`${head('Домашнє завдання','Вдома')}
+${[['Опрацювати','теоретичний матеріал теми «Множення вектора на число».'],['Виконати','завдання: ______________________________'],['Творче',`Придумайте два вектори, колінеарні вектору ${a}(3; −4): один — співнапрямлений, довжиною 10; другий — протилежно напрямлений, довжиною 15.`]].map((h,i)=>`<div class="card" style="display:flex;gap:18px;align-items:center;padding:22px 24px;margin-bottom:16px;font-size:23px;max-width:1000px"><span class="num" style="width:54px;height:54px;font-size:22px">${i+1}</span><div><b>${h[0]}</b> ${h[1]}</div></div>`).join('')}`});
+
+/* reflection */
+const dirs=[['Хочу більше','#178a45',[540,40]],['Було цікаво','#1d48c9',[760,250]],['Треба повторити','#e39b00',[300,250]],['Було зрозуміло','#d23d7c',[515,460]]];
+S.push({t:'Рефлексія',html:`${head('Рефлексія','Мій вектор після уроку','Порівняй із вектором, який ти обрав на початку. Куди він вказує тепер?')}
+<div class="compass" style="position:relative;flex:1"><svg viewBox="0 0 1150 520" style="position:absolute;inset:0;width:100%;height:100%"><circle cx="610" cy="270" r="200" fill="var(--card)" stroke="var(--line)" stroke-width="2"/>
+${arrowSvg(610,270,610,110,'#178a45',7)}${arrowSvg(610,270,770,270,'#1d48c9',7)}${arrowSvg(610,270,450,270,'#e39b00',7)}${arrowSvg(610,270,610,430,'#d23d7c',7)}<circle cx="610" cy="270" r="12" fill="var(--ink)"/></svg>
+${dirs.map(x=>`<button data-c="${x[1]}" style="left:${x[2][0]}px;top:${x[2][1]}px">${x[0]}</button>`).join('')}
+<div class="hint" style="position:absolute;right:0;bottom:0;font-size:40px;color:var(--pen)">Дякую за урок!</div></div>`,
+init(el){el.querySelectorAll('.compass button').forEach(x=>x.onclick=()=>{const on=!x.classList.contains('sel');x.classList.toggle('sel',on);x.style.background=on?x.dataset.c:'';x.style.borderColor=on?x.dataset.c:'';});}});
+
+/* ---- render deck ---- */
+const deck=document.getElementById('deck');
+deck.innerHTML=S.map((s,i)=>`<section class="slide" id="slide-${i+1}" aria-label="${s.t}"><div class="stage">${s.html}</div></section>`).join('');
+const slides=[...deck.children];
+slides.forEach((el,i)=>{el.querySelectorAll('[data-show]').forEach(b=>b.onclick=()=>el.querySelector('#'+b.dataset.show).classList.add('on'));if(S[i].init)S[i].init(el);});
+const fitAll=()=>{const k=Math.min(deck.clientWidth/1300,deck.clientHeight/735);document.documentElement.style.setProperty('--k',k);};
+const ro=new ResizeObserver(fitAll);ro.observe(deck);fitAll();
+let cur=0;const cnt=document.getElementById('count'),ttl=document.getElementById('ttl');
+const upd=()=>{cur=Math.round(deck.scrollLeft/deck.clientWidth);cnt.textContent=(cur+1)+' / '+slides.length;ttl.textContent=S[cur]?S[cur].t:'';};
+const go=i=>{i=Math.max(0,Math.min(slides.length-1,i));deck.scrollTo({left:i*deck.clientWidth,behavior:'smooth'});try{history.replaceState(null,'','#slide-'+(i+1))}catch(e){}};
+deck.addEventListener('scroll',()=>requestAnimationFrame(upd));
+document.getElementById('prev').onclick=()=>go(cur-1);document.getElementById('next').onclick=()=>go(cur+1);
+document.addEventListener('keydown',e=>{if(['ArrowRight','PageDown'].includes(e.key)){e.preventDefault();go(cur+1);}if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(cur-1);}});
+document.getElementById('fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{});}catch(e){}};
+const h=/^#slide-(\d+)$/.exec(location.hash);if(h)requestAnimationFrame(()=>{deck.scrollLeft=(+h[1]-1)*deck.clientWidth;upd();});
+upd();
+}
+</script>
+</body>
+</html>
