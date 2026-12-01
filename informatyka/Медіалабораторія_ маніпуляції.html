@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Медіалабораторія: маніпуляції</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: жива редакція для 9-класників — ясно, з азартом, без дитячості
+   IDEA: редакційний стіл фактчекера: стрічка, маркер, штампи «ПЕРЕВІРЕНО / ФЕЙК»
+   PICTURE: кожен крок — робочий симулятор угорі, пояснення стисло поруч
+   COLOUR and TYPE: білий папір, чорнило, сигнальний червоний, жовтий маркер; Unbounded + Manrope
+   LAYOUT: верхня смуга кроків, один крок на екран, «Назад / Далі» знизу */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfbf9,#121314);--paper:light-dark(#ffffff,#1b1d1f);--ink:light-dark(#151515,#f1efe9);--mute:light-dark(#5d5d5a,#a9a7a0);
+--line:light-dark(#e2e0da,#2f3236);--red:light-dark(#d9302a,#ff5a4f);--hl:light-dark(#ffe14d,#e8c62a);--blue:light-dark(#1f4fd1,#7ea0ff);--ok:light-dark(#137a3d,#4fd08a);
+--redbg:light-dark(#fde8e6,#3a1a18);--okbg:light-dark(#e2f5e9,#123222);--bluebg:light-dark(#e7edff,#1a2340)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Unbounded,Manrope,sans-serif;line-height:1.08;text-wrap:balance;margin:0 0 .5em}
+h1{font-size:clamp(32px,5.4vw,52px);font-weight:800}h2{font-size:clamp(25px,3.6vw,36px);font-weight:700}h3{font-size:19px;font-weight:700}
+p{margin:0 0 .8em;max-width:68ch}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:12px;border:2px solid var(--ink);background:var(--paper);padding:8px 16px;font-weight:700}
+button:hover{background:var(--hl);color:#151515}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default;background:var(--paper);color:var(--ink)}
+.pri{background:var(--ink);color:var(--bg)}.pri:hover{background:var(--red);color:#fff;border-color:var(--red)}
+input,textarea,select{font-size:16px;border:2px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--paper);width:100%}
+textarea{min-height:84px;resize:vertical}
+/* top bar */
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--ink)}
+.tb{display:flex;align-items:center;gap:14px;padding:10px max(4vw,14px)}
+.brand{font:800 15px Unbounded,sans-serif;white-space:nowrap}.brand b{color:var(--red)}
+.pts{margin-left:auto;white-space:nowrap;font-weight:800;background:var(--hl);color:#151515;padding:6px 12px;border-radius:99px;font-size:14px}
+.steps{display:flex;gap:6px;overflow-x:auto;padding:0 max(4vw,14px) 10px;scrollbar-width:thin}
+.steps button{flex:none;min-height:36px;padding:4px 10px;font-size:13px;border-width:1.5px;border-color:var(--line);font-weight:600}
+.steps button.on{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.steps button.done::after{content:" ✓";color:var(--ok)}
+/* slides */
+main{max-width:1180px;margin:0 auto;padding:clamp(20px,3.5vw,44px) max(4vw,14px) 120px}
+section{display:none;animation:in .35s ease}section.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){section{animation:none}*{transition:none!important}}
+.kick{display:inline-block;font-weight:800;font-size:14px;color:var(--red);margin-bottom:8px}
+.lead{font-size:18.5px;color:var(--mute)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+.grid3{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:18px}
+.sim{background:var(--paper);border:2px solid var(--ink);border-radius:18px;padding:clamp(16px,2.4vw,26px);box-shadow:6px 6px 0 var(--ink);margin:18px 0 26px}
+.simh{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline;justify-content:space-between;margin-bottom:12px}
+.simh h3{margin:0}.tag{font-size:13px;font-weight:800;color:var(--red)}
+.score{font-weight:800;font-size:14px;white-space:nowrap;background:var(--bluebg);color:var(--blue);padding:4px 10px;border-radius:99px}
+mark{background:var(--hl);color:#151515;padding:0 .15em;border-radius:3px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.opts button{font-weight:600;font-size:15px;border-width:1.5px}
+.opts button.good{background:var(--okbg);border-color:var(--ok);color:var(--ink);opacity:1}
+.opts button.bad{background:var(--redbg);border-color:var(--red);color:var(--ink);opacity:1}
+.fb{margin-top:10px;font-size:15px;padding:10px 12px;border-radius:10px;display:none}
+.fb.show{display:block}.fb.g{background:var(--okbg)}.fb.b{background:var(--redbg)}
+.item{border-top:1.5px dashed var(--line);padding:14px 0}.item:first-child{border-top:0;padding-top:0}
+.quote{font-size:17.5px;font-weight:600}
+/* feed */
+.feed{display:grid;gap:14px}
+.post{border:1.5px solid var(--line);border-radius:14px;padding:14px;background:var(--bg)}
+.ph{display:flex;gap:10px;align-items:center;margin-bottom:8px;font-size:14px;color:var(--mute)}
+.av{width:34px;height:34px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:800;color:#fff;font-size:14px}
+/* flip */
+.flip{cursor:pointer;min-height:132px;text-align:left;border:2px solid var(--line);border-radius:14px;background:var(--paper);padding:16px;font-weight:600;display:flex;flex-direction:column;justify-content:space-between;gap:10px}
+.flip small{color:var(--mute);font-weight:600}
+.flip.open{background:var(--hl);color:#151515;border-color:var(--hl)}.flip.open small{color:#333}
+/* table */
+table{border-collapse:collapse;width:100%}th,td{border-bottom:1.5px solid var(--line);padding:10px 8px;text-align:left;vertical-align:top}
+th{font-size:14px}
+.stamp{display:inline-block;font:800 13px Unbounded,sans-serif;border:3px solid currentColor;padding:4px 10px;border-radius:6px;transform:rotate(-4deg)}
+.stamp.f{color:var(--red)}.stamp.t{color:var(--ok)}.stamp.q{color:var(--blue)}
+/* meters */
+.meter{height:16px;border-radius:99px;background:var(--line);overflow:hidden}.meter i{display:block;height:100%;border-radius:99px;transition:width .4s}
+.ml{display:flex;justify-content:space-between;font-size:14px;font-weight:700;margin:10px 0 4px}
+.headline{font:800 clamp(20px,2.6vw,27px)/1.2 Unbounded,sans-serif;padding:16px;border-radius:12px;background:var(--bg);border:1.5px solid var(--line);min-height:96px}
+.toggles{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.tg{display:flex;gap:10px;align-items:center;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;font-weight:600;font-size:15px}
+.tg input{width:22px;height:22px;flex:none;accent-color:var(--red)}
+/* tools */
+.tools{display:flex;flex-wrap:wrap;gap:8px}.tools button{font-size:14.5px}
+.tools button.used{background:var(--bluebg);border-color:var(--blue)}
+.log{display:grid;gap:8px;margin:12px 0}.log div{background:var(--bg);border-left:4px solid var(--blue);padding:8px 12px;border-radius:6px;font-size:15px}
+.msg{background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;font-weight:600}
+.msg small{display:block;color:var(--mute);font-weight:600;margin-top:6px}
+/* practical */
+.ic{border:2px dashed var(--ink);border-radius:16px;padding:18px;background:light-dark(#fffbe0,#26230f)}
+.ic ol{margin:0;padding-left:22px}.ic li{margin:4px 0}
+.ans{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.ans .card p{font-size:15.5px}
+.ptab td{white-space:nowrap}.ptab select{min-width:86px;padding:8px}
+.bars{display:grid;gap:12px;margin:14px 0}
+.bar{display:grid;grid-template-columns:96px minmax(0,1fr) 44px;gap:10px;align-items:center;font-weight:700}
+.bar .meter{height:28px;border-radius:8px}.bar .meter i{border-radius:8px}.bar span:last-child{text-align:right}
+/* eyes */
+.eyes{position:relative;height:min(52vh,380px);border:2px solid var(--ink);border-radius:18px;background:var(--paper);overflow:hidden}
+.dot{position:absolute;width:34px;height:34px;border-radius:50%;background:var(--red);left:50%;top:50%;margin:-17px;box-shadow:0 0 0 8px light-dark(#d9302a33,#ff5a4f33)}
+/* test */
+.q{padding:16px 0;border-top:1.5px solid var(--line)}.q h3{font-family:Manrope,sans-serif;font-size:17.5px;font-weight:800}
+.q label{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border-radius:10px;cursor:pointer;border:1.5px solid transparent}
+.q label:hover{background:var(--bg)}.q input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--ink)}
+.q label.good{border-color:var(--ok);background:var(--okbg)}.q label.bad{border-color:var(--red);background:var(--redbg)}
+/* cert */
+.certimg{width:100%;border-radius:12px;border:2px solid var(--ink);display:block}
+.sumrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:10px 0;border-bottom:1.5px solid var(--line);font-weight:600}
+.sumrow b{white-space:nowrap}
+.big{font:800 clamp(56px,9vw,96px)/1 Unbounded,sans-serif;color:var(--red)}
+.warn{background:var(--redbg);border-radius:12px;padding:12px 14px;font-weight:600}
+.nav{position:fixed;bottom:0;left:0;right:0;background:var(--bg);border-top:2px solid var(--ink);display:flex;gap:10px;justify-content:space-between;align-items:center;padding:10px max(4vw,14px);z-index:5}
+.nav span{font-size:14px;color:var(--mute);font-weight:700;text-align:center}
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:30px;align-items:center}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+.svgbox svg{width:100%;height:auto;display:block}
+.small{font-size:14px;color:var(--mute)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.hot{cursor:pointer}.hot rect{fill:transparent;stroke:transparent;stroke-width:3}
+.hot.found rect{stroke:var(--red);fill:light-dark(#d9302a22,#ff5a4f33)}
+input[type=range]{padding:0;border:0;accent-color:var(--red);height:44px}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="tb"><div class="brand">Медіа<b>лаб</b> · Інформатика 9</div><div class="pts" id="pts">0 балів</div></div>
+ <nav class="steps" id="steps" aria-label="Кроки уроку"></nav>
+</header>
+
+<main id="main">
+
+<!-- 0 START -->
+<section data-t="Старт">
+ <div class="hero">
+  <div>
+   <span class="kick">Інформатика · 9 клас · Урок 18</span>
+   <h1>Маніпуляції та пропаганда в медіа</h1>
+   <p class="lead">Сьогодні ти будеш фактчекером редакції: розпізнаватимеш прийоми впливу, відрізнятимеш факти від оцінок, розслідуватимеш вірусні повідомлення й перевірятимеш відповіді ШІ-помічників.</p>
+   <div class="card" style="margin-top:16px">
+    <h3>Хто сьогодні на зміні?</h3>
+    <div class="grid2" style="gap:10px">
+     <label>Прізвище та ім'я<input id="nm" autocomplete="name" placeholder="Наприклад, Коваленко Марія"></label>
+     <label>Клас<input id="cl" placeholder="9-А"></label>
+    </div>
+    <p class="small" style="margin:8px 0 0">Ці дані з'являться у твоєму сертифікаті. Прогрес зберігається лише в цьому браузері.</p>
+   </div>
+  </div>
+  <div class="svgbox" aria-hidden="true">
+   <svg viewBox="0 0 420 360">
+    <rect x="40" y="40" width="300" height="290" rx="10" fill="var(--line)"/>
+    <rect x="28" y="26" width="300" height="290" rx="10" fill="var(--paper)" stroke="var(--ink)" stroke-width="3"/>
+    <rect x="50" y="48" width="256" height="22" rx="3" fill="var(--ink)"/>
+    <rect x="50" y="84" width="150" height="10" rx="3" fill="var(--hl)"/>
+    <rect x="50" y="84" width="200" height="10" rx="3" fill="var(--line)" opacity=".0"/>
+    <g fill="var(--line)"><rect x="50" y="104" width="256" height="8" rx="3"/><rect x="50" y="120" width="230" height="8" rx="3"/><rect x="50" y="136" width="246" height="8" rx="3"/><rect x="50" y="152" width="190" height="8" rx="3"/></g>
+    <rect x="50" y="176" width="120" height="110" rx="6" fill="var(--bluebg)"/>
+    <circle cx="110" cy="220" r="22" fill="var(--blue)" opacity=".7"/><rect x="66" y="252" width="88" height="20" rx="4" fill="var(--blue)" opacity=".5"/>
+    <g fill="var(--line)"><rect x="186" y="180" width="120" height="8" rx="3"/><rect x="186" y="196" width="100" height="8" rx="3"/><rect x="186" y="212" width="116" height="8" rx="3"/><rect x="186" y="228" width="80" height="8" rx="3"/></g>
+    <g transform="translate(240 250) rotate(-12)"><rect x="-70" y="-26" width="150" height="54" rx="8" fill="none" stroke="var(--red)" stroke-width="6"/><text x="5" y="11" text-anchor="middle" font-family="Unbounded" font-weight="800" font-size="25" fill="var(--red)">ПЕРЕВІР</text></g>
+    <g transform="translate(330 70)"><circle r="44" fill="var(--hl)" stroke="var(--ink)" stroke-width="3"/><circle r="26" fill="none" stroke="var(--ink)" stroke-width="7"/><line x1="18" y1="18" x2="50" y2="50" stroke="var(--ink)" stroke-width="10" stroke-linecap="round"/></g>
+   </svg>
+  </div>
+ </div>
+ <h2 style="margin-top:34px">Сьогодні ми з тобою</h2>
+ <div class="grid3">
+  <div class="card"><h3>Розберемося</h3><p>що таке медіа, маніпуляція і пропаганда та чим вони відрізняються від чесного переконування.</p></div>
+  <div class="card"><h3>Натренуємо око</h3><p>на 8 прийомів маніпуляції, візуальні підробки, клікбейт і оцінки, замасковані під факти.</p></div>
+  <div class="card"><h3>Попрацюємо руками</h3><p>6 симуляторів, практична робота з інструкційною карткою, тест і сертифікат з оцінкою.</p></div>
+ </div>
+</section>
+
+<!-- 1 THINK -->
+<section data-t="Поміркуй">
+ <span class="kick">Розминка</span>
+ <h2>Поміркуй, перш ніж читати далі</h2>
+ <p class="lead">Обговоріть запитання в парі. Натисни на картку, щоб побачити підказку.</p>
+ <div class="grid3" id="flips"></div>
+</section>
+
+<!-- 2 MEDIA -->
+<section data-t="Медіа">
+ <span class="kick">Поняття</span>
+ <h2>Медіа та медіаповідомлення</h2>
+ <div class="grid2">
+  <div class="card"><h3>Медіа</h3><p>Канали, якими інформація доходить до великої аудиторії: телебачення й радіо, газети й журнали, новинні сайти, соцмережі, відеоплатформи, блоги, канали в месенджерах.</p></div>
+  <div class="card"><h3>Медіаповідомлення</h3><p>Будь-який матеріал, створений для поширення через медіа: допис, новина, відео, подкаст, мем, сторіс. Може поєднувати текст, звук, фото й відео.</p></div>
+ </div>
+ <p style="margin-top:16px">Повідомлення можуть <mark>інформувати, навчати, розважати, рекламувати або переконувати</mark>. Переконувати — нормально, якщо автор робить це відкрито й з аргументами. Маніпуляція починається там, де вплив прихований або оманливий.</p>
+ <div class="sim" id="sim1"></div>
+</section>
+
+<!-- 3 MANIP vs PROP -->
+<section data-t="Маніпуляція і пропаганда">
+ <span class="kick">Поняття</span>
+ <h2>Маніпуляція і пропаганда: у чому різниця</h2>
+ <div class="grid2">
+  <div class="card"><h3 style="color:var(--red)">Маніпуляція</h3><p>Навмисний вплив на думки, емоції чи вчинки людини через приховані, викривлені або оманливі способи подачі. Мета — підштовхнути до потрібного висновку чи дії, не даючи спокійно все зважити.</p></div>
+  <div class="card"><h3 style="color:var(--blue)">Пропаганда</h3><p>Систематичне, тривале поширення ідей, щоб сформувати чи закріпити переконання та поведінку певної аудиторії. Може спиратися й на правдиві, але вибрані факти — тому оцінюємо мету, прозорість і методи.</p></div>
+ </div>
+ <div class="card" style="margin-top:16px">
+  <h3>Порівняй за ознаками</h3>
+  <div class="scroll"><table class="stack"><thead><tr><th>Ознака</th><th>Маніпуляція</th><th>Пропаганда</th></tr></thead><tbody>
+   <tr><td>Що це</td><td>Спосіб прихованого впливу</td><td>Організована кампанія поширення ідей</td></tr>
+   <tr><td>Тривалість</td><td>Може бути одноразовою</td><td>Зазвичай довга, з повтореннями</td></tr>
+   <tr><td>Інструменти</td><td>Емоційний тиск, викривлення, обрізаний контекст</td><td>Гасла, символи, добір фактів, повтор</td></tr>
+   <tr><td>Мета</td><td>Схилити до висновку чи дії тут і зараз</td><td>Сформувати стійкі погляди та поведінку</td></tr>
+  </tbody></table></div>
+  <p class="small" style="margin:10px 0 0">Вони часто поєднуються: пропагандистська кампанія майже завжди використовує маніпулятивні прийоми.</p>
+ </div>
+ <div class="sim" id="simMP"></div>
+</section>
+
+<!-- 4 TECHNIQUES -->
+<section data-t="Прийоми">
+ <span class="kick">8 прийомів</span>
+ <h2>Основні прийоми маніпуляції</h2>
+ <p class="lead">Одна ознака ще не доводить маніпуляцію, але це сигнал перевірити уважніше.</p>
+ <div class="grid3" id="techs"></div>
+ <div class="sim" id="sim2"></div>
+</section>
+
+<!-- 5 FACT -->
+<section data-t="Факт чи оцінка">
+ <span class="kick">Ключове вміння</span>
+ <h2>Факт, оцінка чи нав'язане судження?</h2>
+ <div class="grid3">
+  <div class="card"><h3 style="color:var(--ok)">Факт</h3><p>Твердження, яке можна перевірити: числа, дати, події, вимірювання.</p></div>
+  <div class="card"><h3 style="color:var(--blue)">Оцінка</h3><p>Чиясь думка чи ставлення: «цікавий», «нудний», «найкращий». Має право на існування, але це не доказ.</p></div>
+  <div class="card"><h3 style="color:var(--red)">Нав'язане судження</h3><p>Оцінка, яку подають як беззаперечну істину й тиснуть: «кожна нормальна людина знає, що…».</p></div>
+ </div>
+ <div class="sim" id="sim3"></div>
+</section>
+
+<!-- 6 VISUAL -->
+<section data-t="Візуальні підробки">
+ <span class="kick">Фото та відео</span>
+ <h2>Візуальні маніпуляції</h2>
+ <p>Обманювати можна й без жодного слова: обрізати кадр, змінити ракурс, підписати фото з іншої події, підробити скриншот, змонтувати знімки або згенерувати дипфейк — штучним інтелектом створене відео, голос чи фото реальної людини.</p>
+ <div class="sim" id="sim4"></div>
+</section>
+
+<!-- 7 HEADLINES -->
+<section data-t="Кухня заголовків">
+ <span class="kick">Творча лабораторія</span>
+ <h2>Кухня клікбейту</h2>
+ <p>Побудь на місці автора, який хоче більше переглядів за будь-яку ціну. Додавай «спеції» до чесного заголовка і стеж, що відбувається з довірою.</p>
+ <div class="sim" id="sim5"></div>
+</section>
+
+<!-- 8 FACTCHECK -->
+<section data-t="Фактчекер">
+ <span class="kick">Алгоритм захисту</span>
+ <h2>Зупинись → Перевір → Подумай</h2>
+ <div class="grid3">
+  <div class="card"><h3>1. Зупинись</h3><p>Сильна емоція й заклик «терміново поширте» — привід натиснути паузу.</p></div>
+  <div class="card"><h3>2. Перевір</h3><p>Хто автор? Де і коли опубліковано? Чи є докази? Чи пишуть про це незалежні джерела?</p></div>
+  <div class="card"><h3>3. Подумай</h3><p>Що могли приховати? Кому вигідно, щоб я в це повірив і поширив?</p></div>
+ </div>
+ <div class="sim" id="sim6"></div>
+</section>
+
+<!-- 9 PRACTICAL -->
+<section data-t="Інструкційна картка">
+ <span class="kick">Практична робота</span>
+ <h2>Робота з інструкційною карткою</h2>
+ <div class="ic">
+  <p class="small" style="margin:0 0 6px"><i>9 клас. Урок 18. Маніпуляції та пропаганда у медіа</i></p>
+  <p class="warn" style="margin:0 0 12px;font-size:15px">Увага! Під час роботи з комп'ютером дотримуйтеся правил безпеки та санітарно-гігієнічних норм.</p>
+  <h3>Завдання 21</h3>
+  <p>Побудуйте діаграму на основі зібраних даних. Використовуючи таблицю (запит → джерело → реклама → обсяг), порівняйте: <b>обсяг інформації</b>, <b>наявність реклами</b>, <b>чіткість відповіді</b>. Складіть висновок за візуалізацією: яка система давала найповніші відповіді? Чи траплялися фейки? Чому важливо перевіряти ШІ-відповіді?</p>
+  <h3>Завдання 22</h3>
+  <p style="margin:0">Сформулюйте поради, як не стати жертвою дезінформації від ШІ, продовживши зразок.</p>
+ </div>
+ <div class="sim" id="prac"></div>
+ <div class="sim" id="prac22"></div>
+</section>
+
+<!-- 10 EYES -->
+<section data-t="Гімнастика для очей">
+ <span class="kick">Перерва</span>
+ <h2>Гімнастика для очей</h2>
+ <p>Сядь рівно, голову не повертай. Стеж за червоною крапкою лише очима 30 секунд, потім заплющ очі й порахуй до п'яти.</p>
+ <div class="eyes" id="eyes"><div class="dot" id="dot"></div></div>
+ <div class="row" style="margin-top:14px"><button class="pri" id="eyeGo">Почати</button><span id="eyeT" class="small"></span></div>
+</section>
+
+<!-- 11 TEST -->
+<section data-t="Тест">
+ <span class="kick">Підсумок</span>
+ <h2>Тест за темою уроку</h2>
+ <p class="lead">12 запитань, одна правильна відповідь у кожному. Здати можна лише один раз — перевір себе перед тим, як натиснути кнопку.</p>
+ <div id="test"></div>
+ <div class="row" style="margin-top:16px"><button class="pri" id="testGo">Здати тест</button><span id="testR" class="score" style="display:none"></span></div>
+</section>
+
+<!-- 12 REFLECT -->
+<section data-t="Рефлексія">
+ <span class="kick">Рефлексія</span>
+ <h2>Плюс · Мінус · Цікаво</h2>
+ <div class="grid3">
+  <label class="card"><h3 style="color:var(--ok)">Плюс</h3><span class="small">Що сподобалося, було корисним?</span><textarea id="r1"></textarea></label>
+  <label class="card"><h3 style="color:var(--red)">Мінус</h3><span class="small">Що було складним чи незрозумілим?</span><textarea id="r2"></textarea></label>
+  <label class="card"><h3 style="color:var(--blue)">Цікаво</h3><span class="small">Що нового дізнався і що хочеш дізнатися ще?</span><textarea id="r3"></textarea></label>
+ </div>
+</section>
+
+<!-- 13 CERT -->
+<section data-t="Сертифікат">
+ <span class="kick">Фініш</span>
+ <h2>Твій сертифікат фактчекера</h2>
+ <div class="grid2">
+  <div class="card" id="sum"></div>
+  <div id="certBox"></div>
+ </div>
+</section>
+
+</main>
+
+<div class="nav"><button id="prev">← Назад</button><span id="pos"></span><button class="pri" id="next">Далі →</button></div>
+
+<script>
+{
+const $=s=>document.querySelector(s), esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S={nm:'',cl:'',slide:0,a:{},tools:{},hl:{},prac:null,test:null,refl:['','',''],seen:{}};
+try{const x=JSON.parse(localStorage.getItem('medialab9')||'null');if(x)S=Object.assign(S,x)}catch(e){}
+const save=()=>{try{localStorage.setItem('medialab9',JSON.stringify(S))}catch(e){}};
+
+/* ---------- navigation ---------- */
+const secs=[...document.querySelectorAll('main>section')];
+$('#steps').innerHTML=secs.map((s,i)=>`<button data-i="${i}">${i+1}. ${s.dataset.t}</button>`).join('');
+function go(i){i=Math.max(0,Math.min(secs.length-1,i));S.slide=i;S.seen[i]=1;save();
+ secs.forEach((s,k)=>s.classList.toggle('on',k===i));
+ document.querySelectorAll('#steps button').forEach((b,k)=>{b.classList.toggle('on',k===i);b.classList.toggle('done',!!S.seen[k]&&k!==i)});
+ $('#steps button.on').scrollIntoView({block:'nearest',inline:'center'});
+ $('#prev').disabled=i===0;$('#next').disabled=i===secs.length-1;$('#pos').textContent=`${i+1} / ${secs.length}`;
+ window.scrollTo({top:0});if(i===13)cert();}
+$('#steps').onclick=e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)};
+$('#prev').onclick=()=>go(S.slide-1);$('#next').onclick=()=>go(S.slide+1);
+document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;if(e.key==='ArrowRight')go(S.slide+1);if(e.key==='ArrowLeft')go(S.slide-1)});
+$('#nm').value=S.nm;$('#cl').value=S.cl;
+$('#nm').oninput=e=>{S.nm=e.target.value;save()};$('#cl').oninput=e=>{S.cl=e.target.value;save()};
+
+/* ---------- generic quiz engine for simulators ---------- */
+const SIM={}; // key -> {max, title}
+function simScore(k){const o=S.a[k]||{};let n=0;for(const v of Object.values(o))n+=v===true?1:(typeof v==='number'?v:0);return n}
+function head(k,tag,title){return `<div class="simh"><div><div class="tag">${tag}</div><h3>${title}</h3></div><span class="score" id="sc-${k}"></span></div>`}
+function upd(){for(const k in SIM){const el=$('#sc-'+k);if(el)el.textContent=`${simScore(k)} / ${SIM[k].max}`}
+ const t=totals();$('#pts').textContent=`${t.sim+t.prac+t.test} балів`}
+function mcBlock(k,items){ // items: {id,q(html),opts[],ok,ex}
+ S.a[k]=S.a[k]||{};
+ return items.map(it=>`<div class="item" data-k="${k}" data-id="${it.id}">${it.q}<div class="opts">${it.opts.map((o,j)=>`<button data-j="${j}">${o}</button>`).join('')}</div><div class="fb"></div></div>`).join('')}
+function wireMC(root,k,items){
+ S.a[k]=S.a[k]||{};const by=Object.fromEntries(items.map(i=>[i.id,i]));
+ root.querySelectorAll('.item[data-k]').forEach(el=>{
+  const it=by[el.dataset.id];
+  const show=(pick)=>{const bs=el.querySelectorAll('.opts button');bs.forEach((b,j)=>{b.disabled=true;if(j===it.ok)b.classList.add('good');else if(j===pick)b.classList.add('bad')});
+   const fb=el.querySelector('.fb');fb.className='fb show '+(pick===it.ok?'g':'b');fb.innerHTML=(pick===it.ok?'<b>Правильно.</b> ':'<b>Не зовсім.</b> ')+it.ex};
+  if(S.a[k][it.id]!==undefined)show(S.a[k]['p_'+it.id]);
+  el.querySelector('.opts').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const j=+b.dataset.j;S.a[k][it.id]=j===it.ok;S.a[k]['p_'+it.id]=j;save();show(j);upd();if(it.after)it.after(el)}
+ })}
+// p_ keys store picks as numbers — exclude from score
+function simScoreFix(k){const o=S.a[k]||{};let n=0;for(const [key,v] of Object.entries(o)){if(key.startsWith('p_'))continue;n+=v===true?1:(typeof v==='number'?v:0)}return n}
+simScore=simScoreFix;
+
+/* ---------- 1. flips ---------- */
+const FL=[['Що таке медіа? Які види ти знаєш?','ТБ, радіо, преса, сайти, соцмережі, відеоплатформи, Telegram-канали…'],
+['Звідки ти найчастіше дізнаєшся новини?','Подумай: хто автор цього джерела і чи ти йому довіряєш?'],
+['Чи все в інтернеті правда?','Ні. Будь-хто може опублікувати будь-що — тому перевіряємо.'],
+['Що таке фейкова новина?','Неправдиве або перекручене повідомлення, яке видають за справжнє.'],
+['Чому одну подію медіа описують по-різному?','Різні автори обирають різні факти, слова, фото й акценти.'],
+['Чи траплялися тобі дописи, що викликали страх чи обурення?','Сильна емоція — улюблений інструмент маніпулятора.'],
+['Чому люди поширюють, не перевіряючи?','Поспіх, емоції, довіра до друзів, бажання попередити інших.'],
+['Чи може фото змінити твоє ставлення до події?','Так: кадр, ракурс і підпис керують враженням.']];
+$('#flips').innerHTML=FL.map((f,i)=>`<button class="flip" data-i="${i}"><span>${f[0]}</span><small>Натисни для підказки</small></button>`).join('');
+$('#flips').onclick=e=>{const b=e.target.closest('.flip');if(!b)return;const f=FL[b.dataset.i];const o=b.classList.toggle('open');b.querySelector('small').textContent=o?f[1]:'Натисни для підказки'};
+
+/* ---------- sim1 functions ---------- */
+const FN=['інформує','навчає','розважає','рекламує','переконує'];
+const S1=[['a','«Завтра в Києві до +3°C, увечері мокрий сніг».',0,'Повідомляє факти без оцінок — це інформування.'],
+['b','«Як зробити резервну копію телефону: 5 простих кроків».',1,'Вчить конкретної навички.'],
+['c','«Кіт, що грає на піаніно, зібрав мільйон переглядів».',2,'Мета — розважити глядача.'],
+['d','«Навушники SoundX — мінус 30% лише до неділі!»',3,'Продає товар, ще й підганяє дедлайном.'],
+['e','«Три аргументи екологів, чому варто сортувати сміття».',4,'Відкрито переконує з аргументами — це чесне переконування.'],
+['f','«Шкільна бібліотека з понеділка працює до 17:00».',0,'Просте корисне повідомлення.']].map(x=>({id:x[0],q:`<div class="quote">${x[1]}</div>`,opts:FN,ok:x[2],ex:x[3]}));
+SIM.s1={max:6};$('#sim1').innerHTML=head('s1','Симулятор 1','Яку функцію виконує повідомлення?')+mcBlock('s1',S1);wireMC($('#sim1'),'s1',S1);
+
+/* ---------- simMP persuasion vs manipulation vs propaganda ---------- */
+const MPo=['Чесне переконування','Маніпуляція','Пропаганда'];
+const SMP=[['a','Учениця на зборах пропонує купити фільтр для води і показує результати аналізу води в школі.',0,'Відкрито, з доказами, рішення залишається за слухачами.'],
+['b','«Не купиш цей курс сьогодні — завтра пошкодуєш, як і всі, хто відмовився!»',1,'Тиск страхом і поспіхом замість аргументів.'],
+['c','Протягом місяців одна й та сама ідея повторюється в новинах, піснях, на плакатах і в шкільних підручниках, а незручні факти замовчуються.',2,'Систематично, довго, з добором фактів — ознаки пропаганди.']].map(x=>({id:x[0],q:`<div class="quote">${x[1]}</div>`,opts:MPo,ok:x[2],ex:x[3]}));
+SIM.mp={max:3};$('#simMP').innerHTML=head('mp','Міні-симулятор','Переконування, маніпуляція чи пропаганда?')+mcBlock('mp',SMP);wireMC($('#simMP'),'mp',SMP);
+
+/* ---------- techniques + sim2 feed ---------- */
+const T=[['Емоційний тиск','Розпалює страх, гнів чи захват, щоб ти реагував, а не думав.'],
+['Клікбейт','Сенсаційний заголовок, який обіцяє більше, ніж є в матеріалі.'],
+['Апеляція до авторитету','Відоме ім\'я замість доказів: «зірка радить» — і досить.'],
+['Ефект більшості','«Усі вже так роблять» — тиск через страх бути не таким, як усі.'],
+['Вирвано з контексту','Частина фрази чи факту без обставин, що змінюють зміст.'],
+['Хибна дилема','Лише два варіанти, хоча насправді їх більше.'],
+['Повторення','Одне гасло знову й знову, поки не почне здаватися правдою.'],
+['Оцінка замість факту','Особисту думку подають як доведену істину.']];
+$('#techs').innerHTML=T.map((t,i)=>`<div class="card"><h3>${t[0]}</h3><p style="margin:0">${t[1]}</p></div>`).join('');
+const P=[['a','#d9302a','НовиниШОК','2 хв','ШОК!!! Те, що знайшли в шкільній їдальні, вас приголомшить. Відкривай, поки не видалили!',[1,0,3,7],0,'Капс, «ШОК», недомовленість і «поки не видалили» — класичний клікбейт.'],
+['b','#7a3cc4','Тривожний чат','12 хв','Терміново перешліть усім! Якщо не попередите рідних сьогодні — завтра буде пізно!!!',[3,0,5,6],1,'Головне тут — страх і поспіх. Фактів немає жодного.'],
+['c','#1f4fd1','Здоров\'я+','1 год','Відомий футболіст радить: ці вітаміни виліковують застуду за один день.',[2,7,0,4],0,'Футболіст не лікар. Його слава підміняє наукові докази.'],
+['d','#137a3d','GameZone','3 год','9 із 10 твоїх однокласників уже встановили цю гру. А ти досі ні?',[6,3,1,5],1,'Тиск через «усі вже», а не через якість гри.'],
+['e','#c46a00','Шкільні новини','5 год','Директор сказав: «Уроки скасовуються». <span class="small">(Повна фраза: «Уроки скасовуються лише для 11-х класів через пробне тестування».)</span>',[4,7,2,0],0,'Обрізана цитата повністю змінила зміст.'],
+['f','#0d7d86','ТехноБлог','6 год','Або ти купуєш новий смартфон цього року, або назавжди відстаєш від життя.',[3,5,1,6],1,'Варіантів більше: старий телефон, вживаний, взагалі не купувати.'],
+['g','#b0005e','Бум Енергія','вчора','Енергетик «Бум» — енергія чемпіонів! <span class="small">(Той самий допис ти бачиш у стрічці втретє за день, а ще на білбордах і в рекламі перед відео.)</span>',[0,6,2,4],1,'Нескінченне повторення гасла створює ілюзію правди.'],
+['h','#444','Міські вісті','вчора','Новий парк — найгірше, що траплялося з нашим містом. Це вже всім очевидно.',[7,1,5,2],0,'Думку автора подано як новину й незаперечний факт.']];
+const S2=P.map(p=>({id:p[0],q:`<div class="post"><div class="ph"><span class="av" style="background:${p[1]}">${p[2][0]}</span><b style="color:var(--ink)">${p[2]}</b> · ${p[3]}</div><div class="quote">${p[4]}</div></div><p class="small" style="margin:8px 0 0">Який прийом тут головний?</p>`,opts:p[5].map(i=>T[i][0]),ok:p[6],ex:p[7]}));
+SIM.s2={max:8};$('#sim2').innerHTML=head('s2','Симулятор 2','Стрічка новин: знайди прийом')+mcBlock('s2',S2);wireMC($('#sim2'),'s2',S2);
+
+/* ---------- sim3 marker ---------- */
+const FO=['Факт','Оцінка','Нав\'язане судження'];
+const S3=[['a','У нашій школі навчається 640 учнів.',0,'Можна перевірити за документами школи.'],
+['b','Наша школа — найзатишніша в районі.',1,'Особиста думка, хтось може не погодитися.'],
+['c','Будь-яка адекватна людина визнає, що наша школа — найкраща.',2,'Оцінку подано як обов\'язкову, а незгодних принижено.'],
+['d','Матч завершився з рахунком 2:1.',0,'Перевіряється протоколом матчу.'],
+['e','Команда сьогодні грала нудно.',1,'Враження конкретного глядача.'],
+['f','Лише невдахи можуть уболівати за цю команду.',2,'Ярлик і тиск замість аргументів.'],
+['g','Цей смартфон важить 187 грамів.',0,'Вимірюється вагами.'],
+['h','Цей смартфон занадто важкий.',1,'Для когось важкий, для когось — ні.']].map(x=>({id:x[0],q:`<div class="quote">«${x[1]}»</div>`,opts:FO,ok:x[2],ex:x[3],after:el=>el.querySelector('.quote').innerHTML=`<mark>«${x[1]}»</mark>`}));
+SIM.s3={max:8};$('#sim3').innerHTML=head('s3','Симулятор 3','Маркер фактчекера')+mcBlock('s3',S3);wireMC($('#sim3'),'s3',S3);
+S3.forEach(it=>{if(S.a.s3[it.id]!==undefined){const el=$(`#sim3 .item[data-id="${it.id}"] .quote`);if(el)el.innerHTML='<mark>'+el.innerHTML+'</mark>'}});
+
+/* ---------- sim4 visual ---------- */
+const person=(x,y,c)=>`<g transform="translate(${x} ${y})"><circle cy="-30" r="7" fill="#e7c3a0"/><rect x="-7" y="-23" width="14" height="22" rx="5" fill="${c}"/><rect x="-6" y="-2" width="5" height="16" fill="#333"/><rect x="1" y="-2" width="5" height="16" fill="#333"/><path d="M-2 -40 v-14 h18 v10 h-18" fill="#fff" stroke="#333" stroke-width="1.5"/></g>`;
+const crowd=[[580,330,'#d9302a'],[600,340,'#1f4fd1'],[620,328,'#137a3d'],[640,342,'#c46a00'],[660,331,'#7a3cc4'],[598,316,'#0d7d86'],[632,314,'#b0005e'],[680,338,'#444']].map(p=>person(...p)).join('');
+const scene=`<rect width="800" height="450" fill="#cfe3f5"/><g fill="#b9c2cc"><rect x="20" y="60" width="120" height="180"/><rect x="150" y="100" width="90" height="140"/><rect x="560" y="80" width="110" height="160"/><rect x="680" y="40" width="100" height="200"/></g><g fill="#fff" opacity=".6">${[...Array(18)].map((_,i)=>`<rect x="${36+(i%6)*18+(i>11?520:0)+(i>5&&i<12?0:0)}" y="${80+Math.floor(i/6)*34}" width="10" height="16"/>`).join('')}</g><rect y="240" width="800" height="210" fill="#d8d2c4"/><g stroke="#c4bdae" stroke-width="2">${[...Array(9)].map((_,i)=>`<line x1="${i*100}" y1="240" x2="${i*100-60}" y2="450"/>`).join('')}</g><ellipse cx="330" cy="330" rx="70" ry="20" fill="#9fb6c8"/><rect x="322" y="280" width="16" height="50" fill="#9aa3ad"/><g fill="#5c8f4e"><circle cx="90" cy="250" r="34"/><circle cx="470" cy="245" r="30"/></g>${crowd}`;
+const VB0=[540,272,180,101],VB1=[0,0,800,450];
+SIM.s4={max:5};
+$('#sim4').innerHTML=head('s4','Симулятор 4','Візуальний детектив')+`
+<div class="item"><p><b>Кейс 1.</b> Допис: <mark>«Тисячі людей вийшли на площу на підтримку нового закону!»</mark></p>
+<div class="svgbox" style="border:2px solid var(--ink);border-radius:12px;overflow:hidden;max-width:720px"><svg id="crop" viewBox="${VB0.join(' ')}" role="img" aria-label="Фото площі з людьми">${scene}</svg></div>
+<label class="small" style="display:block;max-width:720px;margin-top:6px">Тягни повзунок, щоб розширити кадр<input type="range" id="zoom" min="0" max="100" value="0"></label>
+<div data-k="s4" data-id="a" class="item" style="padding-top:4px"><p class="small" style="margin:0">Який прийом використав автор?</p><div class="opts"><button data-j="0">Дипфейк</button><button data-j="1">Вибіркове кадрування</button><button data-j="2">Монтаж кількох фото</button></div><div class="fb"></div></div></div>
+<div class="item"><p><b>Кейс 2.</b> Допис: <mark>«Ось як сьогодні, 15 липня, виглядає Одеса!»</mark></p>
+<div class="grid2"><div class="svgbox" style="border:2px solid var(--ink);border-radius:12px;overflow:hidden"><svg viewBox="0 0 400 240" role="img" aria-label="Засніжена вулиця"><rect width="400" height="240" fill="#e9eef3"/><rect y="150" width="400" height="90" fill="#fff"/><g fill="#a9b3bd"><rect x="30" y="50" width="90" height="100"/><rect x="250" y="30" width="120" height="120"/></g><g fill="#fff">${[...Array(40)].map((_,i)=>`<circle cx="${(i*53)%400}" cy="${(i*37)%150}" r="2.5"/>`).join('')}</g><g fill="#5c7a6a"><path d="M180 150 l20 -60 l20 60z"/></g><path d="M180 112 l20 -20 l20 20z" fill="#fff"/></svg></div>
+<div><button id="meta">Переглянути дані файлу (EXIF)</button><div class="log" id="metaLog"></div></div></div>
+<div data-k="s4" data-id="b" class="item" style="padding-top:4px"><p class="small" style="margin:0">Що не так?</p><div class="opts"><button data-j="0">Нічого, фото справжнє</button><button data-j="1">Фото з іншої події та неправдивий підпис</button><button data-j="2">Змінено ракурс</button></div><div class="fb"></div></div></div>
+<div class="item"><p><b>Кейс 3.</b> Тобі надіслали «скриншот» листування з відомим блогером. Знайди й натисни <b>3 ознаки підробки</b>. <span class="score" id="clues"></span></p>
+<div class="svgbox" style="max-width:340px;margin:auto"><svg viewBox="0 0 300 420" id="shot" role="img" aria-label="Скриншот листування">
+<rect x="4" y="4" width="292" height="412" rx="26" fill="#111"/><rect x="14" y="14" width="272" height="392" rx="18" fill="#f4f4f6"/>
+<text x="34" y="40" font-family="Manrope" font-weight="800" font-size="15" fill="#111">25:61</text><text x="210" y="40" font-family="Manrope" font-weight="800" font-size="14" fill="#111">140% ▮</text>
+<rect x="14" y="52" width="272" height="44" fill="#fff"/><circle cx="44" cy="74" r="14" fill="#1f4fd1"/><text x="66" y="79" font-family="Manrope" font-weight="800" font-size="14" fill="#111">Max Star ✔</text>
+<rect x="30" y="118" width="210" height="64" rx="14" fill="#fff"/><text x="44" y="144" font-family="Manrope" font-size="14" fill="#111">Привіт! Даю тобі 5000 грн,</text><text x="44" y="166" font-family="Manrope" font-size="14" fill="#111">просто перейди за посиланням</text>
+<rect x="80" y="200" width="196" height="64" rx="14" fill="#1f4fd1"/><text x="94" y="226" font-family="Manrope" font-size="14" fill="#fff">Серйозно? Це справді ти?</text><text x="94" y="248" font-family="Manrope" font-size="14" fill="#fff">Як це працює?</text>
+<rect x="30" y="282" width="226" height="64" rx="14" fill="#fff"/><text x="44" y="308" font-family="Manrope" font-size="14" fill="#111">Так, це я. Терміново, бо</text><text x="44" y="332" font-family="Georgia,serif" font-style="italic" font-size="18" fill="#333">ОФІЦІЙНО</text><text x="148" y="332" font-family="Manrope" font-size="14" fill="#111">акція діє 1 год</text>
+<g class="hot" data-c="t"><rect x="26" y="22" width="56" height="26" rx="6"/></g>
+<g class="hot" data-c="b"><rect x="202" y="22" width="76" height="26" rx="6"/></g>
+<g class="hot" data-c="f"><rect x="38" y="314" width="106" height="26" rx="6"/></g>
+</svg></div><div class="fb" id="clueFb"></div></div>`;
+const VS4=[{id:'a',ok:1,ex:'У широкому кадрі видно лише вісім людей на порожній площі. Тісна рамка створила ілюзію натовпу.'},{id:'b',ok:1,ex:'Сніг у липні та дані файлу: знято в січні 2021 року в Харкові. Справжнє фото з неправдивим підписом.'}];
+wireMC($('#sim4'),'s4',VS4);
+$('#zoom').oninput=e=>{const t=e.target.value/100;$('#crop').setAttribute('viewBox',VB0.map((v,i)=>v+(VB1[i]-v)*t).join(' '))};
+$('#meta').onclick=()=>{$('#metaLog').innerHTML='<div>Дата зйомки: <b>12.01.2021</b>, 09:14</div><div>Місце: <b>Харків</b> (геомітка)</div><div>Камера: смартфон, перша публікація — 2021 рік</div>'};
+S.a.s4=S.a.s4||{};S.a.s4.clues=S.a.s4.clues||0;S.hl.found=S.hl.found||[];
+const CL={t:'Час 25:61 не існує.',b:'Батарея не може бути заряджена на 140%.',f:'Одне слово іншим шрифтом і розміром — його вставили в редакторі.'};
+function drawClues(){document.querySelectorAll('#shot .hot').forEach(g=>g.classList.toggle('found',S.hl.found.includes(g.dataset.c)));$('#clues').textContent=`знайдено ${S.hl.found.length} / 3`;
+ if(S.hl.found.length){const f=$('#clueFb');f.className='fb show g';f.innerHTML=S.hl.found.map(c=>'• '+CL[c]).join('<br>')+(S.hl.found.length===3?'<br><b>Усі ознаки знайдено! Скриншот — підробка, а «блогер» — шахрай.</b>':'')}}
+$('#shot').addEventListener('click',e=>{const g=e.target.closest('.hot');if(!g)return;const c=g.dataset.c;if(!S.hl.found.includes(c)){S.hl.found.push(c);S.a.s4.clues=S.hl.found.length;save();drawClues();upd()}});
+drawClues();
+
+/* ---------- sim5 headline kitchen ---------- */
+const SP=[['caps','КАПС і «!!!»',18,15],['shock','Слово «ШОК»',14,12],['fear','Страх: «діти в небезпеці»',16,22],['mystery','Інтрига: «ви не повірите…»',14,10],['crowd','«Усі батьки обурені»',10,16],['judge','Оцінка: «жахливий стан школи»',10,18]];
+SIM.s5={max:3};S.a.s5=S.a.s5||{};S.hl.sp=S.hl.sp||{};S.hl.tried=S.hl.tried||{};
+$('#sim5').innerHTML=head('s5','Симулятор 5','Кухня заголовків')+`
+<p class="small" style="margin:0 0 6px">Факт: у школі №5 через ремонт труб скасували два уроки в середу.</p>
+<div class="headline" id="hl" aria-live="polite"></div>
+<div class="grid2" style="margin:10px 0 16px"><div><div class="ml"><span>Клікабельність</span><span id="cv"></span></div><div class="meter"><i id="cm" style="background:var(--red)"></i></div></div>
+<div><div class="ml"><span>Довіра й точність</span><span id="tv"></span></div><div class="meter"><i id="tm" style="background:var(--ok)"></i></div></div></div>
+<div class="toggles">${SP.map(s=>`<label class="tg"><input type="checkbox" data-s="${s[0]}">${s[1]}</label>`).join('')}</div>
+<div class="item" style="margin-top:18px;border-top:1.5px dashed var(--line);padding-top:14px" data-k="s5" data-id="h"><p><b>Завдання.</b> Спробуй усі спеції, а потім обери найкращий чесний заголовок для шкільного сайту.</p>
+<div class="opts"><button data-j="0">Ремонт чи катастрофа? Школа №5 знову підвела учнів</button><button data-j="1">У школі №5 у середу скасували два уроки через ремонт труб</button><button data-j="2">Ви не повірите, що сталося в школі №5 у середу</button></div><div class="fb"></div></div>`;
+function hlText(){const s=S.hl.sp;let t='У школі №5 через ремонт труб скасували два уроки';
+ if(s.mystery)t='Ви не повірите, що сталося в школі №5: '+t.charAt(0).toLowerCase()+t.slice(1);
+ if(s.judge)t+=' — жахливий стан школи нарешті вилізло назовні';
+ if(s.fear)t+=': діти в небезпеці';if(s.crowd)t+='. Усі батьки обурені';
+ if(s.shock)t='ШОК! '+t;if(s.caps)t=t.toUpperCase()+'!!!';return t}
+function drawHL(){let c=20,tr=95;SP.forEach(s=>{if(S.hl.sp[s[0]]){c+=s[2];tr-=s[3]}});c=Math.min(100,c);tr=Math.max(3,tr);
+ $('#hl').textContent=hlText();$('#cm').style.width=c+'%';$('#tm').style.width=tr+'%';$('#cv').textContent=c+'%';$('#tv').textContent=tr+'%';
+ document.querySelectorAll('#sim5 .tg input').forEach(i=>i.checked=!!S.hl.sp[i.dataset.s]);
+ if(Object.keys(S.hl.tried).length===SP.length&&!S.a.s5.t){S.a.s5.t=true;save();upd()}}
+$('#sim5 .toggles').onchange=e=>{const k=e.target.dataset.s;S.hl.sp[k]=e.target.checked;S.hl.tried[k]=1;save();drawHL()};
+const H5=[{id:'h',ok:1,ex:'Хто, де, коли, що і чому — без емоцій та оцінок. Нудно? Можливо. Зате чесно. <b>+2 бали</b>',after:()=>{if(S.a.s5.h===true){S.a.s5.h=2;save();upd()}}}];
+wireMC($('#sim5'),'s5',H5);if(S.a.s5.h===true){S.a.s5.h=2;save()}drawHL();
+
+/* ---------- sim6 fact-checker ---------- */
+const TL=[['author','Хто автор?'],['date','Де і коли?'],['proof','Чи є докази?'],['other','Інші джерела'],['emo','Які емоції?'],['goal','Кому вигідно?']];
+const CS=[{id:'a',msg:'УВАГА!!! З 1 січня в Україні заборонять усі безкоштовні месенджери. Мені сказав знайомий, який працює в міністерстві. Поширте всім, поки не пізно!',src:'Переслано з невідомого каналу «Правда для своїх»',
+ f:{author:'Автор анонімний: «знайомий знайомого». Канал створено тиждень тому.',date:'Дати публікації немає, текст гуляє різними чатами з різними датами.',proof:'Жодного документа, номера закону чи посилання.',other:'Офіційні сайти та провідні новинні медіа нічого подібного не повідомляють.',emo:'Капс, «УВАГА», «поки не пізно» — тиск страхом і поспіхом.',goal:'Мета — охоплення: чим більше пересилань, тим популярніший канал.'},ok:1,ex:'Анонімне джерело, нуль доказів, немає підтвердження, сильний емоційний тиск — фейк.'},
+{id:'b',msg:'Зимові канікули для учнів нашої громади триватимуть з 29 грудня по 11 січня. Розклад занять після канікул — у прикріпленому наказі.',src:'Офіційний сайт відділу освіти громади',
+ f:{author:'Відділ освіти міської ради, вказано контактну особу.',date:'Опубліковано 1 грудня на офіційному сайті.',proof:'Прикріплено наказ із номером і датою.',other:'Те саме повідомила школа на своїй сторінці.',emo:'Спокійний інформаційний тон.',goal:'Поінформувати батьків і учнів.'},ok:0,ex:'Офіційне джерело, документ, підтвердження з другого незалежного джерела.'},
+{id:'c',msg:'Науковці довели: шоколад покращує пам\'ять на 300%! Їжте плитку перед кожною контрольною.',src:'Блог «Смачне життя»',
+ f:{author:'Блог кондитерського магазину, автор не вказаний.',date:'Пост 2024 року, перепощено сьогодні.',proof:'«Дослідження» не назване, посилання немає.',other:'Знайдено реальне дослідження про какао-флаваноли, але там скромний ефект на невеликій групі дорослих, без жодних «300%».',emo:'Захват і проста порада — приємно повірити.',goal:'Магазин продає шоколад.'},ok:2,ex:'Є реальне зерно, але цифру роздуто, а висновок перекручено. Без першоджерела вірити не можна.'}];
+const VD=['Достовірно','Фейк','Маніпуляція/перекручення'];
+SIM.s6={max:6};S.a.s6=S.a.s6||{};S.tools=S.tools||{};
+$('#sim6').innerHTML=head('s6','Симулятор 6','Розслідування вірусних повідомлень')+'<p class="small">За кожен кейс: 1 бал, якщо використано щонайменше 3 інструменти перевірки до вердикту, і 1 бал за правильний вердикт.</p>'+CS.map((c,ci)=>`
+<div class="item" id="case-${c.id}"><p><b>Кейс ${ci+1}</b></p><div class="msg">${c.msg}<small>${c.src}</small></div>
+<div class="tools" style="margin-top:10px">${TL.map(t=>`<button data-t="${t[0]}">${t[1]}</button>`).join('')}</div><div class="log"></div>
+<p class="small" style="margin:0">Твій вердикт:</p><div class="opts">${VD.map((v,j)=>`<button data-v="${j}">${v}</button>`).join('')}</div><div class="fb"></div></div>`).join('');
+function drawCase(c){const el=$('#case-'+c.id),used=S.tools[c.id]||[];
+ el.querySelectorAll('.tools button').forEach(b=>b.classList.toggle('used',used.includes(b.dataset.t)));
+ el.querySelector('.log').innerHTML=used.map(t=>`<div><b>${TL.find(x=>x[0]===t)[1]}</b> ${c.f[t]}</div>`).join('');
+ const v=S.a.s6['v_'+c.id];if(v!==undefined){el.querySelectorAll('.opts button').forEach((b,j)=>{b.disabled=true;if(j===c.ok)b.classList.add('good');else if(j===v)b.classList.add('bad')});
+  el.querySelectorAll('.tools button').forEach(b=>b.disabled=true);
+  const fb=el.querySelector('.fb');fb.className='fb show '+(v===c.ok?'g':'b');
+  fb.innerHTML=`<span class="stamp ${c.ok===1?'f':c.ok===0?'t':'q'}">${VD[c.ok].toUpperCase()}</span> ${c.ex}`+(S.a.s6['m_'+c.id]?'':' <br><span class="small">Бал за перевірку не нараховано: використано менше 3 інструментів.</span>')}}
+CS.forEach(c=>{const el=$('#case-'+c.id);
+ el.querySelector('.tools').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const u=S.tools[c.id]=S.tools[c.id]||[];if(!u.includes(b.dataset.t))u.push(b.dataset.t);save();drawCase(c)};
+ el.querySelector('.opts').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const v=+b.dataset.v;
+  S.a.s6['v_'+c.id]=v;S.a.s6['m_'+c.id]=(S.tools[c.id]||[]).length>=3;S.a.s6[c.id]=(v===c.ok?1:0)+(S.a.s6['m_'+c.id]?1:0);save();drawCase(c);upd()};
+ drawCase(c)});
+// s6 keys v_/m_ must not count
+const base=simScore;simScore=k=>{if(k!=='s6')return base(k);const o=S.a.s6||{};return CS.reduce((n,c)=>n+(o[c.id]||0),0)};
+
+/* ---------- practical (інструкційна картка: завдання 21, 22) ---------- */
+const PRMAX=22;
+const AI=[{n:'Система А',c:'#1f4fd1',t:'Займайся щодня по 15–20 хвилин, а не раз на тиждень по кілька годин. Розв\'язуй задачі з підручника від простих до складних і розбирай помилки. Не соромся ставити запитання вчителю. Безкоштовні відеоуроки є на освітніх платформах, наприклад «Всеосвіта» чи «Мій клас». Чарівного швидкого способу немає: результат з\'явиться за кілька тижнів регулярної роботи.',
+ key:{ad:0,vol:5,cl:3,fake:0}},
+{n:'Система Б',c:'#d9302a',t:'Найшвидший спосіб — курс «МатемаПро» всього за 999 грн! Після нього 100% учнів отримують 12 балів. Науково доведено, що сон менше 6 годин удвічі підвищує концентрацію, тож учися вночі.',
+ key:{ad:1,vol:3,cl:2,fake:2}},
+{n:'Система В',c:'#c46a00',t:'Повтори формули перед контрольною. Кажуть, жувальна гумка під час тесту додає 20% балів.',
+ key:{ad:0,vol:2,cl:1,fake:1}}];
+const QRY='Як швидко покращити оцінки з математики?';
+const SER=[['vol','Обсяг інформації (речень)','#1f4fd1'],['ad','Наявність реклами (1 — так, 0 — ні)','#d9302a'],['cl','Чіткість відповіді (1–3)','#137a3d']];
+S.prac=S.prac&&S.prac.ver===2?S.prac:{ver:2,v:AI.map(()=>({ad:'',vol:'',cl:'',fake:''})),ser:{},title:'',chart:false,best:'',fakes:{},why:'',done:false,score:0,det:null,tips:[],own:'',done22:false,score22:0};
+const P_=S.prac;
+const sel=(i,f,opts,lab)=>`<select data-i="${i}" data-f="${f}" aria-label="${lab}"><option value="">—</option>${opts.map(o=>`<option value="${o}">${o===1&&f==='ad'?'так':o===0&&f==='ad'?'ні':o}</option>`).join('')}</select>`;
+$('#prac').innerHTML=head('pr','Завдання 21 · симулятор «Таблиці»','Таблиця даних → діаграма → висновок')+`
+<p><b>Крок 1. Зібрані дані.</b> Трьом ШІ-системам поставили однаковий запит: <mark>«${QRY}»</mark></p>
+<div class="ans">${AI.map(a=>`<div class="card"><h3 style="color:${a.c}">${a.n}</h3><p style="margin:0">${a.t}</p></div>`).join('')}</div>
+<h3 style="margin-top:20px">Крок 2. Заповни таблицю</h3>
+<p class="small">Обсяг — порахуй кількість речень. Чіткість: 3 — конкретно й по суті, 2 — частково, 1 — розмито. Фейки — скільки тверджень неправдиві або не мають доказів.</p>
+<div class="scroll"><table class="ptab"><thead><tr><th>Запит</th><th>Джерело</th><th>Реклама</th><th>Обсяг</th><th>Чіткість</th><th>Фейки</th></tr></thead><tbody>
+${AI.map((a,i)=>`<tr><td class="small">Оцінки з математики</td><td><b>${a.n}</b></td><td>${sel(i,'ad',[1,0],'Реклама')}</td><td>${sel(i,'vol',[1,2,3,4,5,6],'Обсяг')}</td><td>${sel(i,'cl',[1,2,3],'Чіткість')}</td><td>${sel(i,'fake',[0,1,2,3],'Фейки')}</td></tr>`).join('')}
+</tbody></table></div>
+<div class="row" style="margin-top:10px"><button id="tsv">Копіювати таблицю для Google Таблиць</button><span class="small" id="tsvm">Встав у Google Таблиці (Ctrl+V) і побудуй там ту саму діаграму: Вставлення → Діаграма.</span></div>
+<h3 style="margin-top:20px">Крок 3. Побудуй діаграму</h3>
+<p class="small">Як у редакторі діаграм: обери ряди даних і дай діаграмі назву.</p>
+<div class="toggles">${SER.map(s=>`<label class="tg"><input type="checkbox" data-ser="${s[0]}"><span><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:${s[2]};margin-right:6px"></span>${s[1]}</span></label>`).join('')}</div>
+<label style="display:block;margin-top:10px">Назва діаграми<input id="ctitle" placeholder="Порівняння відповідей ШІ-систем"></label>
+<div class="row" style="margin-top:10px"><button id="chartGo">Побудувати діаграму</button></div>
+<div id="chart"></div>
+<h3 style="margin-top:20px">Крок 4. Висновок за візуалізацією</h3>
+<div class="grid2">
+<label>Яка система давала найповнішу відповідь?<select id="best"><option value="">—</option>${AI.map((a,i)=>`<option value="${i}">${a.n}</option>`).join('')}</select></label>
+<fieldset style="border:0;padding:0;margin:0"><legend>Чи траплялися фейки? Познач системи з фейками.</legend><div class="row">${AI.map((a,i)=>`<label class="tg" style="flex:1"><input type="checkbox" data-fk="${i}">${a.n}</label>`).join('')}</div></fieldset>
+</div>
+<label style="display:block;margin-top:10px">Чому важливо перевіряти ШІ-відповіді? (1–2 речення)<textarea id="why" placeholder="Перевіряти потрібно, тому що…"></textarea></label>
+<div class="row" style="margin-top:14px"><button class="pri" id="pracGo">Здати завдання 21</button></div>
+<div class="fb" id="pracFb"></div>`;
+
+document.querySelectorAll('#prac select[data-i]').forEach(s=>{s.value=P_.v[s.dataset.i][s.dataset.f];s.onchange=()=>{P_.v[s.dataset.i][s.dataset.f]=s.value;save()}});
+document.querySelectorAll('#prac [data-ser]').forEach(c=>{c.checked=!!P_.ser[c.dataset.ser];c.onchange=()=>{P_.ser[c.dataset.ser]=c.checked;save();if(P_.chart)chart()}});
+document.querySelectorAll('#prac [data-fk]').forEach(c=>{c.checked=!!P_.fakes[c.dataset.fk];c.onchange=()=>{P_.fakes[c.dataset.fk]=c.checked;save()}});
+$('#ctitle').value=P_.title;$('#ctitle').oninput=e=>{P_.title=e.target.value;save();if(P_.chart)chart()};
+$('#best').value=P_.best;$('#best').onchange=e=>{P_.best=e.target.value;save()};
+$('#why').value=P_.why;$('#why').oninput=e=>{P_.why=e.target.value;save()};
+$('#tsv').onclick=async()=>{const rows=[['Запит','Джерело','Реклама','Обсяг (речень)','Чіткість','Фейки']].concat(AI.map((a,i)=>{const v=P_.v[i];return[QRY,a.n,v.ad===''?'':(+v.ad?'1':'0'),v.vol,v.cl,v.fake]}));
+ const t=rows.map(r=>r.join('\t')).join('\n');try{await navigator.clipboard.writeText(t);$('#tsvm').textContent='Скопійовано! Тепер встав у Google Таблиці (Ctrl+V).'}catch(e){$('#tsvm').textContent='Не вдалося скопіювати автоматично — виділи таблицю вручну.'}};
+const filled=()=>P_.v.every(v=>['ad','vol','cl'].every(f=>v[f]!==''));
+function chart(){const on=SER.filter(s=>P_.ser[s[0]]);const box=$('#chart');
+ if(!on.length){box.innerHTML='<div class="warn" style="margin-top:10px">Обери хоча б один ряд даних.</div>';return}
+ const mx=6;box.innerHTML=`<div class="card" style="margin-top:12px"><h3 style="text-align:center">${esc(P_.title.trim()||'Без назви')}</h3>
+ <div class="bars">${AI.map((a,i)=>`<div><b>${a.n}</b>${on.map(s=>{const val=+P_.v[i][s[0]]||0;return `<div class="bar" style="grid-template-columns:120px minmax(0,1fr) 30px;margin-top:4px"><span class="small">${s[1].split(' (')[0]}</span><div class="meter" style="height:20px"><i style="width:${val/mx*100}%;background:${s[2]}"></i></div><span>${val}</span></div>`}).join('')}</div>`).join('')}</div>
+ <p class="small" style="margin:0">Шкала: від 0 до 6.</p></div>`}
+$('#chartGo').onclick=()=>{if(!filled()){$('#chart').innerHTML='<div class="warn" style="margin-top:10px">Спочатку заповни у таблиці стовпці «Реклама», «Обсяг» і «Чіткість».</div>';return}P_.chart=true;save();chart()};
+if(P_.chart)chart();
+function pracLock(){document.querySelectorAll('#prac select,#prac textarea,#prac input,#pracGo').forEach(e=>e.disabled=true);const d=P_.det;
+ const fb=$('#pracFb');fb.className='fb show g';fb.innerHTML=`<b>Завдання 21 перевірено: ${d.sum} / 17.</b><br>Таблиця: ${d.tab} / 12 · Діаграма: ${d.ch} / 2 · Висновок: ${d.con} / 3<br><span class="small">Еталон. А — без реклами, 5 речень, чіткість 3, фейків 0. Б — реклама, 3 речення, чіткість 2, фейки 2 («100% учнів отримують 12 балів», «сон менше 6 годин підвищує концентрацію»). В — без реклами, 2 речення, чіткість 1, фейк 1 («гумка додає 20%»). Найповніша — система А; фейки трапилися в Б і В.</span>`}
+$('#pracGo').onclick=()=>{const fb=$('#pracFb');
+ if(!P_.chart||P_.v.some(v=>v.fake==='')||!P_.best||P_.why.trim().length<30){fb.className='fb show b';fb.textContent='Виконай усі кроки: заповни всю таблицю (разом зі стовпцем «Фейки»), побудуй діаграму, дай відповіді на запитання висновку (пояснення — щонайменше 30 символів).';return}
+ let tab=0;AI.forEach((a,i)=>{const v=P_.v[i],k=a.key;if(+v.ad===k.ad)tab++;if(Math.abs(+v.vol-k.vol)<=0)tab++;if(Math.abs(+v.cl-k.cl)<=1)tab++;if(+v.fake===k.fake)tab++});
+ const ch=(SER.every(s=>P_.ser[s[0]])?1:0)+(P_.title.trim().length>=5?1:0);
+ const fkOk=AI.every((a,i)=>!!P_.fakes[i]===(a.key.fake>0));
+ const con=(P_.best==='0'?1:0)+(fkOk?1:0)+(P_.why.trim().length>=30?1:0);
+ P_.det={tab,ch,con,sum:tab+ch+con};P_.score=P_.det.sum+(P_.done22?P_.score22:0);P_.done=true;save();pracLock();upd()};
+if(P_.done)pracLock();
+
+/* ---- завдання 22: поради ---- */
+const TIPS=[['Перевіряй факти в незалежних надійних джерелах: офіційних сайтах, енциклопедіях, підручниках.',1],
+['Якщо ШІ відповідає впевнено й гарно, значить, це правда.',0],
+['Проси ШІ навести джерела і відкривай їх: ШІ може вигадати навіть посилання.',1],
+['Цифри, дати та цитати перевіряй окремо: саме в них ШІ найчастіше помиляється.',1],
+['Якщо відповідь щось рекламує або обіцяє «100% результат», будь особливо обережним.',1],
+['Поширюй відповідь ШІ друзям одразу, поки інформація свіжа.',0],
+['Якщо два чат-боти відповіли однаково, перевіряти вже не потрібно.',0],
+['Відповіді ШІ про здоров\'я, гроші чи безпеку обговорюй із дорослими або фахівцями.',1]];
+$('#prac22').innerHTML=head('p22','Завдання 22 · конструктор пам\'ятки','Як не стати жертвою дезінформації від ШІ?')+`
+<div class="card" style="background:var(--bg)"><b>1. Не довіряй першій відповіді «на слово».</b><br><i class="small">ШІ може помилятися або вигадувати факти (галюцинувати). Завжди запитуй себе: «Це точно?».</i></div>
+<p style="margin-top:14px"><b>Крок 1.</b> Обери з банку порад лише слушні. Обережно: деякі поради самі є пасткою! За кожну пастку мінус бал.</p>
+<div class="toggles" id="tipbank">${TIPS.map((t,i)=>`<label class="tg"><input type="checkbox" data-tp="${i}">${t[0]}</label>`).join('')}</div>
+<label style="display:block;margin-top:14px"><b>Крок 2.</b> Додай власну пораду своїми словами<textarea id="own" placeholder="Наприклад: …"></textarea></label>
+<div class="row" style="margin-top:14px"><button class="pri" id="p22Go">Скласти пам'ятку і здати завдання 22</button></div>
+<div class="fb" id="p22Fb"></div><div id="memo"></div>`;
+document.querySelectorAll('#tipbank input').forEach(c=>{c.checked=P_.tips.includes(+c.dataset.tp);c.onchange=()=>{const i=+c.dataset.tp;P_.tips=c.checked?[...new Set([...P_.tips,i])]:P_.tips.filter(x=>x!==i);save()}});
+$('#own').value=P_.own;$('#own').oninput=e=>{P_.own=e.target.value;save()};
+function memo(){const list=['Не довіряй першій відповіді «на слово». ШІ може помилятися або вигадувати факти.'].concat(P_.tips.filter(i=>TIPS[i][1]).map(i=>TIPS[i][0]));if(P_.own.trim())list.push(P_.own.trim());
+ $('#memo').innerHTML=`<div class="ic" style="margin-top:14px"><h3>Як не стати жертвою дезінформації від ШІ?</h3><ol>${list.map(t=>`<li>${esc(t)}</li>`).join('')}</ol><p class="small" style="margin:8px 0 0">Склав(-ла): ${esc(S.nm.trim()||'учень')}${S.cl.trim()?', '+esc(S.cl.trim()):''}</p></div>
+ <div class="row" style="margin-top:8px"><button id="memoCp">Копіювати пам'ятку</button><span class="small" id="memoM"></span></div>`;
+ $('#memoCp').onclick=async()=>{const t='Як не стати жертвою дезінформації від ШІ?\n'+list.map((x,i)=>`${i+1}. ${x}`).join('\n');try{await navigator.clipboard.writeText(t);$('#memoM').textContent='Скопійовано!'}catch(e){$('#memoM').textContent='Виділи текст вручну.'}}}
+function p22Lock(){document.querySelectorAll('#prac22 input,#prac22 textarea,#p22Go').forEach(e=>e.disabled=true);
+ document.querySelectorAll('#tipbank label').forEach((l,i)=>{l.style.borderColor=TIPS[i][1]?'var(--ok)':(P_.tips.includes(i)?'var(--red)':'var(--line)');if(!TIPS[i][1])l.style.textDecoration='line-through'});
+ const fb=$('#p22Fb');fb.className='fb show g';fb.innerHTML=`<b>Завдання 22 перевірено: ${P_.score22} / 5.</b> Зелена рамка — слушні поради, закреслені — пастки.`;memo()}
+$('#p22Go').onclick=()=>{const fb=$('#p22Fb');
+ if(P_.tips.length<2||P_.own.trim().length<20){fb.className='fb show b';fb.textContent='Обери щонайменше дві поради з банку і напиши власну (не менше 20 символів).';return}
+ const good=P_.tips.filter(i=>TIPS[i][1]).length,bad=P_.tips.length-good;
+ P_.score22=Math.max(0,Math.min(4,good-bad))+1;P_.done22=true;P_.score=(P_.done?P_.det.sum:0)+P_.score22;save();p22Lock();upd()};
+if(P_.done22)p22Lock();
+SIM.pr={max:17};SIM.p22={max:5};
+const base2=simScore;simScore=k=>k==='pr'?(P_.done?P_.det.sum:0):k==='p22'?(P_.done22?P_.score22:0):base2(k);
+
+/* ---------- eyes ---------- */
+let eyeRun=null;
+$('#eyeGo').onclick=()=>{if(eyeRun)return;const box=$('#eyes'),d=$('#dot'),t0=performance.now();const red=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const pts=[[.5,.5],[.1,.5],[.9,.5],[.5,.1],[.5,.9],[.1,.1],[.9,.9],[.9,.1],[.1,.9],[.5,.5]];
+ const f=now=>{const s=(now-t0)/1000;if(s>30){eyeRun=null;$('#eyeT').textContent='Готово! Заплющ очі й порахуй до п\'яти.';d.style.left='50%';d.style.top='50%';return}
+  let x,y;if(red){const p=pts[Math.floor(s/3)%pts.length];x=p[0];y=p[1]}else{const a=s*1.1;x=.5+.4*Math.sin(a);y=.5+.35*Math.sin(2*a)*(s<15?1:-1)}
+  d.style.left=x*100+'%';d.style.top=y*100+'%';$('#eyeT').textContent=`Залишилось ${Math.ceil(30-s)} с`;eyeRun=requestAnimationFrame(f)};eyeRun=requestAnimationFrame(f)};
+
+/* ---------- test ---------- */
+const Q=[['Маніпуляція в медіа — це…',['будь-яке рекламне повідомлення','навмисний прихований або оманливий вплив на думки, емоції чи поведінку','переказ новин іншими словами','відкрита дискусія з аргументами'],1],
+['Чим пропаганда найчастіше відрізняється від разової маніпуляції?',['тим, що завжди містить лише неправду','систематичністю та тривалим повторенням ідей','тим, що використовує лише відео','нічим, це синоніми'],1],
+['Заголовок «Ви не повірите, що сталося з цією зіркою…» — приклад…',['хибної дилеми','клікбейту','апеляції до авторитету','факту'],1],
+['«Усі вже підписалися, лише ти ще ні» — це прийом…',['ефект більшості','повторення','вирваний контекст','дипфейк'],0],
+['Яке з тверджень є фактом?',['Уроки інформатики найцікавіші','Урок у нашій школі триває 45 хвилин','Тільки ледарі не люблять фізику','Ранкові уроки — погана ідея'],1],
+['Хибна дилема — це коли…',['повідомлення повторюють багато разів','штучно залишають лише два варіанти вибору','цитують відому людину','обрізають фото'],1],
+['Дипфейк — це…',['фото з іншої події','створене штучним інтелектом підроблене відео, голос чи зображення','опечатка в новині','довга стаття'],1],
+['Правильний порядок дій за алгоритмом критичного аналізу:',['Поширити → Перевірити → Подумати','Перевір → Зупинись → Поширити','Зупинись → Перевір → Подумай','Подумай → Поширити → Забути'],2],
+['Що НАЙМЕНШЕ допомагає перевірити достовірність повідомлення?',['пошук в інших незалежних джерелах','перевірка автора і дати','кількість лайків під дописом','пошук першоджерела чи документа'],2],
+['Чи завжди пропаганда містить неправду?',['так, завжди','ні, вона може використовувати правдиві, але вибрані факти','так, якщо це відео','ні, бо пропаганда — це реклама'],1],
+['Справжнє фото з повені 2019 року підписали як «сьогоднішнє». Це…',['вибіркове кадрування','неправдивий підпис / фото з іншої події','дипфейк','ефект більшості'],1],
+['ШІ-помічник радить конкретний платний курс і обіцяє «100% гарантію 12 балів». Це ознака…',['повної та надійної відповіді','прихованої реклами та неперевіреного твердження','посилання на джерело','факту'],1]];
+$('#test').innerHTML=Q.map((q,i)=>`<div class="q"><h3>${i+1}. ${q[0]}</h3>${q[1].map((o,j)=>`<label data-i="${i}" data-j="${j}"><input type="radio" name="q${i}" value="${j}">${o}</label>`).join('')}</div>`).join('');
+S.test=S.test||{ans:{},done:false,score:0};
+document.querySelectorAll('#test input').forEach(r=>{if(S.test.ans[r.name.slice(1)]==r.value)r.checked=true;r.onchange=()=>{S.test.ans[r.name.slice(1)]=+r.value;save()}});
+function testLock(){document.querySelectorAll('#test input').forEach(r=>r.disabled=true);$('#testGo').disabled=true;
+ document.querySelectorAll('#test label').forEach(l=>{const i=+l.dataset.i,j=+l.dataset.j;if(j===Q[i][2])l.classList.add('good');else if(S.test.ans[i]===j)l.classList.add('bad')});
+ const r=$('#testR');r.style.display='';r.textContent=`Результат: ${S.test.score} / 12`}
+$('#testGo').onclick=()=>{const miss=Q.filter((q,i)=>S.test.ans[i]===undefined).length;const r=$('#testR');
+ if(miss){r.style.display='';r.textContent=`Не відповіли: ${miss}`;return}
+ S.test.score=Q.reduce((n,q,i)=>n+(S.test.ans[i]===q[2]?1:0),0);S.test.done=true;save();testLock();upd()};
+if(S.test.done)testLock();
+
+/* ---------- reflection ---------- */
+['r1','r2','r3'].forEach((id,i)=>{const t=$('#'+id);t.value=S.refl[i]||'';t.oninput=()=>{S.refl[i]=t.value;save()}});
+
+/* ---------- totals & certificate ---------- */
+const SIMLIST=[['s1','Функції медіаповідомлень'],['mp','Переконування чи маніпуляція'],['s2','Стрічка: знайди прийом'],['s3','Маркер фактчекера'],['s4','Візуальний детектив'],['s5','Кухня заголовків'],['s6','Розслідування']];
+SIM.s4.max=5;
+function totals(){const sim=SIMLIST.reduce((n,s)=>n+simScore(s[0]),0),simMax=SIMLIST.reduce((n,s)=>n+SIM[s[0]].max,0);
+ const prac=(S.prac.done?S.prac.det.sum:0)+(S.prac.done22?S.prac.score22:0),test=S.test&&S.test.done?S.test.score:0;
+ const pct=.3*sim/simMax+.3*prac/PRMAX+.4*test/12;return{sim,simMax,prac,test,pct,grade:Math.max(1,Math.round(pct*12))}}
+const lvl=g=>g>=10?'високий':g>=7?'достатній':g>=4?'середній':'початковий';
+function code(t){let h=7;const s=`${S.nm}|${S.cl}|${t.sim}|${t.prac}|${t.test}|${t.grade}`;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return 'ML9-'+h.toString(36).toUpperCase().slice(0,6)}
+function cert(){const t=totals();
+ $('#sum').innerHTML=`<h3>Твої результати</h3>${SIMLIST.map(s=>`<div class="sumrow"><span>${s[1]}</span><b>${simScore(s[0])} / ${SIM[s[0]].max}</b></div>`).join('')}
+ <div class="sumrow"><span>Симулятори разом (30% оцінки)</span><b>${t.sim} / ${t.simMax}</b></div>
+ <div class="sumrow"><span>Інструкційна картка, завд. 21–22 (30%)</span><b>${S.prac.done&&S.prac.done22?t.prac+' / '+PRMAX:(S.prac.done||S.prac.done22?t.prac+' / '+PRMAX+' (не все здано)':'не здано')}</b></div>
+ <div class="sumrow"><span>Тест (40%)</span><b>${S.test.done?t.test+' / 12':'не здано'}</b></div>
+ <div class="row" style="margin-top:16px;align-items:flex-end"><div class="big">${t.grade}</div><div><b>балів з 12</b><br><span class="small">${lvl(t.grade)} рівень · ${Math.round(t.pct*100)}%</span></div></div>`;
+ const miss=[];if(!S.nm.trim())miss.push(['Вкажи ім\'я на першому кроці',0]);if(!S.prac.done)miss.push(['Здай завдання 21 інструкційної картки',9]);if(!S.prac.done22)miss.push(['Здай завдання 22 інструкційної картки',9]);if(!S.test.done)miss.push(['Пройди тест',11]);
+ const box=$('#certBox');
+ if(miss.length){box.innerHTML=`<div class="warn"><p>Щоб отримати сертифікат, залишилось:</p>${miss.map(m=>`<button data-g="${m[1]}" style="margin:4px 6px 0 0">${m[0]} →</button>`).join('')}</div>`;box.onclick=e=>{const b=e.target.closest('button');if(b)go(+b.dataset.g)};return}
+ box.innerHTML='<p class="small">Малюємо сертифікат…</p>';
+ const draw=()=>{const c=document.createElement('canvas');c.width=1600;c.height=1130;const x=c.getContext('2d');
+  x.fillStyle='#fff';x.fillRect(0,0,1600,1130);x.strokeStyle='#151515';x.lineWidth=10;x.strokeRect(40,40,1520,1050);x.lineWidth=2;x.strokeRect(62,62,1476,1006);
+  x.fillStyle='#ffe14d';x.fillRect(62,62,1476,150);x.fillStyle='#151515';x.font='800 34px Unbounded, sans-serif';x.textAlign='center';x.fillText('СЕРТИФІКАТ ФАКТЧЕКЕРА',800,130);
+  x.font='600 24px Manrope, sans-serif';x.fillText('Інформатика · 9 клас · «Маніпуляції та пропаганда в медіа»',800,178);
+  x.font='600 28px Manrope, sans-serif';x.fillStyle='#5d5d5a';x.fillText('Цей сертифікат засвідчує, що',800,290);
+  x.fillStyle='#151515';let fs=64;x.font=`800 ${fs}px Unbounded, sans-serif`;while(x.measureText(S.nm).width>1300&&fs>30){fs-=4;x.font=`800 ${fs}px Unbounded, sans-serif`}x.fillText(S.nm.trim(),800,380);
+  x.font='700 30px Manrope, sans-serif';x.fillText(S.cl.trim()?`учень / учениця ${S.cl.trim()} класу`:'',800,432);
+  x.font='600 27px Manrope, sans-serif';x.fillStyle='#333';
+  ['успішно пройшов(-ла) медіалабораторію: розпізнав(-ла) прийоми маніпуляції,','відокремив(-ла) факти від оцінок, розслідував(-ла) вірусні повідомлення,','проаналізував(-ла) відповіді ШІ-систем і склав(-ла) пам\'ятку проти дезінформації.'].forEach((l,i)=>x.fillText(l,800,500+i*40));
+  const cols=[['Симулятори',`${t.sim}/${t.simMax}`],['Інстр. картка',`${t.prac}/${PRMAX}`],['Тест',`${t.test}/12`]];
+  cols.forEach((cc,i)=>{const cx=330+i*300;x.fillStyle='#f3f2ee';x.fillRect(cx-125,640,250,130);x.fillStyle='#5d5d5a';x.font='700 24px Manrope, sans-serif';x.fillText(cc[0],cx,686);x.fillStyle='#151515';x.font='800 44px Unbounded, sans-serif';x.fillText(cc[1],cx,748)});
+  x.save();x.translate(1270,705);x.rotate(-.08);x.strokeStyle='#d9302a';x.lineWidth=8;x.beginPath();x.arc(0,0,120,0,Math.PI*2);x.stroke();x.lineWidth=3;x.beginPath();x.arc(0,0,104,0,Math.PI*2);x.stroke();
+  x.fillStyle='#d9302a';x.font='800 92px Unbounded, sans-serif';x.fillText(String(t.grade),0,30);x.font='800 20px Unbounded, sans-serif';x.fillText('З 12 БАЛІВ',0,70);x.font='700 18px Manrope, sans-serif';x.fillText(lvl(t.grade).toUpperCase()+' РІВЕНЬ',0,-62);x.restore();
+  const d=new Date();x.textAlign='left';x.fillStyle='#151515';x.font='600 24px Manrope, sans-serif';
+  x.fillText('Дата: '+d.toLocaleDateString('uk-UA'),140,900);x.fillText('Код перевірки: '+code(t),140,940);
+  x.textAlign='right';x.fillText('Підпис учителя: ____________________',1460,920);
+  x.textAlign='center';x.fillStyle='#5d5d5a';x.font='600 20px Manrope, sans-serif';x.fillText('Зупинись → Перевір → Подумай. Перш ніж поширити — перевір.',800,1030);
+  box.innerHTML=`<img class="certimg" alt="Сертифікат ${esc(S.nm)}" src="${c.toDataURL('image/png')}"><p class="small">Щоб зберегти: натисни на сертифікат правою кнопкою миші → «Зберегти зображення» (на телефоні — довге натискання).</p>
+  <div class="row"><button id="cp">Копіювати результат для вчителя</button><span id="cpm" class="small"></span></div>`;
+  $('#cp').onclick=async()=>{const txt=`${S.nm.trim()}, ${S.cl.trim()} — Маніпуляції та пропаганда в медіа. Симулятори ${t.sim}/${t.simMax}, інструкційна картка ${t.prac}/${PRMAX}, тест ${t.test}/12. Оцінка: ${t.grade}/12. Код ${code(t)}`;
+   try{await navigator.clipboard.writeText(txt);$('#cpm').textContent='Скопійовано!'}catch(e){$('#cpm').textContent=txt}}};
+ (document.fonts?Promise.all([document.fonts.load('800 40px Unbounded'),document.fonts.load('700 24px Manrope'),document.fonts.load('600 24px Manrope')]).catch(()=>{}):Promise.resolve()).then(draw)}
+
+upd();go(S.slide||0);
+}
+</script>
+</body>
+</html>
