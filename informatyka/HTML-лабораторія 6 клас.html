@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HTML-лабораторія 6 клас</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE children, a lesson that plays like a game
+   IDEA a browser window: every slide is a "page" opened in it, the lesson route is a metro line of stations
+   PICTURE each slide's simulator is the picture: x-ray wipe, cake, sorter, builder, live editor, inspector
+   COLOUR white ground, blue #0a5cff leads, red #e6261f, amber #ffb400, green #00a05a; night #0e1116
+   TYPE Manrope 800 + Manrope, JetBrains Mono for code only
+   LAYOUT top: metro route + browser frame; slide content in two columns on laptop, stacked on phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#111318,#eef1f7);--mut:light-dark(#5b6270,#9aa3b5);--pan:light-dark(#f2f5fb,#171b24);--line:light-dark(#d9dfeb,#2a3140);--blue:#0a5cff;--red:#e6261f;--amb:#ffb400;--grn:#00a05a;--code:light-dark(#0f1630,#0a0d16);--blueT:light-dark(#e6eeff,#14213f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--amb);outline-offset:2px}
+code,pre,.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+.app{display:grid;grid-template-rows:auto 1fr auto;height:100%;max-width:1240px;margin:0 auto;padding:12px max(16px,2vw)}
+.route{display:flex;align-items:center;gap:12px;padding:6px 0 12px}
+.route .now{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;font-size:15px}
+.line{position:relative;flex:1 1 auto;display:flex;justify-content:space-between;align-items:center;height:28px}
+.line::before{content:"";position:absolute;left:6px;right:6px;top:50%;height:6px;margin-top:-3px;border-radius:3px;background:var(--line)}
+.line .fill{position:absolute;left:6px;top:50%;height:6px;margin-top:-3px;border-radius:3px;background:var(--blue);transition:width .4s}
+.st{position:relative;width:18px;height:18px;border-radius:50%;border:4px solid var(--line);background:var(--bg);padding:0;z-index:1}
+.st.done{border-color:var(--blue)}
+.st.cur{border-color:var(--red);transform:scale(1.35)}
+.stars{white-space:nowrap;font-weight:800;font-size:15px;background:var(--amb);color:#111;border-radius:20px;padding:4px 12px}
+.win{border:2px solid var(--ink);border-radius:16px;overflow:hidden;display:grid;grid-template-rows:auto 1fr;min-height:0;background:var(--bg)}
+.bar{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--pan);border-bottom:2px solid var(--ink)}
+.dots{display:flex;gap:6px}.dots i{width:12px;height:12px;border-radius:50%;display:block}
+.addr{flex:1;background:var(--bg);border:1.5px solid var(--line);border-radius:20px;padding:3px 14px;font-size:14px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slides{overflow:auto;min-height:0}
+.slide{display:none;padding:clamp(18px,3vw,40px)}
+.slide.on{display:block;animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+@media(prefers-reduced-motion:reduce){.slide.on{animation:none}*{transition:none!important}}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
+h2{font-size:clamp(28px,3.6vw,40px);line-height:1.08;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+h3{font-size:20px;margin:0 0 8px}
+p{margin:0 0 12px;max-width:66ch}
+.tag{display:inline-block;font-weight:800;font-size:14px;border-radius:20px;padding:3px 12px;margin-bottom:12px;color:#fff;background:var(--blue)}
+.tag.r{background:var(--red)}.tag.a{background:var(--amb);color:#111}.tag.g{background:var(--grn)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(18px,3vw,36px);align-items:start}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--pan);border:1.5px solid var(--line);border-radius:14px;padding:16px}
+.btn{border:2px solid var(--ink);background:var(--bg);border-radius:12px;padding:9px 16px;min-height:44px;font-weight:700}
+.btn:hover{background:var(--blueT)}
+.btn.p{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.p:hover{filter:brightness(1.1)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:12px}
+.nav .hint{color:var(--mut);font-size:14px;text-align:center}
+pre.code{background:var(--code);color:#e6ebff;border-radius:12px;padding:14px 16px;margin:0;font-size:15px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.t{color:#6fb1ff}.a{color:#ffcf5a}.v{color:#7fe0a8}.c{color:#8a93ab}
+.ok{color:var(--grn);font-weight:800}.no{color:var(--red);font-weight:800}
+.msg{min-height:28px;font-weight:700;margin-top:10px}
+.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+/* title slide */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}}
+.goals{list-style:none;padding:0;margin:16px 0}
+.goals li{padding:8px 0 8px 34px;position:relative;border-bottom:1px solid var(--line)}
+.goals li::before{content:"";position:absolute;left:4px;top:14px;width:16px;height:16px;border-radius:50%;border:4px solid var(--blue)}
+.goals li:nth-child(2)::before{border-color:var(--red)}.goals li:nth-child(3)::before{border-color:var(--grn)}
+.morph{position:relative;aspect-ratio:4/3;border-radius:14px;overflow:hidden;border:2px solid var(--ink)}
+.morph>div{position:absolute;inset:0;padding:16px}
+.morph .src{display:flex;justify-content:flex-end;background:var(--code);color:#e6ebff;font-size:14px;line-height:1.7}
+.morph .view{background:#fff;color:#111;clip-path:inset(0 calc(100% - var(--cut,50%)) 0 0)}
+.morph .view h3{font-size:24px;color:var(--blue);margin:0 0 6px}
+.knob{position:absolute;top:0;bottom:0;left:var(--cut,50%);width:4px;margin-left:-2px;background:var(--amb);pointer-events:none}
+.knob::after{content:"‹ ›";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--amb);color:#111;font-weight:800;border-radius:20px;padding:2px 10px;white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--amb);height:32px}
+/* flip cards */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px}
+.flip{perspective:800px;min-height:150px;border:0;background:none;padding:0;text-align:left}
+.flip .in{position:relative;height:100%;min-height:150px;transition:transform .5s;transform-style:preserve-3d}
+.flip.open .in{transform:rotateY(180deg)}
+.flip .f,.flip .b{position:absolute;inset:0;border-radius:14px;padding:16px;backface-visibility:hidden;display:flex;flex-direction:column;justify-content:space-between;font-weight:700}
+.flip .f{background:var(--blue);color:#fff}
+.flip:nth-child(3n+2) .f{background:var(--red)}.flip:nth-child(3n) .f{background:var(--grn)}
+.flip .b{background:var(--pan);border:2px solid var(--ink);transform:rotateY(180deg);font-weight:500;font-size:15px}
+.flip small{font-weight:500;opacity:.85}
+/* pick chips */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--line);background:var(--bg);border-radius:22px;padding:7px 14px;min-height:44px;font-weight:700}
+.chip.sel{border-color:var(--blue);background:var(--blueT)}
+.chip.good{border-color:var(--grn);background:color-mix(in srgb,var(--grn) 18%,var(--bg))}
+.chip.bad{border-color:var(--red);background:color-mix(in srgb,var(--red) 15%,var(--bg))}
+.chip.code{font-family:"JetBrains Mono",monospace;font-size:15px}
+/* xray */
+.xray{position:relative;border:2px solid var(--ink);border-radius:14px;overflow:hidden;min-height:330px}
+.xray>div{position:absolute;inset:0;padding:18px;overflow:hidden}
+.xray .page{background:#fffaf0;color:#222;clip-path:inset(0 var(--x,55%) 0 0)}
+.xray .page h3{font-size:26px;color:#c8371e;margin:0 0 6px}
+.xray .page img,.xray .page .pic{width:100%;max-width:240px;height:90px;border-radius:10px;margin:6px 0}
+.xray .bones{display:flex;justify-content:flex-end;background:#0b1222;color:#cfe0ff;font-size:14px;line-height:1.65}
+.xray .xk{position:absolute;top:0;bottom:0;right:var(--x,55%);width:4px;background:#7fe0ff;box-shadow:0 0 18px #7fe0ff}
+/* cake */
+.cake svg{width:100%;height:auto;max-height:330px;display:block}
+.cake .part{cursor:pointer;transition:transform .2s}
+.cake .part:hover,.cake .part.hl{filter:brightness(1.12)}
+.ck{border-radius:6px;padding:1px 3px;transition:background .2s}
+.ck.hl{background:var(--amb);color:#111}
+/* sorter */
+.bins{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:14px}
+.bin{border:3px dashed var(--line);border-radius:14px;padding:12px;min-height:140px;background:var(--pan);text-align:left}
+.bin h3{font-size:17px}
+.bin.pair{border-color:var(--blue)}.bin.single{border-color:var(--red)}
+.bin .chips{margin-top:8px}
+/* nesting */
+.box{border:2.5px solid;border-radius:12px;padding:8px 10px 10px;margin-top:6px;font-family:"JetBrains Mono",monospace;font-size:14px}
+.box>b{display:block;font-size:13px;margin-bottom:4px}
+.box.l1{border-color:var(--blue)}.box.l2{border-color:var(--grn)}.box.l3{border-color:var(--amb)}.box.l4{border-color:var(--red)}
+.opt{display:block;width:100%;text-align:left;border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;margin-bottom:8px;font-family:"JetBrains Mono",monospace;font-size:14px;overflow-wrap:anywhere}
+.opt.good{border-color:var(--grn)}.opt.bad{border-color:var(--red)}
+/* builder */
+.built{min-height:250px}
+.built .ln{display:block}
+/* editor */
+.ed{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media(max-width:760px){.ed{grid-template-columns:minmax(0,1fr)}}
+textarea#code{width:100%;min-height:340px;resize:vertical;background:var(--code);color:#e6ebff;border:2px solid var(--ink);border-radius:12px;padding:12px;font:15px/1.55 "JetBrains Mono",monospace;tab-size:2}
+.mini{border:2px solid var(--ink);border-radius:12px;overflow:hidden;background:#fff;color:#111;display:flex;flex-direction:column;min-height:340px}
+.mini .tb{display:flex;gap:6px;align-items:center;background:#e9edf5;padding:6px 10px;font-size:13px;color:#333;border-bottom:1px solid #ccd}
+.mini .tb span{background:#fff;border-radius:8px 8px 0 0;padding:3px 12px;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#out{flex:1;padding:12px;overflow:auto}
+.mis{list-style:none;padding:0;margin:10px 0 0}
+.mis li{padding:6px 0 6px 30px;position:relative;font-size:15px}
+.mis li::before{content:"";position:absolute;left:2px;top:9px;width:16px;height:16px;border-radius:5px;border:2.5px solid var(--line)}
+.mis li.done::before{background:var(--grn);border-color:var(--grn)}
+/* inspector */
+.site{position:relative;border:2px solid var(--ink);border-radius:12px;background:#fff;color:#111;padding:16px;min-height:280px}
+.site [data-t]{position:relative;border-radius:4px}
+.site.insp [data-t]:hover{outline:2px solid #0a5cff;background:rgba(10,92,255,.08);cursor:crosshair}
+.tip{position:absolute;z-index:5;background:#111;color:#fff;font:13px "JetBrains Mono",monospace;padding:3px 8px;border-radius:6px;pointer-events:none;display:none;white-space:nowrap}
+.ctx{position:absolute;z-index:6;background:#fff;color:#111;border:1px solid #aab;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.2);padding:4px;display:none;min-width:220px}
+.ctx button{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 10px;border-radius:6px;font-size:14px}
+.ctx button:hover{background:#e6eeff}
+.ways{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin-top:16px}
+.ways .panel h3{font-size:17px}
+/* eyes */
+.eye{position:relative;height:300px;border-radius:14px;background:linear-gradient(160deg,#0a5cff,#00a05a);overflow:hidden}
+.ball{position:absolute;width:44px;height:44px;margin:-22px;border-radius:50%;background:var(--amb);box-shadow:0 0 0 8px rgba(255,180,0,.3);left:50%;top:50%}
+.eye .say{position:absolute;left:16px;right:16px;bottom:12px;color:#fff;font-weight:800;font-size:20px}
+/* quiz */
+.q{border:2px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.q.good{border-color:var(--grn)}.q.bad{border-color:var(--red)}
+.q h3{font-size:17px;font-weight:700}
+.q label{display:flex;gap:10px;align-items:center;padding:6px 8px;border-radius:8px;cursor:pointer;min-height:40px}
+.q label:hover{background:var(--pan)}
+.q input[type=radio]{width:20px;height:20px;accent-color:var(--blue);flex:none}
+.q select,.fld{border:2px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);font-size:16px;min-height:44px;max-width:100%}
+.match{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 12px;align-items:center}
+.fix{font-size:14px;color:var(--mut);margin-top:6px}
+.cert{margin-top:16px}
+.cert img{width:100%;max-width:900px;border-radius:10px;border:2px solid var(--ink);display:block}
+.grade{font-size:clamp(48px,8vw,80px);font-weight:800;line-height:1;color:var(--blue)}
+.refl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
+.refl button{border:2.5px solid var(--line);background:var(--bg);border-radius:14px;padding:14px;text-align:left;font-weight:700;min-height:80px}
+.refl button.sel{border-color:var(--blue);background:var(--blueT)}
+.face{display:block;width:36px;height:36px;margin-bottom:6px}
+@media(max-width:600px){.route .now{display:none}.app{padding:8px 10px}.nav .hint{display:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="route">
+    <span class="now" id="now">Старт</span>
+    <div class="line" id="line"><span class="fill" id="fill"></span></div>
+    <span class="stars" id="stars">Зірки: 0</span>
+  </div>
+
+  <div class="win">
+    <div class="bar">
+      <div class="dots"><i style="background:#e6261f"></i><i style="background:#ffb400"></i><i style="background:#00a05a"></i></div>
+      <div class="addr mono" id="addr">file:///урок/html/start.html</div>
+    </div>
+    <div class="slides" id="slides">
+
+<!-- 1 -->
+<section class="slide" data-n="Старт" data-f="start">
+  <div class="hero">
+    <div>
+      <span class="tag">Інформатика · 6 клас · урок 18–19</span>
+      <h1>Мова HTML: теги та перегляд коду вебсторінки</h1>
+      <p>Сьогодні ти станеш архітектором вебсторінок. Проходь станції, вмикай симулятори, збирай зірки, а наприкінці отримай сертифікат з оцінкою.</p>
+      <ul class="goals">
+        <li>Познайомимося з мовою розмітки гіпертексту HTML</li>
+        <li>Дізнаємось, що таке теги та якими вони бувають</li>
+        <li>Створимо просту вебсторінку про свої захоплення</li>
+      </ul>
+      <button class="btn p" data-go="1">Поїхали</button>
+    </div>
+    <div>
+      <div class="morph" id="morph">
+        <div class="src mono"><div id="msrc"></div></div>
+        <div class="view"><h3>Мої захоплення</h3><p style="margin:0 0 6px">Я люблю <b>малювати</b> та грати у футбол.</p><ul style="margin:0;padding-left:20px"><li>Малювання</li><li>Футбол</li><li>Шахи</li></ul></div>
+        <span class="knob"></span>
+      </div>
+      <label for="mr" style="font-size:14px;color:var(--mut)">Потягни повзунок: зліва те, що бачить людина в браузері, справа — HTML-код</label>
+      <input type="range" id="mr" min="0" max="100" value="50">
+    </div>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="slide" data-n="Пригадай" data-f="remember">
+  <span class="tag r">Пригадайте</span>
+  <h2>Розминка: натисни на картку, щоб перевернути</h2>
+  <p>Спершу дай відповідь усно, потім переверни картку і перевір себе.</p>
+  <div class="cards" id="flips"></div>
+</section>
+
+<!-- 3 -->
+<section class="slide" data-n="Що таке HTML" data-f="html">
+  <div class="two">
+    <div>
+      <span class="tag">Міркуємо</span>
+      <h2>HTML пояснює браузеру, що де стоїть</h2>
+      <p><b>HTML</b> (англ. HyperText Markup Language) означає «мова розмітки гіпертексту». Коли створюють вебсторінку, пишуть HTML-код. Він повідомляє браузеру, як показати заголовки, абзаци, списки чи зображення.</p>
+      <p>Без розмітки браузер бачить лише суцільний текст. Увімкни розмітку і подивись, що зміниться.</p>
+      <div class="row"><button class="btn" id="mkOff">Без розмітки</button><button class="btn p" id="mkOn">З розміткою</button></div>
+      <div class="panel" style="margin-top:16px">
+        <span class="tag a">Це цікаво</span>
+        <p>Першу версію HTML створив учений <b>Тім Бернерс-Лі</b>. У 1991 році він запустив перший у світі вебсайт, і той працює досі: <a href="http://info.cern.ch/" target="_blank" rel="noopener">info.cern.ch</a>.</p>
+      </div>
+    </div>
+    <div>
+      <pre class="code" id="mkCode"></pre>
+      <div class="mini" style="min-height:220px;margin-top:12px"><div class="tb"><span>Браузер</span></div><div id="mkView" style="padding:12px"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="slide" data-n="Великий сайт" data-f="site">
+  <span class="tag g">Працюємо разом</span>
+  <h2>З чого складається великий вебсайт?</h2>
+  <p>У парі назвіть одне одному п’ять складових великого сайту. Потім обери їх тут: серед карток є й «зайві», які до сайту не належать.</p>
+  <div class="chips" id="parts"></div>
+  <div class="row" style="margin-top:14px"><button class="btn p" id="partsChk">Перевірити</button><span id="partsCnt" style="color:var(--mut)">Обрано: 0 з 5</span></div>
+  <div class="msg" id="partsMsg"></div>
+</section>
+
+<!-- 5 -->
+<section class="slide" data-n="Теги — скелет" data-f="skeleton">
+  <div class="two">
+    <div>
+      <span class="tag">Вивчаємо</span>
+      <h2>Теги — це скелет вебсторінки</h2>
+      <p>Командами мови HTML є <b>теги</b>. Як кістки тримають тіло людини, так теги тримають структуру сторінки. А вже потім цю структуру «одягають» у кольори та шрифти.</p>
+      <div class="panel"><b>Словничок.</b> Теги — це прості інструкції для браузера, щоб показати весь вміст вебсторінки. Їх записують у кутових дужках <code>&lt; &gt;</code>.</div>
+      <p style="margin-top:14px">Вмикай <b>рентген</b>: тягни повзунок і дивись, які «кістки» сховані під сторінкою.</p>
+      <input type="range" id="xr" min="0" max="100" value="55" aria-label="Рентген">
+    </div>
+    <div class="xray" id="xray">
+      <div class="bones mono"><div id="bones"></div></div>
+      <div class="page">
+        <h3>Мій кіт Барсик</h3>
+        <p style="margin:0 0 6px">Барсик любить <b>спати</b> на підвіконні.</p>
+        <svg class="pic" viewBox="0 0 240 90" aria-hidden="true"><rect width="240" height="90" rx="10" fill="#ffd98a"/><circle cx="190" cy="22" r="12" fill="#ffb400"/><ellipse cx="110" cy="66" rx="52" ry="20" fill="#6b4a2b"/><circle cx="62" cy="52" r="18" fill="#6b4a2b"/><path d="M48 40 52 24 60 38M66 38 74 24 76 40" fill="#6b4a2b"/><path d="M160 70q30-10 22-34" stroke="#6b4a2b" stroke-width="8" fill="none" stroke-linecap="round"/></svg>
+        <ul style="margin:0;padding-left:20px"><li>Їсть рибу</li><li>Ловить м’ячик</li></ul>
+      </div>
+      <span class="xk"></span>
+    </div>
+  </div>
+</section>
+
+<!-- 6 -->
+<section class="slide" data-n="Торт із тегів" data-f="cake">
+  <div class="two">
+    <div>
+      <span class="tag r">Вивчаємо</span>
+      <h2>Парний тег схожий на торт</h2>
+      <p>Два коржі — це <b>відкривальний</b> і <b>закривальний</b> теги. Крем між ними — це <b>вміст</b>, який побачить людина. Прикраса зверху — <b>атрибут</b>: він задає властивість тегу і стоїть лише у відкривальному тезі.</p>
+      <p>Натискай на частини торта або коду.</p>
+      <pre class="code" style="font-size:16px"><span class="ck" data-p="open"><span class="t">&lt;h1</span></span> <span class="ck" data-p="attr"><span class="a">style</span>=<span class="v">"color:red"</span></span><span class="ck" data-p="open"><span class="t">&gt;</span></span><span class="ck" data-p="cream">Мій торт</span><span class="ck" data-p="close"><span class="t">&lt;/h1&gt;</span></span></pre>
+      <div class="panel" style="margin-top:12px" id="cakeTxt">Обери частину торта.</div>
+      <p style="margin-top:12px">Пару тегів (відкривальний і закривальний) називають <b>контейнером</b>. Закривальний тег має скісну риску: <code>&lt;/h1&gt;</code>. Є й <b>одинарні</b> теги без пари, наприклад <code>&lt;br&gt;</code> — перенесення рядка.</p>
+    </div>
+    <div class="cake">
+      <svg viewBox="0 0 360 320" role="img" aria-label="Торт з тегів">
+        <ellipse cx="180" cy="296" rx="150" ry="16" fill="var(--line)"/>
+        <g class="part" data-p="close"><path d="M50 230h260v40q0 18-130 18T50 270z" fill="#8a5a2b"/><ellipse cx="180" cy="230" rx="130" ry="18" fill="#a8723d"/><text x="180" y="270" text-anchor="middle" fill="#fff" font-size="22" font-weight="800" font-family="JetBrains Mono,monospace">&lt;/h1&gt;</text></g>
+        <g class="part" data-p="cream"><path d="M50 190h260v40q0 18-130 18T50 230z" fill="#ffe3ec"/><ellipse cx="180" cy="190" rx="130" ry="18" fill="#fff1f5"/><text x="180" y="230" text-anchor="middle" fill="#c8371e" font-size="20" font-weight="800">Мій торт</text></g>
+        <g class="part" data-p="open"><path d="M50 140h260v40q0 18-130 18T50 180z" fill="#8a5a2b"/><ellipse cx="180" cy="140" rx="130" ry="18" fill="#b98049"/><text x="180" y="182" text-anchor="middle" fill="#fff" font-size="22" font-weight="800" font-family="JetBrains Mono,monospace">&lt;h1 ...&gt;</text></g>
+        <g class="part" data-p="attr"><circle cx="180" cy="104" r="22" fill="#e6261f"/><circle cx="172" cy="96" r="6" fill="#ff8a80"/><path d="M180 82q10-30 34-34" stroke="#00a05a" stroke-width="5" fill="none"/><circle cx="120" cy="128" r="9" fill="#ffb400"/><circle cx="240" cy="128" r="9" fill="#0a5cff"/><text x="268" y="70" fill="currentColor" font-size="16" font-weight="800">атрибут</text></g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- 7 -->
+<section class="slide" data-n="Сортувальник" data-f="sort">
+  <span class="tag g">Симулятор · зірка</span>
+  <h2>Розклади теги по кошиках</h2>
+  <p>Натисни на тег, а потім на кошик. На комп’ютері теги можна й перетягувати мишкою.</p>
+  <div class="chips" id="pool"></div>
+  <div class="bins">
+    <div class="bin pair" data-b="pair" tabindex="0" role="button"><h3>Парні (мають закривальний тег)</h3><div class="chips"></div></div>
+    <div class="bin single" data-b="single" tabindex="0" role="button"><h3>Одинарні (без пари)</h3><div class="chips"></div></div>
+  </div>
+  <div class="msg" id="sortMsg"></div>
+</section>
+
+<!-- 8 -->
+<section class="slide" data-n="Вкладені теги" data-f="nesting">
+  <div class="two">
+    <div>
+      <span class="tag">Вивчаємо</span>
+      <h2>Теги вкладаються, як матрьошки</h2>
+      <p>Один контейнер може бути всередині іншого. Головне правило: <b>що відкрилось останнім, те закривається першим</b>.</p>
+      <pre class="code"><span class="t">&lt;Тег1&gt;</span>текст 1<span class="t">&lt;Тег2&gt;</span>текст 2<span class="t">&lt;/Тег2&gt;</span>продовження<span class="t">&lt;/Тег1&gt;</span></pre>
+      <h3 style="margin-top:18px">Знайди правильний запис</h3>
+      <div id="nestOpts"></div>
+      <div class="msg" id="nestMsg"></div>
+    </div>
+    <div>
+      <div class="box l1"><b>&lt;html&gt;</b>
+        <div class="box l2"><b>&lt;body&gt;</b>
+          <div class="box l3"><b>&lt;p&gt;</b>Я люблю
+            <div class="box l4"><b>&lt;b&gt;</b>малювати<b style="margin:4px 0 0">&lt;/b&gt;</b></div>
+          <b style="margin:4px 0 0">&lt;/p&gt;</b></div>
+        <b style="margin:4px 0 0">&lt;/body&gt;</b></div>
+      <b style="margin:4px 0 0">&lt;/html&gt;</b></div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 -->
+<section class="slide" data-n="Конструктор" data-f="builder">
+  <div class="two">
+    <div>
+      <span class="tag r">Симулятор · зірка</span>
+      <h2>Збери скелет сторінки</h2>
+      <p>Спочатку повідомляємо браузеру, що сторінка написана мовою HTML5: це робить одинарний тег <code>&lt;!DOCTYPE html&gt;</code>. Далі парний тег <code>&lt;html&gt;</code> обіймає всю сторінку. У <code>&lt;head&gt;</code> — службова частина і назва <code>&lt;title&gt;</code>, у <code>&lt;body&gt;</code> — усе, що видно на екрані.</p>
+      <p>Натискай рядки в правильному порядку.</p>
+      <div class="chips" id="bPool"></div>
+      <div class="row" style="margin-top:12px"><button class="btn" id="bReset">Почати знову</button></div>
+      <div class="msg" id="bMsg"></div>
+    </div>
+    <div><pre class="code built" id="bCode"><span class="c">&lt;!-- тут з’явиться твій код --&gt;</span></pre></div>
+  </div>
+</section>
+
+<!-- 10 -->
+<section class="slide" data-n="Редактор" data-f="editor">
+  <span class="tag a">Онлайн-редактор · зірка</span>
+  <h2>Створи сторінку про своє захоплення</h2>
+  <p>Пиши код ліворуч, сторінка праворуч оновлюється одразу, як в онлайн-редакторі «Спробуй сам». Додавай готові заготовки кнопками.</p>
+  <div class="row" id="snips" style="margin-bottom:10px"></div>
+  <div class="ed">
+    <textarea id="code" spellcheck="false" aria-label="HTML-код"></textarea>
+    <div class="mini"><div class="tb"><span id="tabT">Сторінка</span></div><div id="out"></div></div>
+  </div>
+  <div class="panel" style="margin-top:12px"><b>Місії:</b><ul class="mis" id="mis"></ul></div>
+  <div class="row" style="margin-top:10px"><button class="btn" id="edReset">Повернути приклад</button></div>
+</section>
+
+<!-- 11 -->
+<section class="slide" data-n="Перегляд коду" data-f="view-source">
+  <div class="two">
+    <div>
+      <span class="tag">Перегляд коду · зірка</span>
+      <h2>Як підглянути код будь-якої сторінки</h2>
+      <p>У браузері натисни праву кнопку миші на сторінці й обери <b>«Переглянути код сторінки»</b> або натисни <b>Ctrl+U</b>. Клавіша <b>F12</b> відкриває інструменти розробника: наводиш на елемент і бачиш його тег.</p>
+      <div class="row"><button class="btn p" id="vsBtn">Ctrl+U: показати код</button><button class="btn" id="inBtn">F12: інспектор</button></div>
+      <p style="margin-top:12px;font-size:15px;color:var(--mut)">Спробуй також клацнути правою кнопкою по сайту праворуч.</p>
+      <div class="panel" style="margin-top:6px">
+        <b>Місія детектива:</b> знайди в коді, яка назва сторінки написана в тезі <code>&lt;title&gt;</code>.
+        <div class="row" style="margin-top:8px"><input class="fld" id="detIn" placeholder="Назва сторінки" aria-label="Назва сторінки"><button class="btn" id="detBtn">Перевірити</button></div>
+        <div class="msg" id="detMsg"></div>
+      </div>
+    </div>
+    <div style="position:relative">
+      <div class="site" id="site">
+        <h3 data-t="h1" style="color:#0a5cff;font-size:24px;margin:0 0 6px">Клуб юних програмістів</h3>
+        <p data-t="p" style="margin:0 0 8px">Збираємось щоп’ятниці в кабінеті інформатики.</p>
+        <ul data-t="ul" style="margin:0 0 8px;padding-left:20px"><li data-t="li">Робототехніка</li><li data-t="li">Створення сайтів</li><li data-t="li">Ігри на Scratch</li></ul>
+        <p data-t="p" style="margin:0">Приходь! <b data-t="b">Вхід вільний.</b></p>
+        <div class="tip" id="tip"></div>
+        <div class="ctx" id="ctx"><button id="ctxBack">Назад</button><button id="ctxSrc">Переглянути код сторінки</button><button id="ctxIns">Дослідити елемент</button></div>
+      </div>
+      <pre class="code" id="vsCode" style="display:none;margin-top:12px"></pre>
+    </div>
+  </div>
+  <h3 style="margin-top:22px">Три способи створити вебсторінку</h3>
+  <div class="ways">
+    <div class="panel"><h3>Блокнот</h3>Пишемо код у текстовому редакторі, зберігаємо файл із розширенням <code>.htm</code> або <code>.html</code> і відкриваємо в браузері.</div>
+    <div class="panel"><h3>Спеціальний HTML-редактор</h3>Має заготовки тегів і фрагменти готового коду — так, як кнопки над нашим редактором.</div>
+    <div class="panel"><h3>Онлайн-редактор</h3>Код ліворуч, результат праворуч після натискання Run. Наприклад, режим «Спробуй сам» на <a href="https://www.w3schools.com/html/" target="_blank" rel="noopener">w3schools.com</a>.</div>
+  </div>
+</section>
+
+<!-- 12 -->
+<section class="slide" data-n="Гімнастика" data-f="eyes">
+  <span class="tag g">Пауза</span>
+  <h2>Гімнастика для очей</h2>
+  <p>Сядь рівно. Стеж за жовтим м’ячиком лише очима, голова не рухається. 30 секунд.</p>
+  <div class="eye" id="eye"><div class="ball" id="ball"></div><div class="say" id="eyeSay">Натисни «Почати»</div></div>
+  <div class="row" style="margin-top:12px"><button class="btn p" id="eyeGo">Почати</button></div>
+</section>
+
+<!-- 13 -->
+<section class="slide" data-n="Підсумковий тест" data-f="test">
+  <span class="tag r">Перевір себе</span>
+  <h2>Підсумковий тест і сертифікат</h2>
+  <p>14 балів: 11 запитань і відповідність на 3 бали, кожна правильна відповідь — 1 бал. Бали переводяться у 12-бальну шкалу. Впиши ім’я, щоб воно з’явилось на сертифікаті.</p>
+  <div class="row" style="margin-bottom:14px">
+    <input class="fld" id="nm" placeholder="Ім’я та прізвище" aria-label="Ім’я та прізвище" style="flex:1 1 240px">
+    <input class="fld" id="cl" placeholder="Клас, напр. 6-А" aria-label="Клас" style="flex:0 1 160px">
+  </div>
+  <div id="quiz"></div>
+  <div class="row"><button class="btn p" id="qGo">Завершити тест</button><button class="btn" id="qAgain" style="display:none">Пройти ще раз</button></div>
+  <div class="msg" id="qMsg"></div>
+  <div class="cert" id="cert" style="display:none">
+    <div class="row" style="gap:18px;align-items:flex-end"><div class="grade" id="gr"></div><div id="grTxt"></div></div>
+    <p style="margin-top:14px;font-size:15px;color:var(--mut)">Щоб зберегти сертифікат: клацни правою кнопкою по зображенню й обери «Зберегти зображення як…» (на телефоні — довго натисни на зображення).</p>
+    <img id="certImg" alt="Сертифікат">
+  </div>
+</section>
+
+<!-- 14 -->
+<section class="slide" data-n="Рефлексія" data-f="finish">
+  <div class="two">
+    <div>
+      <span class="tag">Підсумок</span>
+      <h2>Що ми сьогодні дізнались</h2>
+      <div class="cards" id="sumCards"></div>
+      <div class="panel" style="margin-top:14px"><span class="tag a">Домашнє завдання</span><p style="margin:0">Опрацювати в підручнику с. 100–105. Створи в Блокноті файл <code>hobby.html</code> зі сторінкою про своє захоплення: заголовок, абзац і список.</p></div>
+    </div>
+    <div>
+      <span class="tag g">Рефлексія</span>
+      <h3>Як тобі сьогоднішній урок?</h3>
+      <div class="refl" id="refl"></div>
+      <label for="learn" style="display:block;margin-top:14px;font-weight:700">Найцікавіше, що я дізнався(-лась):</label>
+      <textarea id="learn" class="fld" style="width:100%;min-height:90px;margin-top:6px"></textarea>
+      <div class="msg" id="reflMsg"></div>
+    </div>
+  </div>
+</section>
+
+    </div>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">Назад</button>
+    <span class="hint">Клавіші ← → гортають слайди</span>
+    <button class="btn p" id="next">Далі</button>
+  </div>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hl=s=>esc(s).replace(/(&lt;!--[\s\S]*?--&gt;)|(&lt;\/?[\w!]+)([^&]*?)(\/?&gt;)/g,(m,cm,a,b,c)=>cm?`<span class="c">${cm}</span>`:`<span class="t">${a}</span>${b.replace(/([\w-]+)=(&quot;.*?&quot;)/g,'<span class="a">$1</span>=<span class="v">$2</span>')}<span class="t">${c}</span>`);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- deck ---------- */
+const slides=$$('.slide');let cur=0;
+const stars=new Set();const STAR_TOTAL=5;
+const star=k=>{stars.add(k);$('#stars').textContent='Зірки: '+stars.size+' з '+STAR_TOTAL};
+star.init=()=>$('#stars').textContent='Зірки: 0 з '+STAR_TOTAL;star.init();
+const line=$('#line');
+slides.forEach((s,i)=>{const b=document.createElement('button');b.className='st';b.title=s.dataset.n;b.setAttribute('aria-label','Слайд '+(i+1)+': '+s.dataset.n);b.onclick=()=>go(i);line.appendChild(b)});
+function go(i){
+  cur=Math.max(0,Math.min(slides.length-1,i));
+  slides.forEach((s,k)=>s.classList.toggle('on',k===cur));
+  $$('.st').forEach((b,k)=>{b.classList.toggle('cur',k===cur);b.classList.toggle('done',k<cur)});
+  $('#fill').style.width=`calc(${cur/(slides.length-1)*100}% - ${cur/(slides.length-1)*12}px)`;
+  $('#now').textContent=(cur+1)+' / '+slides.length+' · '+slides[cur].dataset.n;
+  $('#addr').textContent='file:///урок/html/'+slides[cur].dataset.f+'.html';
+  $('#prev').disabled=cur===0;$('#next').textContent=cur===slides.length-1?'На початок':'Далі';
+  $('#slides').scrollTop=0;
+  if(location.hash!=='#s'+(cur+1))history.replaceState(null,'','#s'+(cur+1));
+}
+$('#prev').onclick=()=>go(cur-1);
+$('#next').onclick=()=>go(cur===slides.length-1?0:cur+1);
+$$('[data-go]').forEach(b=>b.onclick=()=>go(+b.dataset.go));
+document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+const h=/^#s(\d+)$/.exec(location.hash);go(h?+h[1]-1:0);
+window.addEventListener('hashchange',()=>{const m=/^#s(\d+)$/.exec(location.hash);if(m&&+m[1]-1!==cur)go(+m[1]-1)});
+
+/* ---------- 1 morph ---------- */
+$('#msrc').innerHTML=hl(`<h1>Мої захоплення</h1>\n<p>Я люблю <b>малювати</b>\nта грати у футбол.</p>\n<ul>\n  <li>Малювання</li>\n  <li>Футбол</li>\n  <li>Шахи</li>\n</ul>`).replace(/\n/g,'<br>');
+$('#mr').oninput=e=>$('#morph').style.setProperty('--cut',e.target.value+'%');
+
+/* ---------- 2 flip ---------- */
+const FL=[
+ ['Якою є структура вікна текстового процесора?','Рядок заголовка, стрічка з вкладками, робоча область, смуги прокручування, рядок стану.'],
+ ['Які є складові тексту?','Символи, слова, речення, абзаци, а також таблиці й малюнки.'],
+ ['Як змінювати властивості символів і абзаців?','Виділити фрагмент і обрати шрифт, розмір, колір, вирівнювання на вкладці «Основне».'],
+ ['Чим різняться друкований і електронний текст?','Електронний можна редагувати, шукати в ньому, переходити за гіперпосиланнями; друкований — ні.'],
+ ['Що роблять із текстом у браузері?','Переглядають, шукають, копіюють, переходять за посиланнями. Редагують — у текстовому процесорі.'],
+ ['Що таке гіпертекст?','Текст із посиланнями, які ведуть до інших частин документа або інших сторінок.']];
+$('#flips').innerHTML=FL.map(([q,a])=>`<button class="flip"><div class="in"><div class="f">${q}<small>Натисни, щоб перевірити</small></div><div class="b">${a}</div></div></button>`).join('');
+$$('.flip').forEach(b=>b.onclick=()=>b.classList.toggle('open'));
+
+/* ---------- 3 markup toggle ---------- */
+const MK=`<h1>Вулкани</h1>\n<p>Вулкан — це гора, з якої виходить <b>лава</b>.</p>\n<h2>Найвідоміші</h2>\n<ul>\n  <li>Везувій</li>\n  <li>Етна</li>\n</ul>`;
+const mk=on=>{$('#mkCode').innerHTML=on?hl(MK):esc(MK.replace(/<[^>]+>/g,'').replace(/\n\s*/g,' '));$('#mkView').innerHTML=on?MK:'<span style="font-family:Times,serif">'+esc(MK.replace(/<[^>]+>/g,'').replace(/\n\s*/g,' '))+'</span>';$('#mkOn').classList.toggle('p',on);$('#mkOff').classList.toggle('p',!on)};
+$('#mkOn').onclick=()=>mk(true);$('#mkOff').onclick=()=>mk(false);mk(true);
+
+/* ---------- 4 site parts ---------- */
+const PARTS=[['Головна сторінка',1],['Меню навігації',1],['Логотип',1],['Пошук',1],['Сторінка «Контакти»',1],['Новини',1],['Гіперпосилання',1],['Нижній колонтитул сайту',1],['Принтер',0],['Клавіатура',0],['Тонер',0],['Флешка',0]];
+let pSel=new Set();
+$('#parts').innerHTML=shuffle(PARTS.map((p,i)=>i)).map(i=>`<button class="chip" data-i="${i}">${PARTS[i][0]}</button>`).join('');
+$$('#parts .chip').forEach(c=>c.onclick=()=>{const i=+c.dataset.i;$$('#parts .chip').forEach(x=>x.classList.remove('good','bad'));if(pSel.has(i))pSel.delete(i);else if(pSel.size<5)pSel.add(i);c.classList.toggle('sel',pSel.has(i));$('#partsCnt').textContent='Обрано: '+pSel.size+' з 5'});
+$('#partsChk').onclick=()=>{if(pSel.size<5){$('#partsMsg').innerHTML='<span class="no">Обери рівно 5 карток.</span>';return}let ok=0;pSel.forEach(i=>{const c=$(`#parts .chip[data-i="${i}"]`);c.classList.add(PARTS[i][1]?'good':'bad');ok+=PARTS[i][1]});$('#partsMsg').innerHTML=ok===5?'<span class="ok">Чудово! Усі п’ять — справжні складові сайту.</span>':`<span class="no">Правильних: ${ok} з 5.</span> Принтер, клавіатура, тонер і флешка — це пристрої, а не частини сайту.`};
+
+/* ---------- 5 x-ray ---------- */
+$('#bones').innerHTML=hl(`<body>\n  <h1>Мій кіт Барсик</h1>\n  <p>Барсик любить\n     <b>спати</b> на підвіконні.</p>\n  <img src="barsyk.jpg">\n  <ul>\n    <li>Їсть рибу</li>\n    <li>Ловить м’ячик</li>\n  </ul>\n</body>`).replace(/\n/g,'<br>').replace(/  /g,'&nbsp;&nbsp;');
+$('#xr').oninput=e=>$('#xray').style.setProperty('--x',e.target.value+'%');
+
+/* ---------- 6 cake ---------- */
+const CK={open:'<b>Нижній корж зверху — відкривальний тег</b> <code>&lt;h1&gt;</code>. Він каже браузеру: «Тут починається заголовок».',close:'<b>Нижній корж — закривальний тег</b> <code>&lt;/h1&gt;</code>. Його легко впізнати за скісною рискою <code>/</code>. Він каже: «Заголовок закінчився».',cream:'<b>Крем — вміст.</b> Саме цей текст побачить людина на сторінці. Він стоїть між відкривальним і закривальним тегом.',attr:'<b>Прикраса — атрибут</b> <code>style="color:red"</code>. Він змінює властивість тегу (тут колір стане червоним) і завжди пишеться у відкривальному тезі.'};
+const ckSet=p=>{$$('.cake .part,.ck').forEach(x=>x.classList.toggle('hl',x.dataset.p===p));$('#cakeTxt').innerHTML=CK[p]};
+$$('.cake .part,.ck').forEach(x=>{x.style.cursor='pointer';x.onclick=()=>ckSet(x.dataset.p)});
+
+/* ---------- 7 sorter ---------- */
+const TAGS=[['<p>','pair'],['<br>','single'],['<h1>','pair'],['<img>','single'],['<b>','pair'],['<hr>','single'],['<title>','pair'],['<!DOCTYPE html>','single'],['<body>','pair'],['<i>','pair'],['<meta>','single'],['<ul>','pair']];
+let picked=null;
+const sortInit=()=>{$('#pool').innerHTML=shuffle(TAGS.map((t,i)=>i)).map(i=>`<button class="chip code" draggable="true" data-i="${i}">${esc(TAGS[i][0])}</button>`).join('');$$('.bin .chips').forEach(b=>b.innerHTML='');
+  $$('#pool .chip').forEach(c=>{c.onclick=()=>{$$('#pool .chip').forEach(x=>x.classList.remove('sel'));picked=c;c.classList.add('sel')};c.ondragstart=e=>{picked=c;e.dataTransfer.setData('text','x')}})};
+const drop=bin=>{if(!picked)return;const i=+picked.dataset.i;if(TAGS[i][1]===bin.dataset.b){picked.classList.remove('sel');picked.classList.add('good');picked.onclick=null;picked.draggable=false;bin.querySelector('.chips').appendChild(picked);$('#sortMsg').innerHTML='<span class="ok">Так!</span> '+esc(TAGS[i][0])+(TAGS[i][1]==='pair'?' має пару '+esc(TAGS[i][0].replace('<','</')):' не має закривального тегу');if(!$('#pool .chip')){$('#sortMsg').innerHTML='<span class="ok">Усі теги на місці! +1 зірка</span>';star('sort')}}else{picked.classList.add('shake','bad');const p=picked;setTimeout(()=>p.classList.remove('shake','bad'),400);$('#sortMsg').innerHTML='<span class="no">Не той кошик.</span> Подумай: чи буває '+esc(TAGS[i][0].replace('<','</'))+'?'}picked=null};
+$$('.bin').forEach(b=>{b.onclick=()=>drop(b);b.onkeydown=e=>{if(e.key==='Enter')drop(b)};b.ondragover=e=>e.preventDefault();b.ondrop=e=>{e.preventDefault();drop(b)}});
+sortInit();
+
+/* ---------- 8 nesting ---------- */
+const NO=[['<p>Я люблю <b>малювати</p></b>',0],['<p>Я люблю <b>малювати</b></p>',1],['<p>Я люблю <b>малювати<b></p>',0],['<b>Я люблю <p>малювати</b></p>',0]];
+$('#nestOpts').innerHTML=shuffle(NO.map((n,i)=>i)).map(i=>`<button class="opt" data-i="${i}">${hl(NO[i][0])}</button>`).join('');
+$$('#nestOpts .opt').forEach(o=>o.onclick=()=>{const g=NO[+o.dataset.i][1];o.classList.add(g?'good':'bad');$('#nestMsg').innerHTML=g?'<span class="ok">Правильно! &lt;b&gt; відкрився останнім і закрився першим.</span>':'<span class="no">Тут теги перехрещуються або не закриті.</span> Спробуй інший варіант.'});
+
+/* ---------- 9 builder ---------- */
+const BL=['<!DOCTYPE html>','<html>','<head>','<title>Мої захоплення</title>','</head>','<body>','<h1>Я люблю шахи</h1>','</body>','</html>'];
+const IND=[0,0,1,2,1,1,2,1,0];
+let bStep=0;
+const bInit=()=>{bStep=0;$('#bCode').innerHTML='<span class="c">&lt;!-- тут з’явиться твій код --&gt;</span>';$('#bMsg').textContent='';$('#bPool').innerHTML=shuffle(BL.map((b,i)=>i)).map(i=>`<button class="chip code" data-i="${i}">${esc(BL[i])}</button>`).join('');
+  $$('#bPool .chip').forEach(c=>c.onclick=()=>{const i=+c.dataset.i;if(BL[i]===BL[bStep]){if(bStep===0)$('#bCode').innerHTML='';$('#bCode').innerHTML+='<span class="ln">'+'&nbsp;&nbsp;'.repeat(IND[bStep])+hl(BL[i])+'</span>';c.remove();bStep++;$('#bMsg').textContent='';if(bStep===BL.length){$('#bMsg').innerHTML='<span class="ok">Скелет готовий! +1 зірка.</span> Вкладка браузера показала б назву «Мої захоплення», а на екрані — заголовок «Я люблю шахи».';star('build')}}else{c.classList.add('shake','bad');setTimeout(()=>c.classList.remove('shake','bad'),400);const hints=['Першим іде тег, що оголошує версію HTML.','Далі відкриваємо головний контейнер усієї сторінки.','Спершу службова частина сторінки — «голова».','У «голові» пишемо назву для вкладки браузера.','Закрий «голову», перш ніж почати «тіло».','Тепер частина, яку бачить людина.','Додай видимий заголовок.','Закрий «тіло».','Залишилось закрити найбільший контейнер.'];$('#bMsg').innerHTML='<span class="no">Не зараз.</span> '+hints[bStep]}})};
+$('#bReset').onclick=bInit;bInit();
+
+/* ---------- 10 editor ---------- */
+const START=`<!DOCTYPE html>
+<html>
+<head>
+  <title>Моє захоплення</title>
+</head>
+<body>
+  <h1>Я люблю футбол</h1>
+  <p>Граю у шкільній команді вже <b>два роки</b>.</p>
+</body>
+</html>`;
+const SN=[['Заголовок','<h2>Підзаголовок</h2>'],['Абзац','<p>Новий абзац тексту.</p>'],['Жирний','<b>жирний текст</b>'],['Курсив','<i>курсив</i>'],['Список','<ul>\n  <li>Перше</li>\n  <li>Друге</li>\n</ul>'],['Перенесення рядка','<br>'],['Лінія','<hr>'],['Колір','<p style="color:blue">Синій текст</p>']];
+const ta=$('#code');
+$('#snips').innerHTML=SN.map((s,i)=>`<button class="btn" data-i="${i}" style="min-height:40px;padding:6px 12px;font-size:15px">${s[0]}</button>`).join('');
+$$('#snips .btn').forEach(b=>b.onclick=()=>{const s=SN[+b.dataset.i][1];const p=ta.selectionStart,e=ta.selectionEnd;const v=ta.value;const at=(p===e&&p===0)?v.indexOf('</body>'):p;const ins=(at===v.indexOf('</body>')?'  '+s+'\n':s);ta.value=v.slice(0,at)+ins+v.slice(at===p?e:at);ta.focus();ta.selectionStart=ta.selectionEnd=at+ins.length;render()});
+const MIS=[['Зміни текст заголовка &lt;h1&gt; на своє захоплення',d=>{const h=d.querySelector('h1');return h&&!/футбол/i.test(h.textContent)&&h.textContent.trim().length>2}],['Зміни назву вкладки в &lt;title&gt;',d=>d.title&&d.title!=='Моє захоплення'],['Додай список &lt;ul&gt; з трьома пунктами &lt;li&gt;',d=>[...d.querySelectorAll('ul,ol')].some(u=>u.querySelectorAll('li').length>=3)],['Виділи слово курсивом &lt;i&gt;',d=>!!d.querySelector('i,em')],['Додай одинарний тег &lt;br&gt; або &lt;hr&gt;',d=>!!d.querySelector('br,hr')]];
+$('#mis').innerHTML=MIS.map(m=>`<li>${m[0]}</li>`).join('');
+const sh=$('#out').attachShadow({mode:'open'});
+let rt;
+function render(){
+  const d=new DOMParser().parseFromString(ta.value,'text/html');
+  d.querySelectorAll('script,iframe,object,embed,link,meta,base,form').forEach(x=>x.remove());
+  d.querySelectorAll('*').forEach(el=>[...el.attributes].forEach(a=>{if(/^on/i.test(a.name)||/javascript:/i.test(a.value))el.removeAttribute(a.name)}));
+  $('#tabT').textContent=d.title||'Без назви';
+  sh.innerHTML='<style>:host{all:initial;display:block;font:16px/1.4 Times New Roman,serif;color:#111}h1{font-size:2em;margin:.4em 0}img{max-width:100%}</style>'+[...d.head.querySelectorAll('style')].map(s=>s.outerHTML).join('')+d.body.innerHTML;
+  let n=0;$$('#mis li').forEach((li,i)=>{const ok=!!MIS[i][1](d);li.classList.toggle('done',ok);n+=ok});
+  if(n===MIS.length)star('editor');
+  try{localStorage.setItem('html6code',ta.value)}catch(e){}
+}
+let saved=null;try{saved=localStorage.getItem('html6code')}catch(e){}
+ta.value=saved||START;
+ta.addEventListener('input',()=>{clearTimeout(rt);rt=setTimeout(render,250)});
+ta.addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDefault();const p=ta.selectionStart;ta.value=ta.value.slice(0,p)+'  '+ta.value.slice(ta.selectionEnd);ta.selectionStart=ta.selectionEnd=p+2}});
+$('#edReset').onclick=()=>{ta.value=START;render()};
+render();
+
+/* ---------- 11 view source ---------- */
+const SRC=`<!DOCTYPE html>
+<html>
+<head>
+  <title>Клуб юних програмістів</title>
+</head>
+<body>
+  <h1>Клуб юних програмістів</h1>
+  <p>Збираємось щоп’ятниці в кабінеті інформатики.</p>
+  <ul>
+    <li>Робототехніка</li>
+    <li>Створення сайтів</li>
+    <li>Ігри на Scratch</li>
+  </ul>
+  <p>Приходь! <b>Вхід вільний.</b></p>
+</body>
+</html>`;
+const site=$('#site'),tip=$('#tip'),ctx=$('#ctx');
+const showSrc=()=>{$('#vsCode').style.display='block';$('#vsCode').innerHTML=hl(SRC);ctx.style.display='none'};
+const toggleIns=()=>{site.classList.toggle('insp');$('#inBtn').classList.toggle('p',site.classList.contains('insp'));ctx.style.display='none';if(!site.classList.contains('insp'))tip.style.display='none'};
+$('#vsBtn').onclick=showSrc;$('#inBtn').onclick=toggleIns;$('#ctxSrc').onclick=showSrc;$('#ctxIns').onclick=()=>{if(!site.classList.contains('insp'))toggleIns()};$('#ctxBack').onclick=()=>ctx.style.display='none';
+site.addEventListener('contextmenu',e=>{e.preventDefault();const r=site.getBoundingClientRect();ctx.style.left=Math.min(e.clientX-r.left,r.width-230)+'px';ctx.style.top=(e.clientY-r.top)+'px';ctx.style.display='block'});
+site.addEventListener('mousemove',e=>{if(!site.classList.contains('insp'))return;const t=e.target.closest('[data-t]');if(!t){tip.style.display='none';return}const r=site.getBoundingClientRect(),q=t.getBoundingClientRect();tip.textContent='<'+t.dataset.t+'>  '+Math.round(q.width)+'×'+Math.round(q.height);tip.style.display='block';tip.style.left=Math.max(4,q.left-r.left)+'px';tip.style.top=Math.max(2,q.top-r.top-26)+'px'});
+site.addEventListener('mouseleave',()=>tip.style.display='none');
+site.addEventListener('click',e=>{if(site.classList.contains('insp')){const t=e.target.closest('[data-t]');if(t){tip.style.display='block';tip.textContent='<'+t.dataset.t+'>'}}});
+document.addEventListener('click',e=>{if(!ctx.contains(e.target))ctx.style.display='none'});
+const norm=s=>s.trim().toLowerCase().replace(/[’'`ʼ]/g,"'").replace(/\s+/g,' ');
+$('#detBtn').onclick=()=>{if(norm($('#detIn').value)===norm('Клуб юних програмістів')){$('#detMsg').innerHTML='<span class="ok">Детектив від Бога! +1 зірка</span>';star('detect')}else $('#detMsg').innerHTML='<span class="no">Ні.</span> Відкрий код (Ctrl+U) і знайди рядок між &lt;title&gt; і &lt;/title&gt;.'};
+
+/* ---------- 12 eyes ---------- */
+let eyeT=null;
+$('#eyeGo').onclick=()=>{if(eyeT)return;const box=$('#eye'),b=$('#ball'),say=$('#eyeSay');const steps=['Вгору і вниз','Вліво і вправо','По колу','Вісімкою','Закрий очі на 3 секунди'];const t0=performance.now();const red=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const tick=t=>{const s=(t-t0)/1000;if(s>30){say.textContent='Молодець! Очі відпочили. +1 зірка';star('eyes');eyeT=null;b.style.left='50%';b.style.top='50%';return}const ph=Math.min(4,Math.floor(s/6)),k=s*(red?.6:1.6);say.textContent=steps[ph]+' · '+Math.ceil(30-s)+' с';let x=.5,y=.5;
+    if(ph===0)y=.5+.38*Math.sin(k);else if(ph===1)x=.5+.42*Math.sin(k);else if(ph===2){x=.5+.38*Math.cos(k);y=.5+.35*Math.sin(k)}else if(ph===3){x=.5+.4*Math.sin(k);y=.5+.3*Math.sin(2*k)}
+    b.style.left=x*100+'%';b.style.top=y*100+'%';b.style.opacity=ph===4?.2:1;eyeT=requestAnimationFrame(tick)};
+  eyeT=requestAnimationFrame(tick)};
+
+/* ---------- 13 quiz ---------- */
+const Q=[
+ {q:'HTML — це мова, яку використовують для…',o:['створення (розмітки) вебсторінок','обробки фотографій','обчислень у таблицях','керування роботами'],a:0},
+ {q:'Теги записують у…',o:['кутові дужки < >','квадратні дужки [ ]','круглі дужки ( )','лапки " "'],a:0},
+ {q:'Тег <br> — це тег…',o:['одинарний (непарний)','парний'],a:0},
+ {q:'Тег <title> розміщується в частині…',o:['<head>','<body>','<footer>'],a:0},
+ {q:'Чим закривальний тег відрізняється від відкривального?',o:['Має скісну риску /: </p>','Має знак оклику !','Пишеться великими літерами','Нічим не відрізняється'],a:0},
+ {q:'Атрибути тегів розміщують у…',o:['відкривальному тезі','закривальному тезі','будь-де в тексті сторінки'],a:0},
+ {q:'<!DOCTYPE html> повідомляє браузеру, що…',o:['сторінка створена мовою HTML5','сторінка завершилась','далі буде зображення'],a:0},
+ {q:'Пару тегів (відкривальний і закривальний) називають…',o:['контейнером','атрибутом','браузером'],a:0},
+ {q:'Який запис вкладених тегів правильний?',o:['<p>Я <b>люблю</b> HTML</p>','<p>Я <b>люблю</p> HTML</b>','<b>Я <p>люблю</b> HTML</p>'],a:0},
+ {q:'Як швидко переглянути код вебсторінки в браузері?',o:['Ctrl+U','Ctrl+P','Alt+F4','Ctrl+Z'],a:0},
+ {q:'Хто створив першу версію HTML?',o:['Тім Бернерс-Лі','Білл Гейтс','Стів Джобс'],a:0}];
+const M=[['<html>','структура (вся сторінка)'],['<title>','назва сторінки'],['<body>','основний вміст сторінки']];
+const TOTAL=Q.length+M.length;
+let qOrder;
+function qBuild(){
+  qOrder=Q.map(x=>({...x,ord:shuffle(x.o.map((_,i)=>i))}));
+  $('#quiz').innerHTML=qOrder.map((x,k)=>`<div class="q" id="q${k}"><h3>${k+1}. ${esc(x.q)}</h3>${x.ord.map(i=>`<label><input type="radio" name="r${k}" value="${i}"><span>${esc(x.o[i])}</span></label>`).join('')}<div class="fix"></div></div>`).join('')+
+  `<div class="q" id="qm"><h3>${Q.length+1}. Встанови відповідність (3 бали)</h3><div class="match">${M.map((m,i)=>`<code>${esc(m[0])}</code><select id="m${i}" aria-label="Призначення ${esc(m[0])}"><option value="">— обери —</option>${shuffle(M.map((_,j)=>j)).map(j=>`<option value="${j}">${esc(M[j][1])}</option>`).join('')}</select>`).join('')}</div><div class="fix"></div></div>`;
+  $('#cert').style.display='none';$('#qMsg').textContent='';$('#qGo').style.display='';$('#qAgain').style.display='none';
+}
+qBuild();
+const level=g=>g>=10?'високий':g>=7?'достатній':g>=4?'середній':'початковий';
+$('#qGo').onclick=()=>{
+  const miss=qOrder.findIndex((x,k)=>!document.querySelector(`input[name=r${k}]:checked`));
+  const mm=M.some((_,i)=>!$('#m'+i).value);
+  if(miss>=0||mm){$('#qMsg').innerHTML='<span class="no">Дай відповідь на всі завдання.</span> '+(miss>=0?'Пропущено завдання '+(miss+1)+'.':'Заверши відповідність.');(miss>=0?$('#q'+miss):$('#qm')).scrollIntoView({behavior:'smooth',block:'center'});return}
+  let sc=0;
+  qOrder.forEach((x,k)=>{const v=+document.querySelector(`input[name=r${k}]:checked`).value,ok=v===x.a;sc+=ok;const el=$('#q'+k);el.classList.add(ok?'good':'bad');el.querySelector('.fix').innerHTML=ok?'<span class="ok">Правильно</span>':'Правильна відповідь: <b>'+esc(x.o[x.a])+'</b>';el.querySelectorAll('input').forEach(i=>i.disabled=true)});
+  let mok=0;M.forEach((_,i)=>{mok+=+$('#m'+i).value===i;$('#m'+i).disabled=true});sc+=mok;
+  $('#qm').classList.add(mok===3?'good':'bad');$('#qm .fix').innerHTML=mok===3?'<span class="ok">Усе правильно</span>':'Правильно: '+M.map(m=>esc(m[0])+' — '+esc(m[1])).join('; ');
+  const g=Math.max(1,Math.round(sc*12/TOTAL));
+  $('#gr').textContent=g;$('#grTxt').innerHTML=`<b>${sc} з ${TOTAL}</b> правильних відповідей<br>Рівень: ${level(g)} · Зірок у симуляторах: ${stars.size} з ${STAR_TOTAL}`;
+  $('#qGo').style.display='none';$('#qAgain').style.display='';$('#cert').style.display='block';
+  drawCert(g,sc);setTimeout(()=>$('#cert').scrollIntoView({behavior:'smooth',block:'start'}),100);
+};
+$('#qAgain').onclick=qBuild;
+function drawCert(g,sc){
+  const W=1600,H=1130,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  const go=()=>{
+    x.fillStyle='#fff';x.fillRect(0,0,W,H);
+    x.fillStyle='#0a5cff';x.fillRect(0,0,W,26);x.fillStyle='#e6261f';x.fillRect(0,H-26,W,26);
+    x.lineWidth=14;x.lineCap='round';x.lineJoin='round';
+    [['#0a5cff',[[90,130],[90,980],[220,1050]]],['#ffb400',[[1510,130],[1510,700],[1400,810]]],['#00a05a',[[300,1050],[1300,1050],[1510,880]]]].forEach(([col,pts])=>{x.strokeStyle=col;x.beginPath();pts.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.stroke()});
+    [[90,130,'#0a5cff'],[90,560,'#0a5cff'],[1510,130,'#ffb400'],[1510,420,'#ffb400'],[800,1050,'#00a05a'],[1510,880,'#00a05a']].forEach(([a,b,col])=>{x.fillStyle='#fff';x.strokeStyle=col;x.lineWidth=10;x.beginPath();x.arc(a,b,22,0,7);x.fill();x.stroke()});
+    x.textAlign='center';x.fillStyle='#111318';
+    x.font='800 34px Manrope, sans-serif';x.fillStyle='#0a5cff';x.fillText('<certificate>',W/2,150);
+    x.fillStyle='#111318';x.font='800 96px Manrope, sans-serif';x.fillText('СЕРТИФІКАТ',W/2,260);
+    x.font='500 34px Manrope, sans-serif';x.fillStyle='#5b6270';x.fillText('засвідчує, що',W/2,330);
+    const nm=$('#nm').value.trim()||'Учень / учениця';const cl=$('#cl').value.trim();
+    x.fillStyle='#111318';let fs=80;x.font=`800 ${fs}px Manrope, sans-serif`;while(x.measureText(nm).width>1150&&fs>40){fs-=4;x.font=`800 ${fs}px Manrope, sans-serif`}x.fillText(nm,W/2,430);
+    x.strokeStyle='#d9dfeb';x.lineWidth=3;x.beginPath();x.moveTo(380,460);x.lineTo(1220,460);x.stroke();
+    x.font='500 34px Manrope, sans-serif';x.fillStyle='#111318';x.fillText((cl?'учень/учениця '+cl+' класу, ':'')+'успішно пройшов(-ла) урок з інформатики',W/2,530);
+    x.font='800 40px Manrope, sans-serif';x.fillStyle='#0a5cff';x.fillText('«Мова розмітки HTML. Теги. Перегляд коду вебсторінки»',W/2,595);
+    x.fillStyle='#ffb400';x.beginPath();x.arc(W/2,775,120,0,7);x.fill();
+    x.fillStyle='#111';x.font='800 120px Manrope, sans-serif';x.fillText(String(g),W/2,815);
+    x.font='700 30px Manrope, sans-serif';x.fillText('балів з 12',W/2,935);
+    x.textAlign='left';x.font='500 30px Manrope, sans-serif';x.fillStyle='#111318';
+    x.fillText('Правильних відповідей: '+sc+' з '+TOTAL,170,720);x.fillText('Рівень: '+level(g),170,770);x.fillText('Зірок у симуляторах: '+stars.size+' з '+STAR_TOTAL,170,820);
+    const d=new Date();const ds=String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+d.getFullYear();
+    x.textAlign='right';x.fillText('Дата: '+ds,1430,720);x.fillText('Учитель: ____________',1430,820);
+    x.font='700 24px JetBrains Mono, monospace';x.fillStyle='#8a93ab';x.textAlign='center';x.fillText('</certificate>',W/2,1000);
+    $('#certImg').src=c.toDataURL('image/png');
+  };
+  (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(go,go);
+}
+
+/* ---------- 14 summary + reflection ---------- */
+const SUM=[['Для чого використовують HTML?','Щоб створювати вебсторінки: HTML-код пояснює браузеру, як показати заголовки, абзаци, списки й зображення.'],['Що таке теги?','Команди мови HTML у кутових дужках, прості інструкції для браузера.'],['Якими бувають теги?','Парними (відкривальний + закривальний, разом — контейнер) та одинарними, як &lt;br&gt;. Атрибути — у відкривальному тезі.']];
+$('#sumCards').innerHTML=SUM.map(([q,a])=>`<button class="flip"><div class="in"><div class="f">${q}<small>Натисни, щоб перевірити</small></div><div class="b">${a}</div></div></button>`).join('');
+$$('#sumCards .flip').forEach(b=>b.onclick=()=>b.classList.toggle('open'));
+const face=(m,col)=>`<svg class="face" viewBox="0 0 36 36"><circle cx="18" cy="18" r="16" fill="${col}"/><circle cx="12" cy="14" r="2.4" fill="#111"/><circle cx="24" cy="14" r="2.4" fill="#111"/><path d="${m}" stroke="#111" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>`;
+const RF=[[face('M10 21q8 8 16 0','#00a05a'),'Усе зрозуміло, можу пояснити іншим'],[face('M11 23h14','#ffb400'),'Зрозумів(-ла), але хочу ще потренуватись'],[face('M10 26q8-7 16 0','#e6261f'),'Маю питання до вчителя']];
+$('#refl').innerHTML=RF.map((r,i)=>`<button data-i="${i}">${r[0]}${r[1]}</button>`).join('');
+$$('#refl button').forEach(b=>b.onclick=()=>{$$('#refl button').forEach(x=>x.classList.toggle('sel',x===b));$('#reflMsg').innerHTML=['<span class="ok">Супер! Допоможи сусідові по парті.</span>','<span class="ok">Повернись до слайда «Редактор» і виконай усі місії.</span>','<span class="ok">Запиши питання і постав його вчителю. Питати — це круто!</span>'][+b.dataset.i]});
+}
+</script>
+</body>
+</html>
