@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Практична робота 4 — симулятор</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Golos+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: дружній шкільний робочий зошит, чіткий і спокійний
+   IDEA: інструкційна картка + зошит у клітинку, де вчитель ставить оцінку червоною ручкою
+   PICTURE: робоче поле — чат із ШІ, маркер для тексту, сертифікат як фінальний аркуш
+   COLOUR/TYPE: чорнильний синій на білому папері в клітинку, червоний учительський акцент; Unbounded + Golos Text
+   LAYOUT: смуга кроків угорі; ліворуч картка завдання, праворуч робоча зона; на телефоні — одна колонка */
+:root{color-scheme:light dark;--bg:light-dark(#fbfcff,#0f1524);--paper:light-dark(#ffffff,#161e31);--ink:light-dark(#18223d,#e6ebf7);--mut:light-dark(#5b6684,#9aa6c4);--line:light-dark(#d9e1f2,#2a3550);--grid:light-dark(#e8eefb,#1a2338);--blue:light-dark(#2347c6,#7d9bff);--blue2:light-dark(#e9eefe,#1f2b4d);--red:light-dark(#d42f2f,#ff6b6b);--red2:light-dark(#fdecec,#3a1d22);--ok:light-dark(#1d7a46,#5fd08f);--ok2:light-dark(#e6f5ec,#17301f);--hl:light-dark(#fff1a8,#5c4f12)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;color:var(--ink);font:16px/1.55 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Unbounded,"Golos Text",sans-serif;line-height:1.1;margin:0 0 .5em;text-wrap:balance}
+h2{font-size:clamp(22px,3vw,30px)}h3{font-size:18px;font-weight:500}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(6px);border-bottom:2px solid var(--line)}
+.topin{max-width:1240px;margin:auto;padding:10px max(3vw,14px);display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.brand{font-family:Unbounded;font-weight:700;font-size:15px;color:var(--blue);white-space:nowrap}
+.steps{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;flex:1;scrollbar-width:none}
+@media(max-width:700px){.steps{order:3;flex-basis:100%}.who{margin-left:auto}}
+.st{flex:none;white-space:nowrap;border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer;min-height:36px;color:var(--mut)}
+.st.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.st.done{border-color:var(--ok);color:var(--ok)}
+.st:disabled{opacity:.45;cursor:not-allowed}
+.who{font-size:14px;color:var(--mut);white-space:nowrap}
+</style>
+<header class="top"><div class="topin">
+  <div class="brand">Практична 4 · ШІ</div>
+  <nav class="steps" id="steps" aria-label="Кроки роботи"></nav>
+  <div class="who" id="who"></div>
+</div></header>
+
+<style>
+main{max-width:1240px;margin:auto;padding:clamp(18px,3vw,40px) max(3vw,14px) 80px}
+.view{display:none}.view.on{display:block;animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:22px;align-items:start}
+@media(max-width:900px){.split{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--paper);border:1.5px solid var(--line);border-radius:14px;padding:clamp(16px,2.4vw,26px);box-shadow:0 2px 0 var(--line)}
+.card+.card{margin-top:18px}
+.ins{position:sticky;top:80px}
+@media(max-width:900px){.ins{position:static}}
+.ins ol{padding-left:1.3em;margin:.4em 0}.ins li{margin:.25em 0}
+.tag{display:inline-block;font-size:13px;font-weight:600;color:var(--red);border:1.5px solid var(--red);border-radius:6px;padding:1px 8px;margin-bottom:10px}
+.quote{background:var(--blue2);border-left:4px solid var(--blue);padding:10px 14px;border-radius:0 8px 8px 0;margin:8px 0;font-size:15px}
+.note{font-size:13px;color:var(--mut)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:10px;border:1.5px solid var(--blue);background:var(--blue);color:#fff;font-weight:600;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--blue)}
+.btn.red{background:var(--red);border-color:var(--red)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:22px;align-items:center}
+.need{font-size:14px;color:var(--red)}
+label.f{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+input[type=text],select,textarea{width:100%;border:1.5px solid var(--line);background:var(--paper);border-radius:10px;padding:10px 12px;min-height:44px}
+textarea{min-height:90px;resize:vertical}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:10px;cursor:pointer;border:1.5px solid transparent}
+.chk:hover{background:var(--blue2)}
+.chk input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--blue)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:4px 14px}
+table{border-collapse:collapse;width:100%}
+th,td{border:1.5px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--blue2);font-weight:600;font-size:14px}
+.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1.5px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;font-weight:600;font-size:13px;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+
+<main>
+
+<!-- ================= START ================= -->
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:26px;align-items:center;margin-bottom:22px}
+@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}}
+.hero h1{font-size:clamp(28px,4.2vw,46px)}
+.hero p{font-size:17px;max-width:62ch}
+.plan{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.plan li{display:flex;gap:12px;align-items:center;background:var(--paper);border:1.5px solid var(--line);border-radius:12px;padding:10px 14px}
+.plan b{font-family:Unbounded;color:var(--blue);font-size:20px;width:28px;text-align:center;flex:none}
+.plan span{flex:1}.plan em{font-style:normal;color:var(--red);font-weight:600;font-size:14px;white-space:nowrap}
+</style>
+<section class="view on" id="v0">
+  <div class="hero">
+    <div>
+      <span class="tag">9 клас · Урок 19 · Практична робота 4</span>
+      <h1>Промпти для ШІ та пошук маніпуляцій</h1>
+      <p>Виконай п’ять завдань інструкційної картки в безпечному симуляторі: поспілкуйся з навчальним ШІ, порівняй відповіді, знайди маніпуляції в тексті та перевір факти. Наприкінці отримаєш сертифікат з оцінкою за 12-бальною шкалою.</p>
+    </div>
+    <ul class="plan">
+      <li><b>1</b><span>Простий і ефективний промпт</span><em>15 балів</em></li>
+      <li><b>2</b><span>Власний промпт</span><em>20 балів</em></li>
+      <li><b>3</b><span>Маніпуляції в тексті</span><em>30 балів</em></li>
+      <li><b>4</b><span>Перевірка достовірності</span><em>20 балів</em></li>
+      <li><b>5</b><span>Підсумковий висновок</span><em>15 балів</em></li>
+    </ul>
+  </div>
+  <div class="split">
+    <div class="card">
+      <h3>Хто виконує роботу</h3>
+      <div class="grid2">
+        <div><label class="f" for="fn">Прізвище</label><input type="text" id="fn" data-b="surname" autocomplete="family-name"></div>
+        <div><label class="f" for="gn">Ім’я</label><input type="text" id="gn" data-b="name" autocomplete="given-name"></div>
+        <div><label class="f" for="cl">Клас</label><input type="text" id="cl" data-b="cls" placeholder="9-А"></div>
+        <div><label class="f" for="tc">Учитель (необов’язково)</label><input type="text" id="tc" data-b="teacher"></div>
+      </div>
+      <label class="f" for="sc">Заклад освіти (необов’язково)</label><input type="text" id="sc" data-b="school">
+    </div>
+    <div class="card">
+      <h3>Правила безпеки — підтверди кожне</h3>
+      <label class="chk"><input type="checkbox" data-b="r1"><span>Сиджу на відстані 50–70 см від екрана, роблю перерви для очей.</span></label>
+      <label class="chk"><input type="checkbox" data-b="r2"><span>Не торкаюся проводів, роз’ємів і задньої панелі комп’ютера.</span></label>
+      <label class="chk"><input type="checkbox" data-b="r3"><span>Не вводжу в ШІ персональні дані: прізвище, адресу, телефон, паролі.</span></label>
+      <label class="chk"><input type="checkbox" data-b="r4"><span>Користуюся лише ШІ-сервісом, дозволеним учителем.</span></label>
+    </div>
+  </div>
+  <div class="nav"><span class="need" id="need0"></span><span class="row"><button class="btn ghost" id="reset" type="button">Почати спочатку</button><button class="btn" data-go="1" type="button">Розпочати роботу →</button></span></div>
+</section>
+
+<!-- ================= CHAT shared ================= -->
+<style>
+.chat{display:flex;flex-direction:column;height:min(560px,70vh);padding:0;overflow:hidden}
+.chead{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1.5px solid var(--line);font-weight:600}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--ok);flex:none}
+.chead small{font-weight:400;color:var(--mut);margin-left:auto;font-size:12px}
+.msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+.m{max-width:92%;padding:10px 14px;border-radius:14px;font-size:15px;overflow-wrap:anywhere}
+.m.u{align-self:flex-end;background:var(--blue);color:#fff;border-bottom-right-radius:4px}
+.m.a{align-self:flex-start;background:var(--blue2);border-bottom-left-radius:4px}
+.m.a table{font-size:13.5px;background:var(--paper);margin:6px 0}
+.m.a th,.m.a td{padding:5px 7px}
+.m.a ol,.m.a ul{margin:.3em 0;padding-left:1.3em}
+.m.sys{align-self:center;background:transparent;color:var(--mut);font-size:13px;text-align:center}
+.typing span{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--mut);margin:0 2px;animation:bl 1s infinite}
+.typing span:nth-child(2){animation-delay:.15s}.typing span:nth-child(3){animation-delay:.3s}
+@keyframes bl{50%{opacity:.25}}
+.cin{border-top:1.5px solid var(--line);padding:10px;display:flex;gap:8px;align-items:flex-end}
+.cin textarea{min-height:48px;max-height:160px}
+.cin .btn{flex:none}
+.helpers{display:flex;gap:8px;flex-wrap:wrap;padding:0 10px 10px}
+.helpers button{font-size:13px;min-height:36px;padding:6px 12px;border-radius:999px;border:1.5px dashed var(--blue);background:transparent;color:var(--blue);cursor:pointer}
+.sel3{min-height:40px;padding:6px 8px}
+</style>
+
+<!-- ================= TASK 1 ================= -->
+<section class="view" id="v1">
+  <div class="split">
+    <aside class="card ins">
+      <span class="tag">Завдання 1 · 15 балів</span>
+      <h2>Простий чи ефективний промпт?</h2>
+      <ol>
+        <li>Надішли в чат перший промпт: <div class="quote">Розкажи про штучний інтелект у школі.</div></li>
+        <li>Ознайомся з відповіддю.</li>
+        <li>Надішли другий промпт: <div class="quote">Поясни учневі 9 класу, як штучний інтелект допомагає навчанню. Наведи 3 переваги та 3 ризики. Додай конкретні приклади. Подай відповідь у таблиці, використовуючи нейтральний стиль.</div></li>
+        <li>Порівняй відповіді й заповни таблицю.</li>
+        <li>Зроби висновок: який промпт ефективніший і чому.</li>
+      </ol>
+    </aside>
+    <div>
+      <div class="card chat" id="chat1"></div>
+      <div class="card">
+        <h3>Таблиця порівняння</h3>
+        <div class="scroll"><table class="stack"><thead><tr><th>Критерій</th><th>Промпт 1</th><th>Промпт 2</th></tr></thead><tbody id="t1tbl"></tbody></table></div>
+        <h3 style="margin-top:20px">Висновок</h3>
+        <p style="margin:.2em 0">Який промпт виявився ефективнішим?</p>
+        <div class="row"><label class="chk"><input type="radio" name="t1best" data-b="t1best" value="1"><span>Промпт 1</span></label><label class="chk"><input type="radio" name="t1best" data-b="t1best" value="2"><span>Промпт 2</span></label></div>
+        <p style="margin:.6em 0 .2em">Чому? Обери всі слушні причини:</p>
+        <div id="t1why"></div>
+        <label class="f" for="t1txt">Висновок своїми словами</label>
+        <textarea id="t1txt" data-b="t1txt" placeholder="Другий промпт ефективніший, тому що…"></textarea>
+      </div>
+    </div>
+  </div>
+  <div class="nav"><button class="btn ghost" data-go="0" type="button">← Назад</button><span class="row"><span class="need" id="need1"></span><button class="btn" data-go="2" type="button">Далі →</button></span></div>
+</section>
+
+<!-- ================= TASK 2 ================= -->
+<style>
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.chip{font-size:13px;padding:4px 10px;border-radius:999px;border:1.5px solid var(--line);color:var(--mut)}
+.chip.y{border-color:var(--ok);color:var(--ok);background:var(--ok2)}
+.topics{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.topics label{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;display:flex;gap:8px;align-items:center;min-height:52px}
+.topics input{accent-color:var(--blue);width:18px;height:18px;flex:none}
+.topics label:has(input:checked){border-color:var(--blue);background:var(--blue2)}
+</style>
+<section class="view" id="v2">
+  <div class="split">
+    <aside class="card ins">
+      <span class="tag">Завдання 2 · 20 балів</span>
+      <h2>Створи власний промпт</h2>
+      <p>Обери тему і склади промпт, який містить <b>роль ШІ</b>, <b>завдання</b>, <b>контекст</b> (для кого), <b>вимоги до змісту</b> і <b>формат відповіді</b>.</p>
+      <p style="margin-bottom:.2em">Приклад:</p>
+      <div class="quote">Ти консультант із кібербезпеки. Поясни учням 9 класу, як захистити персональні дані в Інтернеті. Наведи 5 практичних порад із прикладами. Подай результат у вигляді нумерованого списку. Не використовуй неперевірені твердження.</div>
+      <p class="note">Індикатор під полем показує, які складові вже є у твоєму промпті. Спробуй змінити формат чи кількість пунктів і подивись, як зміниться відповідь.</p>
+    </aside>
+    <div>
+      <div class="card">
+        <h3>1. Тема</h3>
+        <div class="topics" id="topics"></div>
+        <h3 style="margin-top:18px">2. Конструктор промпту</h3>
+        <div class="grid2">
+          <div><label class="f" for="p_role">Роль ШІ</label><input type="text" id="p_role" data-b="p_role" placeholder="Ти психолог, що працює з підлітками"></div>
+          <div><label class="f" for="p_task">Завдання</label><input type="text" id="p_task" data-b="p_task" placeholder="Поясни, як соцмережі впливають…"></div>
+          <div><label class="f" for="p_ctx">Контекст / для кого</label><input type="text" id="p_ctx" data-b="p_ctx" placeholder="для учнів 9 класу"></div>
+          <div><label class="f" for="p_req">Вимоги до змісту</label><input type="text" id="p_req" data-b="p_req" placeholder="Наведи 4 поради з прикладами"></div>
+          <div><label class="f" for="p_fmt">Формат відповіді</label><input type="text" id="p_fmt" data-b="p_fmt" placeholder="у вигляді таблиці"></div>
+          <div><label class="f" for="p_lim">Обмеження</label><input type="text" id="p_lim" data-b="p_lim" placeholder="Не використовуй неперевірені твердження"></div>
+        </div>
+        <div class="row" style="margin-top:12px"><button class="btn ghost" id="assemble" type="button">Зібрати промпт у поле чату ↓</button></div>
+      </div>
+      <div class="card chat" id="chat2" style="margin-top:18px"></div>
+      <div class="chips" id="pchips" aria-live="polite"></div>
+    </div>
+  </div>
+  <div class="nav"><button class="btn ghost" data-go="1" type="button">← Назад</button><span class="row"><span class="need" id="need2"></span><button class="btn" data-go="3" type="button">Далі →</button></span></div>
+</section>
+
+<!-- ================= TASK 3 ================= -->
+<style>
+.text3{font-size:clamp(17px,1.8vw,20px);line-height:2;background:var(--paper);border:1.5px solid var(--line);border-radius:14px;padding:18px 22px;user-select:none}
+.w{cursor:pointer;border-radius:4px;padding:2px 0;transition:background .15s}
+.w:hover{background:var(--blue2)}
+.w.mk{background:var(--hl);box-shadow:0 2px 0 var(--red)}
+.tech{display:flex;flex-wrap:wrap;gap:6px}
+.tech label{font-size:13px;border:1.5px solid var(--line);border-radius:999px;padding:5px 10px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.tech input{accent-color:var(--blue)}
+.tech label:has(input:checked){border-color:var(--blue);background:var(--blue2);color:var(--blue)}
+.srow{border-top:1.5px solid var(--line);padding:14px 0}.srow:first-child{border-top:0;padding-top:4px}.sq{margin:0 0 6px;font-size:16px}
+.fb{font-size:14px;padding:8px 12px;border-radius:8px;margin-top:8px}
+.fb.good{background:var(--ok2);color:var(--ok)}.fb.bad{background:var(--red2);color:var(--red)}
+</style>
+<section class="view" id="v3">
+  <div class="split">
+    <aside class="card ins">
+      <span class="tag">Завдання 3 · 30 балів</span>
+      <h2>Знайди маніпуляції</h2>
+      <ol>
+        <li>Познач маркером (клацни по словах) підозрілі слова та вислови. Знайди якомога більше.</li>
+        <li>Речення з позначками з’являться в таблиці. Для кожного обери маніпулятивні прийоми й поясни, чому потрібна перевірка. Потрібно щонайменше три твердження.</li>
+        <li>Дай відповідь, чому ці твердження потребують перевірки.</li>
+        <li>Запропонуй нейтральний варіант одного речення.</li>
+      </ol>
+      <p class="note">Повторне клацання знімає позначку. Не позначай нейтральні слова — за це знімаються бали.</p>
+    </aside>
+    <div>
+      <div class="text3" id="text3"></div>
+      <p class="note" id="mkcount" style="margin:6px 4px"></p>
+      <div class="card" style="margin-top:14px">
+        <h3>Таблиця аналізу</h3>
+        <div id="t3rows"><p class="note">Познач слова в тексті — речення з’являться тут.</p></div>
+      </div>
+      <div class="card">
+        <h3>Чому ці твердження потребують перевірки?</h3>
+        <div id="t3why"></div>
+      </div>
+      <div class="card">
+        <h3>Нейтральний варіант речення</h3>
+        <label class="f" for="t3s">Обери речення</label>
+        <select id="t3s" data-b="t3s"></select>
+        <label class="f" for="t3n">Твій нейтральний варіант</label>
+        <textarea id="t3n" data-b="t3n" placeholder="Наприклад: За даними опитувань, частина підлітків…"></textarea>
+        <div id="t3nfb" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+  <div class="nav"><button class="btn ghost" data-go="2" type="button">← Назад</button><span class="row"><span class="need" id="need3"></span><button class="btn" data-go="4" type="button">Далі →</button></span></div>
+</section>
+
+<!-- ================= TASK 4 ================= -->
+<section class="view" id="v4">
+  <div class="split">
+    <aside class="card ins">
+      <span class="tag">Завдання 4 · 20 балів</span>
+      <h2>Перевір достовірність</h2>
+      <ol>
+        <li>Надішли ШІ текст із завдання 3 та промпт: <div class="quote">Проаналізуй наведений текст про використання ШІ в світі. Визнач фактичні твердження, узагальнення, маніпулятивні вислови та можливі упередження. Подай результати в таблиці. Не вважай твердження доведеними без перевірки. Для кожного фактичного твердження запропонуй спосіб перевірки.</div></li>
+        <li>Порівняй аналіз ШІ зі своїми висновками.</li>
+        <li>Обери одне фактичне твердження й перевір його за надійними джерелами. Якщо підтвердження немає — «Не вдалося підтвердити», а не «Неправда».</li>
+        <li>Чи можна довіряти аналізу ШІ без перевірки?</li>
+      </ol>
+    </aside>
+    <div>
+      <div class="card chat" id="chat4"></div>
+      <div class="card" id="t4rest">
+        <h3>Порівняння з твоїм аналізом</h3>
+        <p style="margin:.2em 0">Що ШІ пропустив або оцінив неправильно?</p>
+        <div id="t4miss"></div>
+        <h3 style="margin-top:20px">Перевірка твердження</h3>
+        <label class="f" for="t4c">Фактичне твердження для перевірки</label>
+        <select id="t4c" data-b="t4c"></select>
+        <p style="margin:.8em 0 .2em">Де шукатимеш підтвердження? Обери надійні джерела:</p>
+        <div id="t4src" class="grid2"></div>
+        <div class="row" style="margin-top:10px"><button class="btn ghost" id="t4search" type="button">Шукати підтвердження</button></div>
+        <div id="t4res" aria-live="polite"></div>
+        <div id="t4verd" style="display:none">
+          <p style="margin:.8em 0 .2em">Твій висновок щодо твердження:</p>
+          <div class="row" id="t4v"></div>
+        </div>
+        <h3 style="margin-top:20px">Чи можна довіряти аналізу ШІ без додаткової перевірки?</h3>
+        <div id="t4trust"></div>
+        <label class="f" for="t4txt">Поясни свою думку</label>
+        <textarea id="t4txt" data-b="t4txt"></textarea>
+      </div>
+    </div>
+  </div>
+  <div class="nav"><button class="btn ghost" data-go="3" type="button">← Назад</button><span class="row"><span class="need" id="need4"></span><button class="btn" data-go="5" type="button">Далі →</button></span></div>
+</section>
+
+<!-- ================= TASK 5 ================= -->
+<section class="view" id="v5">
+  <div class="split">
+    <aside class="card ins">
+      <span class="tag">Завдання 5 · 15 балів</span>
+      <h2>Підсумковий висновок</h2>
+      <p>Дай відповіді на запитання картки. У кожному питанні може бути кілька правильних варіантів.</p>
+      <p class="note">Після завершення роботу вже не можна буде змінити — перевір відповіді в усіх завданнях.</p>
+    </aside>
+    <div id="t5q"></div>
+  </div>
+  <div class="nav"><button class="btn ghost" data-go="4" type="button">← Назад</button><span class="row"><span class="need" id="need5"></span><button class="btn red" id="finish" type="button">Завершити й отримати сертифікат</button></span></div>
+</section>
+
+<!-- ================= RESULT ================= -->
+<style>
+.res{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:22px;align-items:start}
+@media(max-width:900px){.res{grid-template-columns:minmax(0,1fr)}}
+#cert{width:100%;height:auto;display:block;border-radius:10px;border:1.5px solid var(--line);background:#fff}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;margin:10px 0}
+.bar .tr{grid-column:1/-1;height:10px;border-radius:6px;background:var(--grid);overflow:hidden}
+.bar .tr i{display:block;height:100%;background:var(--blue);border-radius:6px}
+.bar b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.big{font-family:Unbounded;font-size:clamp(48px,7vw,72px);color:var(--red);line-height:1}
+.tips{padding-left:1.2em;margin:.4em 0}.tips li{margin:.3em 0;font-size:15px}
+.modal{position:fixed;inset:0;background:rgba(10,15,30,.55);display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
+.modal.on{display:flex}
+.modal .card{max-width:460px}
+</style>
+<section class="view" id="v6">
+  <div class="res">
+    <div>
+      <canvas id="cert" width="1600" height="1130" aria-label="Сертифікат"></canvas>
+      <div class="row" style="margin-top:12px">
+        <button class="btn" id="dlcert" type="button">Завантажити сертифікат (PNG)</button>
+        <button class="btn ghost" id="dlrep" type="button">Завантажити звіт (.doc)</button>
+      </div>
+      <p class="note" id="dlnote"></p>
+    </div>
+    <div>
+      <div class="card">
+        <div class="row" style="justify-content:space-between"><div><div class="note">Оцінка</div><div class="big" id="rgrade"></div></div><div style="text-align:right"><div class="note">Бали</div><div style="font-family:Unbounded;font-size:28px" id="rpts"></div><div class="note" id="rlvl"></div></div></div>
+        <div id="rbars"></div>
+      </div>
+      <div class="card"><h3>Що можна покращити</h3><ul class="tips" id="rtips"></ul></div>
+    </div>
+  </div>
+</section>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="card">
+  <h3 id="mt">Завершити роботу?</h3>
+  <p>Після завершення відповіді буде оцінено, змінити їх не вийде.</p>
+  <div class="row"><button class="btn ghost" id="mno" type="button">Ще перевірю</button><button class="btn red" id="myes" type="button">Так, завершити</button></div>
+</div></div>
+
+</main>
+
+<script>
+{
+/* ---------- data ---------- */
+const TITLE='Формування пошукових запитів (промптів) для ШІ-агентів та критичний аналіз згенерованого контенту на наявність маніпуляцій';
+const AP="['’ʼ]";
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+
+const P1='Розкажи про штучний інтелект у школі.';
+const P2='Поясни учневі 9 класу, як штучний інтелект допомагає навчанню. Наведи 3 переваги та 3 ризики. Додай конкретні приклади. Подай відповідь у таблиці, використовуючи нейтральний стиль.';
+const P4='Проаналізуй наведений текст про використання ШІ в світі. Визнач фактичні твердження, узагальнення, маніпулятивні вислови та можливі упередження. Подай результати в таблиці. Не вважай твердження доведеними без перевірки. Для кожного фактичного твердження запропонуй спосіб перевірки.';
+
+const CRIT=['Зрозумілість відповіді','Конкретність інформації','Наявність прикладів','Зручність подання'];
+const WHY1=[['a','Вказано, для кого відповідь (учень 9 класу)',1],['b','Задано кількість пунктів (3 переваги і 3 ризики)',1],['c','Вимагає конкретних прикладів',1],['d','Визначено формат — таблиця',1],['e','Задано стиль — нейтральний',1],['f','Він довший, а довгі промпти завжди кращі',0],['g','ШІ просто «був у кращому настрої»',0]];
+
+const TOPICS=[
+ {k:'sm',n:'Вплив соціальних мереж на підлітків',kw:/соц|мереж|інстаграм|тікток|tiktok/i,it:[
+  ['Спілкування з друзями','Соцмережі допомагають підтримувати зв’язок і швидко домовлятися.','груповий чат класу, де діляться розкладом і домашнім завданням.'],
+  ['Навчальний контент','Можна знайти корисні освітні канали та пояснення.','коротке відео з розбором задачі з фізики перед контрольною.'],
+  ['Порівняння себе з іншими','Відфільтровані «ідеальні» дописи можуть знижувати самооцінку.','фото з фільтрами, після яких власне життя здається «гіршим».'],
+  ['Втрата часу та залежність','Нескінченна стрічка забирає час і заважає сну.','«ще 5 хвилин» перед сном перетворюються на годину.'],
+  ['Кібербулінг','Образливі коментарі ранять так само, як і в реальному житті.','глузливі коментарі під фото: зроби скриншот, заблокуй, розкажи дорослому.'],
+  ['Поширення фейків','Неперевірені «сенсації» швидко розходяться репостами.','репост новини без джерела, яка згодом виявилася вигадкою.']]},
+ {k:'ai',n:'Переваги та ризики використання ШІ в освіті',kw:/ШІ|штучн|освіт|навчан/i,it:[
+  ['Персональний темп','ШІ-тренажери підлаштовують вправи під рівень учня.','після помилок у дробах тренажер дає більше вправ саме на дроби.'],
+  ['Пояснення простими словами','Можна попросити пояснити складну тему інакше.','«Поясни закон Ома на прикладі води в трубах».'],
+  ['Зворотний зв’язок','ШІ підказує, де покращити текст чи розв’язання.','перевірка чернетки твору на повтори слів.'],
+  ['Вигадані факти','ШІ може впевнено називати неіснуючі дати чи джерела.','посилання на книгу, якої не існує.'],
+  ['Залежність і списування','Якщо ШІ робить усе замість тебе, знання не з’являються.','скопійоване есе без власних думок.'],
+  ['Ризик для персональних даних','Введені в чат дані можуть зберігатися на серверах.','не вказуй в запиті своє прізвище, адресу чи телефон.']]},
+ {k:'fk',n:'Як розпізнати фейкові новини',kw:/фейк|новин|дезінформ/i,it:[
+  ['Перевір джерело','Чи відоме видання, чи є автор і контакти?','сайт з назвою, схожою на відоме медіа, але з дивною адресою.'],
+  ['Звернути увагу на дату','Старі новини часто видають за свіжі.','фото повені з минулих років, підписане як «сьогодні».'],
+  ['Емоційний заголовок','Слова «ШОК», «терміново» мають викликати емоції, а не думки.','«ШОК! Вчені приховували це роками!».'],
+  ['Пошук в інших медіа','Важлива новина з’являється в кількох незалежних джерелах.','якщо про подію пише лише один телеграм-канал — будь обережним.'],
+  ['Перевірка фото','Зворотний пошук зображень показує, де фото з’явилося вперше.','фото з фільму, видане за реальну подію.'],
+  ['Фактчекінгові ресурси','Фахівці вже могли перевірити повідомлення.','пошук назви новини на сайтах фактчекерів, наприклад VoxCheck чи StopFake.']]},
+ {k:'pd',n:'Безпека персональних даних в Інтернеті',kw:/дан|безпек|пароль|кібер|приват/i,it:[
+  ['Надійні паролі','Довгий пароль з літер, цифр і символів, різний для кожного сервісу.','фраза з кількох слів із цифрами замість «123456».'],
+  ['Двофакторна автентифікація','Навіть з паролем зловмисник не увійде без коду.','код з додатка-автентифікатора при вході в пошту.'],
+  ['Не публікуй адресу й геолокацію','За фото та мітками легко встановити, де ти живеш.','вимкни геомітки у фото перед публікацією.'],
+  ['Налаштування приватності','Обмеж, хто бачить твої дописи та список друзів.','профіль «лише для друзів» замість публічного.'],
+  ['Остерігайся фішингу','Підозрілі листи та посилання крадуть паролі.','повідомлення «ваш акаунт заблоковано, перейдіть за посиланням».'],
+  ['Обережно з публічним Wi-Fi','У відкритих мережах дані легше перехопити.','не входь до банку чи пошти через Wi-Fi у кафе.']]}
+];
+
+/* text of task 3: [text, targetId|null, sentence] */
+const SEG=[
+ ['Усі сучасні підлітки','t1',1],[' ',0,1],['щодня','t2',1],[' користуються штучним інтелектом. ',0,1],
+ ['Доведено','t3',2],[', що учні, які не використовують ШІ, ',0,2],['обов’язково','t4',2],[' отримують нижчі оцінки. ',0,2],
+ ['Найкращі школи світу','t5',3],[' вже ',0,3],['повністю відмовилися','t6',3],[' від традиційних підручників. ',0,3],
+ ['Тому ',0,4],['кожен школяр','t7',4],[' повинен ',0,4],['негайно','t8',4],[' почати використовувати ШІ для ',0,4],['всіх домашніх завдань','t9',4],[', ',0,4],['інакше він відстане від однолітків','t10',4],['.',0,4]];
+const SENT={1:'Усі сучасні підлітки щодня користуються штучним інтелектом.',2:'Доведено, що учні, які не використовують ШІ, обов’язково отримують нижчі оцінки.',3:'Найкращі школи світу вже повністю відмовилися від традиційних підручників.',4:'Тому кожен школяр повинен негайно почати використовувати ШІ для всіх домашніх завдань, інакше він відстане від однолітків.'};
+const TECH=[['gen','Надмірне узагальнення'],['cat','Категоричність, абсолютні слова'],['proof','Посилання на неназвані «докази»'],['cause','Хибний причинно-наслідковий зв’язок'],['auth','Апеляція до авторитету без джерела'],['urg','Тиск терміновістю, заклик до дії'],['fear','Залякування (страх відстати)'],['dil','Хибна дилема «або — або»'],['hum','Гумор та іронія'],['sci','Науковий виклад із джерелами']];
+const OK3={1:['gen','cat'],2:['proof','cause','cat'],3:['auth','cat','gen'],4:['urg','fear','dil','gen','cat']};
+const WHY3=[['a','У тексті немає посилань на джерела',1],['b','Використано абсолютні слова: «усі», «обов’язково», «повністю»',1],['c','Твердження неможливо підтвердити без даних досліджень',1],['d','Текст написаний грамотно, отже він правдивий',0],['e','Так написав ШІ, тому це правда',0]];
+
+const MISS=[['a','Залякування й тиск у 4-му реченні («негайно», «інакше відстане»)',1],['b','Узагальнення в 1-му реченні',0],['c','Відсутність джерела в 2-му реченні',0],['d','ШІ нічого не пропустив',0]];
+const SRC=[['a','Офіційна статистика (Держстат, МОН України)',1],['b','Звіти міжнародних організацій (ЮНЕСКО, ОЕСР)',1],['c','Наукові статті з рецензуванням',1],['d','Фактчекінгові ресурси (VoxCheck, StopFake)',1],['e','Допис блогера в соцмережі',0],['f','Відповідь іншого чат-бота',0],['g','Коментарі на форумі',0]];
+const FOUND={
+ 1:'Знайдено опитування, за якими частина підлітків користується ШІ-сервісами. Даних про те, що це роблять <b>усі</b> підлітки і <b>щодня</b>, не знайдено.',
+ 2:'Знайдено дослідження про вплив цифрових інструментів на навчання з різними, часто суперечливими результатами. Доказів, що учні без ШІ <b>обов’язково</b> мають нижчі оцінки, не знайдено.',
+ 3:'На офіційних ресурсах освітніх організацій знайдено приклади поєднання цифрових і паперових матеріалів. Підтвердження, що «найкращі школи світу» <b>повністю</b> відмовилися від підручників, не знайдено.',
+ 4:'Це речення — заклик до дії, а не фактичне твердження. Його не можна підтвердити чи спростувати пошуком.'};
+const VERD=[['yes','Підтверджено'],['no','Неправда'],['unk','Не вдалося підтвердити']];
+const TRUST=[['y','Так, ШІ точно знайде всі маніпуляції',0],['n','Ні, аналіз ШІ потрібно перевіряти самостійно',1]];
+
+const Q5=[
+ {k:'q1',t:'Які складові має ефективний промпт?',max:4,need:5,o:[['a','Роль ШІ',1],['b','Чітке завдання',1],['c','Контекст (для кого, навіщо)',1],['d','Вимоги до змісту',1],['e','Формат відповіді',1],['f','Якомога більше емоційних слів',0],['g','Слово «терміново» на початку',0]]},
+ {k:'q2',t:'Які маніпуляції вдалося виявити в тексті?',max:3,need:3,o:[['a','Надмірне узагальнення',1],['b','Залякування',1],['c','Тиск терміновістю',1],['d','Посилання на неназвані «докази»',1],['e','Хибна дилема',1],['f','Цитування перевірених джерел',0],['g','Нейтральний стиль',0]]},
+ {k:'q3',t:'Як можна перевірити інформацію, створену ШІ?',max:4,need:3,o:[['a','Порівняти з кількома незалежними джерелами',1],['b','Знайти першоджерело',1],['c','Перевірити дату й автора',1],['d','Звернутися до фактчекінгових ресурсів',1],['e','Запитати той самий ШІ ще раз',0],['f','Повірити, якщо текст звучить переконливо',0]]},
+ {k:'q4',t:'Яких правил етичного використання ШІ ти дотримувався?',max:4,need:3,o:[['a','Не вводив персональні дані',1],['b','Не видавав текст ШІ за власний',1],['c','Перевіряв факти',1],['d','Користувався лише дозволеним сервісом',1],['e','Зазначав, що використовував ШІ',1],['f','Попросив ШІ виконати всю роботу за мене',0],['g','Поділився паролем, щоб отримати кращу відповідь',0]]}
+];
+
+/* ---------- state ---------- */
+const KEY='pr4-sim-v1';
+let S={v:{},chat1:[],chat2:[],chat4:[],marks:[],step:0,max:0,start:Date.now(),done:null,sent2:''};
+try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);if(o&&o.v)S=Object.assign(S,o)}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const V=k=>S.v[k];
+
+/* ---------- builders ---------- */
+const chk=(key,label,type='checkbox',name)=>`<label class="chk"><input type="${type}" ${name?`name="${name}"`:''} data-b="${key}" ${type==='radio'?`value="${label[0]}"`:''}><span>${label[1]}</span></label>`;
+const opts=(prefix,arr)=>arr.map(o=>chk(prefix+o[0],o)).join('');
+const radios=(key,arr)=>arr.map(o=>`<label class="chk"><input type="radio" name="${key}" data-b="${key}" value="${o[0]}"><span>${o[1]}</span></label>`).join('');
+
+$('t1tbl').innerHTML=CRIT.map((c,i)=>`<tr><td>${c}</td>${[1,2].map(p=>`<td><select class="sel3" data-b="t1_${i}_${p}" aria-label="${c}, промпт ${p}"><option value="">—</option><option value="1">Низька</option><option value="2">Середня</option><option value="3">Висока</option></select></td>`).join('')}</tr>`).join('');
+$('t1why').innerHTML=opts('t1w_',WHY1);
+$('topics').innerHTML=TOPICS.map(t=>`<label><input type="radio" name="topic" data-b="topic" value="${t.k}"><span>${t.n}</span></label>`).join('');
+$('t3why').innerHTML=opts('t3w_',WHY3);
+$('t3s').innerHTML='<option value="">— обери —</option>'+[1,2,3,4].map(i=>`<option value="${i}">${i}. ${esc(SENT[i])}</option>`).join('');
+$('t4miss').innerHTML=radios('t4miss',MISS);
+$('t4c').innerHTML='<option value="">— обери —</option>'+[1,2,3,4].map(i=>`<option value="${i}">${i}. ${esc(SENT[i])}</option>`).join('');
+$('t4src').innerHTML=opts('t4s_',SRC);
+$('t4v').innerHTML=VERD.map(o=>`<label class="chk"><input type="radio" name="t4v" data-b="t4v" value="${o[0]}"><span>${o[1]}</span></label>`).join('');
+$('t4trust').innerHTML=radios('t4trust',TRUST);
+$('t5q').innerHTML=Q5.map(q=>`<div class="card"><h3>${q.t}</h3><div class="grid2">${opts(q.k+'_',q.o)}</div></div>`).join('')+`<div class="card"><h3>Мій висновок (необов’язково)</h3><textarea data-b="t5txt" aria-label="Мій висновок" placeholder="Що нового ти дізнався на цьому уроці?"></textarea></div>`;
+
+/* text 3 */
+let wi=0;
+$('text3').innerHTML=SEG.map(([t,id])=>{
+  if(id) return `<span class="w" data-m="${id}" role="button" tabindex="0">${esc(t)}</span>`;
+  return t.split(/(\s+)/).map(p=>/^\s*$/.test(p)||/^[.,]+$/.test(p)?esc(p):(()=>{const m=p.match(/^(.*?)([.,]*)$/);return `<span class="w" data-m="x${wi++}" role="button" tabindex="0">${esc(m[1])}</span>${m[2]}`})()).join('');
+}).join('');
+
+/* ---------- chat ---------- */
+function chatShell(id,title,helpers){
+  $(id).innerHTML=`<div class="chead"><span class="dot"></span>${title}<small>навчальна імітація ШІ</small></div><div class="msgs" id="${id}m"></div><div class="helpers">${helpers}</div><div class="cin"><textarea id="${id}i" aria-label="Повідомлення для ШІ" placeholder="Введи промпт…" rows="2"></textarea><button class="btn" data-send="${id}" type="button">Надіслати</button></div>`;
+}
+chatShell('chat1','ШІ-помічник',`<button type="button" data-ins="chat1|${esc(P1)}">Вставити промпт 1</button><button type="button" data-ins="chat1|${esc(P2)}">Вставити промпт 2</button>`);
+chatShell('chat2','ШІ-помічник','');
+chatShell('chat4','ШІ-аналітик',`<button type="button" data-ins="chat4|${esc(P4)}">Вставити промпт з картки</button>`);
+const CH={chat1:'chat1',chat2:'chat2',chat4:'chat4'};
+function renderChat(id){
+  const box=$(id+'m');
+  box.innerHTML=S[id].length?S[id].map(m=>`<div class="m ${m.r}">${m.r==='u'?esc(m.t).replace(/\n/g,'<br>'):m.h}</div>`).join(''):'<div class="m sys">Напиши промпт і натисни «Надіслати»</div>';
+  box.scrollTop=box.scrollHeight;
+}
+function send(id){
+  const ta=$(id+'i');const t=ta.value.trim();if(!t||S.locked)return;
+  S[id].push({r:'u',t});ta.value='';renderChat(id);
+  const box=$(id+'m');box.insertAdjacentHTML('beforeend','<div class="m a typing" aria-label="ШІ друкує"><span></span><span></span><span></span></div>');box.scrollTop=box.scrollHeight;
+  const h=reply(id,t);
+  setTimeout(()=>{S[id].push({r:'a',h});save();renderChat(id);refresh()},700+Math.random()*700);
+}
+
+/* replies */
+function reply1(t){
+  const det=[/9\s*клас|учн/i,/\d|три|переваг/i,/приклад/i,/таблиц/i,/нейтральн|стил/i].filter(r=>r.test(t)).length;
+  if(det>=3){S.v.p2=1;return `<p>Ось пояснення для учня 9 класу в нейтральному стилі:</p><table><tr><th>Тип</th><th>Пункт</th><th>Приклад</th></tr>
+<tr><td>Перевага</td><td>Персональний темп навчання</td><td>Тренажер добирає вправи з математики за рівнем учня</td></tr>
+<tr><td>Перевага</td><td>Пояснення простими словами</td><td>Запит «поясни закон Ома на прикладі води в трубах»</td></tr>
+<tr><td>Перевага</td><td>Допомога в плануванні</td><td>План підготовки до контрольної на тиждень</td></tr>
+<tr><td>Ризик</td><td>Неточні або вигадані відомості</td><td>ШІ називає неіснуючу дату чи книгу</td></tr>
+<tr><td>Ризик</td><td>Залежність і списування</td><td>Домашнє завдання без власних думок</td></tr>
+<tr><td>Ризик</td><td>Загроза персональним даним</td><td>Введення в чат своєї адреси чи телефону</td></tr></table><p>Варто використовувати ШІ як помічника та перевіряти його відповіді.</p>`}
+  S.v.p1=1;
+  return `<p>Штучний інтелект у школі — це сучасна тенденція. Його можуть використовувати і вчителі, і учні. ШІ допомагає в навчанні, але має й недоліки. Важливо користуватися ним правильно. Багато шкіл уже впроваджують різні технології, і в майбутньому їх ставатиме ще більше.</p>`;
+}
+const NUMW={'два':2,'дві':2,'три':3,'чотири':4,'п’ять':5,"п'ять":5,'пʼять':5,'шість':6};
+function analyse(t){
+  const r={
+    role:/(^|[\s.,!?])ти\s+[а-яіїєґ’'ʼ-]{3,}|уяви,?\s+що\s+ти|виступи\s+(у\s+ролі|як)|в\s+ролі\s/i.test(t),
+    task:/(поясни|розкажи|наведи|склади|опиши|проаналізуй|створи|порівняй|назви|дай|запропонуй|напиши|перелічи)/i.test(t),
+    ctx:/(учн|клас|підліт|школяр|батьк|вчител|початків|дітей|молод)/i.test(t),
+    num:/\b\d+\b/.test(t)||new RegExp('(^|\\s)(два|дві|три|чотири|п'+AP+'?ять|шість)(\\s|$)','i').test(t),
+    ex:/приклад/i.test(t),
+    fmt:/(таблиц|списк|список|нумерован|пункт|абзац|схем|у вигляді|у форматі|тез)/i.test(t),
+    lim:/(не використовуй|без\s|нейтральн|перевірен|джерел|стисло|коротко|до\s+\d+\s+слів|простими словами|не вигадуй)/i.test(t)
+  };
+  const tp=TOPICS.find(x=>x.k===V('topic'));r.topic=!!(tp&&tp.kw.test(t));
+  return r;
+}
+function reply2(t){
+  const tp=TOPICS.find(x=>x.k===V('topic'))||TOPICS.find(x=>x.kw.test(t));
+  if(!tp)return '<p>Уточни, будь ласка, тему: про що саме потрібно розповісти? Спершу обери тему в списку вище.</p>';
+  const a=analyse(t);S.sent2=t;
+  let n=3;const m=t.match(/\b([2-9])\b/);if(m)n=+m[1];else for(const w in NUMW)if(new RegExp('(^|\\s)'+w+'(\\s|$)','i').test(t)){n=NUMW[w];break}
+  n=Math.max(2,Math.min(6,n));
+  const it=tp.it.slice(0,n);let out='';
+  const rm=t.match(/ти\s+([^.,!?\n]{3,50})/i);
+  out+=`<p>${rm?'Відповідаю як '+esc(rm[1].trim())+'. ':''}${a.ctx?'Пояснення адаптовано для вказаної аудиторії.':'Ти не вказав, для кого відповідь, тому пояснюю загально.'}</p>`;
+  if(/таблиц/i.test(t)) out+=`<table><tr><th>Пункт</th><th>Пояснення</th>${a.ex?'<th>Приклад</th>':''}</tr>${it.map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td>${a.ex?`<td>${x[2]}</td>`:''}</tr>`).join('')}</table>`;
+  else if(/(списк|список|нумерован|пункт|тез)/i.test(t)) out+=`<ol>${it.map(x=>`<li><b>${x[0]}.</b> ${x[1]}${a.ex?' Приклад: '+x[2]:''}</li>`).join('')}</ol>`;
+  else out+=`<p>${it.map(x=>x[0]+'. '+x[1]+(a.ex?' Наприклад, '+x[2]:'')).join(' ')}</p><p class="note">Формат не задано, тому відповідь подано суцільним текстом.</p>`;
+  if(!a.ex)out+='<p class="note">Приклади не запитували — їх не додано.</p>';
+  return out;
+}
+function reply4(t){
+  if(!(/проаналізуй|аналіз/i.test(t))) return '<p>Уточни, будь ласка: що саме потрібно зробити з текстом і в якому форматі подати результат?</p>';
+  S.v.p4=/таблиц/i.test(t)?2:1;
+  return `<p>Аналіз тексту (твердження не вважаються доведеними):</p><table><tr><th>Твердження</th><th>Тип</th><th>Як перевірити</th></tr>
+<tr><td>Усі сучасні підлітки щодня користуються ШІ</td><td>Узагальнення</td><td>Статистичні опитування молоді</td></tr>
+<tr><td>Доведено, що учні без ШІ обов’язково мають нижчі оцінки</td><td>Фактичне твердження без джерела</td><td>Пошук рецензованих досліджень</td></tr>
+<tr><td>Найкращі школи світу відмовилися від підручників</td><td>Фактичне твердження</td><td>Офіційні сайти шкіл, звіти ЮНЕСКО та ОЕСР</td></tr>
+<tr><td>Кожен школяр повинен почати використовувати ШІ</td><td>Рекомендація</td><td>Не потребує перевірки</td></tr></table>
+<p>Можливе упередження: текст однобічно підтримує використання ШІ. Інших маніпулятивних висловів суттєво не виявлено.</p>`;
+}
+const reply=(id,t)=>id==='chat1'?reply1(t):id==='chat2'?reply2(t):reply4(t);
+
+/* ---------- binding ---------- */
+function restore(){
+  document.querySelectorAll('[data-b]').forEach(el=>{
+    const k=el.dataset.b,v=S.v[k];
+    if(el.type==='checkbox')el.checked=!!v;
+    else if(el.type==='radio')el.checked=v===el.value;
+    else if(v!=null)el.value=v;
+  });
+  document.querySelectorAll('.w').forEach(w=>w.classList.toggle('mk',S.marks.includes(w.dataset.m)));
+  ['chat1','chat2','chat4'].forEach(renderChat);
+  build3rows();
+  if(S.v.t4searched)showSearch();
+}
+document.addEventListener('input',e=>{
+  const el=e.target;if(!el.dataset||!el.dataset.b||S.locked)return;
+  const k=el.dataset.b;
+  S.v[k]=el.type==='checkbox'?el.checked:el.value;
+  if(k.startsWith('t3t_')||k.startsWith('t3e_')){save();refresh();return}
+  if(k==='t4c'){S.v.t4searched=0;S.v.t4v='';$('t4res').innerHTML='';$('t4verd').style.display='none';document.querySelectorAll('[name=t4v]').forEach(r=>r.checked=false)}
+  save();refresh();
+});
+document.addEventListener('change',e=>{if(e.target.type==='radio'||e.target.tagName==='SELECT')e.target.dispatchEvent(new Event('input',{bubbles:true}))});
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button,[data-m]');if(!b)return;
+  if(b.dataset.send)send(b.dataset.send);
+  else if(b.dataset.ins){const [id,...r]=b.dataset.ins.split('|');const ta=$(id+'i');ta.value=r.join('|');ta.focus()}
+  else if(b.dataset.go!=null)go(+b.dataset.go);
+  else if(b.dataset.m)toggleMark(b);
+});
+document.addEventListener('keydown',e=>{
+  if(e.target.dataset&&e.target.dataset.m&&(e.key==='Enter'||e.key===' ')){e.preventDefault();toggleMark(e.target)}
+  if(e.key==='Enter'&&!e.shiftKey&&e.target.id&&/^chat\di$/.test(e.target.id)){e.preventDefault();send(e.target.id.slice(0,5))}
+});
+function toggleMark(w){
+  if(S.locked)return;
+  const m=w.dataset.m,i=S.marks.indexOf(m);
+  if(i<0)S.marks.push(m);else S.marks.splice(i,1);
+  w.classList.toggle('mk',i<0);save();build3rows();refresh();
+}
+
+/* task 2 assemble */
+$('assemble').onclick=()=>{
+  const parts=['p_role','p_task','p_ctx','p_req','p_fmt','p_lim'].map(k=>(V(k)||'').trim()).filter(Boolean);
+  if(!parts.length)return;
+  const s=[];
+  const role=(V('p_role')||'').trim(),task=(V('p_task')||'').trim(),ctx=(V('p_ctx')||'').trim();
+  if(role)s.push(role.replace(/[.]$/,'')+'.');
+  if(task||ctx)s.push([task.replace(/[.]$/,''),ctx.replace(/[.]$/,'')].filter(Boolean).join(' ')+'.');
+  ['p_req','p_fmt','p_lim'].forEach(k=>{let x=(V(k)||'').trim();if(x){x=x.replace(/[.]$/,'');if(k==='p_fmt'&&!/^подай|^оформ/i.test(x))x='Подай відповідь '+x;s.push(x.charAt(0).toUpperCase()+x.slice(1)+'.')}});
+  $('chat2i').value=s.join(' ');$('chat2i').focus();live2();
+};
+function live2(){
+  const t=$('chat2i').value||S.sent2||'';const a=analyse(t);
+  const L=[['role','Роль'],['task','Завдання'],['ctx','Контекст / аудиторія'],['num','Кількість пунктів'],['ex','Приклади'],['fmt','Формат'],['lim','Обмеження'],['topic','Відповідність темі']];
+  $('pchips').innerHTML=L.map(([k,n])=>`<span class="chip ${a[k]?'y':''}">${a[k]?'✓':'○'} ${n}</span>`).join('');
+}
+$('chat2i').addEventListener('input',live2);
+
+/* task 3 rows */
+function sentencesMarked(){const s=new Set();S.marks.forEach(m=>{const el=document.querySelector(`[data-m="${m}"]`);if(!el)return;const seg=m.startsWith('t')?SEG.find(x=>x[1]===m):null;if(seg)s.add(seg[2]);else{let p=el,idx=0;s.add(sentOf(el))}});return [...s].filter(Boolean).sort()}
+function sentOf(el){const all=[...document.querySelectorAll('#text3 .w')];const i=all.indexOf(el);let n=0,segI=0;for(const [t,id,sn] of SEG){if(id){if(all[n]===el)return sn;n++}else{const cnt=t.split(/(\s+)/).filter(p=>!(/^\s*$/.test(p)||/^[.,]+$/.test(p))).length;if(i>=n&&i<n+cnt)return sn;n+=cnt}}return 0}
+function build3rows(){
+  const ss=sentencesMarked();
+  if(!ss.length){$('t3rows').innerHTML='<p class="note">Познач слова в тексті — речення з’являться тут.</p>';return}
+  $('t3rows').innerHTML=ss.map(n=>`<div class="srow"><p class="sq"><b>Твердження ${n}.</b> ${esc(SENT[n])}</p><p class="note" style="margin:.2em 0">Ознаки маніпуляції:</p><div class="tech">${TECH.map(([k,l])=>`<label><input type="checkbox" data-b="t3t_${n}_${k}" ${V(`t3t_${n}_${k}`)?'checked':''}>${l}</label>`).join('')}</div><label class="f" for="t3e_${n}">Пояснення: чому потребує перевірки?</label><textarea id="t3e_${n}" data-b="t3e_${n}" style="min-height:64px">${esc(V('t3e_'+n)||'')}</textarea></div>`).join('');
+}
+const ABS=new RegExp('(^|[^а-яіїєґ])(усі|всі|всіх|усіх|обов'+AP+'?язково|повністю|кожен|кожний|негайно|інакше|доведено|завжди|ніколи|найкращі)([^а-яіїєґ]|$)','i');
+const HEDGE=/(деякі|частина|частин|багато|можуть|може|за даними|дослідженн|іноді|часто|окремі|ймовірно|на думку|опитуванн)/i;
+function neutralCheck(){
+  const n=V('t3s'),t=(V('t3n')||'').trim();if(!n||t.length<5)return {p:0,html:''};
+  let p=0;const f=[];
+  const absM=t.match(new RegExp(ABS.source,'gi'))||[];
+  if(!absM.length){p+=4;f.push(['good','Немає категоричних слів — добре.'])}else{p+=Math.max(0,4-2*absM.length);f.push(['bad','Залишилися категоричні слова: '+absM.map(x=>x.replace(/[^а-яіїєґ’'ʼ]/gi,'')).join(', ')])}
+  if(HEDGE.test(t)){p+=1;f.push(['good','Використано обережні формулювання.'])}else f.push(['bad','Спробуй слова «частина», «деякі», «за даними…», «може».'])
+  if(t.length>=30&&t!==SENT[n])p+=1;else f.push(['bad','Речення закоротке або не змінене.']);
+  return {p,html:f.map(([c,x])=>`<div class="fb ${c}">${x}</div>`).join('')};
+}
+
+/* task 4 search */
+$('t4search').onclick=()=>{if(!V('t4c')||S.locked)return;S.v.t4searched=1;save();$('t4res').innerHTML='<p class="note">Пошук…</p>';setTimeout(showSearch,700)};
+function showSearch(){
+  const c=V('t4c');if(!c)return;
+  const rel=SRC.filter(s=>s[2]&&V('t4s_'+s[0])).length;
+  $('t4res').innerHTML=`<div class="fb ${rel?'good':'bad'}" style="background:var(--blue2);color:var(--ink)"><b>Результат пошуку (імітація):</b> ${rel?FOUND[c]:'Ти не обрав жодного надійного джерела — результатам пошуку не можна довіряти. Обери надійні джерела і повтори пошук.'}</div>`;
+  $('t4verd').style.display=rel?'block':'none';
+}
+
+/* ---------- scoring ---------- */
+const frac=(prefix,arr,need)=>{let c=0,w=0;arr.forEach(o=>{if(V(prefix+o[0]))o[2]?c++:w++});return Math.max(0,Math.min(1,(c-w)/need))};
+function score(){
+  const tips=[];
+  /* T1 */
+  let t1=0;
+  if(V('p1'))t1+=2;else tips.push('Завдання 1: надішли в чат простий промпт 1.');
+  if(V('p2'))t1+=2;else tips.push('Завдання 1: надішли повний промпт 2.');
+  let tb=0;CRIT.forEach((c,i)=>{const a=+V(`t1_${i}_1`)||0,b=+V(`t1_${i}_2`)||0;if(a&&b&&b>a)tb+=1.5;else if(a&&b&&b===a&&b===3)tb+=.5});
+  t1+=tb;if(tb<6)tips.push('Завдання 1: порівнюючи відповіді, зауваж, що другий промпт дав конкретніший результат з прикладами й таблицею.');
+  if(V('t1best')==='2')t1+=3;else tips.push('Завдання 1: ефективнішим був промпт 2.');
+  const w1=frac('t1w_',WHY1,4);t1+=w1*1.5+((V('t1txt')||'').trim().length>=25?.5:0);
+  if(w1<1)tips.push('Завдання 1: причини ефективності — аудиторія, кількість пунктів, приклади, формат і стиль; довжина сама по собі не робить промпт кращим.');
+  /* T2 */
+  let t2=0;const a=analyse(S.sent2||'');
+  if(V('topic'))t2+=1;
+  if(S.sent2)t2+=1;else tips.push('Завдання 2: надішли свій промпт ШІ.');
+  t2+=(a.role?4:0)+(a.task?3:0)+(a.ctx?3:0)+(a.num?1.5:0)+(a.ex?1.5:0)+(a.fmt?3:0)+(a.lim?1:0)+(a.topic?1:0);
+  const miss=[[a.role,'роль ШІ'],[a.task,'чітке завдання'],[a.ctx,'для кого відповідь'],[a.num,'кількість пунктів'],[a.ex,'вимогу прикладів'],[a.fmt,'формат відповіді'],[a.lim,'обмеження']].filter(x=>!x[0]).map(x=>x[1]);
+  if(S.sent2&&miss.length)tips.push('Завдання 2: у твоєму промпті бракує: '+miss.join(', ')+'.');
+  /* T3 */
+  let t3=0;const found=S.marks.filter(m=>/^t\d+$/.test(m)).length,fp=S.marks.filter(m=>m.startsWith('x')).length;
+  t3+=Math.max(0,8*Math.min(1,found/7)-.5*fp);
+  if(found<7)tips.push(`Завдання 3: позначено ${found} з 10 маніпулятивних висловів. Шукай слова «усі», «доведено», «обов’язково», «негайно», «інакше».`);
+  if(fp)tips.push(`Завдання 3: ${fp} нейтральних слів позначено помилково.`);
+  const rows=sentencesMarked().map(n=>{const ok=OK3[n];let c=0,w=0;TECH.forEach(([k])=>{if(V(`t3t_${n}_${k}`))ok.includes(k)?c++:w++});let p=c&&!w?3:c?1.5:0;if((V('t3e_'+n)||'').trim().length>=15)p+=1;return p}).sort((x,y)=>y-x).slice(0,3);
+  const rs=rows.reduce((s,x)=>s+x,0);t3+=rs;
+  if(rows.length<3)tips.push('Завдання 3: у таблиці мають бути щонайменше три твердження.');
+  else if(rs<12)tips.push('Завдання 3: уважніше добери прийоми маніпуляції та додай пояснення до кожного твердження.');
+  const w3=frac('t3w_',WHY3,3);t3+=4*w3;if(w3<1)tips.push('Завдання 3: твердження потребують перевірки через відсутність джерел і категоричні формулювання — а не через грамотність тексту.');
+  const nc=neutralCheck();t3+=nc.p;if(nc.p<6)tips.push('Завдання 3: нейтральне речення не повинно містити абсолютних слів; додай обережні формулювання.');
+  /* T4 */
+  let t4=0;t4+=V('p4')===2?2:V('p4')?1:0;if(!V('p4'))tips.push('Завдання 4: надішли ШІ промпт для аналізу тексту.');
+  if(V('t4miss')==='a')t4+=4;else tips.push('Завдання 4: ШІ пропустив залякування й тиск у четвертому реченні.');
+  const c=V('t4c');if(c&&c!=='4')t4+=2;else if(c==='4')tips.push('Завдання 4: четверте речення — заклик до дії, а не фактичне твердження.');
+  const sr=frac('t4s_',SRC,3);t4+=4*sr;if(sr<1)tips.push('Завдання 4: надійні джерела — офіційна статистика, звіти міжнародних організацій, рецензовані дослідження, фактчекери.');
+  if(V('t4v')==='unk')t4+=4;else tips.push('Завдання 4: якщо підтвердження не знайдено, правильний висновок — «Не вдалося підтвердити».');
+  if(V('t4trust')==='n')t4+=2;else tips.push('Завдання 4: аналіз ШІ потрібно перевіряти самостійно.');
+  if((V('t4txt')||'').trim().length>=20)t4+=2;
+  /* T5 */
+  let t5=0;Q5.forEach(q=>{const f=frac(q.k+'_',q.o,q.need);t5+=q.max*f;if(f<1)tips.push('Завдання 5: '+q.t.toLowerCase().replace('?','')+' — обрано не всі правильні варіанти або є зайві.')});
+  const T=[t1,t2,t3,t4,t5].map(x=>Math.round(x*2)/2);
+  const total=Math.round(T.reduce((s,x)=>s+x,0));
+  const grade=Math.max(1,Math.min(12,Math.round(total*12/100)));
+  const lvl=grade>=10?'Високий рівень':grade>=7?'Достатній рівень':grade>=4?'Середній рівень':'Початковий рівень';
+  return {T,total,grade,lvl,tips};
+}
+
+/* ---------- requirements & nav ---------- */
+function req(i){
+  if(i===0){const miss=[];if(!(V('surname')||'').trim())miss.push('прізвище');if(!(V('name')||'').trim())miss.push('ім’я');if(!(V('cls')||'').trim())miss.push('клас');if(!(V('r1')&&V('r2')&&V('r3')&&V('r4')))miss.push('підтвердження правил');return miss.length?'Заповни: '+miss.join(', '):''}
+  if(i===1){if(!V('p1')||!V('p2'))return 'Надішли обидва промпти';if(CRIT.some((c,k)=>!V(`t1_${k}_1`)||!V(`t1_${k}_2`)))return 'Заповни таблицю';if(!V('t1best'))return 'Обери ефективніший промпт';return ''}
+  if(i===2){if(!V('topic'))return 'Обери тему';if(!S.sent2)return 'Надішли свій промпт ШІ';return ''}
+  if(i===3){if(sentencesMarked().length<3)return 'Познач вислови щонайменше в трьох реченнях';if(!V('t3s')||(V('t3n')||'').trim().length<10)return 'Напиши нейтральний варіант речення';return ''}
+  if(i===4){if(!V('p4'))return 'Надішли промпт ШІ';if(!V('t4miss'))return 'Дай відповідь, що пропустив ШІ';if(!V('t4c')||!V('t4v'))return 'Перевір одне твердження і зроби висновок';if(!V('t4trust'))return 'Дай відповідь про довіру до ШІ';return ''}
+  if(i===5){if(Q5.some(q=>!q.o.some(o=>V(q.k+'_'+o[0]))))return 'Дай відповідь на всі чотири запитання';return ''}
+  return '';
+}
+const NAMES=['Старт','1','2','3','4','5','Сертифікат'];
+function go(i){
+  if(S.done&&i!==6)i=6;
+  if(i>S.step){for(let k=S.step;k<i;k++){const r=req(k);if(r){$('need'+k).textContent=r;return}}}
+  S.step=i;S.max=Math.max(S.max,i);save();
+  document.querySelectorAll('.view').forEach((v,k)=>v.classList.toggle('on',k===i));
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(i===6)showResult();
+  refresh();
+}
+function refresh(){
+  $('steps').innerHTML=NAMES.map((n,k)=>`<button class="st ${k===S.step?'on':''} ${k<S.step||(S.done&&k<6)?'done':''}" type="button" data-go="${k}" ${(k>S.max&&!(k===S.max+1&&!req(S.max)))||(S.done&&k!==6)||(k===6&&!S.done)?'disabled':''}>${k&&k<6?'Завдання '+n:n}</button>`).join('');
+  for(let k=0;k<6;k++){const r=req(k);if(!r)$('need'+k).textContent=''}
+  const nm=[V('surname'),V('name')].filter(Boolean).join(' ');$('who').textContent=nm?nm+(V('cls')?', '+V('cls'):''):'';
+  const nc=neutralCheck();$('t3nfb').innerHTML=nc.html;
+  $('mkcount').textContent=S.marks.length?'Позначено висловів: '+S.marks.length:'';
+  live2();
+}
+
+/* ---------- finish ---------- */
+$('finish').onclick=()=>{const r=req(5);if(r){$('need5').textContent=r;return}for(let k=0;k<5;k++){const q=req(k);if(q){$('need5').textContent='Завдання '+k+': '+q;return}}$('modal').classList.add('on');$('myes').focus()};
+$('mno').onclick=()=>$('modal').classList.remove('on');
+$('myes').onclick=()=>{$('modal').classList.remove('on');S.done=Date.now();S.result=score();S.locked=true;S.max=6;save();document.querySelectorAll('[data-b]').forEach(el=>el.disabled=true);go(6)};
+$('reset').onclick=()=>{if($('reset').dataset.c){try{localStorage.removeItem(KEY)}catch(e){}location.reload()}else{$('reset').dataset.c=1;$('reset').textContent='Точно? Усе буде стерто'}};
+
+function code(){const s=[V('surname'),V('name'),V('cls'),S.result.total,S.done].join('|');let h=2166136261;for(const ch of s){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return 'PR4-'+(h>>>0).toString(36).toUpperCase().padStart(7,'0')}
+const dstr=ts=>{const d=new Date(ts);return d.toLocaleDateString('uk-UA',{day:'numeric',month:'long',year:'numeric'})};
+const TN=['Простий і ефективний промпт','Власний промпт','Маніпуляції в тексті','Перевірка достовірності','Підсумковий висновок'],TM=[15,20,30,20,15];
+
+function showResult(){
+  const R=S.result||score();S.result=R;
+  $('rgrade').textContent=R.grade;$('rpts').textContent=R.total+' / 100';$('rlvl').textContent=R.lvl;
+  $('rbars').innerHTML=R.T.map((x,i)=>`<div class="bar"><span>${i+1}. ${TN[i]}</span><b>${String(x).replace('.',',')} / ${TM[i]}</b><div class="tr"><i style="width:${x/TM[i]*100}%"></i></div></div>`).join('');
+  $('rtips').innerHTML=R.tips.length?R.tips.slice(0,8).map(t=>`<li>${esc(t)}</li>`).join(''):'<li>Чудова робота — усі завдання виконано правильно!</li>';
+  (document.fonts?document.fonts.ready:Promise.resolve()).then(drawCert);
+}
+function wrap(ctx,text,x,y,maxW,lh){const words=text.split(' ');let line='',lines=[];for(const w of words){const t=line?line+' '+w:w;if(ctx.measureText(t).width>maxW&&line){lines.push(line);line=w}else line=t}lines.push(line);lines.forEach((l,i)=>ctx.fillText(l,x,y+i*lh));return lines.length}
+function drawCert(){
+  const R=S.result,cv=$('cert'),c=cv.getContext('2d'),W=1600,H=1130;
+  c.fillStyle='#ffffff';c.fillRect(0,0,W,H);
+  c.strokeStyle='#e8eefb';c.lineWidth=1.5;for(let x=0;x<=W;x+=32){c.beginPath();c.moveTo(x,0);c.lineTo(x,H);c.stroke()}for(let y=0;y<=H;y+=32){c.beginPath();c.moveTo(0,y);c.lineTo(W,y);c.stroke()}
+  c.strokeStyle='#2347c6';c.lineWidth=10;c.strokeRect(36,36,W-72,H-72);c.lineWidth=2;c.strokeRect(58,58,W-116,H-116);
+  c.fillStyle='#2347c6';c.fillRect(36,36,W-72,150);
+  c.fillStyle='#fff';c.textAlign='center';c.font='700 64px Unbounded, sans-serif';c.fillText('СЕРТИФІКАТ',W/2,128);
+  c.font='500 24px "Golos Text", sans-serif';c.fillText('про виконання практичної роботи з інформатики',W/2,168);
+  c.fillStyle='#5b6684';c.font='400 28px "Golos Text", sans-serif';c.fillText('засвідчує, що',W/2,250);
+  c.fillStyle='#18223d';c.font='700 62px Unbounded, sans-serif';
+  const nm=[V('surname'),V('name')].filter(Boolean).join(' ');c.fillText(nm.length>28?nm.slice(0,28)+'…':nm,W/2,330);
+  c.font='500 30px "Golos Text", sans-serif';c.fillStyle='#18223d';
+  c.fillText(`учень (учениця) ${V('cls')||''} класу${V('school')?' · '+V('school'):''}`.slice(0,90),W/2,382);
+  c.fillStyle='#5b6684';c.font='400 26px "Golos Text", sans-serif';c.fillText('виконав(ла) практичну роботу № 4',W/2,440);
+  c.fillStyle='#18223d';c.font='600 30px "Golos Text", sans-serif';
+  const nl=wrap(c,'«'+TITLE+'»',W/2,486,1180,40);
+  /* grade stamp */
+  const gx=1290,gy=760;c.save();c.translate(gx,gy);c.rotate(-0.12);
+  c.strokeStyle='#d42f2f';c.lineWidth=8;c.beginPath();c.arc(0,0,128,0,Math.PI*2);c.stroke();c.lineWidth=3;c.beginPath();c.arc(0,0,110,0,Math.PI*2);c.stroke();
+  c.fillStyle='#d42f2f';c.font='700 100px Unbounded, sans-serif';c.fillText(String(R.grade),0,30);
+  c.font='600 22px "Golos Text", sans-serif';c.fillText('з 12 балів',0,72);c.restore();
+  /* breakdown */
+  c.textAlign='left';const bx=150;let by=520+nl*40+30;
+  c.fillStyle='#18223d';c.font='600 26px "Golos Text", sans-serif';c.fillText(`Результат: ${R.total} зі 100 балів · ${R.lvl.toLowerCase()}`,bx,by);by+=30;
+  R.T.forEach((x,i)=>{by+=42;c.fillStyle='#18223d';c.font='400 22px "Golos Text", sans-serif';c.fillText(`${i+1}. ${TN[i]}`,bx,by);c.textAlign='right';c.fillText(`${String(x).replace('.',',')} / ${TM[i]}`,bx+760,by);c.textAlign='left';
+    c.fillStyle='#e8eefb';c.fillRect(bx,by+9,760,9);c.fillStyle='#2347c6';c.fillRect(bx,by+9,760*x/TM[i],9)});
+  /* footer */
+  c.strokeStyle='#18223d';c.lineWidth=1.5;c.fillStyle='#5b6684';c.font='400 21px "Golos Text", sans-serif';
+  const fy=H-120;
+  c.fillText('Дата: '+dstr(S.done),bx,fy);
+  const mins=Math.max(1,Math.round((S.done-S.start)/60000));c.fillText('Час виконання: '+mins+' хв',bx,fy+32);
+  c.textAlign='center';c.beginPath();c.moveTo(1010,fy+6);c.lineTo(1400,fy+6);c.stroke();
+  c.fillText('Учитель'+(V('teacher')?': '+V('teacher'):''),1205,fy+36);
+  c.textAlign='left';c.font='400 18px "Golos Text", sans-serif';c.fillStyle='#8a94ad';c.fillText('Код перевірки: '+code(),bx,fy+64);
+}
+
+/* ---------- downloads ---------- */
+let DL=null;
+const fname=ext=>'Практична_4_'+(String(V('surname')||'Учень').replace(/[^A-Za-zА-Яа-яІіЇїЄєҐґ’'ʼ-]/g,'')||'Учень')+ext;
+async function saveFile(name,blob){
+  if(DL){try{await DL.save({filename:name,data:blob});$('dlnote').textContent='Файл збережено: '+name;return}catch(e){$('dlnote').textContent='Збереження скасовано або недоступне.';return}}
+  try{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);$('dlnote').textContent='Якщо файл не завантажився, натисни на сертифікат правою кнопкою (або довго утримуй на телефоні) і обери «Зберегти зображення».'}catch(e){$('dlnote').textContent='Завантаження недоступне.'}
+}
+$('dlcert').onclick=()=>$('cert').toBlob(b=>saveFile(fname('_сертифікат.png'),b),'image/png');
+$('dlrep').onclick=()=>{
+  const R=S.result,L=k=>['','Низька','Середня','Висока'][+V(k)||0];
+  const last=a=>{const m=[...S[a]].reverse().find(x=>x.r==='a');return m?m.h:''};
+  const tp=TOPICS.find(x=>x.k===V('topic'));
+  const rows=sentencesMarked().map(n=>`<tr><td>${esc(SENT[n])}</td><td>${TECH.filter(([k])=>V(`t3t_${n}_${k}`)).map(x=>x[1]).join('; ')}</td><td>${esc(V('t3e_'+n)||'')}</td></tr>`).join('');
+  const sel=(p,arr)=>arr.filter(o=>V(p+o[0])).map(o=>'<li>'+o[1]+'</li>').join('');
+  const h=`<html><head><meta charset="utf-8"><style>body{font-family:Calibri,Arial;font-size:12pt}td,th{border:1px solid #888;padding:4px;vertical-align:top}table{border-collapse:collapse;width:100%}h1{font-size:16pt}h2{font-size:13pt;margin-top:16pt}</style></head><body>
+<h1>Практична робота 4. ${TITLE}</h1><p>${esc(V('surname'))} ${esc(V('name'))}, ${esc(V('cls'))} клас. ${dstr(S.done)}. Оцінка: ${R.grade} (${R.total}/100).</p>
+<h2>Завдання 1</h2><table><tr><th>Критерій</th><th>Промпт 1</th><th>Промпт 2</th></tr>${CRIT.map((c,i)=>`<tr><td>${c}</td><td>${L(`t1_${i}_1`)}</td><td>${L(`t1_${i}_2`)}</td></tr>`).join('')}</table>
+<p>Ефективніший: промпт ${esc(V('t1best'))}. Причини:</p><ul>${sel('t1w_',WHY1)}</ul><p>${esc(V('t1txt')||'')}</p>
+<h2>Завдання 2</h2><p>Тема: ${tp?tp.n:''}</p><p><b>Промпт:</b> ${esc(S.sent2)}</p><p><b>Відповідь ШІ:</b></p>${last('chat2')}
+<h2>Завдання 3</h2><table><tr><th>Твердження</th><th>Ознаки маніпуляції</th><th>Пояснення</th></tr>${rows}</table>
+<p>Чому потрібна перевірка:</p><ul>${sel('t3w_',WHY3)}</ul><p><b>Нейтральний варіант речення ${esc(V('t3s'))}:</b> ${esc(V('t3n')||'')}</p>
+<h2>Завдання 4</h2>${last('chat4')}<p>ШІ пропустив: ${(MISS.find(o=>o[0]===V('t4miss'))||['',''])[1]}</p>
+<p>Перевірене твердження: ${esc(SENT[V('t4c')]||'')}</p><p>Джерела:</p><ul>${sel('t4s_',SRC)}</ul><p>Висновок: ${(VERD.find(o=>o[0]===V('t4v'))||['',''])[1]}</p>
+<p>Довіра до аналізу ШІ: ${(TRUST.find(o=>o[0]===V('t4trust'))||['',''])[1]}. ${esc(V('t4txt')||'')}</p>
+<h2>Завдання 5</h2>${Q5.map(q=>`<p><b>${q.t}</b></p><ul>${sel(q.k+'_',q.o)}</ul>`).join('')}<p>${esc(V('t5txt')||'')}</p></body></html>`;
+  saveFile(fname('.doc'),new Blob(['﻿'+h],{type:'application/msword'}));
+};
+
+/* ---------- init ---------- */
+restore();
+if(S.done){S.locked=true;document.querySelectorAll('[data-b]').forEach(el=>el.disabled=true)}
+go(S.done?6:S.step||0);
+(async()=>{try{if(window.claude&&claude.use){DL=await claude.use('downloads')}}catch(e){DL=null}})();
+}
+</script>
+</body>
+</html>
