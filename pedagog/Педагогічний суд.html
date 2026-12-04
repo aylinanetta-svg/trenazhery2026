@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Педагогічний суд</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Golos+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, a working tool for a staff seminar
+   IDEA a court case file: folder tabs, protocol form, a verdict stamp
+   PICTURE the protocol form itself; on Results, three verdict sheets with stamps
+   COLOUR paper white, robe burgundy #7a1630 bands, stamp red #d7263d accent, ink #1b1416
+   TYPE Unbounded (stamp lettering) + Golos Text
+   LAYOUT burgundy band with folder tabs; one calm form column + sticky case card on wide screens */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#140c0f);--ink:light-dark(#1b1416,#f3ecee);--mute:light-dark(#6b5a60,#b8a6ad);--wine:light-dark(#7a1630,#5a1023);--wine2:light-dark(#f7e4e9,#2a1419);--line:light-dark(#e6d6db,#3a2a30);--card:light-dark(#fffafb,#1d1216);--stamp:light-dark(#d7263d,#ff5a6e);--ok:light-dark(#1f7a4d,#5fd39a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Unbounded,"Golos Text",sans-serif;line-height:1.1;letter-spacing:-.02em;margin:0;text-wrap:balance}
+button,input,textarea{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--wine);color:#fff;padding:22px max(5vw,16px) 0}
+.top .row{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:flex-end;justify-content:space-between;max-width:1240px;margin:0 auto}
+.top h1{font-size:clamp(26px,4vw,40px)}
+.top p{margin:6px 0 0;color:#f3d6de;max-width:60ch}
+.sync{font-size:13px;background:rgba(255,255,255,.14);padding:6px 10px;border-radius:999px;white-space:nowrap}
+.tabs{display:flex;gap:6px;overflow-x:auto;max-width:1240px;margin:18px auto 0;padding-top:4px}
+.tabs a{flex:none;text-decoration:none;color:#fff;background:rgba(255,255,255,.13);padding:11px 16px;border-radius:12px 12px 0 0;font-weight:500;min-height:44px;display:flex;align-items:center;gap:8px}
+.tabs a[aria-current=page]{background:var(--bg);color:var(--ink)}
+.tabs a .dot{width:9px;height:9px;border-radius:50%;background:#f3d6de;opacity:.5}
+.tabs a .dot.on{background:var(--stamp);opacity:1}
+main{max-width:1240px;margin:0 auto;padding:28px max(5vw,16px) 60px}
+.view{display:none}.view.on{display:block}
+</style>
+<header class="top">
+  <div class="row">
+    <div>
+      <h1>Педагогічний суд</h1>
+      <p>Рольова гра для практикуму «Запобігання плагіату». Кожна група веде свою справу, а вердикти збираються на вкладці «Результати».</p>
+    </div>
+    <span class="sync" id="sync">Підключення…</span>
+  </div>
+  <nav class="tabs" id="tabs" aria-label="Розділи">
+    <a href="#instr">Як грати</a>
+    <a href="#g1"><span class="dot" id="dot-g1"></span>Група 1</a>
+    <a href="#g2"><span class="dot" id="dot-g2"></span>Група 2</a>
+    <a href="#g3"><span class="dot" id="dot-g3"></span>Група 3</a>
+    <a href="#results">Результати</a>
+  </nav>
+</header>
+
+<main>
+
+<style>
+.lead{font-size:18px;max-width:70ch;margin:0 0 22px}
+.steps{display:grid;gap:0;max-width:820px;border-left:3px solid var(--wine);margin:0 0 28px;padding:0;list-style:none}
+.steps li{display:grid;grid-template-columns:5.2em 1fr;gap:14px;padding:10px 0 10px 16px;border-bottom:1px solid var(--line)}
+.steps b{font-family:Unbounded,sans-serif;font-size:14px;color:var(--wine);white-space:nowrap}
+:root[data-theme=dark] .steps b{color:#ff9fb2}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .steps b{color:#ff9fb2}}
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin:14px 0 28px}
+.role{background:var(--wine2);border-radius:14px;padding:14px 16px}
+.role h3{font-size:16px;margin-bottom:6px}
+.role p{margin:0 0 6px;font-size:15px}
+.role i{color:var(--mute);font-size:14px}
+.note{font-size:14px;color:var(--mute);max-width:75ch}
+.admin{margin-top:28px;padding-top:16px;border-top:1px solid var(--line)}
+</style>
+<section class="view" id="v-instr">
+  <p class="lead">Учасники працюють у 3 групах. Кожна група відкриває свою вкладку, розподіляє ролі й разом заповнює протокол засідання. Усе зберігається автоматично. На засідання є 8 хвилин.</p>
+  <h2 style="font-size:22px;margin-bottom:10px">Регламент засідання</h2>
+  <ol class="steps">
+    <li><b>1 хв</b><span>Прочитайте справу й розподіліть ролі. Впишіть імена в блок «Склад суду».</span></li>
+    <li><b>1 хв</b><span><strong>Прокурор</strong> висуває звинувачення: що порушено і чому. Секретар записує.</span></li>
+    <li><b>1 хв</b><span><strong>Адвокат</strong> захищає: пом’якшувальні обставини, сумніви.</span></li>
+    <li><b>1 хв</b><span><strong>Експерт</strong> пояснює, що кажуть правила доброчесності і як треба було зробити.</span></li>
+    <li><b>1 хв</b><span><strong>Присяжні</strong> голосують: вносимо кількість голосів «винен» / «не винен».</span></li>
+    <li><b>3 хв</b><span><strong>Суддя</strong> разом з усіма ухвалює вердикт, вид порушення, наслідки й 3 поради, як запобігти. Потім натискає «Оголосити вердикт».</span></li>
+  </ol>
+  <h2 style="font-size:22px">Ролі</h2>
+  <div class="roles">
+    <div class="role"><h3>Суддя</h3><p>Веде засідання, стежить за часом, оголошує вердикт.</p><i>«Суд ухвалив: …»</i></div>
+    <div class="role"><h3>Прокурор</h3><p>Доводить, що порушення є, і називає його вид.</p><i>«Звинувачення ґрунтується на тому, що…»</i></div>
+    <div class="role"><h3>Адвокат</h3><p>Шукає пом’якшувальні обставини, сумніви.</p><i>«Мій підзахисний не мав наміру…»</i></div>
+    <div class="role"><h3>Експерт</h3><p>Пояснює правила й показує, як треба було правильно.</p><i>«За правилами доброчесності слід було…»</i></div>
+    <div class="role"><h3>Секретар</h3><p>Заповнює протокол на цій сторінці.</p><i>«Фіксую: …»</i></div>
+    <div class="role"><h3>Присяжні</h3><p>Усі інші. Голосують перед вердиктом і пояснюють вибір.</p><i>«Я голосую “за”, тому що…»</i></div>
+  </div>
+  <p class="note">Після засідань ведучий відкриває вкладку «Результати» й демонструє екран: судді по черзі оголошують вердикти, інші групи голосують реакціями і ставлять апеляційне запитання.</p>
+  <div class="admin" id="admin" hidden>
+    <h2 style="font-size:18px;margin-bottom:8px">Для ведучого</h2>
+    <p class="note">Очистити всі протоколи перед новим практикумом.</p>
+    <button class="btn ghost" id="reset">Очистити всі відповіді</button>
+    <button class="btn danger" id="reset2" hidden>Так, видалити все</button>
+    <button class="btn ghost" id="reset3" hidden>Скасувати</button>
+  </div>
+</section>
+
+<style>
+.grp{display:grid;grid-template-columns:minmax(0,1fr);gap:24px}
+@media(min-width:960px){.grp{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:start}.case{position:sticky;top:16px}}
+.case{background:var(--card);border:1px solid var(--line);border-top:10px solid var(--wine);border-radius:6px 6px 14px 14px;padding:20px}
+.case .no{font-family:Unbounded,sans-serif;font-size:13px;color:var(--stamp)}
+.case h2{font-size:clamp(22px,2.6vw,28px);margin:6px 0 12px}
+.case ul{padding-left:20px;margin:8px 0 0}
+.case details{margin-top:14px;border-top:1px dashed var(--line);padding-top:10px}
+.case summary{cursor:pointer;font-weight:700;min-height:32px}
+.timer{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.timer output{font-family:Unbounded,sans-serif;font-size:30px;font-variant-numeric:tabular-nums;min-width:4.2ch}
+.timer output.low{color:var(--stamp)}
+.btn{min-height:44px;padding:10px 16px;border-radius:10px;border:1px solid var(--wine);background:var(--wine);color:#fff;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.danger{background:var(--stamp);border-color:var(--stamp)}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible,.tabs a:focus-visible,.chip input:focus-visible+span{outline:3px solid var(--stamp);outline-offset:2px}
+.form fieldset{border:0;margin:0 0 22px;padding:0}
+.form legend{font-family:Unbounded,sans-serif;font-size:18px;margin-bottom:10px;padding:0}
+.form label{display:block;font-weight:500;margin:10px 0 4px}
+.form .hint{font-weight:400;color:var(--mute);font-size:14px}
+.form input[type=text],.form input[type=number],.form textarea{width:100%;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.form textarea{min-height:92px;resize:vertical}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:0 14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;inset:0}
+.chip span{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;cursor:pointer;background:var(--card)}
+.chip input:checked+span{background:var(--wine);border-color:var(--wine);color:#fff}
+.chip.v input:checked+span{background:var(--stamp);border-color:var(--stamp)}
+.announce{display:flex;flex-wrap:wrap;gap:12px;align-items:center;background:var(--wine2);padding:16px;border-radius:14px}
+.saved{font-size:13px;color:var(--mute)}
+</style>
+<section class="view" id="v-group">
+  <div class="grp">
+    <aside class="case" id="case"></aside>
+    <form class="form" id="form" autocomplete="off"></form>
+  </div>
+</section>
+
+<style>
+.rhead{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-end;margin-bottom:20px}
+.rhead h2{font-size:clamp(24px,3vw,34px)}
+.rhead .acts{display:flex;flex-wrap:wrap;gap:8px}
+.sheets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+.sheet{position:relative;background:var(--card);border:1px solid var(--line);border-top:10px solid var(--wine);border-radius:6px 6px 14px 14px;padding:18px 18px 20px}
+.sheet .no{font-family:Unbounded,sans-serif;font-size:12px;color:var(--mute)}
+.sheet h3{font-size:19px;margin:4px 0 12px;padding-right:96px}
+.stamp{position:absolute;top:16px;right:14px;transform:rotate(-8deg);border:3px solid var(--stamp);color:var(--stamp);border-radius:8px;padding:4px 8px;font:800 12px/1.15 Unbounded,sans-serif;text-align:center;max-width:110px}
+.stamp.wait{border-color:var(--line);color:var(--mute);transform:none;font-weight:600}
+.verdict{font-family:Unbounded,sans-serif;font-size:17px;margin:0 0 8px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.tags span{background:var(--wine2);border-radius:999px;padding:3px 10px;font-size:14px}
+.jury{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 8px;align-items:center;font-size:14px;margin-bottom:12px}
+.bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--stamp)}
+.bar.n i{background:var(--mute)}
+.sheet dl{margin:0}
+.sheet dt{font-weight:700;font-size:14px;color:var(--mute);margin-top:10px}
+.sheet dd{margin:2px 0 0;white-space:pre-wrap}
+.sheet ol{margin:4px 0 0;padding-left:20px}
+.empty{color:var(--mute);font-style:italic}
+.code{margin-top:28px;background:var(--wine);color:#fff;border-radius:16px;padding:22px}
+.code h2{font-size:22px;margin-bottom:10px}
+.code ol{margin:0;padding-left:22px;columns:2 300px;column-gap:32px}
+.code li{break-inside:avoid;margin-bottom:6px}
+.code small{color:#f3d6de}
+#copybox{width:100%;min-height:160px;margin-top:12px;border-radius:10px;padding:10px;border:1px solid var(--line);background:var(--card)}
+body.show .top p,body.show .sync{display:none}
+body.show main{max-width:none}
+body.show .sheet{font-size:18px}
+body.show .sheet h3{font-size:23px}
+</style>
+<section class="view" id="v-results">
+  <div class="rhead">
+    <h2>Вердикти педагогічного суду</h2>
+    <div class="acts">
+      <button class="btn" id="show" type="button">Режим презентації</button>
+      <button class="btn ghost" id="copy" type="button">Копіювати підсумок</button>
+    </div>
+  </div>
+  <div class="sheets" id="sheets"></div>
+  <div class="code">
+    <h2>Як запобігти плагіату: поради всіх груп</h2>
+    <ol id="tips"></ol>
+  </div>
+  <textarea id="copybox" hidden readonly aria-label="Підсумок для копіювання"></textarea>
+</section>
+
+</main>
+
+<script>
+{
+const GROUPS=[
+ {id:'g1',no:'Справа № 1',title:'«Ідеальна розробка»',
+  text:'Пані Олена, вчителька біології, готується до атестації. На освітньому порталі вона знайшла розробку уроку «Клітина — одиниця життя», змінила назву, клас і два завдання та подала її як власну методичну розробку. Розробка перемогла в шкільному конкурсі. Через місяць колега з іншої школи впізнала свій текст і звернулася до адміністрації.',
+  facts:['Текст збігається з публікацією колеги приблизно на 85 %.','У розробці немає жодного посилання на джерело.','Пані Олена пояснює: «Я ж її доопрацювала, і всі так роблять».'],
+  hint:'Академічний плагіат: чужий результат подано як власний. Правильно: вказати автора й джерело та позначити, що саме змінено («за матеріалами…»). Для педагога можливі наслідки, зокрема відмова в присвоєнні кваліфікаційної категорії чи педагогічного звання.'},
+ {id:'g2',no:'Справа № 2',title:'«Помічник ШІ»',
+  text:'Пан Андрій, учитель історії, попросив чат-бота написати статтю про формувальне оцінювання для фахового видання. Він відредагував кілька абзаців і надіслав статтю під своїм іменем. Рецензент перевірив список літератури: дві з п’яти книжок не існують, а одну цитату приписано автору, який такого не писав.',
+  facts:['Про використання ШІ в статті не згадано.','Пан Андрій: «Я ж нічийого тексту не копіював — його написала програма».','Редакція просить пояснення до кінця тижня.'],
+  hint:'Згенерований текст видано за власну творчість, а джерела сфабриковано. Правильно: позначити роль ШІ (інструмент, дата, для чого використано) і перевірити кожен факт та джерело за першоджерелами.'},
+ {id:'g3',no:'Справа № 3',title:'«Перевірене часом»',
+  text:'Пані Ірина виступає на міському методоб’єднанні з доповіддю «Проєктна діяльність у початковій школі» й подає її до збірника матеріалів. Ця сама доповідь, слово в слово, вийшла в іншому збірнику три роки тому. Посилання на першу публікацію немає.',
+  facts:['Оргкомітет просив нові, раніше не опубліковані матеріали.','За три роки пані Ірина провела ще два проєкти, але їх не описала.','Вона вважає: «Це ж мій текст, я маю право».'],
+  hint:'Самоплагіат: раніше оприлюднені власні результати подано як нові. Правильно: послатися на попередню публікацію або оновити матеріал новими результатами.'}
+];
+const ROLES=[['judge','Суддя'],['prosecutor','Прокурор'],['lawyer','Адвокат'],['expert','Експерт'],['secretary','Секретар'],['jury','Присяжні']];
+const TYPES=['Академічний плагіат','Самоплагіат','Фабрикація','Фальсифікація','Обман','Інше'];
+const VERD={yes:'Порушення є',part:'Частково, є пом’якшувальні обставини',no:'Порушення немає'};
+const STAMP={yes:'ВИННИЙ',part:'ЧАСТКОВО',no:'НЕ ВИННИЙ'};
+const KEYS=['judge','prosecutor','lawyer','expert','secretary','jury','charge','defense','expertise','juryYes','juryNo','verdict','types','consequences','tip1','tip2','tip3','appeal','status'];
+
+const data={};GROUPS.forEach(g=>data[g.id]={});
+let db=null,canWrite=true,current='instr';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- storage ---------- */
+const LS='pedsud-v1';
+function loadLocal(){try{const o=JSON.parse(localStorage.getItem(LS)||'{}');GROUPS.forEach(g=>Object.assign(data[g.id],o[g.id]||{}))}catch(e){}}
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(data))}catch(e){}}
+const timers={},busy={},again={},dirty={};
+function queue(gid,key){
+  const k=gid+'/'+key;dirty[k]=true;clearTimeout(timers[k]);
+  timers[k]=setTimeout(()=>write(gid,key),600);
+  $('saved')&&($('saved').textContent='Зберігаю…');
+}
+async function write(gid,key){
+  const k=gid+'/'+key;
+  if(!db){saveLocal();markSaved();return}
+  timers[k]=null;
+  if(busy[k]){again[k]=true;return}
+  busy[k]=true;
+  try{await db.doc('sud/'+gid+'/f/'+key).set({v:data[gid][key]??''});markSaved()}
+  catch(e){
+    if(e&&e.code==='invalid_argument'){canWrite=false;setSync('Лише перегляд: у вас немає прав на запис','warn');render()}
+    else if(e&&e.code==='unavailable'){setTimeout(()=>write(gid,key),800+Math.random()*800)}
+    else setSync('Не вдалося зберегти. Перевірте з’єднання','warn');
+  }
+  busy[k]=false;
+  if(again[k]){again[k]=false;write(gid,key)}else if(!timers[k]){dirty[k]=false}
+}
+function markSaved(){const s=$('saved');if(s)s.textContent='Збережено'}
+function setSync(t){$('sync').textContent=t}
+
+/* ---------- routing ---------- */
+function route(){
+  const h=location.hash.slice(1);
+  current=['instr','g1','g2','g3','results'].includes(h)?h:'instr';
+  document.querySelectorAll('#tabs a').forEach(a=>{if(a.getAttribute('href')==='#'+current)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  $('v-instr').classList.toggle('on',current==='instr');
+  $('v-group').classList.toggle('on',/^g\d$/.test(current));
+  $('v-results').classList.toggle('on',current==='results');
+  render();
+}
+
+/* ---------- group form ---------- */
+function caseHTML(g){
+  return `<div class="no">${g.no}</div><h2>${g.title}</h2><p>${g.text}</p>
+  <strong>Матеріали справи</strong><ul>${g.facts.map(f=>`<li>${f}</li>`).join('')}</ul>
+  <details><summary>Підказка для експерта</summary><p>${g.hint}</p></details>
+  <div class="timer"><output id="clock">8:00</output>
+   <button class="btn" type="button" id="tgo">Старт</button>
+   <button class="btn ghost" type="button" id="treset">Скинути</button></div>`;
+}
+function formHTML(g){
+  const d=data[g.id],dis=canWrite?'':' disabled';
+  const inp=(k,lab,hint='')=>`<label for="f-${k}">${lab}${hint?` <span class="hint">${hint}</span>`:''}</label><input type="text" id="f-${k}" data-k="${k}" value="${esc(d[k])}"${dis}>`;
+  const ta=(k,lab,hint='')=>`<label for="f-${k}">${lab}${hint?` <span class="hint">${hint}</span>`:''}</label><textarea id="f-${k}" data-k="${k}"${dis}>${esc(d[k])}</textarea>`;
+  const types=Array.isArray(d.types)?d.types:[];
+  return `
+  <fieldset><legend>Склад суду</legend><div class="two">${ROLES.map(([k,l])=>inp(k,l,k==='jury'?'імена через кому':'')).join('')}</div></fieldset>
+  <fieldset><legend>Хід засідання</legend>
+   ${ta('charge','Звинувачення прокурора','що порушено і чому')}
+   ${ta('defense','Аргументи адвоката','пом’якшувальні обставини, сумніви')}
+   ${ta('expertise','Висновок експерта','що кажуть правила і як треба було')}
+  </fieldset>
+  <fieldset><legend>Голосування присяжних</legend><div class="two">
+   <div><label for="f-juryYes">«Винен», голосів</label><input type="number" min="0" max="50" inputmode="numeric" id="f-juryYes" data-k="juryYes" value="${esc(d.juryYes)}"${dis}></div>
+   <div><label for="f-juryNo">«Не винен», голосів</label><input type="number" min="0" max="50" inputmode="numeric" id="f-juryNo" data-k="juryNo" value="${esc(d.juryNo)}"${dis}></div>
+  </div></fieldset>
+  <fieldset><legend>Вердикт</legend>
+   <div class="chips" role="radiogroup" aria-label="Вердикт">${Object.entries(VERD).map(([v,l])=>`<label class="chip v"><input type="radio" name="verdict" value="${v}" data-k="verdict" ${d.verdict===v?'checked':''}${dis}><span>${l}</span></label>`).join('')}</div>
+   <label>Вид порушення <span class="hint">можна кілька</span></label>
+   <div class="chips" id="types">${TYPES.map(t=>`<label class="chip"><input type="checkbox" value="${esc(t)}" data-k="types" ${types.includes(t)?'checked':''}${dis}><span>${t}</span></label>`).join('')}</div>
+   ${ta('consequences','Наслідки','що може статися з педагогом, учнями, закладом')}
+  </fieldset>
+  <fieldset><legend>Як запобігти: 3 поради</legend>
+   ${inp('tip1','Порада 1')}${inp('tip2','Порада 2')}${inp('tip3','Порада 3')}
+  </fieldset>
+  <fieldset><legend>Апеляція</legend>
+   ${ta('appeal','Апеляційне запитання від інших груп і відповідь судді','заповнюється під час «Засідання суду»')}
+  </fieldset>
+  <div class="announce">
+   <button class="btn${d.status==='announced'?' ghost':''}" type="button" id="ann"${dis}>${d.status==='announced'?'Повернути на доопрацювання':'Оголосити вердикт'}</button>
+   <span class="saved" id="saved">${canWrite?(db?'Зміни зберігаються автоматично':'Зберігається лише на цьому пристрої'):'Лише перегляд'}</span>
+  </div>`;
+}
+function renderGroup(){
+  const g=GROUPS.find(x=>x.id===current);
+  $('case').innerHTML=caseHTML(g);
+  $('form').innerHTML=formHTML(g);
+  bindTimer();
+}
+function patchGroup(gid,keys){
+  if(current!==gid)return;
+  const d=data[gid];
+  keys.forEach(k=>{
+    if(k==='verdict'){document.querySelectorAll('[name=verdict]').forEach(r=>r.checked=r.value===d.verdict)}
+    else if(k==='types'){const t=Array.isArray(d.types)?d.types:[];document.querySelectorAll('#types input').forEach(c=>c.checked=t.includes(c.value))}
+    else if(k==='status'){const b=$('ann');if(b){b.textContent=d.status==='announced'?'Повернути на доопрацювання':'Оголосити вердикт';b.classList.toggle('ghost',d.status==='announced')}}
+    else{const el=$('f-'+k);if(el&&el!==document.activeElement&&el.value!==String(d[k]??''))el.value=d[k]??''}
+  });
+}
+$('form').addEventListener('input',e=>{
+  const el=e.target,k=el.dataset.k;if(!k||!canWrite)return;
+  const gid=current,d=data[gid];
+  if(k==='types')d.types=[...document.querySelectorAll('#types input:checked')].map(c=>c.value);
+  else if(k==='verdict')d.verdict=el.value;
+  else if(el.type==='number')d[k]=el.value===''?'':Math.max(0,Math.min(50,parseInt(el.value,10)||0));
+  else d[k]=el.value;
+  queue(gid,k);updateDots();
+});
+$('form').addEventListener('submit',e=>e.preventDefault());
+$('form').addEventListener('click',e=>{
+  if(e.target.id!=='ann'||!canWrite)return;
+  const d=data[current];d.status=d.status==='announced'?'':'announced';
+  patchGroup(current,['status']);write(current,'status');updateDots();
+});
+
+/* ---------- timer (local to this screen) ---------- */
+let left=480,tick=null;
+function showClock(){const c=$('clock');if(!c)return;c.textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');c.classList.toggle('low',left<=60)}
+function bindTimer(){
+  showClock();
+  $('tgo').textContent=tick?'Пауза':'Старт';
+  $('tgo').onclick=()=>{if(tick){clearInterval(tick);tick=null;$('tgo').textContent='Старт'}else{tick=setInterval(()=>{left=Math.max(0,left-1);showClock();if(!left){clearInterval(tick);tick=null;const b=$('tgo');if(b)b.textContent='Старт'}},1000);$('tgo').textContent='Пауза'}};
+  $('treset').onclick=()=>{clearInterval(tick);tick=null;left=480;showClock();$('tgo').textContent='Старт'};
+}
+
+/* ---------- results ---------- */
+function sheetHTML(g){
+  const d=data[g.id],t=Array.isArray(d.types)?d.types:[];
+  const y=+d.juryYes||0,n=+d.juryNo||0,tot=Math.max(1,y+n);
+  const tips=['tip1','tip2','tip3'].map(k=>d[k]).filter(s=>s&&String(s).trim());
+  const done=d.status==='announced';
+  const block=(lab,v)=>v&&String(v).trim()?`<dt>${lab}</dt><dd>${esc(v)}</dd>`:'';
+  const who=d.judge?`<dt>Суддя</dt><dd>${esc(d.judge)}</dd>`:'';
+  return `<article class="sheet">
+   <div class="stamp${d.verdict&&done?'':' wait'}">${d.verdict&&done?STAMP[d.verdict]:'Розгляд триває'}</div>
+   <div class="no">${g.no} · Група ${g.id.slice(1)}</div><h3>${g.title}</h3>
+   ${d.verdict?`<p class="verdict">${esc(VERD[d.verdict]||'')}</p>`:'<p class="empty">Вердикт ще не ухвалено</p>'}
+   ${t.length?`<div class="tags">${t.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}
+   ${(y||n)?`<div class="jury"><span>Винен</span><div class="bar"><i style="width:${y/tot*100}%"></i></div><b>${y}</b><span>Не винен</span><div class="bar n"><i style="width:${n/tot*100}%"></i></div><b>${n}</b></div>`:''}
+   <dl>${who}${block('Прокурор',d.charge)}${block('Адвокат',d.defense)}${block('Експерт',d.expertise)}${block('Наслідки',d.consequences)}
+   ${tips.length?`<dt>Як запобігти</dt><dd><ol>${tips.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></dd>`:''}
+   ${block('Апеляція',d.appeal)}</dl>
+  </article>`;
+}
+function renderResults(){
+  $('sheets').innerHTML=GROUPS.map(sheetHTML).join('');
+  const all=[];GROUPS.forEach(g=>['tip1','tip2','tip3'].forEach(k=>{const s=data[g.id][k];if(s&&String(s).trim())all.push([g,s])}));
+  $('tips').innerHTML=all.length?all.map(([g,s])=>`<li>${esc(s)} <small>(група ${g.id.slice(1)})</small></li>`).join(''):'<li class="empty" style="color:#f3d6de">Поради з’являться, коли групи їх запишуть.</li>';
+}
+function summaryText(){
+  return GROUPS.map(g=>{const d=data[g.id],t=Array.isArray(d.types)?d.types:[];
+   return [`${g.no}. ${g.title} (група ${g.id.slice(1)})`,`Вердикт: ${VERD[d.verdict]||'не ухвалено'}`,t.length?`Вид порушення: ${t.join(', ')}`:'',
+   (d.juryYes!==''&&d.juryYes!=null)||(d.juryNo!==''&&d.juryNo!=null)?`Присяжні: винен — ${+d.juryYes||0}, не винен — ${+d.juryNo||0}`:'',
+   d.charge?`Прокурор: ${d.charge}`:'',d.defense?`Адвокат: ${d.defense}`:'',d.expertise?`Експерт: ${d.expertise}`:'',d.consequences?`Наслідки: ${d.consequences}`:'',
+   ['tip1','tip2','tip3'].map(k=>d[k]).filter(Boolean).map((s,i)=>`Порада ${i+1}: ${s}`).join('\n'),d.appeal?`Апеляція: ${d.appeal}`:''].filter(Boolean).join('\n')}).join('\n\n');
+}
+$('copy').onclick=async()=>{
+  const txt=summaryText(),box=$('copybox');
+  try{await navigator.clipboard.writeText(txt);$('copy').textContent='Скопійовано'}
+  catch(e){box.hidden=false;box.value=txt;box.focus();box.select();$('copy').textContent='Виділено нижче — Ctrl+C'}
+  setTimeout(()=>$('copy').textContent='Копіювати підсумок',2500);
+};
+$('show').onclick=async()=>{
+  const on=document.body.classList.toggle('show');
+  $('show').textContent=on?'Вийти з режиму':'Режим презентації';
+  try{if(on&&document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else if(!on&&document.fullscreenElement)await document.exitFullscreen()}catch(e){}
+};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.body.classList.contains('show')){document.body.classList.remove('show');$('show').textContent='Режим презентації'}});
+
+/* ---------- common ---------- */
+function updateDots(){GROUPS.forEach(g=>$('dot-'+g.id).classList.toggle('on',data[g.id].status==='announced'))}
+function render(){
+  if(/^g\d$/.test(current))renderGroup();
+  if(current==='results')renderResults();
+  updateDots();
+}
+
+/* ---------- reset (owner / editors) ---------- */
+$('reset').onclick=()=>{$('reset2').hidden=false;$('reset3').hidden=false;$('reset').hidden=true};
+$('reset3').onclick=()=>{$('reset2').hidden=true;$('reset3').hidden=true;$('reset').hidden=false};
+$('reset2').onclick=async()=>{
+  $('reset2').disabled=true;
+  for(const g of GROUPS){for(const k of KEYS){data[g.id][k]='';if(db){try{await db.doc('sud/'+g.id+'/f/'+k).delete()}catch(e){}}}data[g.id]={}}
+  saveLocal();$('reset2').disabled=false;$('reset3').onclick();render();
+};
+
+/* ---------- boot ---------- */
+window.addEventListener('hashchange',route);
+loadLocal();route();setSync('Підключення…');
+const wait=setTimeout(()=>{if(!db)setSync('Зберігається лише на цьому пристрої')},10000);
+(async()=>{
+  let d=null;
+  try{d=window.claude?await window.claude.use('db'):null}catch(e){d=null}
+  if(!d){clearTimeout(wait);setSync('Зберігається лише на цьому пристрої');render();return}
+  db=d;
+  try{const u=await window.claude.use('user');if(u){const w=u.can?await u.can('data.write'):null;if(w===false){canWrite=false}const ed=u.canEdit?await u.canEdit():false;if(ed)$('admin').hidden=false}}catch(e){}
+  GROUPS.forEach(g=>{data[g.id]={}});
+  let first=0;
+  GROUPS.forEach(g=>{
+    db.collection('sud/'+g.id+'/f').onSnapshot(snap=>{
+      const changed=[];
+      snap.docChanges().forEach(ch=>{
+        const k=ch.doc.id;
+        if(ch.type==='removed'){delete data[g.id][k]}
+        else{const v=ch.doc.data()?.v;if(dirty[g.id+'/'+k])return;data[g.id][k]=v}
+        changed.push(k);
+      });
+      if(!snap.metadata.fromCache){clearTimeout(wait);if(++first>=1)setSync(canWrite?'Спільна робота: усі бачать зміни':'Лише перегляд')}
+      if(/^g\d$/.test(current)){if(current===g.id){if(first<=GROUPS.length&&!$('form').contains(document.activeElement))renderGroup();else patchGroup(g.id,changed)}}
+      if(current==='results')renderResults();
+      updateDots();
+    },err=>{setSync('Зв’язок втрачено. Оновіть сторінку');});
+  });
+})();
+}
+</script>
+</body>
+</html>
