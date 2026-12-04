@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Бродилка «Країна Іменників»</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Neucha&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: весела шкільна настільна гра для 6 класу, великі шрифти для проєктора
+   IDEA: картонне ігрове поле на шкільній дошці, клітинки-картки чотирьох кольорів
+   PICTURE: саме поле-змійка з фішками гравців займає весь перший екран
+   COLOUR and TYPE: крейдяна зелень дошки, соняшниково-жовтий акцент; Neucha (крейда) + Rubik
+   LAYOUT: поле зліва, панель гравців і кубик справа; на вузькому екрані поле 5×8, панель під ним */
+:root{color-scheme:light dark;--bg:#1d3a31;--bg2:#24483d;--chalk:#f3f1e7;--sun:#ffc93c;--paper:#fff8e6;--ink:#1c2420;
+--rid:#3f72d6;--nez:#e5772f;--vl:#cf4572;--is:#7d55cf}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(ellipse at 30% 0%,#2a5446 0%,var(--bg) 60%) fixed;color:var(--chalk);font:17px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{font-family:Neucha,Rubik,cursive;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:16px max(3vw,14px) 6px}
+h1{font-size:clamp(28px,3.6vw,42px)}h1 span{color:var(--sun)}
+.top-btns{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:8px 16px;font-weight:500}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.ghost{background:rgba(255,255,255,.1);color:var(--chalk);border:1.5px solid rgba(255,255,255,.25)}
+.ghost:hover{background:rgba(255,255,255,.18)}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;padding:8px max(3vw,14px) 28px;max-width:1500px;margin:0 auto}
+@media(max-width:980px){.main{grid-template-columns:minmax(0,1fr)}}
+.boardwrap{background:#c9a36a;border-radius:20px;padding:12px;box-shadow:0 14px 30px rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.35);background-image:linear-gradient(135deg,#d6b27a,#b88f55)}
+.board{display:grid;gap:6px;background:#efe2c4;border-radius:12px;padding:8px}
+.cell{position:relative;border-radius:10px;aspect-ratio:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-weight:700;box-shadow:inset 0 -4px 0 rgba(0,0,0,.18),0 2px 3px rgba(0,0,0,.15);overflow:hidden;transition:transform .2s}
+.cell .num{position:absolute;top:3px;left:6px;font-size:12px;font-weight:500;opacity:.85}
+.cell .lab{font-family:Neucha,cursive;font-size:clamp(15px,1.8vw,24px);line-height:1;text-align:center;padding:0 2px}
+.cell .arr{position:absolute;bottom:2px;right:5px;font-size:12px;opacity:.7}
+.cell.special{background:var(--paper);color:var(--ink)}
+.cell.special .lab{font-size:clamp(12px,1.25vw,16px)}
+.cell.start,.cell.finish{background:var(--sun);color:var(--ink)}
+.cell.hot{transform:scale(1.08);z-index:2;box-shadow:0 0 0 3px #fff,0 6px 14px rgba(0,0,0,.35)}
+.tokens{position:absolute;inset:auto 0 4px 0;display:flex;justify-content:center;flex-wrap:wrap;gap:2px;padding:0 2px}
+.tok{width:clamp(16px,1.9vw,24px);height:clamp(16px,1.9vw,24px);border-radius:50%;border:2.5px solid #fff;box-shadow:0 2px 3px rgba(0,0,0,.4);font-size:11px;display:grid;place-items:center;color:#1c2420;font-weight:700}
+.tok.me{animation:bob 1s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px)}}
+@media(prefers-reduced-motion:reduce){.tok.me{animation:none}.cell{transition:none}}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:10px;font-size:14px;color:var(--ink)}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:5px}
+aside{display:flex;flex-direction:column;gap:14px}
+.card{background:var(--bg2);border:1.5px solid rgba(255,255,255,.14);border-radius:16px;padding:14px}
+.turn h2{font-size:30px}.turn small{opacity:.8;font-size:14px}
+.players{display:flex;flex-direction:column;gap:8px}
+.pl{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.06)}
+.pl.cur{background:rgba(255,201,60,.18);outline:2px solid var(--sun)}
+.pl .tok{width:28px;height:28px;font-size:13px}
+.pl b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl span{font-size:14px;opacity:.85}
+.pl .sc{font-family:Neucha,cursive;font-size:26px;color:var(--sun);text-align:right;line-height:1}
+.pl .sc small{display:block;font-family:Rubik;font-size:12px;color:var(--chalk);opacity:.7}
+.dicebox{display:flex;align-items:center;gap:14px}
+.dice{width:74px;height:74px;flex:none;background:#fff;border-radius:16px;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:10px;box-shadow:inset 0 -5px 0 #d9d2bf,0 6px 12px rgba(0,0,0,.3)}
+.dice.roll{animation:shake .5s}
+@keyframes shake{25%{transform:rotate(-14deg)}75%{transform:rotate(12deg)}}
+.pip{width:13px;height:13px;border-radius:50%;background:#1c2420;place-self:center;visibility:hidden}
+.pip.on{visibility:visible}
+.roll-btn{flex:1;background:var(--sun);color:var(--ink);font-size:20px;font-weight:700;min-height:60px;box-shadow:0 4px 0 #c79410}
+.roll-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #c79410}
+.roll-btn:disabled{opacity:.5;cursor:default}
+.log{font-size:14px;margin:0;padding-left:18px;opacity:.9}
+.log li{margin:2px 0}
+.ov{position:fixed;inset:0;background:rgba(10,22,18,.72);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+.ov.show{display:flex}
+.modal{background:var(--paper);color:var(--ink);border-radius:20px;width:min(760px,100%);max-height:94vh;overflow:auto;padding:clamp(18px,3vw,32px);box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.chip{display:inline-block;color:#fff;border-radius:99px;padding:4px 12px;font-size:14px;font-weight:500;margin-bottom:10px}
+.modal h2{font-size:clamp(26px,3.4vw,40px);margin-bottom:6px}
+.who{font-size:15px;opacity:.75;margin-bottom:14px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}
+@media(max-width:600px){.opts{grid-template-columns:minmax(0,1fr)}}
+.opt{background:#fff;color:var(--ink);border:2.5px solid #d8ccae;font-size:clamp(17px,1.8vw,21px);text-align:left;padding:12px 16px;min-height:58px;display:flex;gap:10px;align-items:center}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt kbd{font:600 13px Rubik;background:#efe5cc;border-radius:6px;padding:2px 7px;flex:none}
+.opt.ok{background:#d9f5df;border-color:#2e9e52}
+.opt.bad{background:#fde0dd;border-color:#d4432f}
+.opt:disabled{cursor:default}
+.fb{display:none;border-radius:14px;padding:14px 16px;margin-bottom:14px;font-size:18px}
+.fb.show{display:block}.fb.ok{background:#e3f6e7}.fb.bad{background:#fdecea}
+.fb b{font-family:Neucha,cursive;font-size:26px;font-weight:400;display:block}
+.go{background:var(--ink);color:#fff;font-size:18px;padding:10px 24px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.setup label{display:block;font-size:15px;margin:10px 0 4px}
+.setup input[type=text]{font:inherit;font-size:16px;width:100%;padding:10px 12px;border-radius:10px;border:2px solid #d8ccae;background:#fff;color:var(--ink)}
+.prow{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:center;margin-bottom:8px}
+.seg button{background:#efe5cc;color:var(--ink)}.seg button.on{background:var(--ink);color:#fff}
+.cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(max-width:600px){.cats{grid-template-columns:minmax(0,1fr)}}
+.cats label{display:flex;gap:8px;align-items:center;background:#fff;border:2px solid #d8ccae;border-radius:10px;padding:8px 10px;margin:0;cursor:pointer;min-height:44px}
+.cats input{width:20px;height:20px}
+.memo h3{font-size:26px;margin:16px 0 4px}
+.memo p,.memo li{margin:4px 0}
+.memo table{border-collapse:collapse;width:100%;font-size:16px;margin:6px 0}
+.memo td,.memo th{border:1px solid #d8ccae;padding:6px 8px;text-align:left;vertical-align:top}
+.memo th{background:#efe5cc}
+.rank li{font-size:20px;margin:6px 0}
+.err{color:#c0392b;font-size:14px;min-height:20px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Бродилка «Країна <span>Іменників</span>»</h1>
+  <div class="top-btns">
+    <button class="ghost" id="bMemo">Пам'ятка з теми</button>
+    <button class="ghost" id="bRules">Правила гри</button>
+    <button class="ghost" id="bNew">Нова гра</button>
+  </div>
+</header>
+
+<div class="main">
+  <section>
+    <div class="boardwrap">
+      <div class="board" id="board"></div>
+      <div class="legend" id="legend"></div>
+    </div>
+  </section>
+  <aside>
+    <div class="card turn"><small>Зараз ходить</small><h2 id="turnName">—</h2></div>
+    <div class="card dicebox">
+      <div class="dice" id="dice"></div>
+      <button class="roll-btn" id="bRoll">Кинути кубик</button>
+    </div>
+    <div class="card"><div class="players" id="players"></div></div>
+    <div class="card"><h3 style="font-size:22px;margin-bottom:4px">Що сталося</h3><ul class="log" id="log"></ul></div>
+  </aside>
+</div>
+
+<div class="ov" id="ov"><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+
+const CATS={
+ rid:{n:'Рід іменників',c:'var(--rid)',l:'Рід'},
+ nez:{n:'Рід незмінюваних',c:'var(--nez)',l:'Незм.'},
+ vl:{n:'Власні й загальні',c:'var(--vl)',l:'Власні'},
+ is:{n:'Істоти й неістоти',c:'var(--is)',l:'Хто? Що?'}};
+const G={'ч':'чоловічий','ж':'жіночий','с':'середній','сп':'спільний'};
+const gq=(w,g,e,sp)=>{const k=sp?['ч','ж','с','сп']:['ч','ж','с'];return{q:`Якого роду іменник «${w}»?`,o:k.map(x=>G[x]),a:k.indexOf(g),e,fixed:1}};
+
+const BANK={
+rid:[
+ ...[['біль','ч','В українській мові «біль» — чоловічого роду: сильний біль.'],
+ ['степ','ч','Широкий степ — чоловічий рід.'],
+ ['собака','ч','Вірний собака — чоловічий рід, хоч закінчення -а.'],
+ ['шампунь','ч','Запашний шампунь — чоловічий рід.'],
+ ['тюль','ч','Білий тюль — чоловічий рід.'],
+ ['ступінь','ч','Перший ступінь — чоловічий рід.'],
+ ['насип','ч','Високий насип — чоловічий рід.'],
+ ['Микола','ч','Рід назв людей визначаємо за статтю: Микола — він, чоловічий рід.'],
+ ['подорож','ж','Цікава подорож — жіночий рід.'],
+ ['радість','ж','Велика радість — жіночий рід.'],
+ ['розкіш','ж','Справжня розкіш — жіночий рід.'],
+ ["ім'я",'с',"Гарне ім'я (воно, моє) — середній рід."],
+ ['курча','с','Пухнасте курча — середній рід: назви малят на -а, -я належать до середнього роду.'],
+ ['сирота','сп','Він сирота і вона сирота — це іменник спільного роду.'],
+ ['нероба','сп','Цей нероба / ця нероба — спільний рід.'],
+ ['плакса','сп','Такий плакса / така плакса — спільний рід.'],
+ ['задира','сп','Відомий задира / відома задира — спільний рід.']].map(x=>gq(x[0],x[1],x[2],1)),
+ {q:'Як визначити рід іменника?',o:['Підставити він, вона, воно (мій, моя, моє)','Порахувати букви в слові','За наголосом','За першою літерою'],e:'Він, мій — чоловічий рід; вона, моя — жіночий; воно, моє — середній.'},
+ {q:'Яке слово НЕ має роду?',o:['ножиці','олівець','книжка','перо'],e:'Іменники, що вживаються лише в множині (ножиці, окуляри, двері), роду не мають.'},
+ {q:'Знайдіть іменник жіночого роду.',o:['розкіш','біль','степ','собака'],e:'Розкіш — вона, моя. Біль, степ, собака — чоловічого роду.'},
+ {q:'Знайдіть іменник середнього роду.',o:['поле','полин','поміч','поет'],e:'Поле — воно, моє.'},
+ {q:'Знайдіть іменник спільного роду.',o:['сирота','сестра','учителька','тато'],e:'Сирота може бути і хлопчик, і дівчинка — це спільний рід.'},
+ {q:'У якому словосполученні є помилка?',o:['сильна біль','широкий степ','вірний собака','новий шампунь'],e:'Правильно: сильний біль, бо «біль» — чоловічого роду.'},
+ {q:'Яке слово чоловічого роду?',o:['тато','дитя','весна','зустріч'],e:'Тато — він, мій. Закінчення -о не заважає!'}
+],
+nez:[
+ ...[['кафе','с','Назви неістот іншомовного походження — середнього роду: затишне кафе.'],
+ ['таксі','с','Нове таксі — середній рід.'],
+ ['метро','с','Київське метро — середній рід.'],
+ ['кашне','с','Тепле кашне — середній рід.'],
+ ['журі','с','Суворе журі — середній рід.'],
+ ['поні','ч','Назви тварин — чоловічого роду: маленький поні.'],
+ ['кенгуру','ч','Назви тварин — чоловічого роду: стрибучий кенгуру.'],
+ ['шимпанзе','ч','Назви тварин — чоловічого роду: кмітливий шимпанзе.'],
+ ['какаду','ч','Назви птахів — чоловічого роду: балакучий какаду.'],
+ ['леді','ж','Назви осіб — за статтю: елегантна леді.'],
+ ['мадам','ж','Назви осіб — за статтю: привітна мадам.'],
+ ['аташе','ч','Назви осіб — за статтю: молодий аташе.'],
+ ['конферансьє','ч','Назви осіб — за статтю: веселий конферансьє.'],
+ ['Тбілісі','ч','Географічні назви — за родом загального слова: Тбілісі — місто, отже чоловічий рід.'],
+ ['Міссісіпі','ж','Міссісіпі — річка, отже жіночий рід: повноводна Міссісіпі.'],
+ ['Онтаріо','с','Онтаріо — озеро, отже середній рід.'],
+ ['Капрі','ч','Капрі — острів, отже чоловічий рід.'],
+ ['Гобі','ж','Гобі — пустеля, отже жіночий рід.'],
+ ['ООН','ж',"Абревіатури — за родом головного слова: Організація Об'єднаних Націй — жіночий рід."],
+ ['ЗНО','с','Зовнішнє незалежне оцінювання — середній рід.'],
+ ['ЄС','ч','Європейський Союз — чоловічий рід.'],
+ ['АЕС','ж','Атомна електростанція — жіночий рід.'],
+ ['авеню','ж','Виняток: авеню — жіночого роду (бо вулиця): широка авеню.'],
+ ['кольрабі','ж','Виняток: кольрабі — жіночого роду (бо капуста).'],
+ ['салямі','ж','Виняток: салямі — жіночого роду (бо ковбаса).']].map(x=>gq(x[0],x[1],x[2],0)),
+ {q:'Допишіть закінчення: «нов__ кашне»',o:['нове','новий','нова'],e:'Кашне — середній рід: нове кашне.'},
+ {q:'Допишіть закінчення: «смішн__ поні»',o:['смішний','смішна','смішне'],e:'Поні — тварина, чоловічий рід: смішний поні.'},
+ {q:'Допишіть закінчення: «широк__ Міссісіпі»',o:['широка','широкий','широке'],e:'Міссісіпі — річка, жіночий рід: широка Міссісіпі.'},
+ {q:'Допишіть закінчення: «мальовнич__ Капрі»',o:['мальовничий','мальовнича','мальовниче'],e:'Капрі — острів, чоловічий рід.'},
+ {q:'У якому словосполученні є помилка?',o:['новий таксі','смачне рагу','чорний какаду','широка авеню'],e:'Таксі — середній рід: нове таксі.'},
+ {q:'Які іменники називають незмінюваними?',o:['Ті, що мають однакову форму в усіх відмінках','Ті, що не мають роду','Ті, що вживаються лише в однині','Усі власні назви'],e:'Незмінювані іменники не змінюються за відмінками: у кафе, до кафе, з кафе.'},
+ {q:'Яке слово — незмінюваний іменник?',o:['піаніно','вікно','місто','село'],e:'Піаніно не змінюється: грати на піаніно, біля піаніно.'}
+],
+vl:[
+ {q:'«Дніпро» (назва річки) — це…',o:['власна назва','загальна назва'],e:'Назви річок, міст, гір — власні, пишемо з великої літери.'},
+ {q:'«річка» — це…',o:['загальна назва','власна назва'],e:'«Річка» називає будь-яку річку — це загальна назва.'},
+ {q:'Яка з назв — загальна?',o:['місто','Київ','Карпати','Говерла'],e:'«Місто» — назва для всіх однорідних предметів, тож загальна.'},
+ {q:'У якому реченні «Земля» — власна назва?',o:['Земля обертається навколо Сонця.','Ми посадили квіти в землю.','Земля в саду м’яка.','Узяли жменю рідної землі.'],e:'Земля як назва планети — власна назва; ґрунт — загальна.'},
+ {q:'У якому реченні «Надія» — власна назва?',o:['Надія Петрівна пояснює тему.','Не втрачай надії!','У серці жевріла надія.','Ця подія дала нам надію.'],e:'Надія Петрівна — ім’я людини, тобто власна назва.'},
+ {q:'Як правильно записати назву журналу?',o:['журнал «Барвінок»','журнал Барвінок','журнал «барвінок»','Журнал барвінок'],e:'Назви журналів, газет, книжок пишемо з великої літери і в лапках.'},
+ {q:'Як правильно записати кличку собаки?',o:['собака Рябко','собака рябко','Собака рябко','собака «Рябко»'],e:'Клички тварин — власні назви: з великої літери, без лапок.'},
+ {q:'Як правильно записати?',o:['Чорне море','чорне море','Чорне Море','чорне Море'],e:'З великої пишемо власну частину назви, а загальне слово (море, річка, гора) — з малої.'},
+ {q:'Що називають власні назви?',o:['Окремий предмет, особу чи місце серед однорідних','Будь-які предмети','Лише те, що можна порахувати','Тільки людей'],e:'Власні назви виділяють один предмет з-поміж однорідних: місто → Львів.'},
+ {q:'Яка пара показує, що слово буває і власною, і загальною назвою?',o:['лев — Лев','стіл — Стіл','олівець — Олівець','ложка — Ложка'],e:'лев — тварина (загальна назва), Лев — ім’я людини (власна).'},
+ {q:'Скільки власних назв у реченні: «Оксана з братом Андрієм поїхала до Львова»?',o:['три','дві','одна','чотири'],e:'Оксана, Андрій, Львів — три власні назви. «Брат» — загальна.'},
+ {q:'Яка назва — власна?',o:['Говерла','гора','вершина','хребет'],e:'Говерла — назва окремої гори.'}
+],
+is:[
+ {q:'Іменники-істоти відповідають на питання…',o:['хто?','що?','який?','чий?'],e:'Істоти — хто? Неістоти — що?'},
+ {q:'«лялька» — це…',o:['неістота','істота'],e:'Лялька — що? Іграшки — неістоти.'},
+ {q:'«мурашка» — це…',o:['істота','неістота'],e:'Мурашка — хто? Назви тварин і комах — істоти.'},
+ {q:'«дуб» — це…',o:['неістота','істота'],e:'Дуб — що? Рослини в граматиці — неістоти.'},
+ {q:'«народ» — це…',o:['неістота','істота'],e:'Народ — що? Збірні назви людей (народ, колектив, студентство) — неістоти.'},
+ {q:'«Мавка» (персонаж казки) — це…',o:['істота','неістота'],e:'Мавка — хто? Казкові й міфічні персонажі — істоти.'},
+ {q:'«робот» — це…',o:['неістота','істота'],e:'Робот — що? Машини та механізми — неістоти.'},
+ {q:'«дракон» — це…',o:['істота','неістота'],e:'Дракон — хто? Казкові персонажі — істоти.'},
+ {q:'Яке слово — назва істоти?',o:['учень','дерево','хмара','стілець'],e:'Учень — хто?'},
+ {q:'Яке слово — назва неістоти?',o:['троянда','метелик','бабуся','лелека'],e:'Троянда — що? Рослини — неістоти.'},
+ {q:'Яке слово — назва неістоти?',o:['колектив','школяр','вчителька','лікар'],e:'Колектив — що? Це збірна назва.'},
+ {q:'Яка характеристика іменника «кенгуру» правильна?',o:['істота, ч. р.','неістота, с. р.','істота, с. р.','неістота, ч. р.'],e:'Кенгуру — хто? Назви тварин серед незмінюваних — чоловічого роду.'},
+ {q:'Яка характеристика іменника «Дніпро» правильна?',o:['власна назва, неістота, ч. р.','загальна назва, неістота, с. р.','власна назва, істота, ч. р.','власна назва, неістота, с. р.'],e:'Дніпро — що? він, мій — чоловічий рід, назва окремої річки.'},
+ {q:'Яка характеристика іменника «сирота» правильна?',o:['істота, спільний рід','неістота, жіночий рід','істота, середній рід','неістота, спільний рід'],e:'Сирота — хто? Він сирота / вона сирота — спільний рід.'}
+]};
+
+const N=40, FIN=N-1;
+const SPEC={5:['up',3],12:['down',3],17:['again'],22:['up',3],26:['skip'],31:['down',4],35:['up',3]};
+const SPEC_LAB={up:n=>`Ракета<br>+${n}`,down:n=>`Ковзанка<br>−${n}`,again:()=>'Ще<br>хід',skip:()=>'Пропуск<br>ходу'};
+const COLORS=['#ffc93c','#4fd1e0','#ff7a6b','#a6e35f'];
+
+let S=null, pools={}, cfg={n:4,names:['Гравець 1','Гравець 2','Гравець 3','Гравець 4'],cats:Object.keys(CATS)};
+
+function draw(cat){if(!pools[cat]||!pools[cat].length)pools[cat]=shuffle(BANK[cat]);return pools[cat].pop()}
+
+function newGame(){
+  const order=shuffle(cfg.cats);let k=0;
+  const cells=[];
+  for(let i=0;i<N;i++){
+    if(i===0)cells.push({t:'start'});else if(i===FIN)cells.push({t:'finish'});
+    else if(SPEC[i])cells.push({t:'sp',s:SPEC[i]});
+    else cells.push({t:'q',c:order[k++%order.length]});
+  }
+  pools={};
+  S={cells,turn:0,busy:false,places:[],log:[],
+    players:cfg.names.slice(0,cfg.n).map((nm,i)=>({name:nm.trim()||`Гравець ${i+1}`,color:COLORS[i],pos:0,score:0,tries:0,skip:false,done:false}))};
+  addLog('Гра почалася! Перший хід — '+S.players[0].name+'.');
+  render();
+}
+
+function cols(){return innerWidth<700?5:10}
+function rc(i,c){const r=i/c|0;let col=i%c;if(r%2)col=c-1-col;return[r+1,col+1]}
+
+function render(){
+  const c=cols(),b=$('#board');
+  b.style.gridTemplateColumns=`repeat(${c},minmax(0,1fr))`;
+  const cur=S.players[S.turn];
+  b.innerHTML=S.cells.map((cl,i)=>{
+    const [r,co]=rc(i,c);
+    const toks=S.players.map((p,j)=>p.pos===i?`<div class="tok${j===S.turn&&!p.done?' me':''}" style="background:${p.color}" title="${esc(p.name)}">${esc(p.name[0].toUpperCase())}</div>`:'').join('');
+    let cls='cell',lab='',st='';
+    if(cl.t==='start'){cls+=' start';lab='СТАРТ'}
+    else if(cl.t==='finish'){cls+=' finish';lab='ФІНІШ'}
+    else if(cl.t==='sp'){cls+=' special';lab=SPEC_LAB[cl.s[0]](cl.s[1])}
+    else{st=`background:${CATS[cl.c].c};`;lab=CATS[cl.c].l}
+    const nextDir=i<FIN?(()=>{const[r2,c2]=rc(i+1,c);return r2>r?'↓':c2>co?'→':'←'})():'';
+    return `<div class="${cls}" data-i="${i}" style="${st}grid-row:${r};grid-column:${co}"><span class="num">${i}</span><span class="lab">${lab}</span><span class="arr">${nextDir}</span><div class="tokens">${toks}</div></div>`;
+  }).join('');
+  $('#legend').innerHTML=cfg.cats.map(k=>`<span><i style="background:${CATS[k].c}"></i>${CATS[k].n}</span>`).join('')+`<span><i style="background:var(--paper);border:1px solid #b9a77a"></i>Сюрприз</span>`;
+  $('#turnName').textContent=cur.name;$('#turnName').style.color=cur.color;
+  $('#players').innerHTML=S.players.map((p,j)=>`<div class="pl${j===S.turn?' cur':''}"><div class="tok" style="background:${p.color}">${esc(p.name[0].toUpperCase())}</div><div><b>${esc(p.name)}</b><span>${p.done?'Фініш! '+(S.places.indexOf(j)+1)+' місце':'Клітинка '+p.pos}${p.skip?' · пропускає хід':''}</span></div><div class="sc">${p.score}<small>з ${p.tries}</small></div></div>`).join('');
+  $('#log').innerHTML=S.log.slice(-5).reverse().map(t=>`<li>${esc(t)}</li>`).join('');
+  $('#bRoll').disabled=S.busy;
+}
+function addLog(t){S.log.push(t)}
+
+const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+function face(v){$('#dice').innerHTML=Array.from({length:9},(_,i)=>`<span class="pip${PIPS[v].includes(i)?' on':''}"></span>`).join('')}
+face(1);
+
+function hot(i){document.querySelectorAll('.cell.hot').forEach(e=>e.classList.remove('hot'));const e=document.querySelector(`.cell[data-i="${i}"]`);if(e)e.classList.add('hot')}
+
+async function moveTo(p,target){
+  const d=Math.sign(target-p.pos);
+  while(p.pos!==target){p.pos+=d;render();hot(p.pos);await sleep(220)}
+}
+
+async function roll(){
+  if(S.busy)return;
+  const p=S.players[S.turn];
+  S.busy=true;render();
+  const dc=$('#dice');dc.classList.remove('roll');void dc.offsetWidth;dc.classList.add('roll');
+  let v=1;for(let i=0;i<8;i++){v=1+(Math.random()*6|0);face(v);await sleep(65)}
+  addLog(`${p.name} викидає ${v}.`);
+  const prev=p.pos;
+  await moveTo(p,Math.min(p.pos+v,FIN));
+  if(p.pos===FIN)return finish(p);
+  land(p,prev);
+}
+
+function land(p,prev){
+  const cl=S.cells[p.pos];
+  if(cl.t==='sp')return special(p,cl.s);
+  ask(p,cl.c,prev);
+}
+
+function modal(html){$('#modal').innerHTML=html;$('#ov').classList.add('show')}
+function closeModal(){$('#ov').classList.remove('show')}
+
+function special(p,[t,n]){
+  const txt={up:`Ракета! ${p.name} летить на ${n} клітинки вперед.`,down:`Ковзанка! ${p.name} з’їжджає на ${n} клітинки назад.`,again:`${p.name} отримує ще один хід!`,skip:`${p.name} пропускає наступний хід.`}[t];
+  modal(`<span class="chip" style="background:#b98a2e">Сюрприз</span><h2>${esc(txt)}</h2><div class="row" style="margin-top:18px"><button class="go" id="spOk">Гаразд</button></div>`);
+  $('#spOk').focus();
+  $('#spOk').onclick=async()=>{
+    closeModal();addLog(txt);
+    if(t==='up'){await moveTo(p,Math.min(p.pos+n,FIN));if(p.pos===FIN)return finish(p)}
+    if(t==='down')await moveTo(p,Math.max(p.pos-n,1));
+    if(t==='skip')p.skip=true;
+    if(t==='again'){S.busy=false;render();return}
+    nextTurn();
+  };
+}
+
+function ask(p,cat,prev){
+  const Q=draw(cat);
+  const idx=Q.o.map((_,i)=>i);const ord=Q.fixed?idx:shuffle(idx);
+  const right=Q.fixed?Q.a:0;
+  modal(`<span class="chip" style="background:${CATS[cat].c}">${CATS[cat].n}</span>
+   <div class="who">Відповідає: <b style="color:#000">${esc(p.name)}</b> · клітинка ${p.pos}</div>
+   <h2>${esc(Q.q)}</h2>
+   <div class="opts">${ord.map((oi,k)=>`<button class="opt" data-oi="${oi}"><kbd>${k+1}</kbd>${esc(Q.o[oi])}</button>`).join('')}</div>
+   <div class="fb" id="fb"></div>
+   <div class="row"><button class="go" id="qNext" hidden>Далі</button></div>`);
+  const btns=[...document.querySelectorAll('.opt')];
+  btns.forEach(b=>b.onclick=()=>answer(+b.dataset.oi));
+  const keyH=e=>{const k=+e.key;if(k>=1&&k<=btns.length&&!btns[0].disabled)btns[k-1].click()};
+  document.addEventListener('keydown',keyH);
+  function answer(oi){
+    document.removeEventListener('keydown',keyH);
+    const ok=oi===right;p.tries++;if(ok)p.score++;
+    btns.forEach(b=>{b.disabled=true;const v=+b.dataset.oi;if(v===right)b.classList.add('ok');else if(v===oi)b.classList.add('bad')});
+    const fb=$('#fb');fb.className='fb show '+(ok?'ok':'bad');
+    fb.innerHTML=`<b>${ok?'Правильно! +1 бал':(prev===p.pos?'Неправильно.':'Неправильно — повертаєшся на клітинку '+prev+'.')}</b>${esc(Q.e)}`;
+    addLog(`${p.name}: ${ok?'правильно':'помилка'} («${Q.q.replace(/^Якого роду іменник /,'').slice(0,40)}»).`);
+    const nb=$('#qNext');nb.hidden=false;nb.focus();
+    nb.onclick=async()=>{closeModal();if(!ok)await moveTo(p,prev);nextTurn()};
+  }
+}
+
+function finish(p){
+  p.done=true;S.places.push(S.players.indexOf(p));
+  addLog(`${p.name} дістається фінішу!`);render();
+  const left=S.players.filter(x=>!x.done).length;
+  const ranking=()=>{
+    const rest=S.players.map((x,i)=>i).filter(i=>!S.players[i].done).sort((a,b)=>S.players[b].pos-S.players[a].pos||S.players[b].score-S.players[a].score);
+    return [...S.places,...rest].map((i,k)=>{const x=S.players[i];return `<li><b style="color:#000">${esc(x.name)}</b> — ${x.done?'фініш':'клітинка '+x.pos}, правильних відповідей: ${x.score} з ${x.tries}</li>`}).join('');
+  };
+  const first=S.places.length===1;
+  modal(`<span class="chip" style="background:#2e9e52">${first?'Переможець':'Фініш'}</span>
+   <h2>${first?'Вітаємо, '+esc(p.name)+'! Перше місце!':esc(p.name)+' — '+S.places.length+' місце!'}</h2>
+   <ol class="rank">${ranking()}</ol>
+   <div class="row" style="margin-top:16px">${left>1?'<button class="go" id="fCont">Грати далі за інші місця</button>':''}<button class="go" id="fNew" style="background:#7a6a43">Нова гра</button></div>`);
+  if($('#fCont'))$('#fCont').onclick=()=>{closeModal();nextTurn()};
+  $('#fNew').onclick=()=>{closeModal();openSetup()};
+}
+
+async function nextTurn(){
+  const act=S.players.filter(x=>!x.done);
+  if(act.length===0){S.busy=false;render();return}
+  let t=S.turn;
+  for(let g=0;g<8;g++){
+    t=(t+1)%S.players.length;
+    const p=S.players[t];
+    if(p.done)continue;
+    if(p.skip&&act.length>1){p.skip=false;addLog(`${p.name} пропускає хід.`);continue}
+    p.skip=false;break;
+  }
+  S.turn=t;S.busy=false;render();$('#bRoll').focus();
+}
+
+function openSetup(){
+  const draw=()=>{
+    modal(`<div class="setup"><h2>Налаштування гри</h2>
+     <label>Кількість гравців</label>
+     <div class="row seg">${[2,3,4].map(n=>`<button data-n="${n}" class="${cfg.n===n?'on':''}">${n}</button>`).join('')}</div>
+     <label>Імена гравців</label>
+     ${cfg.names.slice(0,cfg.n).map((nm,i)=>`<div class="prow"><div class="tok" style="background:${COLORS[i]};width:28px;height:28px"></div><input type="text" id="nm${i}" maxlength="20" value="${esc(nm)}" aria-label="Ім'я гравця ${i+1}"></div>`).join('')}
+     <label>Теми на полі</label>
+     <div class="cats">${Object.entries(CATS).map(([k,c])=>`<label><input type="checkbox" value="${k}" ${cfg.cats.includes(k)?'checked':''}><i style="width:14px;height:14px;border-radius:4px;background:${c.c}"></i>${c.n}</label>`).join('')}</div>
+     <div class="err" id="err"></div>
+     <div class="row"><button class="go" id="sGo">Почати гру</button></div></div>`);
+    const save=()=>{for(let i=0;i<cfg.n;i++)cfg.names[i]=$('#nm'+i).value};
+    document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{save();cfg.n=+b.dataset.n;draw()});
+    $('#sGo').onclick=()=>{
+      save();const cs=[...document.querySelectorAll('.cats input:checked')].map(x=>x.value);
+      if(!cs.length){$('#err').textContent='Оберіть хоча б одну тему.';return}
+      cfg.cats=cs;closeModal();newGame();$('#bRoll').focus();
+    };
+  };
+  draw();
+}
+
+function showMemo(){
+  modal(`<div class="memo"><h2>Пам'ятка: рід іменників</h2>
+  <h3>Як визначити рід</h3>
+  <table><tr><th>Рід</th><th>Перевірка</th><th>Приклади</th></tr>
+  <tr><td>чоловічий</td><td>він, мій</td><td>біль, степ, собака, шампунь, тюль, тато</td></tr>
+  <tr><td>жіночий</td><td>вона, моя</td><td>радість, подорож, розкіш, мама</td></tr>
+  <tr><td>середній</td><td>воно, моє</td><td>поле, ім'я, курча, дитя</td></tr>
+  <tr><td>спільний</td><td>він і вона</td><td>сирота, нероба, плакса, задира</td></tr></table>
+  <p>Іменники, що вживаються лише в множині (ножиці, окуляри, двері), роду не мають.</p>
+  <h3>Рід незмінюваних іменників</h3>
+  <ul><li><b>Назви неістот</b> — середній рід: кафе, таксі, метро, кашне, журі, піаніно.<br>Винятки: авеню, кольрабі, салямі — жіночий рід.</li>
+  <li><b>Назви тварин і птахів</b> — чоловічий рід: поні, кенгуру, шимпанзе, какаду.</li>
+  <li><b>Назви осіб</b> — за статтю: аташе, конферансьє (ч. р.); леді, мадам (ж. р.).</li>
+  <li><b>Географічні назви</b> — за родом загального слова: Тбілісі (місто) — ч. р., Міссісіпі (річка) — ж. р., Онтаріо (озеро) — с. р.</li>
+  <li><b>Абревіатури</b> — за родом головного слова: ООН (організація) — ж. р., ЄС (союз) — ч. р., ЗНО (оцінювання) — с. р.</li></ul>
+  <h3>Власні й загальні назви</h3>
+  <p>Загальні називають однорідні предмети (місто, річка, собака). Власні — окремий предмет серед однорідних (Львів, Дніпро, Рябко) і пишуться з великої літери. Назви газет, журналів, книжок, фільмів беремо в лапки: журнал «Барвінок».</p>
+  <h3>Істоти й неістоти</h3>
+  <p>Істоти — хто? (люди, тварини, казкові персонажі: учень, мурашка, Мавка). Неістоти — що? (предмети, рослини, збірні назви: лялька, дуб, народ, колектив).</p>
+  <div class="row" style="margin-top:16px"><button class="go" id="mOk">Закрити</button></div></div>`);
+  $('#mOk').onclick=closeModal;
+}
+
+function showRules(){
+  modal(`<div class="memo"><h2>Правила гри</h2><ol>
+  <li>Гравці ходять по черзі: натисніть «Кинути кубик» (або пробіл).</li>
+  <li>Фішка проходить стільки клітинок, скільки випало на кубику.</li>
+  <li>На кольоровій клітинці гравець відповідає на питання з цієї теми (можна натискати 1–4 на клавіатурі).</li>
+  <li>Правильна відповідь — +1 бал, фішка лишається. Помилка — фішка повертається туди, звідки ходила.</li>
+  <li>Клітинки-сюрпризи: Ракета (вперед), Ковзанка (назад), Ще хід, Пропуск ходу.</li>
+  <li>Перемагає той, хто першим дійде до фінішу. Потім можна догравати за інші місця.</li></ol>
+  <div class="row" style="margin-top:16px"><button class="go" id="rOk">Зрозуміло</button></div></div>`);
+  $('#rOk').onclick=closeModal;
+}
+
+$('#bRoll').onclick=roll;
+$('#bMemo').onclick=showMemo;
+$('#bRules').onclick=showRules;
+$('#bNew').onclick=openSetup;
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&!$('#ov').classList.contains('show')&&e.target.tagName!=='INPUT'){e.preventDefault();roll()}});
+let lastC=cols();
+const onRs=()=>{if(cols()!==lastC){lastC=cols();render()}};
+addEventListener('resize',onRs);
+newGame();
+openSetup();
+}
+</script>
+</body>
+</html>
