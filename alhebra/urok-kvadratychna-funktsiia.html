@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>9 клас проти ШІ</title>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Rubik:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE урок-гра для підлітків, на проєктор
+   IDEA баскетбольний матч: табло, чверті, тайм-аут; кидок = парабола
+   PICTURE майданчик із траєкторією м'яча, який керується коефіцієнтами
+   COLOUR and TYPE бірюзовий паркет, білі лінії, помаранчевий м'яч; Oswald + Rubik
+   LAYOUT табло вгорі, сцена, кнопки внизу */
+:root{color-scheme:light;--court:#0b565d;--deep:#063a40;--ink:#082b30;--ball:#ff8b3d;--w:#fff;--ok:#b9f0c4;--no:#ffc9c2;--tint:#e2f3f3}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{height:100%;font-size:clamp(16px,1.5vw,25px)}
+body{margin:0;height:100%;display:flex;flex-direction:column;background:var(--court);color:var(--w);font:1rem/1.45 Rubik,system-ui,sans-serif;overflow:hidden}
+h1,h2,.sc{font-family:Oswald,Impact,sans-serif;font-weight:700;line-height:1.1;margin:0}
+h1{font-size:clamp(2.2rem,6vw,4.4rem)}h2{font-size:clamp(1.6rem,3vw,2.3rem);margin-bottom:.35em}
+p{margin:0 0 .6em;max-width:68ch}
+button,select,input{font:600 1rem/1.2 Rubik,system-ui,sans-serif;min-height:44px;padding:.45em .9em;border:2px solid var(--w);border-radius:.5em;background:transparent;color:var(--w)}
+button{cursor:pointer}button:hover{background:#ffffff26}button:disabled{opacity:.45;cursor:default}
+select,input{background:#fff;color:var(--ink)}
+:focus-visible{outline:3px solid var(--ball);outline-offset:2px}
+.pri{background:var(--ball);border-color:var(--ball);color:var(--ink)}.pri:hover{background:#ffa566}
+header,footer{background:var(--deep);display:flex;gap:.5em .8em;align-items:center;padding:.4em max(2vw,12px);flex-wrap:wrap}
+header{justify-content:space-between}footer{justify-content:space-between}
+.score{display:flex;align-items:center;gap:.4em}.sc{font-size:1.7rem;min-width:1.4em;text-align:center;color:var(--ball)}
+.score button{width:44px;padding:0}.tools{display:flex;gap:.4em;flex-wrap:wrap;align-items:center}
+#stage{flex:1;overflow:auto;padding:clamp(14px,2.4vh,30px) max(3vw,14px)}
+.s{display:none;max-width:1500px;margin:0 auto;min-height:100%}.s.on{display:block}
+.row{display:flex;flex-wrap:wrap;gap:.6em;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.7em}.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1em}
+.p{background:#fff;color:var(--ink);border-radius:.6em;padding:1em}.p button{border-color:var(--court);color:var(--ink)}.p button:hover{background:var(--tint)}.p .pri{border-color:var(--ball)}
+.big{font-size:1.5rem;font-weight:600;line-height:1.3}.f{white-space:nowrap}
+.card{background:#fff;color:var(--ink);border:0;text-align:left;min-height:9em;padding:.8em;font-weight:400;display:flex;flex-direction:column;gap:.4em}.card:hover{background:var(--tint)}.card b{font-size:1.2rem}.card.op{background:var(--ok)}
+.ok{background:var(--ok)!important;color:var(--ink)!important}.no{background:var(--no)!important;color:var(--ink)!important}
+.step{display:block;width:100%;text-align:left;margin-bottom:.5em;font-weight:400;font-size:1.1rem}
+.fb{min-height:1.5em;font-weight:600;margin-top:.5em}
+svg{display:block;width:100%}
+#court{max-height:56vh;background:var(--deep);border-radius:.6em}
+.ctl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.4em .8em;align-items:center}
+input[type=range]{padding:0;accent-color:var(--ball);background:transparent;border:0;width:100%}
+#move{text-align:center;padding:6vh 0}#move .sc{font-size:clamp(3rem,9vw,7rem);color:#fff}
+td,th{padding:.35em .6em;text-align:left;border-bottom:1px solid #b6d4d6}table{border-collapse:collapse;width:100%}
+#notes{position:fixed;left:2vw;right:2vw;bottom:70px;background:#fff;color:var(--ink);border:4px solid var(--ball);border-radius:.6em;padding:.9em;z-index:5;max-height:45vh;overflow:auto}
+.step:disabled,[data-tf]:disabled{opacity:1}.p input,.p select{border-color:var(--court)}
+.big{font-size:clamp(1.3rem,2.4vw,1.8rem)}.s>p,.s .g2>div{font-size:1.12rem}.step{font-size:1.15rem;margin-bottom:.3em;padding-block:.25em}.p .fb{margin-block:.3em}#aiS{margin:0}.p:has(#aiS){padding:.6em 1em}.card{font-size:1.15rem;min-height:8.6em}.card b{font-size:1.35rem}.fb{font-size:1.25rem}[data-tf]{font-size:1.4rem;padding:.6em 1.6em}
+.play{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:1em;align-items:start}#court{max-height:70vh}
+@media(max-width:800px){.play{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.g2{grid-template-columns:minmax(0,1fr)}.card{min-height:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="score" aria-label="Рахунок"><b>9 клас</b><button data-sc="0,-1" aria-label="Мінус бал класу">−</button><span class="sc" id="sc0">0</span><button data-sc="0,1" aria-label="Плюс бал класу">+</button><span class="sc" style="min-width:.5em">:</span><button data-sc="1,-1" aria-label="Мінус бал ШІ">−</button><span class="sc" id="sc1">0</span><button data-sc="1,1" aria-label="Плюс бал ШІ">+</button><b>ШІ</b></div>
+  <div class="tools"><span class="sc" id="tm" style="min-width:2.4em">0:00</span><button data-t="30">30 с</button><button data-t="60">1 хв</button><button data-t="180">3 хв</button><label>Учнів <input id="cnt" type="number" min="2" max="40" value="25" style="width:4.3em"></label><button id="pick" class="pri">Хто відповідає?</button></div>
+</header>
+<div id="stage">
+
+<section class="s" data-n="Оголосіть правила: правильна відповідь класу дає бал класу, помилка — бал ШІ. Телефони екраном донизу, потрібні зошит і ручка. Кнопка «Хто відповідає?» називає номер у журналі: відповідати може випасти кожному.">
+  <h1>9 клас проти ШІ</h1>
+  <p class="big">Функції. Властивості функції. Квадратична функція</p>
+  <svg viewBox="0 0 1000 330" style="max-height:38vh" role="img" aria-label="Баскетбольний кидок по параболі"><path d="M0 310H1000" stroke="#fff" stroke-width="4"/><path d="M110 200Q480 -150 850 130" fill="none" stroke="#ff8b3d" stroke-width="6" stroke-dasharray="4 18" stroke-linecap="round"/><circle cx="90" cy="180" r="24" fill="#fff"/><path d="M90 204V262L66 310M90 262L114 310M90 222L125 198" stroke="#fff" stroke-width="12" fill="none" stroke-linecap="round"/><g fill="none" stroke="#fff" stroke-width="5"><path d="M940 310V70M900 50V150M900 100H940M900 135H815L828 190H885L897 135M840 137L858 190M873 137L850 190"/></g><circle cx="488" cy="22" r="26" fill="#ff8b3d" transform="translate(0 10)"/><path d="M462 32H514M488 6V58" stroke="#063a40" stroke-width="3"/></svg>
+  <p>Чотири чверті, один тайм-аут і овертайм. ШІ знає формули, але не бачить нашого класу й упевнено помиляється. Перевіримо, хто сильніший перед діагностувальною роботою.</p>
+  <button id="reset">Новий матч (0 : 0)</button>
+</section>
+
+<section class="s" data-n="2 хвилини. Учні піднімають руку, ви натискаєте на параболу стільки разів, скільки рук. Запитайте двох: «Де твоя вершина сьогодні? Ти на проміжку зростання чи спадання?»">
+  <h2>Розминка. Яка ти сьогодні парабола?</h2><p>Голосуй рукою. Потім поясни свій настрій мовою функцій.</p>
+  <div class="grid" id="mood"></div><p class="fb" id="moodFb"></p>
+</section>
+
+<section class="s" data-n="6 хвилин. Учень стає спиною до дошки або заплющує очі, клас пояснює йому термін без заборонених слів. Угадав — бал класу. Потім відкрийте картку й звірте з правилом.">
+  <h2>1-ша чверть. Алгебраїчне «Табу»</h2><p>Поясни термін так, щоб його вгадали. Заборонені слова не вживай. Картка відкриває правило.</p>
+  <div class="grid" id="taboo"></div>
+</section>
+
+<section class="s" data-n="4 хвилини. Так — встати, ні — сісти (онлайн: увімкнути або вимкнути камеру). Спершу всі роблять вибір, потім хтось доводить, і лише тоді натискайте відповідь. Питання «А приклад?» обов'язкове.">
+  <h2>2-га чверть. Доведи рухом</h2><p>Так: встань. Ні: сядь. Будь готовий навести доказ або контрприклад.</p>
+  <div class="p"><p class="big" id="tfQ" style="min-height:2.6em"></p><div class="row"><button data-tf="1">Так</button><button data-tf="0">Ні</button><button id="tfN" class="pri">Наступне</button></div><p class="fb" id="tfFb"></p></div>
+</section>
+
+<section class="s" data-n="7 хвилин. Команди 2 хвилини рахують a і b у зошиті, тільки потім кидають. Одна спроба на команду за коло. Рівень 1: 8a + b = 0, наприклад a = −0,25, b = 2. Рівень 2: a = −0,5, b = 4. Рівень 3: 6a + b = 0,5, підходить a = −0,25, b = 2. Запитайте: що означає точка (0; 2)? де вершина?">
+  <h2>3-тя чверть. Влучний кидок</h2>
+  <div class="play"><svg id="court" viewBox="0 0 1000 540" role="img" aria-label="Майданчик із координатами"></svg>
+  <div><div><p id="lvT"></p><div class="row"><button data-lv="0">Рівень 1</button><button data-lv="1">Рівень 2</button><button data-lv="2">Рівень 3</button></div></div>
+  <div style="margin-top:.8em"><div class="ctl"><label for="ra" class="f">a = <b id="va"></b></label><input type="range" id="ra" min="-1" max="0.5" step="0.25" value="-1"><label for="rb" class="f">b = <b id="vb"></b></label><input type="range" id="rb" min="-2" max="8" step="0.5" value="1"></div><div class="row"><button class="pri" id="throw">Кидок</button><span class="f big" id="fx"></span></div><p class="fb" id="thFb" role="status"></p></div></div></div>
+</section>
+
+<section class="s" data-n="2 хвилини, усі встають. Спочатку учні рухаються самі, через 4 секунди екран показує правильний рух.">
+  <h2>Тайм-аут. Жива парабола</h2><p>Покажи графік тілом, поки екран не підказав.</p>
+  <div id="move"><div class="sc" id="mvF">y = x²</div><p class="big" id="mvA" style="min-height:1.5em;margin:0 auto">Готові?</p></div>
+  <button class="pri" id="mvGo">Почати</button>
+</section>
+
+<section class="s" data-n="6 хвилин. Пари сперечаються 30 секунд, показують пальцями номер кроку (0 — помилки немає), потім ви натискаєте. Одне розв'язання цілком правильне. Помилки складено спеціально для уроку, за зразком типових.">
+  <h2>4-та чверть. Спіймай ШІ на помилці</h2>
+  <div class="p"><p style="margin:0">Уявний ШІ розв’язав задачу. У якому кроці помилка? А може, її немає?</p><p class="big" id="aiQ"></p><div id="aiS"></div><p class="fb" id="aiFb"></p><button class="pri" id="aiN">Наступна задача</button></div>
+</section>
+
+<section class="s" data-n="6 хвилин. Функція щоразу нова. Клас радиться, яке x запитати: найвигідніше x = 0, бо f(0) = c, далі x = 1 і x = −1: сума дає 2(a + c), різниця дає 2b. Трьох запитів досить. До трьох запитів — 2 бали, більше — 1 бал.">
+  <h2>Овертайм. Чорна скринька</h2><p>Усередині схована функція <span class="f">y = ax² + bx + c</span>. Обирай x, скринька видасть y. Знайди a, b і c за найменшу кількість запитів.</p>
+  <div class="g2"><div><div class="row" id="bbX"></div><p class="big" id="bbL" style="margin-top:.6em"></p></div>
+  <div class="p"><div class="row"><label>a <input id="ga" type="number" style="width:5em"></label><label>b <input id="gb" type="number" style="width:5em"></label><label>c <input id="gc" type="number" style="width:5em"></label></div><div class="row" style="margin-top:.6em"><button class="pri" id="bbOk">Перевірити</button><button id="bbShow">Показати функцію</button><button id="bbNew">Нова скринька</button></div><p class="fb" id="bbFb"></p></div></div>
+</section>
+
+<section class="s" data-n="8 хвилин, самостійно в зошиті. У кожного своя функція, тому списати нема в кого. Потім обмін зошитами: сусід називає m і k, ви показуєте ключ, сусід ставить плюси. Максимум 6.">
+  <h2>Персональний м’яч</h2>
+  <div class="g2"><div><p><b>m</b> = кількість літер у твоєму імені − 5.<br><b>k</b> = пора народження: зима 1, весна 2, літо 3, осінь 4.</p><p class="big f">y = (x − m)² − k²</p><p>Розкрий дужки й знайди в зошиті:</p><ol><li>вершину;</li><li>нулі;</li><li>точку перетину з віссю y;</li><li>область значень;</li><li>проміжок зростання;</li><li>де y &lt; 0.</li></ol></div>
+  <div class="p"><p><b>Взаємоперевірка.</b> Спершу розв’яжи, потім дивись ключ.</p><div class="row"><label>m <select id="pm"></select></label><label>k <select id="pk"><option>1<option>2<option>3<option>4</select></label><button class="pri" id="pShow">Ключ</button></div><div id="pKey" style="margin-top:.6em"></div></div></div>
+</section>
+
+<section class="s" data-n="5 хвилин. Усі одночасно показують пальцями 1–4 (або пишуть у чат на рахунок три). Натисніть варіант більшості: помилка йде в табло готовності на наступному слайді.">
+  <h2>Генеральна репетиція</h2><p>Покажи пальцями номер відповіді, усі разом на рахунок три.</p>
+  <div class="p"><p class="big" id="qzQ"></p><div class="g2" id="qzO" style="gap:.6em"></div><p class="fb" id="qzFb"></p><button class="pri" id="qzN">Наступне</button></div>
+</section>
+
+<section class="s" data-n="2 хвилини. Теми, де клас помилився на репетиції, вже червоні. Решту змініть натисканням за кольорами, які показує клас: рука вгору — знаю, на рівні плеча — сумніваюся, вниз — треба повторити.">
+  <h2>Табло готовності до діагностувальної</h2><p>Рука вгору: знаю. На рівні плеча: сумніваюся. Вниз: треба повторити.</p>
+  <div class="grid" id="rd" style="grid-template-columns:repeat(auto-fit,minmax(13em,1fr))"></div>
+</section>
+
+<section class="s" data-n="2 хвилини. Обрати одне ДЗ. Варіант «Тренер ШІ» не можна виконати без власного мислення: оцінюється знайдена помилка або доказ, що її немає.">
+  <h2 id="fin"></h2><p class="big">Останній кидок: закінчи речення «Завтра я точно не помилюся в…»</p>
+  <h2>Домашнє завдання на вибір</h2>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(14em,1fr))">
+  <div class="p"><b>Гравець</b><p>Візьми «персональний м’яч» друга чи рідної людини: побудуй графік від руки й опиши 6 властивостей.</p></div>
+  <div class="p"><b>Коментатор</b><p>Запиши голосове на 60 секунд: поясни, як знайти вершину та область значень, на своєму прикладі.</p></div>
+  <div class="p"><b>Тренер ШІ</b><p>Склади задачу про параболу, розв’яжи її сам, а тоді дай ШІ. Перевір кожен його крок: знайди помилку або доведи, що її немає.</p></div></div>
+</section>
+
+<section class="s" data-n="Запасна вправа, 5 хвилин. Один у парі заплющує очі, другий 30 секунд вивчає графік. Графік ховаємо, другий описує його тільки властивостями, перший малює. Потім показуємо й порівнюємо.">
+  <h2>Запасний гравець. Сліпий художник</h2>
+  <div class="g2"><div><p>Один у парі заплющує очі. Другий дивиться на графік 30 секунд.</p><p>Потім графік зникає: опиши його лише властивостями, а напарник малює в зошиті. Жестів не показуй.</p><p>Обов’язкові слова: гілки, вершина, нулі, зростає, спадає.</p><div class="row"><button class="pri" id="skShow">Показати на 30 с</button><button id="skCheck">Перевірити</button><button id="skNew">Новий графік</button></div></div><div class="p"><svg id="sk" viewBox="0 0 364 364" style="max-height:55vh"></svg></div></div>
+</section>
+</div>
+<div id="notes" hidden></div>
+<footer><button id="prev">← Назад</button><span class="row"><span id="pos"></span><button id="nb">Нотатки (N)</button><button id="fs">На весь екран</button></span><button class="pri" id="next">Далі →</button></footer>
+<script>
+{
+const $=s=>document.querySelector(s),A=s=>[...document.querySelectorAll(s)];
+const R=n=>Math.floor(Math.random()*n),mi=n=>String(n).replace('-','−').replace('.',',');
+const KEY='match9';let cur=0,sc=[0,0];
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d){cur=+d.cur||0;sc=[+d.sc[0]||0,+d.sc[1]||0]}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({cur,sc}))}catch(e){}};
+const S=A('.s');
+function score(){$('#sc0').textContent=sc[0];$('#sc1').textContent=sc[1];$('#fin').textContent=`Фінальний рахунок ${sc[0]} : ${sc[1]}. ${sc[0]>sc[1]?'Перемога класу!':sc[0]<sc[1]?'ШІ попереду, беремо реванш на діагностувальній':'Нічия'}`;save()}
+const add=(i,n)=>{sc[i]=Math.max(0,sc[i]+n);score()};
+function go(i){cur=Math.max(0,Math.min(S.length-1,i));S.forEach((s,j)=>s.classList.toggle('on',j===cur));$('#stage').scrollTop=0;$('#pos').textContent=`${cur+1} / ${S.length}`;$('#prev').disabled=!cur;$('#next').disabled=cur===S.length-1;$('#notes').textContent=S[cur].dataset.n;if(mv){clearInterval(mv);mv=0;$('#mvGo').disabled=false}if(S[cur].querySelector('#rd'))ready();save()}
+const judge=(good,n=1)=>add(good?0:1,n);
+/* таймер, вибір учня */
+let left=0,ti=0;const showT=()=>$('#tm').textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
+A('[data-t]').forEach(b=>b.onclick=()=>{clearInterval(ti);left=+b.dataset.t;showT();ti=setInterval(()=>{left--;showT();if(left<=0){clearInterval(ti);$('#tm').textContent='Час!'}},1000)});
+let used=[];$('#pick').onclick=()=>{const n=Math.max(2,Math.min(40,+$('#cnt').value||25));let pool=Array.from({length:n},(_,i)=>i+1).filter(x=>!used.includes(x));if(!pool.length){used=[];pool=Array.from({length:n},(_,i)=>i+1)}const p=pool[R(pool.length)];used.push(p);$('#pick').textContent='№ '+p+' за журналом'};
+A('[data-sc]').forEach(b=>b.onclick=()=>add(...b.dataset.sc.split(',').map(Number)));
+$('#reset').onclick=()=>{sc=[0,0];used=[];$('#pick').textContent='Хто відповідає?';score()};
+/* настрій */
+const md=[['Гілки вгору','Настрій росте, усе зможу','M10 10Q60 170 110 10'],['Гілки вниз','Втомився, хочу на канікули','M10 90Q60 -70 110 90'],['Широка','Спокій, нікуди не поспішаю','M5 45Q60 110 115 45'],['Вузька','Енергія через край','M40 5Q60 180 80 5']],mc=[0,0,0,0];
+const mood=()=>{$('#mood').innerHTML=md.map((m,i)=>`<button class="card" data-md="${i}"><svg viewBox="0 0 120 100" style="height:8em"><path d="${m[2]}" fill="none" stroke="#e0641a" stroke-width="5"/></svg><b>${m[0]}: ${mc[i]}</b>${m[1]}</button>`).join('');const x=Math.max(...mc);$('#moodFb').textContent=x?'Парабола нашого класу сьогодні: '+md.filter((_,i)=>mc[i]===x).map(m=>m[0].toLowerCase()).join(' і ')+'.':'';A('[data-md]').forEach(b=>b.onclick=()=>{const k=b.dataset.md;mc[k]++;mood();$(`[data-md="${k}"]`).focus()})};mood();
+/* табу */
+const tb=[['Область визначення','область, ікс, визначати','Усі значення x, для яких функція має зміст. Знаменник ≠ 0, під коренем ≥ 0.'],['Область значень','область, ігрек, значення','Усі значення, яких набуває y. Для параболи межа завжди y вершини.'],['Нуль функції','нуль, корінь, ікс','Значення x, при якому y = 0. Розв’язуємо f(x) = 0.'],['Проміжок знакосталості','знак, плюс, мінус','Проміжок, де f(x) > 0 (вище осі x) або f(x) < 0 (нижче).'],['Зростання функції','рости, більше, вгору','Більшому x відповідає більше y.'],['Зсув графіка','рухати, вправо, вгору','y = f(x − m) + n: при m > 0 вправо, при n > 0 вгору.'],['Вершина параболи','точка, найвища, найнижча','x₀ = −b / (2a), y₀ = f(x₀). Через неї проходить вісь симетрії.'],['Гілки параболи','парабола, вгору, вниз','a > 0: гілки вгору, a < 0: униз. Число c: перетин з віссю y, точка (0; c).']];
+$('#taboo').innerHTML=tb.map((t,i)=>`<button class="card" data-tb="${i}"></button>`).join('');
+A('[data-tb]').forEach(b=>{const t=tb[b.dataset.tb];const d=o=>{b.classList.toggle('op',o);b.innerHTML=`<b>${t[0]}</b>`;b.append(o?t[2]:'Не кажи: '+t[1])};d(false);b.onclick=()=>d(!b.classList.contains('op'))});
+/* так-ні */
+const tf=[['Кожна парабола перетинає вісь y.',1,'При x = 0 завжди маємо y = c.'],['Кожна квадратична функція має два нулі.',0,'Якщо D < 0, нулів немає: y = x² + 1. Якщо D = 0, нуль один.'],['Графік y = (x + 2)² отримуємо з y = x² зсувом на 2 вправо.',0,'Вліво: вершина в точці (−2; 0).'],['Функція може одночасно зростати й бути від’ємною.',1,'Наприклад, y = x − 5 на проміжку (0; 5).'],['Вершина параболи завжди найнижча точка графіка.',0,'При a < 0 вершина найвища.'],['Для квадратичної функції f(2) = f(8). Тоді вісь симетрії: x = 5.',1,'Точки з однаковою висотою симетричні, вісь посередині: (2 + 8) : 2 = 5.']];let ti2=0;
+const tfd=()=>{$('#tfQ').textContent=`${ti2+1}/${tf.length}. ${tf[ti2][0]}`;$('#tfFb').textContent='';A('[data-tf]').forEach(b=>{b.disabled=false;b.className=''})};tfd();
+A('[data-tf]').forEach(b=>b.onclick=()=>{const t=tf[ti2],g=+b.dataset.tf===t[1];b.className=g?'ok':'no';A('[data-tf]').forEach(x=>x.disabled=true);$('#tfFb').textContent=(g?'Правильно. ':'Бал ШІ. ')+t[2];judge(g)});
+$('#tfN').onclick=()=>{ti2=(ti2+1)%tf.length;tfd()};
+/* кидок */
+const lv=[{h:[8,2],t:'М’яч летить за законом y = ax² + bx + 2. Гравець у точці (0; 2), кошик у точці (8; 2). Обчисли a і b, тоді кидай.'},{h:[8,2],w:[4,7],t:'Перекинь м’яч через стіну: при x = 4 висота має бути більшою за 7. Стеля на висоті 11. Кошик у точці (8; 2).'},{h:[6,5],c:7,t:'Кошик у точці (6; 5), а стеля лише на висоті 7.'}];
+const won=[0,0,0];let L=0,anim=0,busy=false;const cx=x=>60+x*88,cy=y=>500-y*38;const ceil=()=>lv[L].c||11;
+function court(path='',ball=[0,2]){const l=lv[L];let s='';for(let i=0;i<=10;i++)s+=`<path d="M${cx(i)} 500V82" stroke="#ffffff22"/><text x="${cx(i)}" y="528" fill="#fff" font-size="20" text-anchor="middle">${i}</text>`;for(let j=0;j<=11;j++)s+=`<path d="M60 ${cy(j)}H940" stroke="#ffffff22"/>${j?`<text x="46" y="${cy(j)+7}" fill="#fff" font-size="20" text-anchor="end">${j}</text>`:''}`;
+ s+=`<path d="M60 500H960M60 500V60" stroke="#fff" stroke-width="3"/><path d="M60 ${cy(ceil())}H940" stroke="#ff8b3d" stroke-width="6" stroke-dasharray="20 8"/>`;
+ if(l.w)s+=`<rect x="${cx(l.w[0])-8}" y="${cy(l.w[1])}" width="16" height="${500-cy(l.w[1])}" fill="#fff"/>`;
+ const [hx,hy]=l.h;s+=`<path d="M${cx(hx)-28} ${cy(hy)}h56l-10 40h-36zM${cx(hx)+34} ${cy(hy)+10}v-66M${cx(hx)+28} ${cy(hy)}h6" fill="none" stroke="#fff" stroke-width="5"/><path d="${path}" fill="none" stroke="#ff8b3d" stroke-width="4" stroke-dasharray="3 10" stroke-linecap="round"/><circle cx="${cx(ball[0])}" cy="${cy(ball[1])}" r="15" fill="#ff8b3d"/>`;$('#court').innerHTML=s}
+const sg=(v,t)=>v===0?'':(v<0?' − ':' + ')+(Math.abs(v)===1?'':mi(Math.abs(v)))+t;
+const ab=()=>[+$('#ra').value,+$('#rb').value];
+function lab(){const [a,b]=ab();$('#va').textContent=mi(a);$('#vb').textContent=mi(b);const A1=a===0?'':(a===-1?'−':mi(a))+'x²';$('#fx').textContent='y = '+(A1||b?A1+(A1?sg(b,'x'):(b<0?'−':'')+(Math.abs(b)===1?'':mi(Math.abs(b)))+'x')+' + 2':'2')}
+function setLv(i){cancelAnimationFrame(anim);busy=false;$('#throw').disabled=false;L=i;$('#lvT').textContent=lv[i].t;$('#thFb').textContent='';A('[data-lv]').forEach((b,j)=>b.classList.toggle('pri',j===i));court()}
+A('[data-lv]').forEach(b=>b.onclick=()=>setLv(+b.dataset.lv));['ra','rb'].forEach(k=>$('#'+k).oninput=lab);lab();setLv(0);
+$('#throw').onclick=()=>{if(busy)return;busy=true;$('#throw').disabled=true;const [a,b]=ab(),f=x=>a*x*x+b*x+2,l=lv[L];let x=0,d=`M${cx(0)} ${cy(2)}`;
+ const end=m=>{busy=false;$('#throw').disabled=false;$('#thFb').textContent=m};const fast=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ const step=()=>{for(let k=0;k<(fast?400:2);k++){x=Math.round((x+.05)*100)/100;const y=f(x);d+=`L${cx(x).toFixed(1)} ${cy(y).toFixed(1)}`;let m='';
+  if(y>=ceil())m='М’яч ударився об стелю. Де має бути вершина?';
+  else if(l.w&&x===l.w[0]&&y<=l.w[1])m=`Стіна! При x = 4 висота лише ${mi(y)}.`;
+  else if(x===l.h[0]){if(Math.abs(y-l.h[1])<.01){if(a<0){m=won[L]?'Влучно!':'Влучно! Бал класу.';if(!won[L]){won[L]=1;add(0,1)}}else m='Це не парабола з гілками вниз. М’яч так не літає.'}else m=`Повз кошик: при x = ${x} висота ${mi(Math.round(y*100)/100)}, а треба ${l.h[1]}.`}
+  else if(y<=0)m='М’яч упав на підлогу, не долетівши.';
+  if(m){court(d,[x,y]);end(m);return}}
+  court(d,[x,f(x)]);anim=requestAnimationFrame(step)};step()};
+/* тайм-аут */
+const mvs=[['y = x²','Руки вгору, як чаша'],['y = −x²','Руки вниз, як парасоля'],['y = (x − 1)²','Чаша і крок управо'],['y = (x + 1)²','Чаша і крок уліво'],['y = x² − 2','Чаша і присідання'],['y = x² + 2','Чаша і навшпиньки'],['y = 3','Руки рівно в сторони'],['y = −(x − 1)² − 2','Парасоля, крок управо, присядь']];let mv=0;
+$('#mvGo').onclick=()=>{let n=0;$('#mvGo').disabled=true;const t=()=>{if(n>=mvs.length*2){clearInterval(mv);mv=0;$('#mvF').textContent='Молодці!';$('#mvA').textContent='Сідаємо, матч триває';$('#mvGo').disabled=false;return}const m=mvs[n>>1];$('#mvF').textContent=m[0];$('#mvA').textContent=n%2?m[1]:'Рухайся!';n++};t();mv=setInterval(t,4000)};
+/* помилки ШІ */
+const ai=[['Знайти вершину параболи y = x² + 6x + 5.',['a = 1, b = 6, c = 5','x₀ = −6 / (2 · 1) = −3','y₀ = (−3)² + 6 · (−3) + 5 = −9 − 18 + 5 = −22','Вершина (−3; −22)'],2,'(−3)² = 9, тому y₀ = 9 − 18 + 5 = −4. Вершина (−3; −4).'],['Знайти область значень функції y = −x² + 4x − 1.',['a = −1 < 0, гілки напрямлені вниз','x₀ = −4 / (2 · (−1)) = 2','y₀ = −4 + 8 − 1 = 3','Область значень [3; +∞)'],3,'Гілки вниз, тому 3 є найбільшим значенням: (−∞; 3].'],['Знайти проміжки зростання і спадання y = x² − 2x − 8.',['a = 1 > 0, гілки напрямлені вгору','x₀ = 2 / 2 = 1','Функція спадає на (−∞; 1]','Функція зростає на [1; +∞)'],-1,'Усе правильно. Перевіряти треба навіть тоді, коли шукаєш помилку.'],['При яких x функція y = x² − 5x + 6 від’ємна?',['x² − 5x + 6 = 0, x = 2 або x = 3','a = 1 > 0, гілки напрямлені вгору','Парабола нижче осі x ліворуч від 2 і праворуч від 3','Відповідь: (−∞; 2) ∪ (3; +∞)'],2,'Гілки вгору, тому нижче осі x парабола між нулями: (2; 3).'],['Знайти область визначення y = √(x − 3) / (x − 5).',['Під коренем: x − 3 ≥ 0, x ≥ 3','Знаменник: x − 5 ≠ 0, x ≠ 5','Відповідь: [3; +∞)'],2,'Забув викинути 5: [3; 5) ∪ (5; +∞).']];let ak=0;
+function aid(){const t=ai[ak];$('#aiQ').textContent=`${ak+1}/${ai.length}. ${t[0]}`;$('#aiFb').textContent='';$('#aiS').innerHTML='';[...t[1],'Помилки немає'].forEach((x,j,arr)=>{const b=document.createElement('button');b.className='step';b.textContent=j<arr.length-1?`${j+1}. ${x}`:x;const id=j<arr.length-1?j:-1;b.onclick=()=>{const g=id===t[2],all=[...$('#aiS').children];all.forEach(q=>q.disabled=true);b.classList.add(g?'ok':'no');if(!g)(t[2]<0?all[all.length-1]:all[t[2]]).classList.add('ok');$('#aiFb').textContent=(g?'Бал класу. ':'Бал ШІ. ')+t[3];judge(g)};$('#aiS').append(b)})}aid();
+$('#aiN').onclick=()=>{ak=(ak+1)%ai.length;aid()};
+/* чорна скринька */
+let B,Q,bd;const bf=x=>B[0]*x*x+B[1]*x+B[2];const poly=c=>'y = '+(c[0]===1?'':c[0]===-1?'−':mi(c[0]))+'x²'+sg(c[1],'x')+(c[2]?(c[2]<0?' − ':' + ')+Math.abs(c[2]):'');
+function bbNew(){const a=[1,-1,2,-2][R(4)],m=R(7)-3,n=R(9)-4;B=[a,-2*a*m,a*m*m+n].map(v=>v+0||0);Q=[];bd=false;$('#bbFb').textContent='';['ga','gb','gc'].forEach(k=>$('#'+k).value='');$('#bbX').innerHTML='';for(let x=-5;x<=5;x++){const b=document.createElement('button');b.textContent=mi(x);b.onclick=()=>{if(bd)return;Q.push(x);b.disabled=true;bbL()};$('#bbX').append(b)}bbL()}
+const bbL=()=>$('#bbL').textContent=Q.length?Q.map(x=>`f(${mi(x)}) = ${mi(bf(x))}`).join(';  ')+`. Запитів: ${Q.length}`:'Обери x для першого запиту';
+$('#bbOk').onclick=()=>{if(bd)return;const v=['ga','gb','gc'].map(k=>$('#'+k).value);if(v.some(x=>x==='')){$('#bbFb').textContent='Заповни a, b і c.';return}if(v.every((x,i)=>+x===B[i])){bd=true;const n=Q.length<=3?2:1;add(0,n);$('#bbFb').textContent=`Скриньку зламано: ${poly(B)}. Балів класу: ${n}.`}else{add(1,1);$('#bbFb').textContent='Не та функція, бал ШІ. Перевір обчислення.'}};
+$('#bbShow').onclick=()=>{bd=true;$('#bbFb').textContent=`${poly(B)}. Підказка на майбутнє: f(0) = c.`};$('#bbNew').onclick=bbNew;bbNew();
+/* персональна */
+for(let i=-3;i<=7;i++)$('#pm').add(new Option(mi(i),i,i===0,i===0));
+$('#pShow').onclick=()=>{const m=+$('#pm').value,k=+$('#pk').value,c=[1,-2*m||0,m*m-k*k];const r=[['Функція',poly(c)],['Вершина',`(${mi(m)}; ${mi(-k*k)})`],['Нулі',`${mi(m-k)} і ${mi(m+k)}`],['Перетин з віссю y',`(0; ${mi(c[2])})`],['Область значень',`[${mi(-k*k)}; +∞)`],['Зростає на',`[${mi(m)}; +∞)`],['y < 0 на',`(${mi(m-k)}; ${mi(m+k)})`]];$('#pKey').innerHTML='<table>'+r.map(x=>`<tr><td>${x[0].replace('<','&lt;')}</td><td><b>${x[1]}</b></td></tr>`).join('')+'</table>'};
+['pm','pk'].forEach(k=>$('#'+k).onchange=()=>$('#pKey').innerHTML='');
+/* репетиція */
+const qz=[['Значення функції','f(x) = x² − 3x. Знайди f(−2).',['−2','10','2','−10'],1],['Область визначення','Область визначення функції y = √(x + 4) / (x − 1):',['[−4; +∞)','(−4; 1) ∪ (1; +∞)','(−∞; 1) ∪ (1; +∞)','[−4; 1) ∪ (1; +∞)'],3],['Перетворення графіків','Параболу y = x² зсунули на 3 вправо і на 2 вниз. Формула:',['y = (x − 3)² − 2','y = (x + 3)² − 2','y = (x − 3)² + 2','y = (x + 2)² − 3'],0],['Область значень','Область значень функції y = −2(x − 1)² + 5:',['[5; +∞)','(−∞; 1]','(−∞; 5]','[1; +∞)'],2],['Знакосталість','Функція y = x² + 2x − 15 додатна на:',['(−5; 3)','(−∞; −5) ∪ (3; +∞)','(−3; 5)','(−∞; −3) ∪ (5; +∞)'],1],['Нулі та дискримінант','При якому c парабола y = x² − 4x + c має з віссю x одну спільну точку?',['0','2','−4','4'],3]];let qi=0;const st={};
+function qd(){const q=qz[qi];$('#qzQ').textContent=`${qi+1}/${qz.length}. ${q[1]}`;$('#qzFb').textContent='';$('#qzO').innerHTML='';q[2].forEach((o,j)=>{const b=document.createElement('button');b.className='step';b.style.margin=0;b.textContent=`${j+1}) ${o}`;b.onclick=()=>{const g=j===q[3],all=[...$('#qzO').children];all.forEach(x=>x.disabled=true);b.classList.add(g?'ok':'no');all[q[3]].classList.add('ok');st[q[0]]=g?2:0;judge(g);$('#qzFb').textContent=g?'Бал класу. Хто пояснить, чому не інші варіанти?':'Бал ШІ. Хто знайде, де схибили?'};$('#qzO').append(b)})}qd();
+$('#qzN').onclick=()=>{qi=(qi+1)%qz.length;qd()};
+function ready(){const nm=['треба повторити','сумніваюся','знаю'],bg=['#ffc9c2','#ffe69a','#b9f0c4'];$('#rd').innerHTML='';[...qz.map(q=>q[0]),'Вершина параболи','Побудова графіка'].forEach(t=>{const b=document.createElement('button');b.className='card';b.style.minHeight='5em';const d=()=>{const v=st[t];b.style.background=v==null?'#fff':bg[v];b.innerHTML='<b></b>';b.firstChild.textContent=t;b.append(v==null?'натисни, щоб оцінити':nm[v])};b.onclick=()=>{st[t]=st[t]==null?2:(st[t]+2)%3;d()};d();$('#rd').append(b)})}
+/* художник */
+let K,kt=0;function sk(on){let s='';if(on){const U=28,O=182;for(let i=-6;i<=6;i++)s+=`<path d="M${O+i*U} 0V364M0 ${O+i*U}H364" stroke="#cfe3e4"/>`+(i?`<text x="${O+i*U}" y="${O+14}" font-size="12" text-anchor="middle">${mi(i)}</text><text x="${O-5}" y="${O-i*U+4}" font-size="12" text-anchor="end">${mi(i)}</text>`:'');s+=`<path d="M0 ${O}H364M${O} 0V364" stroke="#082b30" stroke-width="2"/><text x="352" y="${O-6}" font-size="14">x</text><text x="${O+7}" y="12" font-size="14">y</text>`;let d='';for(let x=-6.4;x<=6.4;x+=.1){const y=K[0]*(x-K[1])**2+K[2];if(Math.abs(y)<=6.5)d+=(d?'L':'M')+(O+x*U).toFixed(1)+' '+(O-y*U).toFixed(1)}s+=`<path d="${d}" fill="none" stroke="#e0641a" stroke-width="4"/>`}else s='<text x="182" y="182" font-size="22" text-anchor="middle">Графік сховано</text>';$('#sk').innerHTML=s}
+function skN(){clearTimeout(kt);const k=1+R(3),a=R(2)?1:-1,m=R(5)-2;K=k===3?[a*.5,m,-a*4.5]:[a,m,-a*k*k];sk(false)}$('#skNew').onclick=skN;$('#skCheck').onclick=()=>{clearTimeout(kt);sk(true)};$('#skShow').onclick=()=>{clearTimeout(kt);sk(true);kt=setTimeout(()=>sk(false),30000)};skN();
+/* навігація */
+const notes=()=>$('#notes').hidden=!$('#notes').hidden;
+$('#prev').onclick=()=>go(cur-1);$('#next').onclick=()=>go(cur+1);$('#nb').onclick=notes;
+$('#fs').onclick=()=>{const r=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();r?.catch?.(()=>{})};
+addEventListener('keydown',e=>{if(/INPUT|SELECT/.test(e.target.tagName))return;if(e.key==='ArrowRight'||e.key==='PageDown')go(cur+1);else if(e.key==='ArrowLeft'||e.key==='PageUp')go(cur-1);else if(e.code==='KeyN')notes()});
+score();go(cur);
+}
+</script>
+</body>
+</html>
