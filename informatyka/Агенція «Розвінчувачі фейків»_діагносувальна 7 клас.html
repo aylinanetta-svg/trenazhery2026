@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Агенція «Розвінчувачі фейків»</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;600;700&family=Unbounded:wght@600;800&display=swap">
+<style>
+/* VOICE everyday, для семикласників
+   IDEA справа детективної агенції, огороджена жовтою стрічкою
+   PICTURE лупа над доказами; далі самі завдання
+   COLOUR сигнальний жовтий, чорний, червоний маркер
+   TYPE Unbounded + Golos Text
+   LAYOUT одна спокійна колонка завдань */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#16150f);--ink:light-dark(#15140f,#f6f2e2);--soft:light-dark(#fff6d1,#26241a);--line:light-dark(#8d8560,#8d8560);--y:#ffd21f;--red:light-dark(#c8102e,#ff7a85);--ok:light-dark(#0b6b3a,#6fdc9d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Unbounded,"Golos Text",sans-serif;line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(27px,5vw,44px);font-weight:800}h2{font-size:clamp(21px,3.4vw,28px)}
+.w{max-width:820px;margin:0 auto;padding-inline:16px}
+button,input,select{font:inherit;color:inherit}:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.b{min-height:48px;padding:8px 22px;border:2px solid #15140f;border-radius:8px;background:var(--y);color:#15140f;font-weight:700;cursor:pointer}.b:hover{background:#ffe16a}
+.g{background:transparent;color:var(--ink);border-color:var(--line)}.g:hover{background:var(--soft)}
+.tape{height:18px;background:repeating-linear-gradient(-45deg,#15140f 0 18px,var(--y) 18px 36px)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head><body>
+<style>
+#start{background:var(--y);color:#15140f;padding-block:32px 40px}
+#start .w{display:grid;grid-template-columns:1.2fr 1fr;gap:28px;align-items:center;max-width:1000px}
+#start p{margin:12px 0 18px}#start svg{width:100%;display:block}
+#start label{display:block;font-weight:600;margin-bottom:12px}
+#start input{display:block;width:100%;min-height:48px;padding:8px 12px;border:2px solid #15140f;border-radius:8px;background:#fff;color:#15140f;font-weight:400;margin-top:4px}
+#start .b{background:#15140f;color:#fff;width:100%}
+#err{color:#8f0018;font-weight:700;margin:8px 0 0}
+@media(max-width:620px){#start .w{grid-template-columns:1fr}#start svg{max-height:200px}}
+</style>
+<div class="tape"></div>
+<section id="start"><div class="w">
+<div><h1>Інформаційна грамотність і безпека</h1>
+<p>Діагностувальна робота з інформатики, 7 клас. На тебе чекають 7 справ агенції «Розвінчувачі фейків»: 23 завдання, 48 балів. У кінці отримаєш сертифікат з оцінкою.</p>
+<form id="f" novalidate><label>Прізвище та ім’я<input id="nm" maxlength="40" autocomplete="off"></label><label>Клас<input id="kl" maxlength="8" placeholder="7-А" autocomplete="off"></label><button class="b">Розпочати роботу</button><p id="err" role="alert"></p></form></div>
+<svg viewBox="0 0 400 400" aria-hidden="true"><g stroke="#15140f" stroke-width="5"><g transform="rotate(-12 130 160)"><rect x="30" y="60" width="200" height="230" fill="#fff"/><rect x="48" y="78" width="164" height="150" fill="#7cc4e8"/><path d="M48 228l58-84 40 50 24-28 42 62z" fill="#2f7d5b"/></g><g transform="rotate(9 270 200)"><rect x="170" y="80" width="200" height="230" fill="#fff"/><rect x="188" y="98" width="164" height="150" fill="#f5b9a6"/><circle cx="270" cy="160" r="36" fill="#fff"/><path d="M206 248c8-64 120-64 128 0z" fill="#c8102e"/></g><path d="M262 276l92 92" stroke-width="40" stroke-linecap="round"/><path d="M276 290l76 76" stroke="#c8102e" stroke-width="20" stroke-linecap="round"/><circle cx="195" cy="208" r="98" fill="#eaf8ff" stroke-width="16"/><path d="M115 208q80-84 160 0q-80 84-160 0z" fill="#fff" stroke-width="7"/><circle cx="195" cy="208" r="36" fill="#1479b8"/><circle cx="195" cy="208" r="15" fill="#15140f"/><circle cx="208" cy="195" r="8" fill="#fff" stroke="none"/></g></svg>
+</div></section>
+
+<style>
+#top{position:sticky;top:0;z-index:5;background:var(--y);color:#15140f;padding-block:8px}
+#top .w{display:flex;gap:6px}
+#top button{flex:1;min-height:44px;padding:0;border:2px solid #15140f;border-radius:8px;background:transparent;color:#15140f;font-weight:700;cursor:pointer}
+#top button.full{background:#fff}#top button[aria-current]{background:#15140f;color:#fff}
+.hd{padding-block:26px 4px}.hd p{margin:6px 0 0}
+fieldset{border:0;margin:0;padding:22px 0;border-bottom:2px solid var(--y)}
+legend{float:left;width:100%;font-weight:700;font-size:18px;margin-bottom:12px;padding:0}legend+*{clear:both}
+legend small,.case small{font-size:14px;font-weight:400;white-space:nowrap}
+.o{display:flex;gap:12px;align-items:center;min-height:48px;padding:9px 14px;margin-bottom:8px;border:2px solid var(--line);border-radius:8px;cursor:pointer}
+.o:hover{background:var(--soft)}.o:has(:checked){background:var(--y);color:#15140f;border-color:#15140f}
+.o input{width:20px;height:20px;flex:none;accent-color:#15140f;margin:0}
+.r{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:center;padding:9px 0}
+select{width:100%;min-height:48px;padding:6px 10px;border:2px solid var(--line);border-radius:8px;background:var(--bg)}select option{background:var(--bg)}
+.t{display:flex;gap:8px}.t .o{flex:1;margin:0;justify-content:center;padding:6px}
+ol.ord{list-style:none;margin:0;padding:0}.ord li{display:flex;gap:8px;align-items:center;border:2px solid var(--line);border-radius:8px;padding:6px 6px 6px 14px;margin-bottom:8px}.ord span{flex:1}
+.ord button{width:44px;height:44px;border:0;border-radius:6px;background:var(--y);color:#15140f;font-size:20px;cursor:pointer}.ord button:disabled{opacity:.3}
+.ph{position:relative;border:3px solid #15140f}.ph svg{display:block;width:100%}
+.ph button{position:absolute;border:3px dashed #15140f;border-radius:10px;background:transparent;cursor:pointer;padding:0}
+.ph button b{position:absolute;left:-3px;top:-3px;background:#15140f;color:#fff;font-size:14px;line-height:22px;width:22px;border-radius:5px}
+.ph button[aria-pressed=true]{border:5px solid #c8102e;background:#c8102e33}.ph button[aria-pressed=true] b{background:#c8102e}
+.nav{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;padding-block:24px 48px}
+#warn{width:100%;margin:0;color:var(--red);font-weight:700}#warn:empty{display:none}
+@media(max-width:560px){.r{grid-template-columns:1fr;gap:6px}#top .w{gap:4px}}
+</style>
+<div id="work" hidden><nav id="top" aria-label="Справи"><div class="w"></div></nav><main class="w" id="q"></main></div>
+
+<style>
+#cert{display:block;width:100%;height:auto;margin-top:24px;border:1px solid var(--line)}
+.msg{font-size:18px;margin:18px 0}.act{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:34px}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) 110px 64px;gap:12px;align-items:center;padding:9px 0}.bar i{height:14px;background:var(--soft);border-radius:7px;overflow:hidden}.bar i b{display:block;height:100%;background:var(--y);border-right:3px solid #15140f}.bar span:last-child{text-align:right;white-space:nowrap}
+.case{padding:14px 0;border-bottom:1px solid var(--line)}.case p{margin:4px 0 0}.ok{color:var(--ok)}.no{color:var(--red)}
+details{margin:28px 0 48px}summary{font-weight:700;cursor:pointer;min-height:44px}
+@media(max-width:480px){.bar{grid-template-columns:minmax(0,1fr) 56px 56px}}
+</style>
+<main class="w" id="res" hidden><img id="cert" alt="Сертифікат з оцінкою"><p class="msg" id="msg"></p><div class="act"><button class="b" id="sv">Завантажити сертифікат</button><button class="b g" id="again">Нова спроба</button></div><p id="note" role="status"></p><h2>Результат за темами</h2><div id="bars"></div><details><summary>Переглянути помилки та правильні відповіді</summary><div id="rev"></div></details></main>
+
+<script>{
+// s: одна відповідь (перша правильна); m: n перших правильні; tf: [твердження, чи перше]; mt: пари; o: правильний порядок; h: фото
+const T=[
+{t:'Загрози й захист даних',q:[
+{g:1,k:'s',q:'Прийшов лист: «Вітаємо! Ви виграли смартфон. Щоб отримати приз, введіть логін і пароль від пошти». Яка це загроза?',a:['Фішинг','Збій обладнання','Спливна реклама','Комп’ютерний вірус']},
+{g:1,k:'mt',q:'Добери до кожної проблеми найкращий захист.',a:[['Диск зламався, і всі файли зникли','Резервні копії даних'],['Хтось дізнався твій пароль','Двофакторна автентифікація'],['У завантаженому файлі ховається троян','Антивірусна перевірка'],['Під час роботи раптово зникає світло','Джерело безперебійного живлення']]},
+{g:1,k:'s',q:'Максим знайшов в інтернеті чужий малюнок, стер підпис автора й подав на конкурс як свій. Що він порушив?',a:['Авторське право','Правила безпеки життєдіяльності','Нічого, бо в інтернеті все спільне','Таємницю листування']}]},
+{t:'Приватність і довіра до ШІ',q:[
+{g:4,k:'s',q:'Що таке файли cookie?',a:['Невеликі файли, у яких сайт зберігає дані про відвідувача','Віруси, які пошкоджують браузер','Програми для прискорення інтернету','Копії всіх світлин із телефона']},
+{g:4,k:'m',n:3,q:'Які дії допоможуть захистити твою приватність?',a:['Дозволити сайту лише необхідні cookie','Закрити профіль у соцмережі від незнайомців','Вийти з акаунта на шкільному комп’ютері','Публікувати геолокацію свого дому','Використовувати один пароль для всіх сайтів']},
+{g:4,k:'s',q:'Оля подивилася кілька відео з котами, і тепер її стрічка майже вся з котів. Чому?',a:['Алгоритм рекомендацій підбирає схоже на те, що вона дивилася','На телефоні з’явився вірус','Усі користувачі бачать однакову стрічку','Інших нових відео просто немає']},
+{g:4,k:'s',q:'Чат-бот зі ШІ написав для твого реферату дату події. Як діяти?',a:['Перевірити дату в надійних джерелах','Вписати одразу, бо ШІ не помиляється','Запитати в бота, чи він упевнений, і повірити','Змінити дату навмання']},
+{g:4,k:'tf',y:['Так','Ні'],q:'Чи правильні твердження?',a:[['Якщо викрадуть цифрові дані твого обличчя, змінити їх так само легко, як пароль',false],['Режим інкогніто робить тебе повністю невидимим в інтернеті',false],['Застосунку з фільтрами для фото можна заборонити доступ до контактів',true]]}]},
+{t:'Упередженість штучного інтелекту',q:[
+{g:1,k:'s',q:'ШІ для добору програмістів навчали на анкетах, де майже всі були чоловіками. Тепер він відхиляє анкети жінок. У чому причина?',a:['Навчальні дані були однобокими','ШІ має власні почуття','У комп’ютера слабкий процесор','Жінки неправильно заповнили анкети']},
+{g:1,k:'m',n:2,q:'Що допоможе зменшити упередженість ШІ?',a:['Навчати його на різноманітних даних','Щоб люди перевіряли його рішення','Купити більший монітор','Довірити йому всі рішення без контролю']},
+{g:1,k:'tf',y:['Так','Ні'],q:'Чи правильні твердження?',a:[['ШІ завжди об’єктивний, бо він машина',false],['На запит «лікар» ШІ малює тільки чоловіків. Це може бути проявом упередженості',true],['ШІ може перейняти стереотипи з текстів, на яких навчався',true]]}]},
+{t:'Інформаційне сміття та фейкові фото',q:[
+{g:1,k:'tf',y:['Сміття','Корисне'],q:'Розсортуй: інформаційне сміття чи корисна інформація?',a:[['«Перешли 10 друзям, інакше матимеш невдачу!»',true],['Повідомлення класного керівника про зміну розкладу',false],['Спливне вікно «Ваш телефон заражено! Тисни сюди!»',true],['П’ять однакових розмитих копій одного фото',true]]},
+{g:1,k:'s',q:'Як знайти, де ще в інтернеті опубліковано таку саму світлину?',a:['Скористатися зворотним пошуком зображень','Збільшити яскравість світлини','Перейменувати файл','Надрукувати світлину']},
+{g:1,k:'h',q:'Цю картинку видають за справжнє фото. Знайди 3 ділянки, які свідчать про підробку. Натисни на них.',a:['вивіска з беззмістовним написом','рука із шістьма пальцями','тінь людини падає в бік сонця']}]},
+{t:'Налаштування екрана й нові пристрої',q:[
+{g:3,k:'s',q:'Після збою значки на екрані стали великими й розмитими. Що налаштувати?',a:['Роздільну здатність екрана','Гучність звуку','Фон робочого столу','Дату й час']},
+{g:3,k:'o',q:'Постав у правильному порядку дії з флешкою, яку дав друг.',a:['Вставити флешку в USB-порт','Перевірити її антивірусом','Відкрити й скопіювати потрібний файл','Вибрати «Безпечне вилучення» та вийняти флешку']},
+{g:1,k:'s',q:'Що належить до персоналізації комп’ютера?',a:['Зміна фону й теми робочого столу','Очищення клавіатури','Під’єднання принтера','Перевірка диска антивірусом']}]},
+{t:'Коли програми працюють нестабільно',q:[
+{g:3,k:'s',q:'Програма «зависла» і не закривається. Як завершити її роботу у Windows?',a:['Через Диспетчер завдань','Через Кошик','Через Калькулятор','Вийняти кабель монітора']},
+{g:3,k:'mt',q:'Добери до кожної проблеми спосіб її усунення.',a:[['Комп’ютер не «бачить» мишку','Перевірити кабель або інший USB-порт'],['Одна програма постійно аварійно закривається','Оновити або перевстановити програму'],['Диск заповнений, і комп’ютер гальмує','Видалити непотрібні файли']]},
+{g:3,k:'s',q:'Програми раптом почали працювати повільно. Яку найпростішу й безпечну дію варто спробувати першою?',a:['Зберегти роботу й перезавантажити комп’ютер','Відформатувати диск','Видалити системні файли','Розібрати системний блок']}]},
+{t:'Перевірка відео. Розвінчуємо фейки',q:[
+{g:2,k:'m',n:3,q:'Відео підписано: «Київ, 15 липня, щойно!» Які деталі в кадрі доводять, що підпис неправдивий?',a:['На деревах немає листя, на землі сніг','Усі вивіски та дорожні знаки написані польською','Це саме відео опублікували ще три роки тому','Відео знято на телефон','У кадрі багато людей']},
+{g:2,k:'o',q:'Агенція «Розвінчувачі фейків» починає проєкт. Постав етапи в правильному порядку.',a:['Вибрати підозріле відео й визначити, що перевіряємо','Зібрати докази: кадри, місце, дату, першоджерело','Проаналізувати докази й зробити висновок','Створити й оприлюднити допис зі спростуванням']},
+{g:3,k:'s',q:'Який сервіс допоможе перевірити, чи справді відео зняте на вказаній вулиці?',a:['Карти з переглядом вулиць','Онлайн-перекладач','Текстовий редактор','Калькулятор']}]}];
+const $=x=>document.getElementById(x),pts=q=>q.k=='s'?1:q.k=='m'?q.n:q.a.length,GN={1:'ГР1',2:'ГР2',3:'ГР3',4:'ГР4'};
+let n=0;T.forEach(t=>t.q.forEach(q=>q.id=n++));const Q=T.flatMap(t=>t.q),MAX=Q.reduce((s,q)=>s+pts(q),0),KEY='fake-agency-7';
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const fresh=()=>({name:'',kl:'',p:0,A:{},done:'',ord:Q.map(q=>{let x=mix(q.a.keys());while(q.k=='o'&&x.some((v,i)=>v==i))x=mix(x);return x})});
+let S=fresh();try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.name&&x.ord.length==Q.length)S=x}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const full=q=>{const a=S.A[q.id];if(a===undefined)return false;if(q.k=='s'||q.k=='o')return true;if(q.k=='m')return a.length==q.n;if(q.k=='h')return a.length==3;return q.a.every((_,i)=>a[i]!==undefined&&a[i]!=='')};
+const score=q=>{const a=S.A[q.id];if(a===undefined)return 0;if(q.k=='s')return a===0?1:0;if(q.k=='m')return a.filter(x=>x<q.n).length;if(q.k=='h')return a.filter(x=>x<3).length;if(q.k=='o')return a.filter((x,i)=>x==i).length;if(q.k=='tf')return q.a.filter((x,i)=>a[i]===x[1]).length;return q.a.filter((x,i)=>a[i]===i).length};
+const sum=f=>Q.reduce((s,q)=>s+f(q),0);
+const shape=[[370,62,150,62],[255,96,82,82],[95,322,132,54],[540,130,95,150],[20,12,90,86],[440,305,90,72]];
+const scene=`<svg viewBox="0 0 640 400" role="img" aria-label="Вулиця: сонце ліворуч, людина махає рукою біля крамниці, дерево, кіт"><rect width="640" height="400" fill="#9ed8f2"/><circle cx="65" cy="55" r="34" fill="#ffe14d"/><rect y="290" width="640" height="110" fill="#d9cfb8"/><rect x="340" y="40" width="210" height="250" fill="#d98d6a"/><rect x="370" y="62" width="150" height="58" fill="#24443a"/><text x="445" y="99" text-anchor="middle" font-size="25" font-weight="700" fill="#fff" font-family="Arial">КФАЇЬЯРРИ</text><rect x="368" y="150" width="70" height="80" fill="#cfeefa" stroke="#6b3b25" stroke-width="6"/><rect x="462" y="160" width="60" height="130" fill="#6b3b25"/><g><ellipse cx="612" cy="298" rx="46" ry="9" fill="#8f8568"/><rect x="580" y="210" width="16" height="90" fill="#7a5132"/><circle cx="588" cy="178" r="44" fill="#4c9a4e"/><circle cx="604" cy="162" r="24" fill="#6fb85f"/></g><path d="M222 352L98 368l0-18 124-8z" fill="#8f8568"/><circle cx="102" cy="356" r="14" fill="#8f8568"/><g><path d="M215 350v-70h44v70h-18v-50h-8v50z" fill="#2b4a86"/><rect x="208" y="190" width="58" height="98" rx="18" fill="#d8413f"/><path d="M256 208L292 168" stroke="#d8413f" stroke-width="20" stroke-linecap="round"/><path d="M216 208l-14 66" stroke="#d8413f" stroke-width="18" stroke-linecap="round"/><circle cx="236" cy="158" r="32" fill="#f3c6a0"/><path d="M204 154c0-46 64-46 64 0-18-14-44-16-64 0z" fill="#4a2d1b"/><circle cx="226" cy="160" r="3.5"/><circle cx="246" cy="160" r="3.5"/><path d="M226 173q10 8 20 0" fill="none" stroke="#000" stroke-width="3"/><g stroke="#f3c6a0" stroke-width="8" stroke-linecap="round"><path d="M290 150L271 140M291 144L277 120M295 141L290 110M300 141L304 109M305 144L317 116M308 151L328 132"/></g><circle cx="299" cy="153" r="15" fill="#f3c6a0"/></g><g fill="#3b3a40"><ellipse cx="520" cy="368" rx="28" ry="6" fill="#8f8568"/><ellipse cx="485" cy="350" rx="28" ry="19"/><circle cx="462" cy="334" r="15"/><path d="M449 330l2-19 11 10zM464 321l11-10 1 18zM508 350q24-12 10-36" /></g></svg>`;
+const esc=s=>s.replace(/"/g,'&quot;');
+const ordHtml=q=>{const a=S.A[q.id]||S.ord[q.id];return a.map((x,i)=>`<li><span>${q.a[x]}</span><button type="button" data-mv="${q.id},${i},-1" aria-label="Вище: ${esc(q.a[x])}"${i?'':' disabled'}>↑</button><button type="button" data-mv="${q.id},${i},1" aria-label="Нижче: ${esc(q.a[x])}"${i<a.length-1?'':' disabled'}>↓</button></li>`).join('')};
+const body=q=>{const a=S.A[q.id],o=S.ord[q.id];
+if(q.k=='s')return o.map(i=>`<label class="o"><input type="radio" name="q${q.id}" data-s="${q.id},${i}"${a===i?' checked':''}>${q.a[i]}</label>`).join('');
+if(q.k=='m')return o.map(i=>`<label class="o"><input type="checkbox" data-m="${q.id},${i}"${a&&a.includes(i)?' checked':''}>${q.a[i]}</label>`).join('');
+if(q.k=='tf')return q.a.map((x,i)=>`<div class="r" role="group" aria-label="${esc(x[0])}"><span>${x[0]}</span><div class="t">${[true,false].map((v,j)=>`<label class="o"><input type="radio" name="q${q.id}_${i}" data-t="${q.id},${i},${v}"${a&&a[i]===v?' checked':''}>${q.y[j]}</label>`).join('')}</div></div>`).join('');
+if(q.k=='mt')return q.a.map((x,i)=>`<div class="r"><span>${x[0]}</span><select id="m${q.id}_${i}" data-x="${q.id},${i}" aria-label="${esc(x[0])}"><option value="">Обери відповідь</option>${o.map(j=>`<option value="${j}"${a&&a[i]===j?' selected':''}>${q.a[j][1]}</option>`).join('')}</select></div>`).join('');
+if(q.k=='o')return `<ol class="ord" id="ord${q.id}">${ordHtml(q)}</ol>`;
+return `<div class="ph">${scene}${[3,1,4,0,5,2].map((h,i)=>{const[x,y,w,g]=shape[h];return `<button type="button" data-h="${q.id},${h}" aria-label="Ділянка ${i+1}" aria-pressed="${!!(a&&a.includes(h))}" style="left:${x/6.4}%;top:${y/4}%;width:${w/6.4}%;height:${g/4}%"><b>${i+1}</b></button>`}).join('')}</div>`};
+const hint=q=>q.k=='m'?`Обери ${q.n} відповіді. `:q.k=='o'?'Переміщуй стрілками. ':'';
+const bal=x=>x%10==1&&x%100!=11?x+' бал':x%10>1&&x%10<5&&(x%100<12||x%100>14)?x+' бали':x+' балів';
+const tabs=()=>document.querySelector('#top .w').innerHTML=T.map((t,i)=>`<button data-go="${i}" class="${t.q.every(full)?'full':''}" aria-label="Справа ${i+1}: ${t.t}"${i==S.p?' aria-current="step"':''}>${i+1}</button>`).join('');
+let sure=false;
+function show(){$('start').hidden=!!S.name;$('work').hidden=!S.name||!!S.done;$('res').hidden=!S.done;scrollTo(0,0);if(S.done)return result();if(!S.name)return;
+sure=false;tabs();const t=T[S.p];$('q').innerHTML=`<div class="hd"><h2>Справа ${S.p+1}. ${t.t}</h2></div>`+t.q.map(q=>`<fieldset><legend>${q.id+1}. ${q.q} <small>${hint(q)}${bal(pts(q))}</small></legend><div>${body(q)}</div></fieldset>`).join('')+`<div class="nav"><p id="warn" role="alert"></p>${S.p?'<button class="b g" data-go="'+(S.p-1)+'">Назад</button>':'<span></span>'}${S.p<T.length-1?'<button class="b" data-go="'+(S.p+1)+'">Наступна справа</button>':'<button class="b" id="fin">Завершити роботу</button>'}</div>`}
+const nums=s=>s.split(',').map(Number);
+$('q').addEventListener('change',e=>{const d=e.target.dataset;
+if(d.s){const[i,v]=nums(d.s);S.A[i]=v}
+if(d.m){const[i,v]=nums(d.m);let a=(S.A[i]||[]).filter(x=>x!=v);if(e.target.checked){if(a.length>=Q[i].n)e.target.checked=false;else a.push(v)}S.A[i]=a}
+if(d.t){const[i,j,v]=d.t.split(',');(S.A[i]??={})[j]=v=='true'}
+if(d.x){const[i,j]=nums(d.x);(S.A[i]??={})[j]=e.target.value===''?'':+e.target.value}
+save();tabs()});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+if(d.go){S.p=+d.go;save();show()}
+if(d.mv){const[i,k,s]=nums(d.mv),a=[...(S.A[i]||S.ord[i])];[a[k],a[k+s]]=[a[k+s],a[k]];S.A[i]=a;$('ord'+i).innerHTML=ordHtml(Q[i]);const f=document.querySelector(`[data-mv="${i},${k+s},${s}"]`);(f.disabled?document.querySelector(`[data-mv="${i},${k+s},${-s}"]`):f).focus();save();tabs()}
+if(d.h){const[i,v]=nums(d.h);let a=S.A[i]||[];if(a.includes(v))a=a.filter(x=>x!=v);else if(a.length<3)a=[...a,v];S.A[i]=a;b.setAttribute('aria-pressed',a.includes(v));save();tabs()}
+if(b.id=='fin'){const m=Q.filter(q=>!full(q)).map(q=>q.id+1);if(m.length&&!sure){sure=true;$('warn').textContent='Не завершено завдання: '+m.join(', ')+'. Повернись до них або натисни «Завершити роботу» ще раз.';return}
+const t=new Date(),z=x=>String(x).padStart(2,'0');S.done=`${z(t.getDate())}.${z(t.getMonth()+1)}.${t.getFullYear()}, ${z(t.getHours())}:${z(t.getMinutes())}`;save();show()}
+if(b.id=='again'){if(b.dataset.y){S=fresh();try{localStorage.removeItem(KEY)}catch(e){}delete b.dataset.y;b.textContent='Нова спроба';$('f').reset();$('note').textContent='';document.querySelector('details').open=false;show()}else{b.dataset.y=1;b.textContent='Точно стерти результат?'}}});
+$('f').addEventListener('submit',e=>{e.preventDefault();const a=$('nm').value.trim(),k=$('kl').value.trim();if(!a||!k){$('err').textContent='Впиши прізвище, ім’я та клас.';(a?$('kl'):$('nm')).focus();return}$('err').textContent='';S.name=a;S.kl=k;save();show()});
+function ans(q){if(q.k=='s')return q.a[0];if(q.k=='m')return q.a.slice(0,q.n).join('; ');if(q.k=='h')return q.a.join('; ');if(q.k=='o')return q.a.map((x,i)=>i+1+') '+x).join('; ');if(q.k=='mt')return q.a.map(x=>x[0]+' → '+x[1]).join('; ');return q.a.map(x=>x[0]+' → '+(x[1]?q.y[0]:q.y[1])).join('; ')}
+let blob=null;
+async function result(){const P=sum(score),G=Math.max(1,Math.round(P/MAX*12)),L=G>9?'Високий':G>6?'Достатній':G>3?'Середній':'Початковий';
+$('msg').textContent=G>9?'Чудова робота, детективе! Тебе не обдурить жоден фейк.':G>6?'Добра робота! Переглянь помилки, і досягнеш найвищого рівня.':G>3?'Основи ти знаєш. Повтори теми, де балів найменше.':'Це лише старт. Переглянь відповіді, повтори теми та спробуй ще раз.';
+$('bars').innerHTML=T.map(t=>{const m=t.q.reduce((s,q)=>s+pts(q),0),p=t.q.reduce((s,q)=>s+score(q),0);return `<div class="bar"><span>${t.t}</span><i><b style="width:${p?p/m*100:0}%${p?'':';border:0'}"></b></i><span>${p} з ${m}</span></div>`}).join('');
+$('rev').innerHTML=Q.map(q=>{const p=score(q),m=pts(q);return `<div class="case"><b>${q.id+1}. ${q.q}</b> <small class="${p==m?'ok':'no'}">${p==m?'✓':'✗'} ${p} з ${m}</small>${p==m?'':`<p>Правильно: ${ans(q)}</p>`}</div>`}).join('');
+const c=document.createElement('canvas');c.width=1600;c.height=1130;const x=c.getContext('2d');
+try{await Promise.race([Promise.all(['800 90px Unbounded','600 30px Unbounded','400 30px "Golos Text"','700 30px "Golos Text"'].map(f=>document.fonts.load(f,'Сертифікат Її 12'))),new Promise(r=>setTimeout(r,3000))])}catch(e){}
+x.fillStyle='#ffd21f';x.fillRect(0,0,1600,1130);x.fillStyle='#15140f';for(let i=-1200;i<1700;i+=90){x.beginPath();x.moveTo(i,1130);x.lineTo(i+45,1130);x.lineTo(i+1175,0);x.lineTo(i+1130,0);x.fill()}
+x.fillStyle='#fff';x.fillRect(44,44,1512,1042);x.strokeStyle='#15140f';x.lineWidth=4;x.strokeRect(60,60,1480,1010);
+const U='Unbounded,sans-serif',V='"Golos Text",sans-serif',tx=(s,X,Y,w,z,f=V,col='#15140f',al='left',mw=1400)=>{x.fillStyle=col;x.textAlign=al;do{x.font=`${w} ${z}px ${f}`;z-=2}while(x.measureText(s).width>mw&&z>18);x.fillText(s,X,Y)};
+tx('Сертифікат',120,200,800,92,U);tx('Агенція «Розвінчувачі фейків» засвідчує, що',120,270,400,32);
+tx(S.name,120,382,800,64,U,'#c8102e','left',1360);x.fillStyle='#15140f';x.fillRect(120,406,1360,4);
+tx('Клас: '+S.kl,120,460,700,32);tx('виконав(-ла) діагностувальну роботу з інформатики за темою',120,520,400,32);tx('«Інформаційна грамотність і безпека»',120,576,600,38,U);
+x.fillStyle='#ffd21f';x.beginPath();x.arc(1270,810,205,0,7);x.fill();x.lineWidth=10;x.stroke();
+tx('Оцінка',1270,708,700,36,V,'#15140f','center');tx(String(G),1270,875,800,170,U,'#15140f','center');tx('із 12',1270,940,700,36,V,'#15140f','center');
+tx(`Рівень: ${L.toLowerCase()}`,120,668,700,38);tx(`Набрано: ${P} з ${MAX} балів`,120,722,400,32);
+tx('За групами результатів (12-бальна шкала):',120,794,400,28);
+[1,2,3,4].forEach((g,i)=>{const l=Q.filter(q=>q.g==g),m=l.reduce((s,q)=>s+pts(q),0),p=l.reduce((s,q)=>s+score(q),0),r=Math.max(1,Math.round(p/m*12)),X=120+i*215;x.fillStyle='#fff6d1';x.fillRect(X,818,190,120);tx(GN[g],X+20,862,400,28);tx(String(r),X+20,920,800,44,U)});
+tx(S.done,120,1010,400,28);tx('Підпис учителя',700,1010,400,28);x.fillRect(925,1012,130,2);
+$('cert').src=c.toDataURL('image/png');$('cert').alt=`Сертифікат: ${S.name}, ${S.kl}. Оцінка ${G} із 12, рівень ${L.toLowerCase()}, ${P} з ${MAX} балів`;
+c.toBlob(b=>blob=b)}
+let dl=null;try{window.claude?.use?.('downloads').then(x=>dl=x).catch(()=>{})}catch(e){}
+$('sv').addEventListener('click',async()=>{const fn='Сертифікат '+S.name.replace(/[^\p{L}\p{N} _-]/gu,'')+'.png',help='Якщо файл не зберігся, натисни на сертифікат правою кнопкою (або утримуй палець) і вибери «Зберегти зображення».';
+try{if(dl)await dl.save({filename:fn,data:blob});else{const a=document.createElement('a');a.href=$('cert').src;a.download=fn;document.body.append(a);a.click();a.remove()}}catch(e){}$('note').textContent=help});
+show();
+}</script></body></html>
