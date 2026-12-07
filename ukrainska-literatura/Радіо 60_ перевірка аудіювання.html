@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Радіо 60: перевірка аудіювання</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lobster&family=Golos+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: теплий, «ламповий» радіоефір 1960-х, але чіткий робочий аркуш
+   IDEA: студія радіо: слайд як «екран ефіру», під ним пульт із завданням
+   PICTURE: слайди презентації вчителя + шкала приймача з прогресом прослуховування
+   COLOUR and TYPE: темно-зелене сукно, кремовий папір, бордо, мідь; Lobster + Golos Text
+   LAYOUT: липка шапка з кроками й сигналами, одна колонка: слайд → пульт → навігація */
+:root{color-scheme:light;--felt:#26301d;--felt2:#323e26;--paper:#f6ecd5;--paper2:#efe0bd;--ink:#2a1a12;--mute:#6d5644;--wine:#7a1a1a;--wine2:#9b2a22;--brass:#c08a3e;--ok:#1f7a3f;--okb:#dff2e2;--bad:#b3261e;--badb:#f9dfdb;--line:#d8c49a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--felt);background-image:radial-gradient(circle at 20% 0%,#3a4a2c 0,transparent 55%),radial-gradient(circle at 90% 100%,#1c2416 0,transparent 50%);color:var(--ink);font:16px/1.55 "Golos Text",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,.script{font-family:Lobster,"Golos Text",cursive;font-weight:400;line-height:1.1;margin:0;text-wrap:balance}
+.top{position:sticky;top:0;z-index:20;background:var(--wine);color:#fff3dc;box-shadow:0 2px 12px rgba(0,0,0,.35)}
+.top .in{max-width:1000px;margin:0 auto;padding:8px max(3vw,12px);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{font-family:Lobster,cursive;font-size:24px;line-height:1}
+.logo small{display:block;font-family:"Golos Text",sans-serif;font-size:12px;opacity:.85}
+.dial{flex:1 1 220px;height:10px;border-radius:9px;background:rgba(255,255,255,.18);position:relative;overflow:hidden}
+.dial i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--brass),#f0c27a);border-radius:9px;transition:width .3s}
+.chip{flex:none;font-size:14px;background:rgba(0,0,0,.22);border-radius:20px;padding:4px 11px;white-space:nowrap}
+.chip.warnc{background:#f0c27a;color:#3a1608;font-weight:700}
+.wrap{max-width:1000px;margin:0 auto;padding:18px max(3vw,12px) 40px}
+.slide{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.45);background:#3b2a1d;margin:0 0 16px}
+.panel{background:var(--paper);border-radius:14px;padding:clamp(16px,3vw,26px);box-shadow:0 6px 20px rgba(0,0,0,.3);margin:0 0 16px;border:1px solid var(--line)}
+.panel h2{color:var(--wine);font-size:clamp(24px,3.6vw,32px);margin-bottom:6px}
+.lead{color:var(--mute);margin:0 0 14px}
+.max{display:inline-block;background:var(--wine);color:#fff3dc;border-radius:16px;padding:2px 10px;font-size:13px;margin-left:6px;vertical-align:middle;font-family:"Golos Text",sans-serif}
+.q{margin:16px 0 6px;font-weight:700}
+.opt{display:flex;gap:12px;align-items:center;min-height:46px;padding:9px 14px;border:1.5px solid var(--line);background:#fffaf0;border-radius:24px;margin:7px 0;cursor:pointer}
+.opt:hover{border-color:var(--wine2)}
+.opt input{accent-color:var(--wine);width:20px;height:20px;margin:0;flex:none}
+.opt:has(input:checked){border-color:var(--wine);background:#fbe9d0}
+.opt.good{border-color:var(--ok)!important;background:var(--okb)!important}
+.opt.badp{border-color:var(--bad)!important;background:var(--badb)!important}
+.opt .tg{margin-left:auto;font-size:13px;font-weight:700;white-space:nowrap}
+.locked .opt{cursor:default}
+.tf{display:grid;grid-template-columns:2em minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px dashed var(--line)}
+.tf:first-of-type{border-top:0}
+.num{font-family:Lobster,cursive;font-size:22px;color:var(--wine)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg label{display:flex;align-items:center;gap:6px;border:1.5px solid var(--line);border-radius:20px;padding:6px 12px;cursor:pointer;background:#fffaf0;min-height:40px}
+.seg label:has(input:checked){border-color:var(--wine);background:#fbe9d0}
+.seg input{accent-color:var(--wine);margin:0}
+.seg label.good{border-color:var(--ok);background:var(--okb)}.seg label.badp{border-color:var(--bad);background:var(--badb)}
+select,textarea,input[type=text]{font:inherit;font-size:16px;color:var(--ink);background:#fffaf0;border:1.5px solid var(--line);border-radius:10px;padding:9px 11px;width:100%}
+textarea{min-height:96px;resize:vertical}
+select{min-height:44px}
+select.good,textarea.good{border-color:var(--ok);background:var(--okb)}select.badp{border-color:var(--bad);background:var(--badb)}
+:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+.row{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:12px;align-items:center;padding:9px 0;border-top:1px dashed var(--line)}
+.row:first-of-type{border-top:0}
+.seq{list-style:none;margin:0;padding:0}
+.seq li{display:flex;gap:10px;align-items:center;background:#fffaf0;border:1.5px solid var(--line);border-radius:12px;padding:6px 6px 6px 14px;margin:7px 0}
+.seq li .t{flex:1}
+.seq li.good{border-color:var(--ok);background:var(--okb)}.seq li.badp{border-color:var(--bad);background:var(--badb)}
+.seq button{width:44px;height:44px;padding:0;flex:none}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+button{font:inherit;font-weight:500;cursor:pointer;border-radius:24px;border:1.5px solid var(--line);background:#fffaf0;color:var(--ink);min-height:44px;padding:9px 18px}
+button:disabled{opacity:.4;cursor:default}
+.btn{background:var(--wine);border-color:var(--wine);color:#fff3dc;font-size:17px;padding:11px 24px}
+.btn:hover:not(:disabled){background:var(--wine2)}
+.nav{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.nav .hint{color:#f3e3c2;font-size:14px;flex:1 1 200px;text-align:center}
+.res{margin-top:14px;padding:12px 14px;border-radius:12px;font-weight:700}
+.res.ok{background:var(--okb);color:var(--ok)}.res.mid{background:#fff0d6;color:#8a4b00}.res.no{background:var(--badb);color:var(--bad)}
+/* приймач */
+.radio{background:linear-gradient(#5a3a22,#3e2716);border-radius:18px;padding:18px;color:#f6e3bd;box-shadow:inset 0 2px 0 rgba(255,255,255,.12),0 8px 24px rgba(0,0,0,.4)}
+.scale{position:relative;height:56px;border-radius:10px;background:linear-gradient(#f3d79c,#d9b56c);margin:0 0 14px;overflow:hidden;box-shadow:inset 0 2px 6px rgba(0,0,0,.35)}
+.scale .ticks{position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(60,30,10,.55) 0 2px,transparent 2px 22px);opacity:.5}
+.scale .needle{position:absolute;top:4px;bottom:4px;width:4px;background:#b3261e;border-radius:2px;left:0;transition:left .5s;box-shadow:0 0 8px #ff4b3a}
+.scale .lab{position:absolute;bottom:4px;left:10px;right:10px;display:flex;justify-content:space-between;font-size:12px;color:#5a3010;font-weight:700}
+.ctrl{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.ctrl button{background:#f3d79c;border-color:#f3d79c;color:#3a1608;font-weight:700}
+.ctrl .st{flex:1 1 200px;font-size:15px}
+.onair{display:inline-block;padding:2px 10px;border-radius:6px;background:#3a1608;color:#ff5b4a;font-weight:700;letter-spacing:.04em;font-size:13px}
+.onair.live{background:#b3261e;color:#fff;animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.55}}
+.note{font-size:14px;color:var(--mute);margin-top:10px}
+.terms{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.terms button.on{background:var(--wine);color:#fff3dc;border-color:var(--wine)}
+.def{background:#fffaf0;border-left:5px solid var(--wine);border-radius:8px;padding:12px 14px;min-height:64px}
+.def b{color:var(--wine);font-family:Lobster,cursive;font-size:22px;font-weight:400;display:block}
+table.sum{width:100%;border-collapse:collapse}
+table.sum td,table.sum th{padding:9px 6px;border-top:1px dashed var(--line);text-align:left}
+table.sum th{font-size:13px;color:var(--mute);font-weight:500;border:0}
+table.sum td:last-child,table.sum th:last-child{text-align:right;white-space:nowrap;font-weight:700}
+.big{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}
+.big div{flex:1 1 160px;background:var(--wine);color:#fff3dc;border-radius:12px;padding:12px 16px}
+.big b{font-family:Lobster,cursive;font-size:44px;font-weight:400;display:block;line-height:1.1}
+.form{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px;margin:14px 0}
+label.f{display:grid;gap:6px;font-size:14px;color:var(--mute)}
+.err{color:var(--bad);font-size:14px;min-height:1.3em;margin:6px 0 0}
+.guard{position:fixed;inset:0;z-index:50;background:rgba(20,10,5,.75);display:flex;align-items:center;justify-content:center;padding:16px}
+.guard .panel{max-width:460px;border:3px solid var(--bad)}
+.hidden{display:none!important}
+.nosel{-webkit-user-select:none;user-select:none}
+.certimg{display:block;width:100%;height:auto;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.imgbox{min-height:140px;display:grid;place-items:center;color:var(--mute);background:var(--paper2);border-radius:12px;overflow:hidden}
+.done-note{background:#fff0d6;border:2px solid var(--brass);border-radius:12px;padding:12px 16px;margin-bottom:16px}
+@media(max-width:600px){.form,.row,.grid2{grid-template-columns:1fr}.tf{grid-template-columns:1.6em minmax(0,1fr)}.tf .seg{grid-column:2}.logo{font-size:20px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="top"><div class="in"><div class="logo">Радіо 60<small>Перевірка аудіювання · 9 клас</small></div><div class="dial" aria-hidden="true"><i id="dial" style="width:0"></i></div><span class="chip" id="stepc">Старт</span><span class="chip warnc hidden" id="lvc"></span></div></div>
+<main class="wrap nosel" id="app"></main>
+<div class="guard hidden" id="guard" role="alertdialog" aria-modal="true" aria-labelledby="gh"><div class="panel"><h2 id="gh">Ви залишали сторінку</h2><p id="gt"></p><button class="btn" id="gb">Повернутися до роботи</button></div></div>
+<script>
+{
+const L="АБВГД";
+const TASKS={
+g1:{t:"Злови головний сигнал",max:2,lead:"Оберіть одну правильну відповідь у кожному запитанні.",qs:[{q:"1. Яка тема прослуханого тексту?",o:["Розвиток українського кінематографа","Національне відродження та покоління шістдесятників","Життєвий шлях Василя Симоненка"],a:1},{q:"2. Яка основна думка тексту?",o:["Послаблення цензури назавжди забезпечило свободу творчості.","Шістдесятники прагнули духовного й національного відродження, але зіткнулися з репресіями.","Молоді митці цікавилися виключно літературою."],a:1}]},
+g2:{t:"Правда чи радіоперешкоди?",max:6,lead:"На радіостанцію надійшли повідомлення. Деякі з них правильні, а деякі спотворені. Позначте кожне.",items:["Перша хвиля духовного відродження розпочалася у 20-х роках XX століття.","Після XX з’їзду КПРС цензура стала суворішою.","Розквіт творчості шістдесятників припав на другу половину 50-х – 60-ті роки XX століття.","Шістдесятники зосереджували увагу на колективному герої.","Клуб творчої молоді «Сучасник» виник у Києві.","Найбільші хвилі переслідувань митців відбулися в 1965 та 1972 роках."],a:[true,false,true,false,true,true]},
+g3:{t:"Хто на якій частоті?",max:4,lead:"Визначте, у якому мистецькому напрямі творили названі митці.",rows:["Ліна Костенко, Василь Симоненко","Алла Горська, Опанас Заливаха","Сергій Параджанов, Юрій Іллєнко","Мирослав Скорик, Леонід Грабовський"],o:["література","живопис","кінематограф","музика","театр","літературознавство і критика"],a:[0,1,2,3]},
+g4:{t:"Віднови хроніку ефіру",max:4,lead:"Записи радіоархіву переплуталися. Розташуйте події від найдавнішої до найпізнішої кнопками ↑ ↓.",ev:["Перша хвиля духовного відродження.","Розвінчання культу особи Сталіна на XX з’їзді КПРС.","Створення клубу творчої молоді «Сучасник».","Найбільші хвилі репресій проти митців."],start:[3,0,2,1]},
+g5:{t:"П’ять частот шістдесятництва",max:2,lead:"Пригадайте основні ознаки шістдесятництва, які прозвучали в тексті. Серед восьми понять оберіть п’ять правильних.",o:["Культ свободи","Людяність","Безумовне підкорення влади","Увага до людської особистості","Культ моральності","Відмова від національної культури","Патріотизм і національна самосвідомість","Увага лише до колективного героя"],a:[true,true,false,true,true,false,true,false]},
+g6:{t:"Причина → наслідок",max:2,lead:"Оберіть правильне продовження.",qs:[{q:"Послаблення цензури під час «відлиги»…",o:["…сприяло культурному й творчому відродженню.","…призвело до заборони всіх літературних творів."],a:0},{q:"Протести митців проти політики влади…",o:["…забезпечили повну свободу слова.","…спричинили переслідування та ув’язнення."],a:1}]},
+g7:{t:"Деталі ефіру",max:4,lead:"Пригадайте подробиці прослуханого тексту.",qs:[{q:"1. Як називали період тимчасового послаблення комуністичного тоталітаризму?",o:["«хрущовська відлига»","«розстріляне відродження»","«залізна завіса»"],a:0},{q:"2. Де під впливом київського «Сучасника» було створено клуб творчої молоді «Пролісок»?",o:["у Харкові","у Львові","в Одесі"],a:1},{q:"3. Кому були присвячені вечори, які організовував клуб «Сучасник»?",o:["Т. Шевченку, І. Франку, Лесі Українці, Лесю Курбасу","Й. Сталіну та М. Хрущову","лише зарубіжним письменникам"],a:0},{q:"4. Чиє пророцтво збулося: «На цвинтарі розстріляних ілюзій уже немає місця для могил»?",o:["Ліни Костенко","Івана Драча","Василя Симоненка"],a:2}]}
+};
+const ORDER=["g1","g2","g3","g4","g5","g6","g7"],MAX=24,N=ORDER.length;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const K="radio60-audiuvannia-opytuvannia-v2";
+const load=()=>{try{return JSON.parse(localStorage.getItem(K)||"null")}catch(e){return null}};
+let st=load();
+const store=()=>{try{st.seen=Date.now();localStorage.setItem(K,JSON.stringify(st))}catch(e){}};
+if(!st)st={phase:"new",who:null,t0:0,leaves:[],a:{g1:[null,null],g2:Array(6).fill(null),g3:Array(4).fill(null),g4:TASKS.g4.start.slice(),g4t:false,g5:Array(8).fill(false),g6:[null,null],g7:[null,null,null,null]}};
+let active=false,away=null,justDone=false;
+const dlP=(window.claude&&typeof window.claude.use==="function")?window.claude.use("downloads").catch(()=>null):Promise.resolve(null);
+const fmt=x=>(Math.round(x*100)/100).toString().replace(".",",");
+const level=g=>g>=10?"високий":g>=7?"достатній":g>=4?"середній":"початковий";
+const mmss=ms=>{const t=Math.max(0,Math.round(ms/1000));return Math.floor(t/60)+" хв "+(t%60)+" с"};
+
+const doneTask=k=>{const a=st.a[k];if(k==="g4")return st.a.g4t;if(k==="g5")return a.filter(Boolean).length===5;return a.every(v=>v!==null)};
+const answered=()=>ORDER.filter(doneTask).length;
+function hdr(){const n=answered();$("dial").style.width=(st.phase==="done"?100:st.phase==="new"?0:n/N*100)+"%";$("stepc").textContent=st.phase==="new"?"Старт":st.phase==="done"?"Ефір завершено":`Виконано: ${n} з ${N}`;const l=st.leaves.length;$("lvc").classList.toggle("hidden",!l);$("lvc").textContent="Виходів: "+l}
+
+function score(k){const T=TASKS[k],a=st.a[k];let p=0;
+ if(T.qs)T.qs.forEach((q,i)=>{if(a[i]===q.a)p++});
+ if(k==="g2")a.forEach((v,i)=>{if(v!==null&&(v===1)===T.a[i])p++});
+ if(k==="g3")a.forEach((v,i)=>{if(v===T.a[i])p++});
+ if(k==="g4")a.forEach((v,i)=>{if(st.a.g4t&&v===i)p++});
+ if(k==="g5"){let c=0,w=0;a.forEach((v,i)=>{if(v)T.a[i]?c++:w++});const net=c-w;p=net>=5?2:net>=3?1:0}
+ return p}
+const total=()=>ORDER.reduce((s,k)=>s+score(k),0);
+const grade=()=>Math.min(12,Math.max(1,Math.round(total()/2+1e-9)));
+
+function taskHTML(k,i){const T=TASKS[k],a=st.a[k];let h="";
+ if(T.qs)h=T.qs.map((q,qi)=>`<p class="q">${esc(q.q)}</p>${q.o.map((o,j)=>`<label class="opt"><input type="radio" name="${k}_${qi}" data-k="${k}" data-q="${qi}" value="${j}" ${a[qi]===j?"checked":""}><span><b>${L[j]}</b> ${esc(o)}</span></label>`).join("")}`).join("");
+ if(k==="g2")h=T.items.map((t,qi)=>`<div class="tf"><span class="num">${qi+1}</span><span>${esc(t)}</span><span class="seg">${[[1,"Правда"],[0,"Перешкоди"]].map(([v,l])=>`<label><input type="radio" name="g2_${qi}" data-k="g2" data-q="${qi}" value="${v}" ${a[qi]===v?"checked":""}>${l}</label>`).join("")}</span></div>`).join("");
+ if(k==="g3")h=T.rows.map((r,qi)=>`<div class="row"><b>${esc(r)}</b><select data-k="g3" data-q="${qi}" aria-label="Напрям: ${esc(r)}"><option value="">Оберіть напрям…</option>${T.o.map((o,j)=>`<option value="${j}" ${a[qi]===j?"selected":""}>${esc(o)}</option>`).join("")}</select></div>`).join("");
+ if(k==="g4")h=`<ol class="seq">${a.map((e,qi)=>`<li><span class="num">${qi+1}</span><span class="t">${esc(T.ev[e])}</span><button data-mv="${qi}" data-d="-1" ${qi===0?"disabled":""} aria-label="Вище">↑</button><button data-mv="${qi}" data-d="1" ${qi===a.length-1?"disabled":""} aria-label="Нижче">↓</button></li>`).join("")}</ol>`;
+ if(k==="g5")h=`<p class="note" style="margin-top:0">Обрано: <b id="g5n">${a.filter(Boolean).length}</b> з 5</p><div class="grid2">${T.o.map((o,qi)=>`<label class="opt"><input type="checkbox" data-k="g5" data-q="${qi}" ${a[qi]?"checked":""}><span>${esc(o)}</span></label>`).join("")}</div><p class="err" id="err_g5"></p>`;
+ return `<div class="panel" id="t_${k}"><h2><span class="num" style="font-size:28px">${i+1}.</span> ${T.t}<span class="max">${T.max} ${T.max>4?"балів":T.max>1?"бали":"бал"}</span></h2><p class="lead">${T.lead}</p>${h}</div>`}
+
+function render(){hdr();const app=$("app");
+ if(st.phase==="new"){app.innerHTML=`<div class="panel"><h2>Радіо 60: На хвилі свободи</h2><p class="lead">Перевірка розуміння прослуханого тексту «Національне відродження на початку 1960-х років. Шістдесятництво» (ГР1).</p><p style="margin:0 0 6px">7 завдань, максимум <b>24 бали</b>, які переводяться в 12-бальну оцінку (бали ÷ 2). Перевірка автоматична, наприкінці ви отримаєте сертифікат з оцінкою.</p><p style="margin:0"><b style="color:var(--bad)">Увага!</b> Роботу можна виконати лише один раз. Кожен перехід на іншу вкладку, в інше вікно чи застосунок фіксується й буде вказаний у сертифікаті.</p><form class="form" id="who" novalidate><label class="f">Прізвище та ім’я<input type="text" id="nm" autocomplete="name" placeholder="Наприклад: Коваленко Марія"></label><label class="f">Клас<input type="text" id="cl" placeholder="9-А"></label></form><p class="err" id="e1"></p><button class="btn" id="go">Почати</button></div>`;
+  $("who").addEventListener("submit",e=>e.preventDefault());
+  $("go").addEventListener("click",()=>{const n=$("nm").value.trim(),c=$("cl").value.trim();if(n.length<3){$("e1").textContent="Будь ласка, введіть прізвище та ім’я.";$("nm").focus();return}st.who={n,c};st.t0=Date.now();st.phase="work";store();active=true;render();scrollTo(0,0)});return}
+ if(st.phase==="done"){showDone();return}
+ app.innerHTML=ORDER.map(taskHTML).join("")+`<div class="panel" id="fin"><p id="ft" style="margin:0 0 12px">Перевірте відповіді. Після завершення змінити їх чи пройти роботу повторно буде неможливо.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="done">Завершити й отримати сертифікат</button><button id="yes" class="hidden">Так, завершити</button></div></div>`}
+
+const app=$("app");
+app.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||st.phase!=="work")return;
+ if(b.dataset.mv){const i=+b.dataset.mv,d=+b.dataset.d,a=st.a.g4,j=i+d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];st.a.g4t=true;store();const y=scrollY;render();scrollTo(0,y);const nb=app.querySelector(`button[data-mv="${j}"][data-d="${d}"]`)||app.querySelector(`button[data-mv="${j}"]`);nb&&nb.focus({preventScroll:true});return}
+ if(b.id==="done"){const n=answered();$("ft").textContent=n<N?`Виконано ${n} з ${N} завдань (у завданні 4 потрібно хоча б раз переставити події, у завданні 5 — обрати рівно п’ять понять). Невиконане отримає 0 балів. Точно завершити?`:"Точно завершити? Змінити відповіді чи пройти роботу повторно буде неможливо.";$("yes").classList.remove("hidden");$("yes").classList.add("btn");$("done").textContent="Ні, повернутися";$("done").id="back";return}
+ if(b.id==="back"){render();const f=ORDER.find(k=>!doneTask(k));f&&$("t_"+f).scrollIntoView({behavior:"smooth",block:"start"});return}
+ if(b.id==="yes")finish()});
+app.addEventListener("change",e=>{const t=e.target,d=t.dataset;if(!d.k||st.phase!=="work")return;const k=d.k,q=+d.q;
+ if(k==="g5"){const a=st.a.g5;if(t.checked&&a.filter(Boolean).length>=5){t.checked=false;$("err_g5").textContent="Можна обрати лише п’ять понять.";return}$("err_g5").textContent="";a[q]=t.checked;$("g5n").textContent=a.filter(Boolean).length}
+ else if(t.tagName==="SELECT")st.a[k][q]=t.value===""?null:+t.value;else st.a[k][q]=+t.value;
+ store();hdr()});
+for(const ev of ["copy","cut","contextmenu"])app.addEventListener(ev,e=>{if(active&&!(e.target.closest&&e.target.closest("input")))e.preventDefault()});
+
+const addLeave=(at,d,why)=>{st.leaves.push({at,d,why});store();hdr();$("gt").textContent=`Зафіксовано вихід №${st.leaves.length} (${why}), тривалість — ${mmss(d)}. Усі виходи буде вказано в сертифікаті.`;$("guard").classList.remove("hidden");$("gb").focus()};
+const goAway=why=>{if(!active||away)return;away={t:Date.now(),why};store()};
+const comeBack=()=>{if(!active||!away)return;const d=Date.now()-away.t,w=away.why;away=null;if(d<150)return;addLeave(Date.now()-d-st.t0,d,w)};
+document.addEventListener("visibilitychange",()=>{document.hidden?goAway("інша вкладка або згорнуте вікно"):comeBack()});
+addEventListener("blur",()=>goAway("перехід до іншого вікна чи програми"));
+addEventListener("focus",comeBack);
+$("gb").addEventListener("click",()=>$("guard").classList.add("hidden"));
+setInterval(()=>{if(st.phase==="work"&&active&&!away)store()},3000);
+
+const hash=s=>{let h=2166136261;for(const ch of s){h^=ch.codePointAt(0);h=Math.imul(h,16777619)>>>0}return h};
+function ansText(k){const T=TASKS[k],a=st.a[k];
+ if(T.qs)return a.map((v,i)=>(i+1)+") "+(v===null?"—":L[v])).join("  ");
+ if(k==="g2")return a.map((v,i)=>(i+1)+"-"+(v===null?"—":v?"П":"Пер")).join(", ");
+ if(k==="g3")return a.map((v,i)=>(i+1)+"-"+(v===null?"—":T.o[v])).join(", ");
+ if(k==="g4")return st.a.g4t?a.map(e=>["перша хвиля","XX з’їзд","«Сучасник»","репресії"][e]).join(" → "):"не виконано";
+ if(k==="g5"){const s=T.o.filter((_,i)=>a[i]);return s.length?s.join(", "):"не виконано"}}
+function compute(){const s=total(),g=grade(),d=new Date(st.fin.at);
+ const ds=d.toLocaleDateString("uk-UA",{day:"numeric",month:"long",year:"numeric"}),tm=d.toLocaleTimeString("uk-UA",{hour:"2-digit",minute:"2-digit"}),dur=mmss(st.fin.at-st.t0),awayT=st.leaves.reduce((x,l)=>x+l.d,0);
+ const body=`Учень/учениця: ${st.who.n}${st.who.c?", "+st.who.c:""}\nДата: ${ds}, ${tm} · Тривалість: ${dur}\nБали: ${fmt(s)} з ${MAX} · Оцінка: ${g} (${level(g)} рівень)\nВиходи зі сторінки: ${st.leaves.length?st.leaves.length+" (поза тестом "+mmss(awayT)+")\n"+st.leaves.map((l,i)=>`  №${i+1}: на ${mmss(l.at)} — ${l.why}, ${mmss(l.d)}`).join("\n"):"не зафіксовано"}\n\n${ORDER.map((k,i)=>`${i+1}. ${TASKS[k].t}: ${fmt(score(k))}/${TASKS[k].max} — ${ansText(k)}`).join("\n")}`;
+ const h=hash(body+st.t0).toString(36).toUpperCase().padStart(8,"0"),code="Р60-"+h.slice(0,4)+"-"+h.slice(4,8);
+ return {s,g,ds,tm,dur,awayT,code,summary:`Радіо 60: перевірка аудіювання (ГР1), 9 клас\nКод роботи: ${code}\n${body}`}}
+function finish(){active=false;away=null;st.phase="done";st.fin={at:Date.now()};justDone=true;store();render();scrollTo(0,0)}
+
+function showDone(){const R=compute();hdr();
+ $("app").innerHTML=`${!justDone?`<div class="done-note"><b>Цю роботу вже виконано.</b> Повторне проходження неможливе — нижче ваш сертифікат.</div>`:""}<div class="panel"><h2>Ефір завершено!</h2><p class="lead">Ваш сертифікат: оцінка та всі ваші відповіді (зелене — правильно, червоне — помилка). Завантажте його та надішліть учителю.</p><div class="imgbox" id="imgbox">Друкуємо сертифікат…</div><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><button class="btn" id="dl">Завантажити сертифікат (PNG)</button><button id="cp">Копіювати результат текстом</button></div><p class="note" id="msg"></p></div>`;
+ let canvas=null;
+ drawCert(R).then(c=>{canvas=c;const im=new Image();im.src=c.toDataURL("image/png");im.className="certimg";im.alt=`Сертифікат: ${st.who.n}, оцінка ${R.g}`;$("imgbox").textContent="";$("imgbox").appendChild(im)}).catch(()=>{$("imgbox").textContent="Не вдалося створити зображення. Скористайтеся кнопкою «Копіювати результат текстом»."});
+ $("cp").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(R.summary);$("msg").textContent="Скопійовано. Вставте текст у повідомлення вчителю."}catch(e){$("msg").textContent="Не вдалося скопіювати — зробіть знімок екрана сертифіката."}});
+ $("dl").addEventListener("click",async()=>{const m=$("msg");if(!canvas){m.textContent="Сертифікат ще друкується, зачекайте мить.";return}const blob=await new Promise(r=>canvas.toBlob(r,"image/png"));const ns=await dlP;const hint="Збережіть зображення вище: права кнопка миші (на телефоні — утримуйте пальцем) → «Зберегти зображення».";
+  if(!ns){m.textContent="Завантаження недоступне в цьому вікні. "+hint;return}
+  try{await ns.save({filename:("Сертифікат Радіо 60 "+st.who.n).replace(/[\\/:*?"<>|]+/g," ").trim()+".png",data:blob});m.textContent="Сертифікат збережено."}catch(e){m.textContent=e&&e.code==="declined"?"Збереження скасовано.":e&&e.code==="rate_limited"?"Зачекайте кілька секунд і спробуйте ще раз.":"Не вдалося завантажити. "+hint}})}
+
+async function drawCert(R){
+ try{await Promise.all(['40px Lobster','400 20px "Golos Text"','700 20px "Golos Text"'].map(f=>document.fonts.load(f)))}catch(e){}
+ const W=1240,P=80,LB='Lobster,"Golos Text",cursive',G='"Golos Text",system-ui,sans-serif';
+ const C={wine:"#7a1a1a",paper:"#f6ecd5",ink:"#2a1a12",mute:"#6d5644",brass:"#c08a3e",felt:"#26301d",ok:"#1f7a3f",okb:"#dff2e2",bad:"#b3261e",badb:"#f9dfdb",mid:"#8a4b00",midb:"#fff0d6",line:"#d8c49a"};
+ const c=document.createElement("canvas"),x=c.getContext("2d");
+ const fit=(s,f,w)=>{x.font=f;if(x.measureText(s).width<=w)return s;while(s.length>1&&x.measureText(s+"…").width>w)s=s.slice(0,-1);return s+"…"};
+ const rr=(X,Y,w,h,r,fill,stroke,lw)=>{x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath();if(fill){x.fillStyle=fill;x.fill()}if(stroke){x.strokeStyle=stroke;x.lineWidth=lw||2;x.stroke()}};
+ const T=(s,X,Y,f,col,al)=>{x.font=f;x.fillStyle=col;x.textAlign=al||"left";x.fillText(s,X,Y)};
+ // рядки відповідей: кожна відповідь окремо з позначкою
+ const rows=[];ORDER.forEach((k,i)=>{const Tk=TASKS[k],a=st.a[k];rows.push({h:true,t:`${i+1}. ${Tk.t}`,p:score(k),m:Tk.max});
+  if(Tk.qs)Tk.qs.forEach((q,qi)=>rows.push({t:`${qi+1}) ${a[qi]===null?"— відповіді немає":L[a[qi]]+" — "+q.o[a[qi]]}`,ok:a[qi]===q.a}));
+  if(k==="g2")Tk.items.forEach((t,qi)=>rows.push({t:`${qi+1}) ${t}  →  ${a[qi]===null?"—":a[qi]?"Правда":"Перешкоди"}`,ok:a[qi]!==null&&(a[qi]===1)===Tk.a[qi]}));
+  if(k==="g3")Tk.rows.forEach((r,qi)=>rows.push({t:`${r}  →  ${a[qi]===null?"—":Tk.o[a[qi]]}`,ok:a[qi]===Tk.a[qi]}));
+  if(k==="g4")a.forEach((e,qi)=>rows.push({t:`${qi+1}) ${Tk.ev[e]}`,ok:st.a.g4t&&e===qi}));
+  if(k==="g5"){const s=Tk.o.map((o,qi)=>a[qi]?{t:"обрано: "+o,ok:Tk.a[qi]}:null).filter(Boolean);if(!s.length)rows.push({t:"не виконано",ok:false});else s.forEach(r=>rows.push(r))}});
+ const RH=34,HH=50;let tabH=0;rows.forEach(r=>tabH+=r.h?HH:r.chips?RH+20:RH);
+ const lv=st.leaves,lvN=Math.min(lv.length,4),integH=lv.length?70+lvN*28+(lv.length>4?28:0):64;
+ const yT=760+integH+40,H=yT+60+tabH+150;c.width=W;c.height=H;
+ x.fillStyle=C.felt;x.fillRect(0,0,W,H);rr(24,24,W-48,H-48,22,C.paper);rr(38,38,W-76,H-76,16,null,C.brass,2);
+ x.fillStyle=C.wine;x.beginPath();x.moveTo(24,46);x.arcTo(24,24,46,24,22);x.lineTo(W-46,24);x.arcTo(W-24,24,W-24,46,22);x.lineTo(W-24,220);x.lineTo(24,220);x.closePath();x.fill();
+ for(let i=0;i<46;i++){const hh=6+Math.abs(Math.sin(i*1.7))*30;x.fillStyle="rgba(240,194,122,.35)";x.fillRect(P+i*24,200-hh,10,hh)}
+ T("Радіо 60",W/2,108,"72px "+LB,"#fff3dc","center");T("На хвилі свободи",W/2,162,"34px "+LB,"#f0c27a","center");
+ T("СЕРТИФІКАТ",W/2,290,"700 36px "+G,C.wine,"center");
+ T("про результат перевірки аудіювання науково-навчального тексту",W/2,334,"400 22px "+G,C.mute,"center");
+ T("«Національне відродження на початку 1960-х років. Шістдесятництво» (ГР1) · 9 клас",W/2,366,"400 22px "+G,C.mute,"center");
+ T("засвідчує, що",W/2,428,"400 22px "+G,C.mute,"center");
+ T(fit(st.who.n,"54px "+LB,W-2*P),W/2,494,"54px "+LB,C.ink,"center");
+ if(st.who.c)T(st.who.c+" клас",W/2,532,"400 22px "+G,C.ink,"center");
+ const bw=(W-2*P-40)/3,by=570,bh=150;
+ rr(P,by,bw,bh,14,C.wine);T("Оцінка",P+24,by+38,"500 20px "+G,"#f0c27a");T(R.g+" / 12",P+24,by+110,"64px "+LB,"#fff3dc");T(level(R.g)+" рівень",P+24,by+138,"400 18px "+G,"#f6e3bd");
+ rr(P+bw+20,by,bw,bh,14,"#efe0bd");T("Набрано балів",P+bw+44,by+38,"500 20px "+G,C.mute);T(fmt(R.s)+" / 24",P+bw+44,by+110,"58px "+LB,C.wine);
+ const X3=P+2*bw+40;rr(X3,by,bw,bh,14,"#efe0bd");T("Дата",X3+24,by+38,"500 20px "+G,C.mute);T(R.ds,X3+24,by+80,"700 22px "+G,C.ink);T("о "+R.tm+" · за "+R.dur,X3+24,by+114,"400 19px "+G,C.ink);
+ const iy=748;rr(P,iy,W-2*P,integH,12,lv.length?C.badb:C.okb,lv.length?C.bad:C.ok);
+ if(!lv.length)T("Контроль самостійності: виходів зі сторінки під час роботи не зафіксовано",P+22,iy+40,"700 20px "+G,C.ok);
+ else{T(`Контроль самостійності: виходів зі сторінки — ${lv.length}, поза тестом ${mmss(R.awayT)}`,P+22,iy+40,"700 20px "+G,C.bad);lv.slice(0,4).forEach((l,i)=>T(fit(`№${i+1}: на ${mmss(l.at)} роботи — ${l.why}, ${mmss(l.d)}`,"400 18px "+G,W-2*P-44),P+22,iy+72+i*28,"400 18px "+G,C.ink));if(lv.length>4)T(`…і ще ${lv.length-4}`,P+22,iy+72+4*28,"400 18px "+G,C.ink)}
+ T("Відповіді учня / учениці",P,yT+6,"36px "+LB,C.wine);
+ let y=yT+30;
+ rows.forEach(r=>{if(r.h){const st2=r.p===r.m?"ok":r.p>0?"mid":"bad",fg=st2==="ok"?C.ok:st2==="mid"?C.mid:C.bad;rr(P,y+8,W-2*P,HH-12,10,st2==="ok"?C.okb:st2==="mid"?C.midb:C.badb);x.fillStyle=fg;x.fillRect(P,y+8,6,HH-12);T(r.t,P+22,y+36,"700 21px "+G,C.ink);T(fmt(r.p)+" / "+r.m,W-P-18,y+36,"700 21px "+G,fg,"right");y+=HH;return}
+  if(r.chips){let cx=P+34;const cy=y+4;r.chips.forEach(ch=>{x.font="400 17px "+G;const w=x.measureText(ch.t).width+40;if(cx+w>W-P){cx=P+34}rr(cx,cy,w,30,15,ch.ok?C.okb:C.badb,ch.ok?C.ok:C.bad,1.5);T((ch.ok?"✓ ":"✗ ")+ch.t,cx+12,cy+21,"400 17px "+G,ch.ok?C.ok:C.bad);cx+=w+8});y+=RH+20;return}
+  T(r.ok?"✓":"✗",P+30,y+24,"700 20px "+G,r.ok?C.ok:C.bad);T(fit(r.t,"400 18px "+G,W-2*P-90),P+58,y+24,"400 18px "+G,r.ok?C.ink:C.bad);y+=RH});
+ x.strokeStyle=C.line;x.lineWidth=1.5;x.beginPath();x.moveTo(P,y+24);x.lineTo(W-P,y+24);x.stroke();
+ T("Код роботи: "+R.code,P,y+64,"700 20px "+G,C.ink);T("Перевірено автоматично · оцінка = бали ÷ 2",W-P,y+64,"400 17px "+G,C.mute,"right");
+ return c}
+
+if(st.phase==="work"&&st.who){active=true;render();const seen=st.seen||Date.now();addLeave(seen-st.t0,Date.now()-seen,"сторінку закрито або перезавантажено")}
+else render();
+}
+</script>
+
+</body>
+</html>
