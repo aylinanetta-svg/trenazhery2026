@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Відмінкова дуель</title>
+<meta name="claude:search" content="Інтерактивна навчальна гра для 6 класу з української мови: учень змагається з роботом-ШІ у визначенні відмінків іменників. Чотири раунди: пошук іменників у тексті, визначення відмінка й питання, викриття помилок ШІ та бліц на час. Наприкінці — сертифікат з оцінкою за 12-бальною шкалою.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: весела шкільна гра-змагання, бадьора, але охайна
+   IDEA: ігровий автомат-дуель — табло з рахунком, робот-суперник і поле бою
+   PICTURE: робот Відмінко-3000 з екраном-обличчям, що реагує на кожну відповідь
+   COLOUR and TYPE: кобальт #2546f0 поле, жовтий #ffcf33 акцент, томатний #ff5a36 робот; Unbounded + Rubik
+   LAYOUT: табло зверху, під ним одна сцена-раунд, шпаргалка внизу */
+:root{color-scheme:light dark;--bg:light-dark(#eef1ff,#0b0f26);--panel:light-dark(#fff,#161c42);--ink:light-dark(#141833,#eef0ff);--mut:light-dark(#5a6088,#a8aed6);--blue:#2546f0;--yel:#ffcf33;--red:#ff5a36;--ok:#14a05a;--line:light-dark(#d9ddf5,#2b3366)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Unbounded,Rubik,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:10px 18px}
+button:focus-visible,input:focus-visible,.w:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.btn{background:var(--yel);color:#141833;font-weight:700;box-shadow:0 4px 0 #c99a00}.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #c99a00}
+.btn:disabled{opacity:.45;cursor:default}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--blue);color:#fff;padding:18px max(4vw,14px) 0}
+.topin{max-width:1100px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:20px;align-items:end}
+.top h1{font-size:clamp(24px,4vw,40px)}
+.top p{margin:6px 0 14px;opacity:.85;max-width:60ch}
+.board{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.sc{background:rgba(255,255,255,.12);border-radius:14px;padding:8px 14px;display:flex;gap:10px;align-items:center;font-weight:500}
+.sc b{font-family:Unbounded,sans-serif;font-size:22px;color:var(--yel)}
+.sc.bot b{color:#ffb3a1}
+.rounds{display:flex;gap:6px}.rounds i{width:28px;height:8px;border-radius:4px;background:rgba(255,255,255,.25)}.rounds i.on{background:var(--yel)}.rounds i.done{background:#fff}
+.robot{position:relative;align-self:end}
+.robot svg{display:block;width:170px;height:auto}
+.bubble{position:absolute;right:150px;top:8px;width:220px;background:#fff;color:#141833;border-radius:16px 16px 4px 16px;padding:10px 14px;font-size:15px;line-height:1.35;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+.bubble:empty{display:none}
+#mouth{transition:d .2s}
+.bob{animation:bob 2.4s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-5px)}}
+@media(max-width:700px){.topin{grid-template-columns:1fr}.robot{display:flex;align-items:flex-end;gap:10px;justify-content:flex-start}.robot svg{width:110px;order:-1}.bubble{position:static;width:auto;flex:1;border-radius:16px 16px 16px 4px;margin-bottom:12px}}
+</style>
+<header class="top">
+ <div class="topin">
+  <div>
+   <h1>Відмінкова дуель: Учень проти ШІ</h1>
+   <p>Чотири раунди, один робот-суперник і сертифікат з оцінкою наприкінці.</p>
+   <div class="board">
+    <div class="sc"><span id="pname">Учень</span><b id="ps">0</b></div>
+    <div class="sc bot"><span>ШІ Відмінко</span><b id="bs">0</b></div>
+    <div class="sc"><span>Раунд</span><div class="rounds" id="rnd"><i></i><i></i><i></i><i></i></div></div>
+   </div>
+  </div>
+  <div class="robot">
+   <div class="bubble" id="say" aria-live="polite">Привіт! Я — Відмінко-3000. Думаєш, переможеш мене у відмінках?</div>
+   <svg viewBox="0 0 170 190" aria-label="Робот Відмінко" class="bob">
+    <line x1="85" y1="30" x2="85" y2="8" stroke="#fff" stroke-width="5"/><circle id="ant" cx="85" cy="9" r="8" fill="var(--yel)"/>
+    <rect x="22" y="28" width="126" height="98" rx="26" fill="var(--red)"/>
+    <rect x="22" y="100" width="126" height="26" rx="13" fill="#d8401f"/>
+    <rect x="36" y="42" width="98" height="64" rx="16" fill="#141833"/>
+    <circle cx="64" cy="70" r="9" fill="var(--yel)" id="e1"/><circle cx="106" cy="70" r="9" fill="var(--yel)" id="e2"/>
+    <path id="mouth" d="M68 90 Q85 100 102 90" stroke="var(--yel)" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <rect x="8" y="64" width="14" height="30" rx="7" fill="#fff"/><rect x="148" y="64" width="14" height="30" rx="7" fill="#fff"/>
+    <rect x="44" y="132" width="82" height="50" rx="16" fill="var(--red)"/>
+    <rect x="58" y="146" width="54" height="10" rx="5" fill="#fff" opacity=".85"/><circle cx="66" cy="170" r="5" fill="var(--yel)"/><circle cx="85" cy="170" r="5" fill="#fff"/><circle cx="104" cy="170" r="5" fill="var(--yel)"/>
+   </svg>
+  </div>
+ </div>
+</header>
+
+<style>
+main{max-width:1100px;margin:auto;padding:24px max(4vw,14px) 40px}
+.card{background:var(--panel);border-radius:22px;padding:clamp(18px,3vw,34px);box-shadow:0 2px 0 var(--line),0 14px 40px rgba(20,24,51,.08)}
+.card h2{font-size:clamp(22px,3vw,30px);margin-bottom:8px}
+.tag{display:inline-block;background:var(--yel);color:#141833;font-weight:700;border-radius:8px;padding:2px 10px;font-size:14px;margin-bottom:10px}
+.lead{color:var(--mut);margin:0 0 18px;max-width:70ch}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.f{display:grid;gap:6px;font-weight:500}
+.f input{font:inherit;font-size:17px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-height:48px;width:min(320px,100%)}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:12px;margin:22px 0}
+.rules div{border:2px solid var(--line);border-radius:16px;padding:14px}
+.rules b{display:block;font-family:Unbounded,sans-serif;font-size:15px;margin-bottom:4px;color:var(--blue)}
+:root[data-theme=dark] .rules b{color:#8ea0ff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .rules b{color:#8ea0ff}}
+.txt{font-size:clamp(19px,2.4vw,24px);line-height:2.1;margin:10px 0 20px}
+.w{border-radius:8px;padding:2px 3px;cursor:pointer;position:relative;transition:background .15s}
+.w:hover{background:var(--line)}
+.w.sel{background:var(--yel);color:#141833}
+.w.ok{background:#bdf0d2;color:#0b4d2a}.w.bad{background:#ffd0c4;color:#8a1d05;text-decoration:line-through}.w.miss{outline:2px dashed var(--red)}
+.w sup{font-size:12px;font-weight:700;background:var(--blue);color:#fff;border-radius:5px;padding:0 4px;margin-left:2px;vertical-align:super}
+.sent{font-size:clamp(20px,2.6vw,26px);margin:6px 0 20px}
+.sent mark{background:var(--yel);color:#141833;padding:0 6px;border-radius:6px;font-weight:700}
+.grp{margin:12px 0}.grp p{margin:0 0 8px;font-weight:700}
+.ch{background:var(--bg);color:var(--ink);border:2px solid var(--line);font-weight:500;padding:8px 14px}
+.ch.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.ch.good{background:var(--ok);border-color:var(--ok);color:#fff}.ch.wrong{background:var(--red);border-color:var(--red);color:#fff}
+.fb{margin-top:16px;padding:14px 16px;border-radius:14px;background:var(--bg);display:none}
+.fb.show{display:block}
+.fb .ai{margin-top:8px;color:var(--mut)}
+.prog{font-weight:700;color:var(--mut);margin-bottom:4px}
+.claim{font-size:clamp(19px,2.4vw,23px);background:var(--bg);border-left:6px solid var(--red);border-radius:12px;padding:16px 18px;margin:10px 0 18px}
+.big{font-size:clamp(28px,5vw,48px);font-family:Unbounded,sans-serif;text-align:center;margin:18px 0}
+.timer{height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin:10px 0}
+.timer i{display:block;height:100%;background:var(--red);width:100%;transition:width 1s linear}
+.cases{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr));gap:10px}
+.shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.flash{animation:fl .4s}@keyframes fl{50%{transform:scale(1.08)}}
+</style>
+<main>
+ <section class="card" id="stage"></section>
+
+<style>
+details.cheat{margin-top:20px;background:var(--panel);border-radius:18px;padding:6px 20px}
+details.cheat summary{cursor:pointer;font-weight:700;padding:12px 0;min-height:44px}
+table{border-collapse:collapse;width:100%;margin-bottom:16px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{font-size:14px;color:var(--mut);font-weight:500}
+.cert img{width:100%;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.18);margin:14px 0}
+.note{font-size:14px;color:var(--mut)}
+</style>
+ <details class="cheat">
+  <summary>Шпаргалка: відмінки та їхні питання</summary>
+  <table class="stack">
+   <thead><tr><th>Відмінок</th><th>Питання</th><th>Приклад</th></tr></thead>
+   <tbody>
+    <tr><td>Називний</td><td>хто? що?</td><td>сестра, книжка</td></tr>
+    <tr><td>Родовий</td><td>кого? чого?</td><td>(немає) сестри, книжки</td></tr>
+    <tr><td>Давальний</td><td>кому? чому?</td><td>(дати) сестрі, книжці</td></tr>
+    <tr><td>Знахідний</td><td>кого? що?</td><td>(бачу) сестру, книжку</td></tr>
+    <tr><td>Орудний</td><td>ким? чим?</td><td>(пишаюся) сестрою, книжкою</td></tr>
+    <tr><td>Місцевий</td><td>на (у) кому? на (у) чому?</td><td>(на) сестрі, (у) книжці</td></tr>
+    <tr><td>Кличний</td><td>питання немає — це звертання</td><td>сестро! книжко!</td></tr>
+   </tbody>
+  </table>
+  <p class="note">Порада: Родовий і Знахідний для істот мають однакове питання «кого?». Заміни слово на неістоту: «бачу (кого?) учня» → «бачу (що?) стіл» — отже, Знахідний.</p>
+ </details>
+</main>
+
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script>
+{
+const $=s=>document.querySelector(s), stage=$('#stage');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const fmt=n=>String(Math.round(n*10)/10).replace('.',',');
+const CASES={N:'Називний',R:'Родовий',D:'Давальний',Z:'Знахідний',O:'Орудний',M:'Місцевий',K:'Кличний'};
+const SHORT={N:'Н.',R:'Р.',D:'Д.',Z:'З.',O:'О.',M:'М.',K:'Кл.'};
+const QS=['хто?','що?','кого?','чого?','кому?','чому?','ким?','чим?','на (у) кому?','на (у) чому?','немає питання'];
+const ROUNDS=['Мисливець на іменники','Відмінкова дуель','Спіймай ШІ на помилці','Блискавка'];
+const MAX=[12,10,8,12];
+const S={name:'',cls:'',p:[0,0,0,0],b:[0,0,0,0],r:-1};
+
+const mouths={happy:'M68 90 Q85 100 102 90',sad:'M68 96 Q85 86 102 96',wow:'M78 92 Q85 100 92 92 Q85 86 78 92'};
+function say(t,m='happy'){$('#say').textContent=t;$('#mouth').setAttribute('d',mouths[m]);$('#ant').style.fill=m==='sad'?'#fff':'var(--yel)'}
+function board(){const sum=a=>a.reduce((x,y)=>x+y,0);$('#ps').textContent=fmt(sum(S.p));$('#bs').textContent=fmt(sum(S.b));$('#pname').textContent=S.name||'Учень';
+ document.querySelectorAll('#rnd i').forEach((e,i)=>e.className=i<S.r?'done':i===S.r?'on':'')}
+function head(i,lead){return `<span class="tag">Раунд ${i+1} з 4</span><h2>${ROUNDS[i]}</h2><p class="lead">${lead}</p>`}
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+
+/* ---------- Старт ---------- */
+function intro(){
+ stage.innerHTML=`<h2>Готовий кинути виклик штучному інтелекту?</h2>
+ <p class="lead">Відмінко-3000 вважає себе найкращим знавцем іменників. Доведи, що людина розумніша! Відповідай уважно — за підсумками всіх раундів ти отримаєш сертифікат з оцінкою.</p>
+ <form class="row" id="f">
+  <label class="f">Твоє ім'я та прізвище<input id="nm" required maxlength="40" autocomplete="name" placeholder="Наприклад, Оля Коваль"></label>
+  <label class="f">Клас<input id="cl" maxlength="8" placeholder="6-А" style="width:120px"></label>
+ </form>
+ <div class="rules">
+  <div><b>1. Мисливець</b>Знайди в тексті всі іменники.</div>
+  <div><b>2. Дуель</b>Визнач відмінок і питання. ШІ відповідає після тебе.</div>
+  <div><b>3. Спіймай ШІ</b>Робот робить твердження — правда чи помилка?</div>
+  <div><b>4. Блискавка</b>45 секунд: визнач якомога більше відмінків.</div>
+ </div>
+ <button class="btn" id="go">Почати дуель</button>`;
+ try{$('#nm').value=localStorage.getItem('vd-name')||'';$('#cl').value=localStorage.getItem('vd-cls')||''}catch(e){}
+ const start=e=>{e&&e.preventDefault();const n=$('#nm').value.trim();if(!n){$('#nm').focus();$('#nm').classList.add('shake');setTimeout(()=>$('#nm').classList.remove('shake'),300);say('Спершу назви себе — я ж маю знати, кого перемагаю!','wow');return}
+  S.name=n;S.cls=$('#cl').value.trim();try{localStorage.setItem('vd-name',n);localStorage.setItem('vd-cls',S.cls)}catch(e){}
+  S.p=[0,0,0,0];S.b=[0,0,0,0];r1()};
+ $('#f').onsubmit=start;$('#go').onclick=start;S.r=-1;board();
+}
+
+/* ---------- Раунд 1 ---------- */
+const TEXT=["Зранку","на","подвір'ї#M","випав","перший","сніг#N",".","Діти#N","вибігли","з","дому#R","й","ліпили","сніговика#Z",".","Мама#N","дала","Олі#D","теплий","шарф#Z",".","Песик#N","весело","гавкав","біля","воріт#R",",","а","на","гілці#M","сиділа","синиця#N","."];
+function r1(){
+ S.r=0;board();say(`Ну що, ${S.name}, почнімо з розминки. Я знайду всі іменники за мілісекунду!`);
+ stage.innerHTML=head(0,'Натисни на кожен іменник у тексті. Обережно: є слова-пастки! За кожен правильний іменник +1, за зайве слово −1.')+
+ `<div class="txt" id="t">${TEXT.map((t,i)=>/^[.,!?]$/.test(t)?t:` <span class="w" tabindex="0" role="button" data-i="${i}">${esc(t.split('#')[0])}</span>`).join('')}</div>
+ <div class="row"><button class="btn" id="chk">Перевірити</button><span class="note" id="cnt">Обрано: 0</span></div><div class="fb" id="fb"></div>`;
+ const tog=e=>{const w=e.target.closest('.w');if(!w||stage.dataset.done)return;w.classList.toggle('sel');$('#cnt').textContent='Обрано: '+stage.querySelectorAll('.w.sel').length};
+ stage.dataset.done='';$('#t').onclick=tog;$('#t').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tog(e)}};
+ $('#chk').onclick=()=>{
+  stage.dataset.done='1';let ok=0,bad=0,miss=0;
+  stage.querySelectorAll('.w').forEach(w=>{const [,c]=TEXT[w.dataset.i].split('#'),s=w.classList.contains('sel');
+   if(c){w.insertAdjacentHTML('beforeend',`<sup>${SHORT[c]}</sup>`);if(s){w.classList.add('ok');ok++}else{w.classList.add('miss');miss++}}else if(s){w.classList.add('bad');bad++}});
+  S.p[0]=Math.max(0,ok-bad);S.b[0]=rnd(8,11);board();
+  $('#fb').classList.add('show');
+  $('#fb').innerHTML=`<b>Твій результат: ${S.p[0]} з 12.</b> Знайдено ${ok}, зайвих ${bad}, пропущено ${miss}. Біля кожного іменника тепер видно його відмінок.<div class="ai">ШІ Відмінко знайшов ${S.b[0]} з 12 (сплутав «Зранку» з іменником 🙈).</div><p><button class="btn" id="nx">До раунду 2</button></p>`;
+  say(S.p[0]>S.b[0]?'Що?! Ти мене випередив… Це випадковість!':S.p[0]===S.b[0]?'Нічия. Цікаво…':'Ха! Перший раунд мій!',S.p[0]>=S.b[0]?'sad':'happy');
+  $('#chk').disabled=true;$('#nx').onclick=r2;
+ };
+}
+
+/* ---------- Раунд 2 ---------- */
+const DUEL=[["Ми гуляли в осінньому ","парку","."," M","на (у) чому?"],["Бабуся спекла смачний ","пиріг","."," Z","що?"],["Сестра подарувала ","братові"," книжку."," D","кому?"],["Хлопчик малював ","олівцем","."," O","чим?"],["","Мамо",", подивися на небо!"," K","немає питання"],["На столі лежала стара ","карта","."," N","що?"],["Біля ","школи"," росте високий каштан."," R","чого?"],["Учитель похвалив ","учня","."," Z","кого?"],["Ми пишаємося нашими ","спортсменами","."," O","ким?"],["Без ","води"," не проживе жодна рослина."," R","чого?"],["Друзі розповіли ","вчительці"," цікаву історію."," D","кому?"],["Кіт заснув на теплому ","дивані","."," M","на (у) чому?"]];
+const WHY={N:'це підмет або назва предмета в початковій формі',R:'залежить від прийменника чи слова, що вимагає родового',D:'це той, кому щось дають чи кажуть',Z:'на нього прямо спрямована дія дієслова',O:'це знаряддя або той, ким пишаються чи працюють',M:'вживається з прийменником і вказує на місце',K:'це звертання, тому питання немає'};
+const QOF={N:['хто?','що?'],R:['кого?','чого?'],D:['кому?','чому?'],Z:['кого?','що?'],O:['ким?','чим?'],M:['на (у) кому?','на (у) чому?'],K:['немає питання']};
+function r2(){
+ S.r=1;board();const items=shuf(DUEL).slice(0,10);let k=0;
+ say('Тепер справжня дуель! Ти відповідаєш першим, я — після тебе.','wow');
+ const show=()=>{
+  const [a,w,b,c0,q]=items[k],c=c0.trim();let pc='',pq='';
+  stage.innerHTML=head(1,'Визнач відмінок виділеного іменника та постав до нього питання. Правильний відмінок — 0,5 бала, правильне питання — ще 0,5.')+
+  `<div class="prog">Речення ${k+1} з 10</div><div class="sent">${esc(a)}<mark>${esc(w)}</mark>${esc(b)}</div>
+  <div class="grp"><p>Відмінок:</p><div class="row" id="gc">${Object.keys(CASES).map(x=>`<button class="ch" data-v="${x}">${CASES[x]}</button>`).join('')}</div></div>
+  <div class="grp"><p>Питання:</p><div class="row" id="gq">${QS.map(x=>`<button class="ch" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div></div>
+  <p><button class="btn" id="chk" disabled>Відповісти</button></p><div class="fb" id="fb"></div>`;
+  const pick=(id,set)=>{$(id).onclick=e=>{const t=e.target.closest('.ch');if(!t||$('#chk').dataset.d)return;$(id).querySelectorAll('.ch').forEach(x=>x.classList.toggle('on',x===t));set(t.dataset.v);$('#chk').disabled=!(pc&&pq)}};
+  pick('#gc',v=>pc=v);pick('#gq',v=>pq=v);
+  $('#chk').onclick=()=>{
+   $('#chk').dataset.d='1';$('#chk').disabled=true;
+   const okC=pc===c,okQ=pq===q,pts=(okC?.5:0)+(okQ?.5:0);S.p[1]+=pts;
+   $('#gc').querySelectorAll('.ch').forEach(x=>{if(x.dataset.v===c)x.classList.add('good');else if(x.dataset.v===pc)x.classList.add('wrong')});
+   $('#gq').querySelectorAll('.ch').forEach(x=>{if(x.dataset.v===q)x.classList.add('good');else if(x.dataset.v===pq)x.classList.add('wrong')});
+   const botOk=Math.random()<.72,conf={N:'Z',Z:'R',R:'Z',D:'M',M:'D',O:'D',K:'N'},bc=botOk?c:conf[c];
+   const bq=botOk?q:QOF[bc][0];S.b[1]+=botOk?1:0;board();
+   $('#fb').classList.add('show');
+   $('#fb').innerHTML=`<b>${pts===1?'Чудово! +1':pts?'Наполовину правильно: +0,5':'Не цього разу: 0'}</b> «${esc(w)}» — ${CASES[c]} відмінок${c==='K'?'':`, питання «${esc(q)}»`}: ${WHY[c]}.
+   <div class="ai">🤖 ШІ відповів: ${CASES[bc]}, «${esc(bq)}» ${botOk?'✓':'✗ — робот помилився!'}</div>
+   <p><button class="btn" id="nx">${k<9?'Наступне речення':'До раунду 3'}</button></p>`;
+   say(botOk?(pts===1?'Обидва влучили. Не розслабляйся!':'Бачиш? Машина не помиляється!'):'Ой… мої нейрони перегрілися.',botOk?'happy':'sad');
+   $('#nx').onclick=()=>{k++;k<10?show():r3()};$('#nx').focus();
+  };
+ };
+ show();
+}
+
+/* ---------- Раунд 3 ---------- */
+const CLAIMS=[
+ ["У реченні «Я пишу листа другові» слово «другові» стоїть у Давальному відмінку, питання «кому?».",1,"Так: пишу (кому?) другові — Давальний."],
+ ["У реченні «Ми читали про космос» слово «космос» стоїть у Називному відмінку.",0,"Помилка! Читали (про що?) про космос — це Знахідний відмінок. Форма збігається з Називним, але питання ставимо від дієслова."],
+ ["У реченні «Тату, ходи до нас!» слово «Тату» — Кличний відмінок.",1,"Так: це звертання, тому Кличний відмінок."],
+ ["У реченні «Пташка сиділа на паркані» слово «паркані» — Давальний відмінок.",0,"Помилка! Сиділа (на чому?) на паркані — Місцевий відмінок, він завжди з прийменником."],
+ ["У реченні «Я бачу зайця» слово «зайця» — Родовий відмінок.",0,"Помилка! Бачу (кого?) зайця — Знахідний. Перевірка: «бачу (що?) пень» — Знахідний."],
+ ["У реченні «Тато працює лікарем» слово «лікарем» — Орудний відмінок, питання «ким?».",1,"Так: працює (ким?) лікарем — Орудний."],
+ ["Знахідний відмінок відповідає на питання «кого? що?».",1,"Так, це питання Знахідного відмінка."],
+ ["У реченні «У лісі багато грибів» слово «грибів» — Знахідний відмінок.",0,"Помилка! Багато (чого?) грибів — Родовий відмінок."],
+ ["Місцевий відмінок завжди вживається з прийменником.",1,"Так: на, у (в), по, при — без прийменника Місцевого не буває."],
+ ["Кличний відмінок відповідає на питання «хто?».",0,"Помилка! Кличний відмінок питання не має — це форма звертання."]
+];
+function r3(){
+ S.r=2;board();const items=shuf(CLAIMS).slice(0,8);let k=0;
+ say('Я скажу 8 тверджень. Деякі з них хитрі. Спробуй мене спіймати!','wow');
+ const show=()=>{const [t,tr,ex]=items[k];
+  stage.innerHTML=head(2,'ШІ іноді помиляється — і буває дуже впевненим. Перевір кожне твердження робота.')+
+  `<div class="prog">Твердження ${k+1} з 8</div><div class="claim">🤖 «${esc(t)}»</div>
+  <div class="row" id="g"><button class="btn" data-v="1">✓ Правда</button><button class="btn" data-v="0" style="background:var(--red);color:#fff;box-shadow:0 4px 0 #b8371a">✗ Помилка ШІ</button></div><div class="fb" id="fb"></div>`;
+  $('#g').onclick=e=>{const b=e.target.closest('button');if(!b||$('#g').dataset.d)return;$('#g').dataset.d='1';
+   const ok=+b.dataset.v===tr;ok?S.p[2]++:S.b[2]++;board();
+   $('#g').querySelectorAll('button').forEach(x=>x.disabled=true);
+   $('#fb').classList.add('show');
+   $('#fb').innerHTML=`<b>${ok?(tr?'Правильно, робот не збрехав. +1':'Спіймав! Ти знайшов помилку ШІ. +1'):(tr?'Ні, тут робот мав рацію. Бал іде ШІ.':'Робот тебе обдурив! Бал іде ШІ.')}</b><br>${esc(ex)}
+   <p><button class="btn" id="nx">${k<7?'Далі':'До фінального раунду'}</button></p>`;
+   say(ok?(tr?'Хоч тут ти мені віриш.':'Ой… мене викрили!'):'Хе-хе, повірив!',ok&&!tr?'sad':'happy');
+   $('#nx').onclick=()=>{k++;k<8?show():r4()};$('#nx').focus();
+  };
+ };
+ show();
+}
+
+/* ---------- Раунд 4 ---------- */
+const FAST=[["без снігу","R"],["біля дуба","R"],["багато квітів","R"],["дати мамі","D"],["допомогти другові","D"],["радіти сонцю","D"],["бачу річку","Z"],["читаю казку","Z"],["люблю брата","Z"],["разом з другом","O"],["пишу ручкою","O"],["захоплююся музикою","O"],["на морі","M"],["у класі","M"],["на полиці","M"],["кіт спить","N"],["летить літак","N"],["весна прийшла","N"],["Друже, привіт!","K"],["Олено, допоможи!","K"],["Сину, ходи сюди!","K"],["питання «кому? чому?»","D"],["питання «ким? чим?»","O"],["питання «кого? що?»","Z"],["питання «хто? що?»","N"],["питання «кого? чого?»","R"]];
+function r4(){
+ S.r=3;board();say('Фінал! 45 секунд. Мої процесори вже розігріті.','wow');
+ stage.innerHTML=head(3,'У виділеному словосполученні визнач відмінок іменника. Встигни якомога більше за 45 секунд! До оцінки зараховується до 12 правильних відповідей.')+
+ `<p><button class="btn" id="st">Старт!</button></p>`;
+ $('#st').onclick=()=>{
+  let pool=shuf(FAST),k=0,ok=0,t=45,cur;
+  stage.innerHTML=head(3,'Обирай відмінок якомога швидше!')+`<div class="row" style="justify-content:space-between"><b id="tm">45 с</b><b id="okc">Правильно: 0</b></div><div class="timer"><i id="bar"></i></div>
+  <div class="big" id="pr"></div><div class="cases" id="cs">${Object.keys(CASES).map(x=>`<button class="ch" data-v="${x}">${CASES[x]}</button>`).join('')}</div>`;
+  const next=()=>{if(k>=pool.length){pool=shuf(FAST);k=0}cur=pool[k++];$('#pr').textContent=cur[0];$('#pr').classList.remove('flash','shake');void $('#pr').offsetWidth};
+  next();
+  $('#cs').onclick=e=>{const b=e.target.closest('.ch');if(!b||t<=0)return;
+   if(b.dataset.v===cur[1]){ok++;$('#okc').textContent='Правильно: '+ok;next();$('#pr').classList.add('flash')}
+   else{$('#pr').classList.add('shake');say(`Ха! «${cur[0]}» — це ${CASES[cur[1]]}!`,'happy');next()}};
+  requestAnimationFrame(()=>$('#bar').style.width=(t-1)/45*100+'%');
+  const iv=setInterval(()=>{t--;$('#tm').textContent=t+' с';$('#bar').style.width=Math.max(0,t-1)/45*100+'%';
+   if(t<=0){clearInterval(iv);S.p[3]=Math.min(12,ok);S.b[3]=rnd(7,11);S.r=4;board();
+    stage.innerHTML=head(3,'Час вийшов!')+`<p class="big">${ok} правильних</p><div class="fb show">До оцінки зараховано ${S.p[3]} з 12. ШІ Відмінко набрав ${S.b[3]}.<p><button class="btn" id="nx">Отримати сертифікат 🏆</button></p></div>`;
+    $('#nx').onclick=finish}},1000);
+ };
+}
+
+/* ---------- Фінал і сертифікат ---------- */
+function finish(){
+ const sum=a=>a.reduce((x,y)=>x+y,0),tot=sum(S.p),max=sum(MAX),bot=sum(S.b);
+ const grade=Math.max(1,Math.min(12,Math.round(tot/max*12)));
+ const lvl=grade>=10?'Майстер відмінків':grade>=7?'Знавець відмінків':grade>=4?'Юний дослідник іменників':'Сміливий початківець';
+ const win=tot>bot?'Перемога над ШІ!':tot===bot?'Нічия з ШІ':'Гідний бій зі ШІ';
+ const d=new Date(),date=d.toLocaleDateString('uk-UA',{day:'numeric',month:'long',year:'numeric'});
+ say(tot>bot?`Визнаю поразку. ${S.name}, ти справжній ${lvl.toLowerCase()}!`:tot===bot?'Нічия! Ти гідний суперник.':'Цього разу переміг я. Але ти швидко вчишся!',tot>bot?'sad':'happy');
+ stage.innerHTML=`<span class="tag">Гру завершено</span><h2>${esc(win)} Твоя оцінка — ${grade} ${grade===1?'бал':grade<5?'бали':'балів'}</h2>
+ <p class="lead">Ти набрав ${fmt(tot)} з ${max} балів, ШІ — ${fmt(bot)}. Нижче твій сертифікат: натисни на нього правою кнопкою миші (або утримуй пальцем на телефоні) і обери «Зберегти зображення».</p>
+ <div class="cert"><img id="ci" alt="Сертифікат"></div>
+ <div class="row"><button class="btn" id="cp">Скопіювати результат для вчителя</button><button class="ch" id="ag">Зіграти ще раз</button><span class="note" id="cpm"></span></div>`;
+ const lines=ROUNDS.map((r,i)=>`${r}: ${fmt(S.p[i])} з ${MAX[i]}`);
+ $('#cp').onclick=async()=>{const txt=`Відмінкова дуель: Учень проти ШІ\n${S.name}${S.cls?', '+S.cls+' клас':''}\n${lines.join('\n')}\nРазом: ${fmt(tot)} з ${max}\nОцінка: ${grade} (${lvl})\n${date}`;
+  try{await navigator.clipboard.writeText(txt);$('#cpm').textContent='Скопійовано!'}catch(e){$('#cpm').textContent='Не вдалося скопіювати — зроби знімок екрана.'}};
+ $('#ag').onclick=intro;
+ (document.fonts?document.fonts.ready:Promise.resolve()).then(()=>drawCert({grade,lvl,win,lines,tot,max,date}));
+}
+function drawCert(o){
+ const c=document.createElement('canvas'),W=1600,H=1130;c.width=W;c.height=H;const x=c.getContext('2d');
+ const U='Unbounded, Rubik, sans-serif',R='Rubik, sans-serif';
+ x.fillStyle='#2546f0';x.fillRect(0,0,W,H);x.fillStyle='#fff';x.beginPath();x.roundRect(40,40,W-80,H-80,36);x.fill();
+ x.strokeStyle='#ffcf33';x.lineWidth=10;x.beginPath();x.roundRect(70,70,W-140,H-140,26);x.stroke();
+ for(let i=0;i<14;i++){x.fillStyle=i%2?'#ff5a36':'#ffcf33';x.beginPath();x.arc(150+i*100,70,9,0,7);x.fill();x.beginPath();x.arc(150+i*100,H-70,9,0,7);x.fill()}
+ x.textAlign='center';x.fillStyle='#2546f0';x.font=`800 84px ${U}`;x.fillText('СЕРТИФІКАТ',W/2,215);
+ x.fillStyle='#5a6088';x.font=`500 30px ${R}`;x.fillText('цим засвідчується, що',W/2,275);
+ x.fillStyle='#141833';let fs=72;do{x.font=`800 ${fs}px ${U}`;fs-=4}while(x.measureText(S.name).width>W-420&&fs>30);x.fillText(S.name,W/2,375);
+ x.fillStyle='#ffcf33';x.fillRect(W/2-300,400,600,8);
+ x.fillStyle='#141833';x.font=`400 32px ${R}`;
+ x.fillText(`учень (учениця) ${S.cls?S.cls+' класу':'6 класу'} успішно пройшов (пройшла) гру`,W/2,465);
+ x.font=`700 36px ${R}`;x.fillText('«Відмінкова дуель: Учень проти ШІ»',W/2,515);
+ x.font=`400 28px ${R}`;x.fillStyle='#5a6088';x.fillText('визначення відмінків іменників, їхніх питань і пошук іменників у тексті',W/2,560);
+ x.textAlign='left';x.font=`500 28px ${R}`;x.fillStyle='#141833';o.lines.forEach((l,i)=>x.fillText('• '+l,170,650+i*48));
+ x.font=`700 30px ${R}`;x.fillText(`Разом: ${fmt(o.tot)} з ${o.max} · ${o.win}`,170,650+4*48+12);
+ const cx=1250,cy=730;x.fillStyle='#ffcf33';x.beginPath();for(let i=0;i<24;i++){const a=i*Math.PI/12,r=i%2?150:170;x.lineTo(cx+r*Math.cos(a),cy+r*Math.sin(a))}x.fill();
+ x.fillStyle='#2546f0';x.beginPath();x.arc(cx,cy,128,0,7);x.fill();
+ x.textAlign='center';x.fillStyle='#fff';x.font=`800 110px ${U}`;x.fillText(o.grade,cx,cy+30);x.font=`500 26px ${R}`;x.fillText('з 12 балів',cx,cy+75);
+ x.fillStyle='#ff5a36';x.font=`800 34px ${U}`;x.fillText(o.lvl,cx,cy+215);
+ x.textAlign='left';x.fillStyle='#5a6088';x.font=`400 26px ${R}`;x.fillText(o.date,170,H-140);
+ x.textAlign='right';x.fillText('Суперник: ШІ Відмінко-3000',W-170,H-140);
+ x.strokeStyle='#5a6088';x.lineWidth=2;x.beginPath();x.moveTo(W-560,H-180);x.quadraticCurveTo(W-470,H-230,W-400,H-185);x.quadraticCurveTo(W-330,H-150,W-260,H-200);x.stroke();
+ $('#ci').src=c.toDataURL('image/png');
+}
+
+intro();
+}
+</script>
+</body>
+</html>
