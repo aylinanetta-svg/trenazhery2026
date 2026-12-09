@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Вебсторінка «Мої захоплення»</title>
+<meta name="claude:search" content="Інтерактивний аркуш з інформатики для 6 класу: учні створюють власну вебсторінку «Мої захоплення» в українськомовному конструкторі HTML з живим переглядом у вікні браузера та кодом. Є розминка, покрокові підказки, збереження сторінки як .html-файлу, підсумковий тест і сертифікат з оцінкою за 12-бальною шкалою.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Nunito:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: дружній шкільний робочий аркуш, яскравий, але чіткий
+   IDEA: вікно браузера — дитина бачить свою сторінку так, як її покаже справжній браузер
+   PICTURE: живий конструктор: блоки-теги ліворуч, вікно браузера з вкладкою-<title> праворуч
+   COLOUR and TYPE: мандарин #ff7a1a, чорнильний #1f2147, небесний #19a7ff; Unbounded + Nunito + JetBrains Mono
+   LAYOUT: смуга-заголовок, навігація кроками, далі кроки 1–5 один під одним */
+:root{color-scheme:light dark;--bg:light-dark(#fffaf3,#141328);--panel:light-dark(#fff,#1f1e3a);--ink:light-dark(#1f2147,#f1f0ff);--mut:light-dark(#5d5f86,#a9a8cf);--or:#ff7a1a;--sky:#19a7ff;--skyt:light-dark(#0b6fb0,#7cc9ff);--ok:#13a463;--bad:#e5484d;--line:light-dark(#efe3d3,#34325a);--soft:light-dark(#fff1e3,#2a2848)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Unbounded,Nunito,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:8px 16px}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.btn{background:var(--or);color:#1f2147;font-weight:800;box-shadow:0 4px 0 #c45500}.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #c45500}.btn:disabled{opacity:.45;cursor:default}
+.ghost{background:var(--soft);color:var(--ink);font-weight:600;border:2px solid var(--line)}
+html{scroll-padding-top:80px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--or);color:#1f2147;padding:clamp(22px,3.5vw,44px) max(4vw,14px)}
+.hin{max-width:1240px;margin:auto;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,4vw,50px);align-items:center}
+.hero h1{font-size:clamp(28px,4.4vw,50px);font-weight:800}
+.hero .sub{font-weight:800;margin:0 0 10px;font-size:15px}
+.hero ul{margin:14px 0 18px;padding-left:20px;max-width:56ch}
+.who{display:flex;gap:12px;flex-wrap:wrap}
+.who label{display:grid;gap:4px;font-weight:800;font-size:15px}
+.who input{border:0;border-radius:12px;padding:10px 14px;min-height:48px;font-size:17px;background:#fff;color:#1f2147;width:min(300px,100%)}
+.hero svg{width:100%;height:auto;display:block}
+@media(max-width:760px){.hin{grid-template-columns:1fr}.hero svg{max-width:420px}}
+</style>
+<header class="hero">
+ <div class="hin">
+  <div>
+   <p class="sub">Інформатика · 6 клас · Практична робота</p>
+   <h1>Створюємо вебсторінку «Мої захоплення»</h1>
+   <ul>
+    <li>пригадаємо, що таке HTML і теги;</li>
+    <li>у конструкторі зберемо власну яскраву сторінку й побачимо її HTML-код;</li>
+    <li>збережемо сторінку на комп'ютер і відкриємо в браузері;</li>
+    <li>перевіримо себе й отримаємо сертифікат з оцінкою.</li>
+   </ul>
+   <div class="who">
+    <label>Ім'я та прізвище<input id="nm" maxlength="40" autocomplete="name" placeholder="Наприклад, Марко Бондар"></label>
+    <label>Клас<input id="cl" maxlength="8" placeholder="6-Б" style="width:110px"></label>
+   </div>
+  </div>
+  <svg viewBox="0 0 460 330" aria-label="Вікно браузера з вебсторінкою «Мої захоплення»">
+   <rect x="14" y="18" width="432" height="300" rx="20" fill="#1f2147"/>
+   <rect x="14" y="18" width="432" height="300" rx="20" fill="none" stroke="#fff" stroke-opacity=".25"/>
+   <circle cx="40" cy="42" r="6" fill="#ff5f57"/><circle cx="60" cy="42" r="6" fill="#ffbd2e"/><circle cx="80" cy="42" r="6" fill="#28c840"/>
+   <rect x="100" y="30" width="170" height="26" rx="8" fill="#fffaf3"/><text x="114" y="48" font-family="Nunito,sans-serif" font-size="13" font-weight="800" fill="#1f2147">Мої захоплення</text>
+   <rect x="30" y="66" width="400" height="236" rx="12" fill="#fff4c7"/>
+   <text x="230" y="108" text-anchor="middle" font-family="Unbounded,sans-serif" font-size="22" font-weight="800" fill="#e05a00">Мої захоплення</text>
+   <rect x="60" y="126" width="340" height="3" rx="2" fill="#ff7a1a" opacity=".5"/>
+   <g transform="translate(92 190)"><circle r="34" fill="#fff" stroke="#1f2147" stroke-width="4"/><path d="M0-14 13-4 8 12H-8l-5-16Z" fill="#1f2147"/><path d="M0-14V-34M13-4 32-10M8 12 20 28M-8 12-20 28M-13-4-32-10" stroke="#1f2147" stroke-width="3"/></g>
+   <g transform="translate(230 190)"><path d="M-30 6C-34-22 0-38 24-24 40-14 34 8 18 8 8 8 10 22 0 26-14 32-28 22-30 6Z" fill="#ffd23f" stroke="#1f2147" stroke-width="4"/><circle cx="-12" cy="-12" r="6" fill="#e5484d"/><circle cx="6" cy="-20" r="6" fill="#19a7ff"/><circle cx="20" cy="-8" r="6" fill="#13a463"/></g>
+   <g transform="translate(362 190)" fill="#1f2147"><path d="M-10 18V-26L22-34V10" fill="none" stroke="#1f2147" stroke-width="5"/><ellipse cx="-18" cy="20" rx="11" ry="8"/><ellipse cx="14" cy="12" rx="11" ry="8"/></g>
+   <rect x="60" y="246" width="200" height="10" rx="5" fill="#1f2147" opacity=".25"/><rect x="60" y="266" width="150" height="10" rx="5" fill="#1f2147" opacity=".25"/>
+   <g font-family="JetBrains Mono,monospace" font-size="15" font-weight="700">
+    <rect x="300" y="2" width="72" height="30" rx="9" fill="#19a7ff"/><text x="336" y="23" text-anchor="middle" fill="#fff">&lt;h1&gt;</text>
+    <rect x="0" y="218" width="56" height="30" rx="9" fill="#19a7ff"/><text x="28" y="239" text-anchor="middle" fill="#fff">&lt;p&gt;</text>
+    <rect x="392" y="262" width="62" height="30" rx="9" fill="#fff"/><text x="423" y="283" text-anchor="middle" fill="#1f2147">&lt;li&gt;</text>
+   </g>
+  </svg>
+ </div>
+</header>
+
+<style>
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--line)}
+.nav div{max-width:1240px;margin:auto;display:flex;gap:6px;overflow-x:auto;padding:8px max(4vw,14px)}
+.nav a{flex:none;text-decoration:none;color:var(--ink);font-weight:800;padding:8px 14px;border-radius:999px;font-size:15px;display:flex;gap:8px;align-items:center}
+.nav a:hover{background:var(--soft)}
+.nav i{font-style:normal;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--line);font-size:13px}
+.nav a.done i{background:var(--ok);color:#fff}
+.sec{max-width:1240px;margin:auto;padding:clamp(26px,4vw,48px) max(4vw,14px) 0}
+.sec>h2{font-size:clamp(24px,3vw,34px);margin-bottom:6px}
+.lead{color:var(--mut);margin:0 0 18px;max-width:72ch}
+.card{background:var(--panel);border-radius:20px;padding:clamp(16px,2.6vw,28px);box-shadow:0 2px 0 var(--line),0 12px 34px rgba(31,33,71,.07)}
+.q{padding:14px 0;border-bottom:1px solid var(--line)}.q:last-of-type{border:0}
+.q p{margin:0 0 8px;font-weight:800}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:8px}
+.opts label{display:flex;gap:10px;align-items:center;border:2px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;min-height:48px}
+.opts input{width:20px;height:20px;accent-color:var(--or);flex:none}
+.opts label.good{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.opts label.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent)}
+.ex{margin:8px 0 0;font-size:15px;color:var(--mut)}
+.res{font-weight:800;margin-left:12px}
+</style>
+<nav class="nav" aria-label="Кроки уроку"><div>
+ <a href="#s1" id="n1"><i>1</i>Пригадаймо</a><a href="#s2" id="n2"><i>2</i>Конструктор</a><a href="#s3" id="n3"><i>3</i>Зберігаємо</a><a href="#s4" id="n4"><i>4</i>Перевір себе</a><a href="#s5" id="n5"><i>5</i>Сертифікат</a>
+</div></nav>
+
+<section class="sec" id="s1">
+ <h2>Крок 1. Пригадаймо</h2>
+ <p class="lead">Чотири запитання з минулого уроку. Обери відповіді й натисни «Перевірити».</p>
+ <div class="card" id="quiz1"></div>
+</section>
+
+<style>
+.studio{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:18px;align-items:start}
+@media(max-width:980px){.studio{grid-template-columns:1fr}}
+.next{display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:#1f2147;color:#fff;border-radius:16px;padding:14px 18px;margin-bottom:16px}
+.next b{color:#ffd23f}.next p{margin:0;flex:1 1 300px}
+.next .btn{flex:none}
+.pane h3{font-size:16px;margin:0 0 10px}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:12px}
+.fl{display:grid;gap:4px;font-weight:800;font-size:14px}
+.fl input[type=text],.fl select,.blk textarea,.blk input[type=text]{border:2px solid var(--line);border-radius:10px;padding:8px 12px;min-height:44px;background:var(--bg);font-size:16px;width:100%}
+.sw{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.sw button{width:30px;height:30px;min-height:30px;padding:0;border-radius:50%;border:2px solid var(--line)}
+.sw input[type=color]{width:44px;height:34px;border:0;padding:0;background:none;cursor:pointer}
+.pal{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.pal button{background:var(--soft);border:2px solid var(--line);font-weight:800;font-size:15px}
+.pal code{color:var(--skyt);margin-right:4px}
+.blk{border:2px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px;background:var(--panel)}
+.blk.new{animation:pop .35s}@keyframes pop{from{transform:scale(.96);opacity:.3}}
+.bh{display:flex;gap:6px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+.bh code{background:var(--sky);color:#fff;border-radius:7px;padding:1px 7px;font-size:14px;font-weight:700}
+.bh b{flex:1}
+.bh button{min-height:34px;padding:2px 10px;background:var(--soft)}
+.tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+.tools button{min-height:34px;padding:2px 10px;background:var(--soft);border:1px solid var(--line)}
+.tools select{min-height:34px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:2px 6px}
+.tools .em{padding:2px 5px;background:none;border:0;font-size:19px}
+.tools label{font-size:14px;display:flex;gap:4px;align-items:center}
+.empty{border:2px dashed var(--line);border-radius:14px;padding:22px;text-align:center;color:var(--mut)}
+.hint{font-size:14px;color:var(--mut);margin:4px 0 0}
+</style>
+<section class="sec" id="s2">
+ <h2>Крок 2. Конструктор вебсторінки</h2>
+ <p class="lead">Додавай блоки-теги, пиши текст про свої захоплення, обирай кольори. Праворуч одразу видно, як сторінку покаже браузер і який HTML-код у неї вийшов.</p>
+ <div class="next" id="next"></div>
+ <div class="studio">
+  <div class="pane">
+   <div class="card">
+    <h3>Налаштування сторінки</h3>
+    <div class="set">
+     <label class="fl">Назва на вкладці <span class="mono" style="font-weight:400;color:var(--mut)">&lt;title&gt;</span><input type="text" id="ttl" maxlength="50"></label>
+     <label class="fl">Шрифт сторінки<select id="fnt"></select></label>
+     <div class="fl">Колір фону<div class="sw" id="bgs"></div></div>
+     <div class="fl">Колір тексту<div class="sw" id="fgs"></div></div>
+    </div>
+    <div class="pal" id="pal"></div>
+    <div id="blocks"></div>
+   </div>
+  </div>
+  <div class="pane" style="position:sticky;top:70px">
+<style>
+.tabs{display:flex;gap:6px;margin-bottom:10px}
+.tabs button{background:var(--soft);font-weight:800;border:2px solid var(--line)}
+.tabs button[aria-selected=true]{background:#1f2147;color:#fff;border-color:#1f2147}
+.win{background:#1f2147;border-radius:16px;padding:10px;box-shadow:0 14px 34px rgba(31,33,71,.2)}
+.wtop{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.wtop i{width:11px;height:11px;border-radius:50%;flex:none}
+.wtab{background:#fffaf3;color:#1f2147;font-weight:800;font-size:14px;border-radius:8px 8px 0 0;padding:6px 14px;max-width:60%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.addr{background:#2f3166;color:#cfd2ff;border-radius:8px;padding:6px 12px;font-size:13px;margin-bottom:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.win iframe{width:100%;height:min(560px,70vh);border:0;border-radius:8px;background:#fff;display:block}
+.code{background:#1f2147;color:#e8e9ff;border-radius:16px;padding:16px;font-size:14px;line-height:1.6;white-space:pre;overflow:auto;max-height:min(560px,70vh);margin:0}
+.code .tg{color:#ff9d57;font-weight:700}.code .at{color:#7cc9ff}.code .st{color:#ffd23f}.code .cm{color:#8b8fc0}
+.legend{margin-top:12px;font-size:15px}
+.legend span{display:inline-block;margin:0 6px 6px 0;background:var(--soft);border-radius:8px;padding:3px 8px}
+.legend code{color:var(--skyt);font-weight:700}
+</style>
+   <div class="tabs" role="tablist"><button role="tab" aria-selected="true" id="tv">Вигляд у браузері</button><button role="tab" aria-selected="false" id="tc">HTML-код</button></div>
+   <div id="vview" class="win">
+    <div class="wtop"><i style="background:#ff5f57"></i><i style="background:#ffbd2e"></i><i style="background:#28c840"></i><div class="wtab" id="wtab"></div></div>
+    <div class="addr mono" id="addr"></div>
+    <iframe id="pv" sandbox="" title="Перегляд сторінки"></iframe>
+   </div>
+   <div id="cview" hidden>
+    <pre class="code mono" id="code"></pre>
+    <div class="legend" id="leg"></div>
+   </div>
+  </div>
+ </div>
+<style>
+.checks{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:8px}
+.checks li{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:start;padding:10px 12px;border-radius:12px;background:var(--soft)}
+.checks .mk{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--line);font-weight:800;font-size:14px}
+.checks li.ok .mk{background:var(--ok);color:#fff}
+.checks button{min-height:30px;padding:0 10px;background:var(--panel);font-size:14px;font-weight:800}
+.checks .h{grid-column:2/4;font-size:14px;color:var(--mut)}
+.meter{height:12px;background:var(--line);border-radius:6px;overflow:hidden;margin:6px 0 14px}.meter i{display:block;height:100%;background:var(--ok);transition:width .3s}
+</style>
+ <div class="card" style="margin-top:18px">
+  <h3 style="font-size:18px">Вимоги до сторінки <span id="pc" style="color:var(--mut)"></span></h3>
+  <div class="meter"><i id="pm"></i></div>
+  <ul class="checks" id="checks"></ul>
+ </div>
+</section>
+
+<style>
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:18px}
+.steps ol{margin:8px 0 0;padding-left:22px}.steps li{margin-bottom:6px}
+.steps h3{font-size:18px}
+.kbd{font-family:"JetBrains Mono",monospace;background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:0 6px;font-size:14px;white-space:nowrap}
+.msg{font-weight:800;margin-top:10px;min-height:1.5em}
+.chk{display:flex;gap:10px;align-items:center;margin-top:16px;font-weight:800;cursor:pointer}
+.chk input{width:22px;height:22px;accent-color:var(--ok)}
+</style>
+<section class="sec" id="s3">
+ <h2>Крок 3. Зберігаємо сторінку і відкриваємо в браузері</h2>
+ <p class="lead">Вебсторінка — це звичайний текстовий файл із розширенням <b>.html</b>. Збережи її одним зі способів і відкрий подвійним клацанням — вона відкриється у браузері.</p>
+ <div class="steps">
+  <div class="card">
+   <h3>Спосіб 1. Завантажити файл</h3>
+   <ol>
+    <li>Натисни кнопку нижче й підтвердь збереження.</li>
+    <li>Відкрий папку <b>Завантаження</b> (Downloads).</li>
+    <li>Двічі клацни файл <span class="kbd" id="fn1"></span> — сторінка відкриється в браузері.</li>
+   </ol>
+   <p><button class="btn" id="dl">⬇ Завантажити мою сторінку</button></p>
+   <p class="msg" id="dlm"></p>
+  </div>
+  <div class="card">
+   <h3>Спосіб 2. Через Блокнот, як справжні веброзробники</h3>
+   <ol>
+    <li>Натисни «Копіювати код».</li>
+    <li>Відкрий <b>Блокнот</b> (Пуск → введи «Блокнот») і встав код: <span class="kbd">Ctrl + V</span>.</li>
+    <li><b>Файл → Зберегти як…</b> Тип файлу: <b>Усі файли (*.*)</b>.</li>
+    <li>Ім'я файлу: <span class="kbd" id="fn2"></span>, кодування <b>UTF-8</b> → <b>Зберегти</b>.</li>
+    <li>Двічі клацни збережений файл — він відкриється в браузері.</li>
+   </ol>
+   <p><button class="ghost" id="cp">📋 Копіювати код</button></p>
+   <p class="msg" id="cpm"></p>
+  </div>
+ </div>
+ <div class="card" style="margin-top:18px">
+  <p style="margin:0"><b>Перевір:</b> назва на вкладці браузера — це твій <span class="kbd">&lt;title&gt;</span>, а все, що на самій сторінці, — вміст тегу <span class="kbd">&lt;body&gt;</span>. Якщо замість літер з'явилися «кракозябри», збережи файл ще раз у кодуванні UTF-8.</p>
+  <label class="chk"><input type="checkbox" id="opened"> Я відкрив(-ла) свою сторінку в браузері — вона працює!</label>
+ </div>
+</section>
+
+<section class="sec" id="s4">
+ <h2>Крок 4. Перевір себе</h2>
+ <p class="lead">Шість запитань про те, що ти щойно зробив(-ла).</p>
+ <div class="card" id="quiz2"></div>
+</section>
+
+<style>
+.fin{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:900px){.fin{grid-template-columns:1fr}}
+#ci{width:100%;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.18);display:block}
+.send{background:#1f2147;color:#fff;border-radius:20px;padding:clamp(16px,2.6vw,26px)}
+.send h3{font-size:19px;color:#ffd23f;margin-bottom:10px}
+.send ol{padding-left:22px;margin:0 0 12px}.send li{margin-bottom:8px}
+.send .kbd{background:#2f3166;border-color:#45487f;color:#fff}
+.miss{color:var(--bad);font-weight:800}
+.note{font-size:14px;color:var(--mut)}
+footer{max-width:1240px;margin:auto;padding:40px max(4vw,14px);color:var(--mut);font-size:14px}
+</style>
+<section class="sec" id="s5">
+ <h2>Крок 5. Сертифікат і здача роботи</h2>
+ <p class="lead">Оцінка складається з розминки (4 бали), вимог до сторінки (12 балів) і тесту (6 балів) і переводиться в 12-бальну шкалу.</p>
+ <div class="fin">
+  <div class="card" id="certbox"><p id="certmsg">Сертифікат з'явиться тут.</p><p><button class="btn" id="mk">🏆 Отримати сертифікат</button></p></div>
+  <div class="send">
+   <h3>Що надіслати вчителю</h3>
+   <ol>
+    <li><b>Файл своєї сторінки</b> <span class="kbd" id="fn3"></span> (крок 3).</li>
+    <li><b>Сертифікат</b> — картинку .png (кнопка під сертифікатом) або знімок екрана.</li>
+    <li>Прикріпи обидва файли до завдання «Мої захоплення» в <b>Google Classroom</b> (або на іншій платформі, яку вказав учитель) і натисни <b>Здати</b>.</li>
+   </ol>
+   <p class="note" style="color:#cfd2ff">Учитель відкриє твій .html-файл у браузері й побачить справжню сторінку.</p>
+  </div>
+ </div>
+</section>
+<footer>Робота зберігається автоматично в цьому браузері: якщо сторінка перезавантажиться, твої блоки нікуди не зникнуть.</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inl=t=>esc(t).replace(/&lt;(\/?)(b|i|u|mark)&gt;/g,'<$1$2>');
+const okCol=c=>/^#[0-9a-f]{6}$/i.test(c||'');
+const FONTS={Verdana:'Verdana, sans-serif',Arial:'Arial, sans-serif',Georgia:'Georgia, serif','Comic Sans MS':'"Comic Sans MS", cursive','Trebuchet MS':'"Trebuchet MS", sans-serif','Courier New':'"Courier New", monospace'};
+const BGS=['#ffffff','#fff4c7','#ffe3ec','#e3f4ff','#e6f7e9','#efe6ff','#1f2147'];
+const FGS=['#222222','#1f2147','#7a1f00','#0b4f7a','#5b1a8a','#ffffff'];
+const EMO=['⚽','🏀','🎨','🎮','📚','🎵','🎸','🐶','🐱','🚴','💃','📷','🌟','❤️','✨'];
+const TYPES={h1:['Головний заголовок','h1'],h2:['Підзаголовок','h2'],p:['Абзац тексту','p'],list:['Список','ul'],hr:['Лінія','hr'],a:['Посилання','a']};
+const TAGS={'!DOCTYPE':'повідомляє браузеру, що це HTML-документ',html:'початок і кінець усієї сторінки',head:'службова частина: її не видно на сторінці',meta:'додаткові відомості; charset="UTF-8" — щоб українські літери показувалися правильно',title:'назва на вкладці браузера',body:'усе, що видно на сторінці',h1:'заголовок 1-го рівня (найбільший)',h2:'заголовок 2-го рівня',p:'абзац',ul:'маркований список',ol:'нумерований список',li:'пункт списку',b:'жирний текст',i:'курсив',u:'підкреслений текст',mark:'виділення маркером',hr:'горизонтальна лінія (одиночний тег)',a:'гіперпосилання; href — адреса'};
+
+const DEF={name:'',cls:'',title:'Моя сторінка',bg:'#ffffff',fg:'#222222',font:'Verdana',blocks:[],q1:null,q2:null,saved:false,opened:false};
+let st;try{st=Object.assign({},DEF,JSON.parse(localStorage.getItem('mz-state')||'{}'))}catch(e){st=Object.assign({},DEF)}
+if(!Array.isArray(st.blocks))st.blocks=[];
+let sv;const save=()=>{clearTimeout(sv);sv=setTimeout(()=>{try{localStorage.setItem('mz-state',JSON.stringify(st))}catch(e){}},300)};
+let uid=Date.now();
+
+const TR={а:'a',б:'b',в:'v',г:'h',ґ:'g',д:'d',е:'e',є:'ie',ж:'zh',з:'z',и:'y',і:'i',ї:'i',й:'i',к:'k',л:'l',м:'m',н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'kh',ц:'ts',ч:'ch',ш:'sh',щ:'shch',ь:'',ю:'iu',я:'ia',"'":'','’':'','ʼ':''};
+const tl=s=>[...s.toLowerCase()].map(c=>TR[c]??c).join('').replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'');
+const fname=()=>'Moi_zakhoplennia'+(tl(st.name)?'_'+tl(st.name):'')+'.html';
+
+/* ---------- Код сторінки ---------- */
+function sty(b){const p=[];if(b.align&&b.align!=='left')p.push('text-align: '+b.align);if(okCol(b.color))p.push('color: '+b.color);return p.length?` style="${p.join('; ')}"`:''}
+function gen(){
+ const L=['<!DOCTYPE html>','<html lang="uk">','<head>','  <meta charset="UTF-8">',`  <title>${esc(st.title)}</title>`,'</head>',`<body style="background-color: ${okCol(st.bg)?st.bg:'#ffffff'}; color: ${okCol(st.fg)?st.fg:'#222222'}; font-family: ${FONTS[st.font]||FONTS.Verdana};">`];
+ if(!st.blocks.length)L.push('  <!-- Тут буде вміст твоєї сторінки -->');
+ for(const b of st.blocks){
+  if(b.t==='h1'||b.t==='h2'||b.t==='p')L.push(`  <${b.t}${sty(b)}>${inl(b.text)}</${b.t}>`);
+  else if(b.t==='hr')L.push('  <hr>');
+  else if(b.t==='list'){const tg=b.ordered?'ol':'ul';L.push(`  <${tg}${sty(b)}>`);(b.items||'').split('\n').filter(x=>x.trim()).forEach(x=>L.push(`    <li>${inl(x.trim())}</li>`));L.push(`  </${tg}>`)}
+  else if(b.t==='a'){const h=/^https?:\/\/\S+$/.test((b.href||'').trim())?b.href.trim():'#';L.push(`  <p${sty(b)}><a href="${esc(h)}">${inl(b.text||h)}</a></p>`)}
+ }
+ L.push('</body>','</html>');return L.join('\n');
+}
+function hl(code){return esc(code).replace(/(&lt;!--.*?--&gt;)/g,'<span class=cm>$1</span>').replace(/ ([a-z-]+)=(&quot;.*?&quot;)/g,' <span class=at>$1</span>=<span class=st>$2</span>').replace(/(&lt;\/?)(!?[a-zA-Z][a-zA-Z0-9]*)/g,'<span class=tg>$1$2</span>').replace(/(&quot;|[a-z0-9])&gt;/g,'$1<span class=tg>&gt;</span>')}
+
+/* ---------- Перевірка вимог ---------- */
+const texts=()=>st.blocks.map(b=>(b.text||'')+' '+(b.items||'')).join(' ');
+function checks(){
+ const B=st.blocks,has=(t,n)=>B.filter(b=>b.t===t&&(b.text||'').replace(/<[^>]*>/g,'').trim()).length>=n;
+ const first=(st.name.trim().split(/\s+/)[0]||'').toLowerCase();
+ return [
+  {k:'title',l:'На вкладці браузера — назва «Мої захоплення»',ok:/захоплен/i.test(st.title),h:'У полі «Назва на вкладці» напиши «Мої захоплення». Це текст тегу <title>, він видно на вкладці браузера.',act:()=>$('#ttl').focus(),a:'Змінити назву'},
+  {k:'h1',l:'Є головний заголовок <h1>',ok:has('h1',1),h:'Натисни «+ <h1> Головний заголовок» і напиши, наприклад, «Мої захоплення». На сторінці має бути лише один <h1>.',act:()=>add('h1'),a:'Додати <h1>'},
+  {k:'h2',l:'Є щонайменше 2 підзаголовки <h2>',ok:has('h2',2),h:'Кожне захоплення — окремий розділ. Додай <h2>, наприклад «Футбол» і «Малювання».',act:()=>add('h2'),a:'Додати <h2>'},
+  {k:'p',l:'Є щонайменше 2 абзаци <p>',ok:has('p',2),h:'Під кожним підзаголовком напиши абзац: чим тобі подобається це захоплення, як давно ти ним займаєшся.',act:()=>add('p'),a:'Додати <p>'},
+  {k:'li',l:'Є список щонайменше з 3 пунктів',ok:B.some(b=>b.t==='list'&&(b.items||'').split('\n').filter(x=>x.trim()).length>=3),h:'Додай список і напиши кожен пункт з нового рядка (Enter). Наприклад: «Що мені потрібно для малювання»: фарби, пензлі, альбом.',act:()=>add('list'),a:'Додати список'},
+  {k:'b',l:'Використано жирний, курсив або підкреслення',ok:/<(b|i|u|mark)>/.test(texts()),h:'Виділи слово в тексті абзацу й натисни кнопку Ж, К або П — навколо слова з\'являться теги <b>…</b>, <i>…</i> або <u>…</u>.',act:()=>{const b=st.blocks.find(x=>x.t==='p');b?document.querySelector(`[data-id="${b.id}"] textarea`)?.focus():add('p')},a:'Показати'},
+  {k:'bg',l:'Змінено колір фону сторінки',ok:(st.bg||'').toLowerCase()!=='#ffffff',h:'У «Налаштуваннях сторінки» обери колір фону. Він записується в тег <body> як background-color.',act:()=>$('#bgs button')?.focus(),a:'Обрати колір'},
+  {k:'nm',l:'Внизу сторінки є твоє ім\'я (підпис автора)',ok:first.length>=2&&texts().toLowerCase().includes(first),h:'Спочатку впиши своє ім\'я вгорі аркуша. Потім додай останнім абзац, наприклад: «Сторінку створив(-ла) Марко Бондар, 6-Б клас».',act:()=>{if(!st.name.trim()){$('#nm').focus();return}const id=add('p');const b=st.blocks.find(x=>x.id===id);b.text='Сторінку створив(-ла) '+st.name.trim()+(st.cls?', '+st.cls+' клас':'');b.align='center';renderBlocks();update()},a:'Додати підпис'}
+ ];
+}
+
+/* ---------- Редактор блоків ---------- */
+function add(t){
+ const b={id:'b'+(uid++),t,text:'',align:'left',color:'',items:'',ordered:false,href:''};
+ if(t==='a'){b.text='Мій улюблений сайт';b.href='https://'}
+ st.blocks.push(b);renderBlocks(b.id);update();
+ const el=document.querySelector(`[data-id="${b.id}"]`);if(el){el.scrollIntoView({block:'nearest',behavior:'smooth'});el.querySelector('textarea,input')?.focus()}
+ return b.id;
+}
+function blockHTML(b,isNew){
+ const [nm,tg]=TYPES[b.t],tag=b.t==='list'?(b.ordered?'ol':'ul'):tg;
+ let h=`<div class="blk${isNew?' new':''}" data-id="${b.id}"><div class="bh"><code>&lt;${tag}&gt;</code><b>${nm}</b><button data-a="up" aria-label="Вище">↑</button><button data-a="down" aria-label="Нижче">↓</button><button data-a="del" aria-label="Видалити">✕</button></div>`;
+ const tools=(wrap)=>`<div class="tools">${wrap?'<button data-w="b" title="Жирний &lt;b&gt;"><b>Ж</b></button><button data-w="i" title="Курсив &lt;i&gt;"><i>К</i></button><button data-w="u" title="Підкреслений &lt;u&gt;"><u>П</u></button>':''}
+  <select data-f="align" aria-label="Вирівнювання"><option value="left">⬅ ліворуч</option><option value="center">⬌ по центру</option><option value="right">➡ праворуч</option></select>
+  <label>колір <input type="color" data-f="color" value="${okCol(b.color)?b.color:(okCol(st.fg)?st.fg:'#222222')}"></label><button data-a="nocol" title="Скинути колір">↺</button></div>
+  <div class="tools">${EMO.map(e=>`<button class="em" data-e="${e}" aria-label="Вставити ${e}">${e}</button>`).join('')}</div>`;
+ if(b.t==='h1'||b.t==='h2'||b.t==='p')h+=tools(true)+`<textarea data-f="text" rows="${b.t==='p'?3:1}" placeholder="${b.t==='p'?'Розкажи про своє захоплення…':'Текст заголовка'}">${esc(b.text)}</textarea>`;
+ else if(b.t==='list')h+=tools(true)+`<textarea data-f="items" rows="4" placeholder="Кожен пункт — з нового рядка">${esc(b.items)}</textarea><div class="tools"><label><input type="checkbox" data-f="ordered" ${b.ordered?'checked':''}> нумерований список &lt;ol&gt;</label></div>`;
+ else if(b.t==='a')h+=`<div class="set"><label class="fl">Текст посилання<input type="text" data-f="text" value="${esc(b.text)}"></label><label class="fl">Адреса (href)<input type="text" data-f="href" value="${esc(b.href)}" placeholder="https://…"></label></div><p class="hint">Адреса має починатися з https://. У перегляді тут посилання не відкривається, а у збереженому файлі — працює.</p>`;
+ else h+=`<p class="hint">Лінія розділяє частини сторінки. Тег &lt;hr&gt; одиночний: закривати його не треба.</p>`;
+ return h+'</div>';
+}
+function renderBlocks(newId){
+ const el=$('#blocks');
+ el.innerHTML=st.blocks.length?st.blocks.map(b=>blockHTML(b,b.id===newId)).join(''):'<div class="empty">Сторінка поки порожня. Натисни кнопку з тегом угорі, щоб додати перший блок.</div>';
+ st.blocks.forEach(b=>{const s=el.querySelector(`[data-id="${b.id}"] select[data-f=align]`);if(s)s.value=b.align||'left'});
+}
+const blk=e=>{const c=e.target.closest('.blk');return c&&[c,st.blocks.find(b=>b.id===c.dataset.id)]};
+$('#blocks').addEventListener('input',e=>{const r=blk(e),f=e.target.dataset.f;if(!r||!f)return;const b=r[1];b[f]=e.target.type==='checkbox'?e.target.checked:e.target.value;
+ if(f==='ordered')renderBlocks();update()});
+$('#blocks').addEventListener('change',e=>{if(e.target.dataset.f==='align'){const r=blk(e);r[1].align=e.target.value;update()}});
+$('#blocks').addEventListener('mousedown',e=>{if(e.target.closest('[data-w],[data-e]'))e.preventDefault()});
+$('#blocks').addEventListener('click',e=>{const r=blk(e);if(!r)return;const [card,b]=r,btn=e.target.closest('button');if(!btn)return;
+ const a=btn.dataset.a,i=st.blocks.indexOf(b);
+ if(a==='del'){st.blocks.splice(i,1);renderBlocks();update();return}
+ if(a==='up'&&i>0){st.blocks.splice(i-1,0,st.blocks.splice(i,1)[0]);renderBlocks();update();return}
+ if(a==='down'&&i<st.blocks.length-1){st.blocks.splice(i+1,0,st.blocks.splice(i,1)[0]);renderBlocks();update();return}
+ if(a==='nocol'){b.color='';renderBlocks();update();return}
+ const ta=card.querySelector('textarea');if(!ta)return;const f=ta.dataset.f,s=ta.selectionStart,en=ta.selectionEnd,v=ta.value;let ins,selA,selB;
+ if(btn.dataset.w){const w=btn.dataset.w,mid=s===en?'текст':v.slice(s,en);ins=`<${w}>${mid}</${w}>`;selA=s+w.length+2;selB=selA+mid.length}
+ else if(btn.dataset.e){ins=btn.dataset.e;selA=selB=s+ins.length}else return;
+ ta.value=v.slice(0,s)+ins+v.slice(en);b[f]=ta.value;ta.focus();ta.setSelectionRange(selA,selB);update();
+});
+
+/* ---------- Налаштування ---------- */
+$('#fnt').innerHTML=Object.keys(FONTS).map(f=>`<option style="font-family:${FONTS[f].replace(/"/g,"'")}">${f}</option>`).join('');
+function swatches(id,list,key){
+ const el=$(id);el.innerHTML=list.map(c=>`<button style="background:${c}" data-c="${c}" aria-label="Колір ${c}" title="${c}"></button>`).join('')+`<input type="color" aria-label="Свій колір">`;
+ el.onclick=e=>{const b=e.target.closest('[data-c]');if(b){st[key]=b.dataset.c;sync();update()}};
+ el.querySelector('input').oninput=e=>{st[key]=e.target.value;sync(false);update()};
+}
+swatches('#bgs',BGS,'bg');swatches('#fgs',FGS,'fg');
+function sync(full=true){
+ $('#ttl').value=st.title;$('#fnt').value=st.font;$('#nm').value=st.name;$('#cl').value=st.cls;
+ for(const [id,key] of [['#bgs','bg'],['#fgs','fg']]){const el=$(id);el.querySelectorAll('[data-c]').forEach(b=>b.style.outline=b.dataset.c===st[key]?'3px solid var(--or)':'');if(full)el.querySelector('input').value=okCol(st[key])?st[key]:'#ffffff'}
+}
+$('#ttl').oninput=e=>{st.title=e.target.value;update()};
+$('#fnt').onchange=e=>{st.font=e.target.value;update()};
+$('#nm').oninput=e=>{st.name=e.target.value;update()};
+$('#cl').oninput=e=>{st.cls=e.target.value;update()};
+$('#pal').innerHTML=Object.keys(TYPES).map(t=>`<button data-t="${t}"><code>&lt;${TYPES[t][1]}&gt;</code>+ ${TYPES[t][0]}</button>`).join('');
+$('#pal').onclick=e=>{const b=e.target.closest('[data-t]');if(b)add(b.dataset.t)};
+
+/* ---------- Перегляд ---------- */
+$('#tv').onclick=()=>tab(0);$('#tc').onclick=()=>tab(1);
+function tab(n){$('#tv').setAttribute('aria-selected',!n);$('#tc').setAttribute('aria-selected',!!n);$('#vview').hidden=!!n;$('#cview').hidden=!n}
+let pt;
+function update(){
+ const code=gen();
+ clearTimeout(pt);pt=setTimeout(()=>{$('#pv').srcdoc=code},200);
+ $('#code').innerHTML=hl(code);
+ const used=[...new Set([...code.matchAll(/<(!?[a-zA-Z][a-zA-Z0-9]*)/g)].map(m=>m[1]))].filter(t=>TAGS[t]);
+ $('#leg').innerHTML='<b>Теги на твоїй сторінці:</b><br>'+used.map(t=>`<span><code>&lt;${esc(t)}&gt;</code> — ${esc(TAGS[t])}</span>`).join('');
+ $('#wtab').textContent=st.title||'(без назви)';
+ const f=fname();$('#addr').textContent='file:///C:/Users/Учень/Downloads/'+f;['#fn1','#fn2','#fn3'].forEach(s=>$(s).textContent=f);
+ const C=checks(),done=C.filter(c=>c.ok).length;
+ $('#pc').textContent=`— виконано ${done} з ${C.length}`;$('#pm').style.width=done/C.length*100+'%';
+ $('#checks').innerHTML=C.map((c,i)=>`<li class="${c.ok?'ok':''}"><span class="mk">${c.ok?'✓':i+1}</span><span>${esc(c.l)}</span><button data-h="${i}">Як?</button><span class="h" hidden>${esc(c.h)}</span></li>`).join('');
+ const nx=C.find(c=>!c.ok);
+ $('#next').innerHTML=nx?`<p><b>Наступний крок:</b> ${esc(nx.h)}</p><button class="btn" id="nxb">${esc(nx.a)}</button>`:`<p><b>Усі вимоги виконано! 🎉</b> Можеш ще прикрасити сторінку: додай лінію &lt;hr&gt;, посилання або емодзі. Потім переходь до кроку 3 й збережи її.</p><a class="btn" href="#s3" style="text-decoration:none;display:inline-flex;align-items:center;padding:8px 16px;border-radius:12px;min-height:44px">До кроку 3</a>`;
+ if(nx)$('#nxb').onclick=nx.act;
+ $('#n2').classList.toggle('done',!nx);$('#n3').classList.toggle('done',st.saved&&st.opened);
+ save();
+}
+$('#checks').onclick=e=>{const b=e.target.closest('[data-h]');if(b){const h=b.parentElement.querySelector('.h');h.hidden=!h.hidden}};
+
+/* ---------- Збереження ---------- */
+const DLP=(()=>{try{return window.claude&&window.claude.use?Promise.resolve(window.claude.use('downloads')).catch(()=>null):Promise.resolve(null)}catch(e){return Promise.resolve(null)}})();
+async function saveFile(filename,data,msgEl,okText){
+ const d=await DLP;
+ if(!d){msgEl.textContent='Тут завантаження недоступне. Скористайся способом 2 (Блокнот) або збережи картинку правою кнопкою миші.';return false}
+ try{await d.save({filename,data});msgEl.textContent=okText;return true}
+ catch(e){msgEl.textContent=e&&e.code==='declined'?'Збереження скасовано. Спробуй ще раз.':e&&e.code==='rate_limited'?'Зачекай кілька секунд і спробуй ще раз.':'Не вдалося завантажити. Скористайся способом 2.';return false}
+}
+$('#dl').onclick=async()=>{if(await saveFile(fname(),gen(),$('#dlm'),'✓ Збережено! Знайди файл у папці «Завантаження» і відкрий його.')){st.saved=true;update()}};
+$('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(gen());$('#cpm').textContent='✓ Код скопійовано. Тепер встав його в Блокнот.';st.saved=true;update()}catch(e){$('#cpm').textContent='Не вдалося скопіювати. Відкрий вкладку «HTML-код», виділи код мишею і натисни Ctrl + C.'}};
+$('#opened').checked=!!st.opened;$('#opened').onchange=e=>{st.opened=e.target.checked;update()};
+
+/* ---------- Тести ---------- */
+const Q1=[
+ ['Що таке HTML?',['Мова розмітки гіпертексту','Мова програмування ігор','Програма для малювання','Назва браузера'],0,'HTML (HyperText Markup Language) — мова розмітки гіпертексту. Нею описують, як влаштована вебсторінка.'],
+ ['Що таке тег?',['Назва файлу на комп\'ютері','Команда HTML у кутових дужках, яка підказує браузеру, як показати вміст','Адреса сайту в інтернеті','Картинка на сторінці'],1,'Тег записують у кутових дужках, наприклад <p>. Він повідомляє браузеру, що це за частина сторінки.'],
+ ['Який із записів — закривальний тег?',['<p>','<br>','</p>','p/'],2,'Закривальний тег має скісну риску після «<»: </p>.'],
+ ['Яка програма показує вебсторінку так, як її бачать користувачі?',['Браузер','Калькулятор','Paint','Провідник'],0,'Браузер (Chrome, Edge, Firefox) читає HTML-код і показує готову сторінку.']
+];
+const Q2=[
+ ['У якому тезі розміщують усе, що видно на сторінці?',['<head>','<title>','<body>','<meta>'],2,'Видимий вміст — заголовки, абзаци, списки — записують між <body> і </body>.'],
+ ['Де браузер показує текст із тегу <title>?',['Найбільшими літерами посередині сторінки','На вкладці браузера','Внизу сторінки','Ніде, це прихований текст'],1,'Текст <title> видно на вкладці браузера та в закладках.'],
+ ['Який тег створює один пункт списку?',['<ul>','<ol>','<li>','<p>'],2,'<li> (list item) — пункт списку. Пункти розміщують усередині <ul> або <ol>.'],
+ ['Яке розширення має файл вебсторінки?',['.docx','.html','.txt','.png'],1,'Вебсторінку зберігають у файлі з розширенням .html (або .htm).'],
+ ['Чим відрізняються <ul> і <ol>?',['<ul> — маркований список, <ol> — нумерований','<ul> — нумерований, <ol> — маркований','<ul> — для заголовків, <ol> — для абзаців','Нічим не відрізняються'],0,'<ul> — unordered list (з маркерами), <ol> — ordered list (з номерами).'],
+ ['Навіщо в коді рядок <meta charset="UTF-8">?',['Щоб сторінка мала кольоровий фон','Щоб українські літери показувалися правильно','Щоб додати картинку','Щоб сторінка відкривалася швидше'],1,'UTF-8 — кодування, у якому є всі літери, зокрема українські. Без нього можуть з\'явитися «кракозябри».']
+];
+function quiz(el,Q,key,navId){
+ const s=st[key];
+ el.innerHTML=Q.map((q,i)=>`<div class="q"><p>${i+1}. ${esc(q[0])}</p><div class="opts">${q[1].map((o,j)=>`<label><input type="radio" name="${key}${i}" value="${j}" ${s&&s.a[i]===j?'checked':''} ${s?'disabled':''}>${esc(o)}</label>`).join('')}</div><p class="ex" hidden></p></div>`).join('')+
+ `<p style="margin:16px 0 0"><button class="btn" id="${key}b" ${s?'disabled':''}>Перевірити</button><span class="res" id="${key}r"></span></p>`;
+ const show=()=>{const r=st[key];el.querySelectorAll('.q').forEach((d,i)=>{const q=Q[i];d.querySelectorAll('label').forEach((l,j)=>{if(j===q[2])l.classList.add('good');else if(j===r.a[i])l.classList.add('wrong')});const ex=d.querySelector('.ex');ex.hidden=false;ex.textContent=(r.a[i]===q[2]?'✓ ':'✗ ')+q[3]});
+  $('#'+key+'r').textContent=`Результат: ${r.score} з ${Q.length}`;$(navId).classList.add('done')};
+ if(s){show();return}
+ $('#'+key+'b').onclick=()=>{const a=Q.map((q,i)=>{const c=el.querySelector(`input[name=${key}${i}]:checked`);return c?+c.value:-1});
+  if(a.includes(-1)){$('#'+key+'r').textContent='Дай відповідь на всі запитання.';return}
+  st[key]={a,score:a.filter((x,i)=>x===Q[i][2]).length};el.querySelectorAll('input').forEach(x=>x.disabled=true);$('#'+key+'b').disabled=true;show();save()};
+}
+
+/* ---------- Сертифікат ---------- */
+let certBlob=null;
+$('#mk').onclick=()=>{
+ const miss=[];if(!st.name.trim())miss.push('впиши ім\'я вгорі аркуша');if(!st.q1)miss.push('пройди розминку (крок 1)');if(!st.q2)miss.push('пройди тест (крок 4)');
+ if(miss.length){$('#certmsg').innerHTML='<span class="miss">Щоб отримати сертифікат: '+esc(miss.join('; '))+'.</span>';return}
+ const C=checks(),pOk=C.filter(c=>c.ok).length,pts=st.q1.score+pOk*1.5+st.q2.score,max=4+12+6;
+ const grade=Math.max(1,Math.min(12,Math.round(pts/max*12)));
+ const lvl=grade>=10?'Майстер вебдизайну':grade>=7?'Упевнений веброзробник':grade>=4?'Юний веброзробник':'Початківець у HTML';
+ const date=new Date().toLocaleDateString('uk-UA',{day:'numeric',month:'long',year:'numeric'});
+ const fmt=n=>String(n).replace('.',',');
+ const rows=[`Пригадаймо: ${st.q1.score} з 4`,`Вебсторінка: виконано ${pOk} з 8 вимог`,`Перевір себе: ${st.q2.score} з 6`,`Сторінку збережено й відкрито в браузері: ${st.saved&&st.opened?'так':'ні'}`];
+ const warn=[];if(pOk<8)warn.push('Ти ще можеш виконати решту вимог до сторінки й отримати сертифікат знову — оцінка зросте.');if(!(st.saved&&st.opened))warn.push('Не забудь зберегти сторінку й відкрити її в браузері (крок 3) — цей файл треба надіслати вчителю.');
+ $('#certbox').innerHTML=`<h3 style="font-size:22px;margin-bottom:6px">Твоя оцінка — ${grade} ${grade===1?'бал':grade<5?'бали':'балів'}</h3><p class="note">Набрано ${fmt(pts)} з ${max} балів · ${esc(lvl)}</p>${warn.map(w=>`<p class="miss" style="font-size:15px">${esc(w)}</p>`).join('')}<img id="ci" alt="Сертифікат"><div class="row" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><button class="btn" id="cdl">⬇ Завантажити сертифікат (.png)</button><button class="ghost" id="again">Оновити сертифікат</button></div><p class="msg" id="cdm"></p><p class="note">Якщо кнопка не спрацювала — натисни на сертифікат правою кнопкою миші → «Зберегти зображення як…».</p>`;
+ $('#again').onclick=()=>$('#mk').onclick();
+ $('#cdl').onclick=()=>{if(certBlob)saveFile('Sertyfikat_'+(tl(st.name)||'uchen')+'.png',certBlob,$('#cdm'),'✓ Сертифікат збережено. Тепер прикріпи його разом із .html-файлом до завдання.')};
+ $('#n5').classList.add('done');
+ (document.fonts?document.fonts.ready:Promise.resolve()).then(()=>draw({grade,lvl,rows,pts,max,date,fmt}));
+};
+function draw(o){
+ const c=document.createElement('canvas'),W=1600,H=1130;c.width=W;c.height=H;const x=c.getContext('2d');
+ const U='Unbounded, Nunito, sans-serif',N='Nunito, sans-serif',M='"JetBrains Mono", monospace';
+ x.fillStyle='#ff7a1a';x.fillRect(0,0,W,H);
+ x.fillStyle='#1f2147';x.beginPath();x.roundRect(50,50,W-100,H-100,30);x.fill();
+ x.fillStyle='#fffaf3';x.beginPath();x.roundRect(70,120,W-140,H-190,20);x.fill();
+ [['#ff5f57',100],['#ffbd2e',130],['#28c840',160]].forEach(([c0,cx])=>{x.fillStyle=c0;x.beginPath();x.arc(cx,86,10,0,7);x.fill()});
+ x.fillStyle='#fffaf3';x.beginPath();x.roundRect(200,64,420,56,[12,12,0,0]);x.fill();
+ x.fillStyle='#1f2147';x.font=`800 26px ${N}`;x.fillText('Сертифікат.html',226,102);
+ x.textAlign='center';x.fillStyle='#e05a00';x.font=`800 80px ${U}`;x.fillText('СЕРТИФІКАТ',W/2,250);
+ x.fillStyle='#19a7ff';x.font=`700 28px ${M}`;x.fillText('<h1> Мої захоплення </h1>',W/2,300);
+ x.fillStyle='#5d5f86';x.font=`600 30px ${N}`;x.fillText('цим засвідчується, що',W/2,360);
+ x.fillStyle='#1f2147';let fs=70;do{x.font=`800 ${fs}px ${U}`;fs-=4}while(x.measureText(st.name.trim()).width>W-400&&fs>30);x.fillText(st.name.trim(),W/2,450);
+ x.fillStyle='#ff7a1a';x.fillRect(W/2-300,475,600,8);
+ x.fillStyle='#1f2147';x.font=`600 32px ${N}`;x.fillText(`учень (учениця) ${st.cls.trim()?st.cls.trim()+' класу':'6 класу'} створив(-ла) власну вебсторінку`,W/2,540);
+ x.font=`800 34px ${N}`;x.fillText('«Мої захоплення» мовою HTML',W/2,588);
+ x.textAlign='left';x.font=`600 29px ${N}`;o.rows.forEach((r,i)=>x.fillText('• '+r,150,680+i*50));
+ x.font=`800 30px ${N}`;x.fillText(`Разом: ${o.fmt(o.pts)} з ${o.max} балів`,150,680+4*50+14);
+ const cx=1270,cy=790;x.fillStyle='#ffd23f';x.beginPath();for(let i=0;i<24;i++){const a=i*Math.PI/12,r=i%2?140:160;x.lineTo(cx+r*Math.cos(a),cy+r*Math.sin(a))}x.fill();
+ x.fillStyle='#1f2147';x.beginPath();x.arc(cx,cy,118,0,7);x.fill();
+ x.textAlign='center';x.fillStyle='#fff';x.font=`800 104px ${U}`;x.fillText(o.grade,cx,cy+28);x.font=`700 24px ${N}`;x.fillText('з 12 балів',cx,cy+70);
+ x.fillStyle='#e05a00';x.font=`800 30px ${U}`;x.fillText(o.lvl,W/2,H-110+(0));
+ x.textAlign='left';x.fillStyle='#5d5f86';x.font=`600 26px ${N}`;x.fillText(o.date,150,H-110);
+ x.textAlign='right';x.fillText('Інформатика · 6 клас',W-150,H-110);
+ const img=$('#ci');img.src=c.toDataURL('image/png');c.toBlob(b=>certBlob=b,'image/png');
+}
+
+quiz($('#quiz1'),Q1,'q1','#n1');quiz($('#quiz2'),Q2,'q2','#n4');
+sync();renderBlocks();update();$('#pv').srcdoc=gen();
+}
+</script>
+</body>
+</html>
