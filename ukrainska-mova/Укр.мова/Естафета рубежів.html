@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Естафета рубежів</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;800&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: зібраний, спокійний, спортивний тренажер для 9 класу
+   IDEA: біатлонна естафета — лижний хід (теорія) і вогневий рубіж (5 мішеней), штрафне коло за промах
+   PICTURE: ряд із п'яти чорних мішеней, що біліють при влучанні; трек естафети з чотирма етапами
+   COLOUR and TYPE: сніг, нічний синій, лід; акцент — жовто-блакитний; Montserrat + Manrope
+   LAYOUT: одна центральна картка; угорі трек естафети; на телефоні все в колонку */
+:root{color-scheme:light dark;
+--bg:light-dark(#EEF4F8,#0D1B2A);--ink:light-dark(#16324F,#E7EFF6);--mute:light-dark(#5A7085,#9DB3C6);
+--card:light-dark(#FFFFFF,#13283D);--line:light-dark(#D3E2EC,#25405A);--soft:light-dark(#F4F8FB,#183049);
+--blue:#1F5FA8;--gold:#F2C230;--ok:light-dark(#1E7F5C,#6FD3A8);--bad:light-dark(#B6402E,#F29B8B);--tgt:#151A20}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 15% 10%,rgba(169,209,234,.35),transparent 40%),radial-gradient(circle at 85% 90%,rgba(31,95,168,.12),transparent 45%)}
+.wrap{position:relative;max-width:900px;margin:0 auto;padding:clamp(18px,4vw,44px) max(4vw,14px) 60px}
+h1,h2,h3{font-family:Montserrat,Manrope,sans-serif;line-height:1.1;text-wrap:balance;margin:0 0 12px}
+h1{font-size:clamp(30px,5.5vw,48px);font-weight:800}h2{font-size:clamp(22px,3.4vw,30px);font-weight:800}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(18px,3.4vw,34px);box-shadow:0 18px 40px -26px rgba(16,40,70,.5)}
+.track{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:16px}
+.leg{border-radius:12px;padding:8px 10px;background:var(--soft);border:1px solid var(--line);font-size:13px;color:var(--mute)}
+.leg b{display:block;color:var(--ink);font-family:Montserrat,sans-serif;font-size:14px}
+.leg.on{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}.leg.done{opacity:.7}
+.leg .dots{letter-spacing:2px;font-size:12px}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 14px;align-items:center;margin-bottom:14px;font-size:15px;color:var(--mute)}
+.chip{background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:5px 13px;color:var(--ink);font-weight:600;white-space:nowrap}
+.tag{font-family:Montserrat,sans-serif;font-weight:800;color:var(--blue);text-transform:none}
+:root[data-theme=dark] .tag{color:#8EC2F2}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .tag{color:#8EC2F2}}
+.targets{display:flex;justify-content:center;gap:clamp(8px,2.4vw,18px);margin:6px 0 18px;padding:14px;border-radius:16px;background:linear-gradient(#F7F3EA,#E9E2D2);border:1px solid #D8CDB5}
+.t{width:clamp(38px,9vw,58px);aspect-ratio:1;border-radius:50%;background:var(--tgt);border:4px solid #FFFFFF;box-shadow:0 0 0 3px var(--tgt);position:relative;transition:background .4s,transform .3s}
+.t.cur{transform:scale(1.12);box-shadow:0 0 0 3px var(--tgt),0 0 0 7px var(--gold)}
+.t.hit{background:#FFFFFF;box-shadow:0 0 0 3px #CFCFCF}
+.t.miss::after{content:"";position:absolute;inset:30%;border-radius:50%;background:var(--bad)}
+.q{font-size:clamp(19px,2.5vw,23px);font-weight:600;line-height:1.45;margin:6px 0 16px}
+.ask{color:var(--mute);margin:0 0 10px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+button,input{font:inherit;color:inherit}
+.opt{min-height:58px;text-align:left;padding:11px 15px;border-radius:14px;border:1.5px solid var(--line);background:var(--soft);cursor:pointer;display:flex;gap:10px;align-items:center}
+.opt b{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--card);border:1px solid var(--line);font-size:14px}
+.opt:hover:not(:disabled){border-color:var(--blue)}.opt:disabled{cursor:default;opacity:.75}
+.opt.sel{border-color:var(--ink);opacity:1}
+.mono{font-family:ui-monospace,Consolas,monospace;font-size:16px;letter-spacing:.5px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn{min-height:48px;padding:10px 22px;border-radius:999px;border:0;background:var(--blue);color:#fff;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;align-items:center}
+.fb{margin-top:14px;padding:13px 15px;border-radius:14px;background:var(--soft);border-left:4px solid var(--line);display:none}
+.fb.show{display:block}.fb.ok{border-color:var(--ok)}.fb.bad{border-color:var(--bad)}
+label{display:block;font-weight:600;margin:12px 0 6px}
+input[type=text]{width:100%;font-size:16px;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--soft)}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:16px 0;padding:0;list-style:none}
+.rules li{background:var(--soft);border-radius:14px;padding:12px 14px;font-size:15px}
+.rules strong{display:block;font-family:Montserrat,sans-serif}
+.gold{border-left:5px solid var(--gold);padding:12px 16px;background:var(--soft);border-radius:12px;margin:14px 0;font-size:16px}
+.small{font-size:14px;color:var(--mute)}
+.breath{display:grid;place-items:center;margin:20px auto;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle,#A9D1EA,#1F5FA8);color:#fff;font-family:Montserrat,sans-serif;font-weight:800;font-size:20px;animation:br 6s ease-in-out infinite}
+@keyframes br{0%,100%{transform:scale(.78)}50%{transform:scale(1)}}
+.bar{height:10px;border-radius:9px;background:var(--line);overflow:hidden;margin:10px 0}.bar i{display:block;height:100%;width:0;background:var(--bad);transition:width linear}
+.big{font-family:Montserrat,sans-serif;font-weight:800;font-size:clamp(40px,8vw,64px);line-height:1;color:var(--blue)}
+.cert{position:relative;border:3px double var(--gold);border-radius:20px;padding:clamp(18px,4vw,36px);background:linear-gradient(135deg,var(--card),var(--soft));text-align:center;overflow:hidden}
+.cert::before{content:"";position:absolute;top:0;left:0;right:0;height:10px;background:linear-gradient(90deg,#1F5FA8 50%,#F2C230 50%)}
+.cert .medal{font-size:56px;line-height:1;margin:10px 0 4px}
+.cert h2{margin-top:6px}.cert .nm{font-family:Montserrat,sans-serif;font-size:clamp(24px,4vw,34px);font-weight:800;margin:6px 0}
+.cert table{margin:14px auto 0;border-collapse:collapse;font-size:15px}.cert td{padding:4px 10px;text-align:left}.cert td:first-child{color:var(--mute)}
+.ak{position:absolute;right:14px;bottom:10px;width:34px;opacity:.18}
+.ov{position:fixed;inset:0;background:rgba(8,20,35,.6);display:none;z-index:5;padding:max(3vw,12px);overflow:auto}
+.ov.show{display:block}.ov .card{max-width:820px;margin:0 auto}
+table.ref{width:100%;border-collapse:collapse;font-size:15px}table.ref th,table.ref td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+pre{white-space:pre-wrap;background:var(--soft);border:1px dashed var(--line);border-radius:12px;padding:12px;font:14px/1.5 Manrope,sans-serif;text-align:left}
+@media(max-width:600px){.opts{grid-template-columns:minmax(0,1fr)}.track{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap"><main id="app"></main></div>
+
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="ovt"><div class="card">
+<h2 id="ovt">Опорна картка: супідрядність</h2>
+<table class="ref"><thead><tr><th>Тип</th><th>Як розпізнати</th><th>Приклад і схема</th></tr></thead><tbody>
+<tr><td><b>Однорідна супідрядність</b></td><td>усі підрядні залежать від головної, мають <b>однакове значення</b> і пояснюють <b>те саме слово</b> (одне питання)</td><td>Я знаю, що траса важка і що вітер посилиться.<br><span class="mono">[ ], (що …) і (що …)</span></td></tr>
+<tr><td><b>Неоднорідна супідрядність</b></td><td>усі підрядні залежать від головної, але мають <b>різне значення</b> або пояснюють <b>різні слова</b></td><td>Коли пролунав старт, вона рушила, щоб зайняти лижню.<br><span class="mono">(Коли …), [ ], (щоб …)</span></td></tr>
+<tr><td>Послідовна підрядність</td><td>друга підрядна залежить <b>від першої</b> (ланцюжок)</td><td>Ми бачили гонку, у якій перемогла та, що бігла першою.</td></tr>
+</tbody></table>
+<p><b>Кома.</b> Кожну підрядну відокремлюємо від головної. Між однорідними підрядними, з'єднаними <i>і, й, та, або</i>, кому не ставимо. Підрядну всередині головної виділяємо комами з обох боків.</p>
+<div class="row"><button class="btn" id="ovx">Повернутися на трасу</button></div>
+</div></div>
+
+<script>
+{
+const LEGS=[{n:'Етап 1',who:'Віта Семеренко',topic:'Однорідна чи неоднорідна?'},{n:'Етап 2',who:'Юлія Джима',topic:'Обери схему'},{n:'Етап 3',who:'Валентина Семеренко',topic:'Розділові знаки'},{n:'Етап 4',who:'Олена Підгрушна',topic:'Фінальний рубіж'}];
+const TYPES=['однорідна супідрядність','неоднорідна супідрядність','послідовна підрядність','у реченні одна підрядна'];
+// stage 1: [sentence, correct index in TYPES]
+const S1=[
+["Тренер нагадав, що треба дихати рівно і що поспіх лише заважає.",0],
+["Коли біатлоністка під'їжджає до рубежу, вона сповільнює дихання, щоб рука не тремтіла.",1],
+["Я знаю, як важко стріляти після бігу і як важливо втримати спокій.",0],
+["Уболівальники завмерли, коли спортсменка лягла на килимок, бо від цього пострілу залежала медаль.",1],
+["Ми дивилися фінал, у якому наші біатлоністки бігли так, що трибуни не могли всидіти.",2],
+["Спортсменка, яка бігла останній етап, знала, що команда чекає на неї.",1],
+["Коли лунає постріл і коли мішень стає білою, трибуни вибухають оплесками.",0],
+["Естафета — це гонка, де кожна спортсменка відповідає за всю команду.",3],
+["Щоб влучити в ціль, треба заспокоїти серце, яке після бігу калатає як дзвін.",1],
+["Біатлоністки знали, де стоїть їхній штатив і коли почнеться пристрілка.",0],
+["Тато пам'ятає день, коли українки виграли естафету, бо дивився фініш наживо.",1]];
+// stage 2-4: [question, sentence or '', [correct, d1, d2, d3], mono]
+const S2=[
+["Обери схему речення.","Коли біатлоністка прицілюється, вона думає лише про те, щоб рука не здригнулася.",["(Коли …), [ … ], (щоб …)","[ … ], (коли …), (щоб …)","(Коли …), (щоб …), [ … ]","[ … (коли …) … ], (щоб …)"],1],
+["Обери схему речення.","Тренер сказав, що вітер посилюється і що прицілюватися треба уважніше.",["[ … ], (що …) і (що …)","[ … ], (що …), і (що …)","(Що …), [ … ], (що …)","[ … ], (що … (що …))"],1],
+["Обери схему речення.","Спортсменка, яка бігла першою, передала естафету, коли відрив був уже чималий.",["[ … , (яка …), … ], (коли …)","[ … ], (яка …), (коли …)","(Яка …), [ … ], (коли …)","[ … , (яка …), (коли …) ]"],1],
+["Обери схему речення.","Щоб не схибити, стрілець видихає, перш ніж палець натисне на спуск.",["(Щоб …), [ … ], (перш ніж …)","[ … ], (щоб …), (перш ніж …)","(Щоб …), (перш ніж …), [ … ]","[ … ], (щоб …) і (перш ніж …)"],1],
+["Обери схему речення.","Я бачив, як вона лягла на рубіж і як усі п'ять мішеней закрилися.",["[ … ], (як …) і (як …)","[ … ], (як …), і (як …)","(Як …), [ … ], (як …)","[ … ], (як … (як …))"],1],
+["Обери схему речення.","Коли команда фінішувала, трибуни співали гімн, який знає кожен українець.",["(Коли …), [ … ], (який …)","[ … ], (коли …), (який …)","(Коли …), (який …), [ … ]","[ … ], (коли …) і (який …)"],1],
+["Обери схему речення.","Хоч ноги гули від утоми, рука лишалася твердою, бо спортсменка вміла зосередитися.",["(Хоч …), [ … ], (бо …)","[ … ], (хоч …), (бо …)","(Хоч …), (бо …), [ … ]","[ … ], (хоч …) і (бо …)"],1],
+["Обери схему речення.","Уболівальники не знали, хто фінішує першим і чи вистачить сил нашій команді.",["[ … ], (хто …) і (чи …)","[ … ], (хто …), і (чи …)","(Хто …), [ … ], (чи …)","[ … ], (хто … (чи …))"],1]];
+const S3=[
+["Обери речення з правильними розділовими знаками.","",["Тренер нагадав, що треба дихати рівно і що поспіх заважає.","Тренер нагадав, що треба дихати рівно, і що поспіх заважає.","Тренер нагадав що треба дихати рівно, і що поспіх заважає.","Тренер нагадав, що треба дихати рівно і, що поспіх заважає."]],
+["Обери речення з правильними розділовими знаками.","",["Коли спортсменка лягла на килимок, трибуни затихли, бо всі чекали пострілу.","Коли спортсменка лягла на килимок трибуни затихли, бо всі чекали пострілу.","Коли спортсменка лягла на килимок, трибуни затихли бо всі чекали пострілу.","Коли, спортсменка лягла на килимок, трибуни затихли, бо всі чекали пострілу."]],
+["Обери речення з правильними розділовими знаками.","",["Ми знали, де стоїть штатив і коли почнеться пристрілка.","Ми знали, де стоїть штатив, і коли почнеться пристрілка.","Ми знали де стоїть штатив і коли почнеться пристрілка.","Ми знали, де стоїть штатив і, коли почнеться пристрілка."]],
+["Обери речення з правильними розділовими знаками.","",["Біатлоністка, яка бігла останньою, знала, що команда вірить у неї.","Біатлоністка, яка бігла останньою знала, що команда вірить у неї.","Біатлоністка яка бігла останньою, знала, що команда вірить у неї.","Біатлоністка, яка бігла останньою, знала що команда вірить у неї."]],
+["Обери речення з правильними розділовими знаками.","",["Щоб влучити, треба заспокоїти серце, яке калатає після бігу.","Щоб влучити треба заспокоїти серце, яке калатає після бігу.","Щоб влучити, треба заспокоїти серце яке калатає після бігу.","Щоб, влучити, треба заспокоїти серце, яке калатає після бігу."]],
+["Обери речення з правильними розділовими знаками.","",["Я бачив, як вона лягла на рубіж і як закрилися всі мішені.","Я бачив, як вона лягла на рубіж, і як закрилися всі мішені.","Я бачив як вона лягла на рубіж, і як закрилися всі мішені.","Я бачив, як вона лягла, на рубіж і як закрилися всі мішені."]],
+["Обери речення з правильними розділовими знаками.","",["Хоч ноги гули від утоми, рука була твердою, бо спортсменка вміла зосередитися.","Хоч ноги гули від утоми рука була твердою, бо спортсменка вміла зосередитися.","Хоч ноги гули від утоми, рука була твердою бо спортсменка вміла зосередитися.","Хоч, ноги гули від утоми, рука була твердою, бо спортсменка вміла зосередитися."]]];
+const S4=[
+["У якому реченні однорідна супідрядність?","",["Я знаю, що лижі змащені і що гвинтівка пристріляна.","Коли пролунав старт, спортсменки рушили, щоб одразу зайняти лижню.","Ми бачили гонку, у якій перемогла та, що бігла першою.","Тренер сказав, що старт перенесли."]],
+["У якому реченні неоднорідна супідрядність?","",["Спортсменка, яка фінішувала першою, сказала, що дякує команді.","Він запитав, коли старт і де стоїть табло.","Я бачив пагорб, з якого видно стадіон, де тренуються біатлоністи.","Коли стемніло, змагання закінчилися."]],
+["Скільки підрядних частин у реченні?","Коли біатлоністка підходить до рубежу, вона сповільнює дихання, щоб серце заспокоїлося і щоб рука не тремтіла.",["три","одна","дві","чотири"]],
+["У якому реченні між підрядними частинами ПОТРІБНА кома (місце позначено ∗)?","",["Тренер сказав, що треба відпочити∗ щоб завтра бути свіжими.","Ми знали, що траса важка∗ і що вітер посилиться.","Коли смеркло∗ і коли змовкли трибуни, тренер підсумував день.","Вона пам'ятала, де лежить гвинтівка∗ і де стоїть термос."]],
+["Яка схема відповідає однорідній супідрядності?","",["[ … ], (як …) і (як …)","(Коли …), [ … ], (щоб …)","(Хоч …), [ … ], (який …)","[ … ], (бо …)"],1],
+["Яка схема відповідає неоднорідній супідрядності?","",["(Хоч …), [ … ], (який …)","[ … ], (де …) і (де …)","[ … ], (що …) і (що …)","[ … ] — без підрядних"],1],
+["У якому реченні підрядні частини пояснюють різні слова головної?","",["Учитель, який тренує команду, сказав, що всі готові.","Я знаю, хто переміг і хто був другим.","Мама питала, коли я прийду і чи поїм.","Коли почалася гонка, пішов сніг."]]];
+const SKI=[
+["Однорідна супідрядність — це коли підрядні частини…",["однакові за значенням і пояснюють те саме слово (або всю головну)","залежать одна від одної ланцюжком","різні за значенням","стоять тільки перед головною"]],
+["Неоднорідна супідрядність — це коли підрядні частини…",["різні за значенням або пояснюють різні слова головної","однакові за значенням і пояснюють одне слово","утворюють ланцюжок","з'єднані лише сполучником «і»"]],
+["Між однорідними підрядними, з'єднаними сполучником «і», кома…",["не ставиться","ставиться завжди","ставиться після «і»","ставиться лише в кінці речення"]],
+["Чим супідрядність відрізняється від послідовної підрядності?",["у супідрядності всі підрядні залежать від головної","у супідрядності лише одна підрядна","у супідрядності підрядні йдуть ланцюжком","нічим, це одне й те саме"]]];
+const HINT=[
+"Постав питання від головної до кожної підрядної. Однакове значення і те саме слово — однорідна. Різні питання або різні слова — неоднорідна. Друга підрядна залежить від першої — послідовна.",
+"Квадратні дужки — головна, круглі — підрядні. Якщо підрядна стоїть усередині головної, її круглі дужки — всередині квадратних. Однорідні підрядні з «і» — без коми між ними.",
+"Кожну підрядну відокремлюємо від головної комою. Між однорідними підрядними з «і», «й», «та», «або» кому не ставимо. Підрядну всередині головної виділяємо комами з обох боків.",
+"Спершу знайди головну, потім постав питання до кожної підрядної: від якого слова? яке значення? Згадай опорну картку."];
+const MAX=24,PEN=8;
+const $=s=>document.querySelector(s),app=$('#app');
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let G=null;
+
+function mkItem(q,sent,opts,mono){const order=shuf(opts.map((t,i)=>i));return {q,sent,opts:order.map(i=>opts[i]),ok:order.indexOf(0),mono:!!mono}}
+function build(){
+  const st1=shuf(S1).slice(0,5).map(([s,t])=>{const d=shuf([0,1,2,3].filter(x=>x!==t)).slice(0,3);return mkItem('Визнач тип підрядності.',s,[TYPES[t],...d.map(x=>TYPES[x])])});
+  const pick=(arr)=>shuf(arr).slice(0,5).map(([q,s,o,m])=>mkItem(q,s,o,m));
+  return [st1,pick(S2),pick(S3),pick(S4)].map((shots,i)=>({ski:mkItem(SKI[i][0],'',SKI[i][1]),shots,res:[],skiOk:null,pen:0}));
+}
+function score(){return G.legs.reduce((a,l)=>a+(l.skiOk?1:0)+l.res.filter(Boolean).length,0)}
+function track(){return '<div class="track">'+LEGS.map((L,i)=>{const l=G.legs[i];const dots=[0,1,2,3,4].map(k=>l.res[k]===undefined?'·':(l.res[k]?'○':'●')).join('');return `<div class="leg ${i===G.leg?'on':''} ${i<G.leg?'done':''}"><b>${L.n}</b>${L.who}<div class="dots">${dots}</div></div>`}).join('')+'</div>'}
+function fmtT(ms){const s=Math.round(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+
+function start(){
+  app.innerHTML=`<div class="card">
+  <h1>Естафета рубежів</h1>
+  <p>Тренажер для сертифіката · 9 клас · Складнопідрядні речення з кількома підрядними: <b>однорідна і неоднорідна супідрядність</b>.</p>
+  <div class="gold">21 лютого 2014 року українки <b>Віта Семеренко, Юлія Джима, Валентина Семеренко й Олена Підгрушна</b> виграли олімпійське золото в біатлонній естафеті 4 × 6 км — перше «золото» України в біатлоні. Команда схибила п'ять разів, але жодного разу не пішла на штрафне коло: після кожного бігу дівчата вміли зосередитися. Тепер естафету передають тобі.</div>
+  <ul class="rules">
+   <li><strong>4 етапи</strong>Кожен етап названо ім'ям однієї з чемпіонок.</li>
+   <li><strong>Лижний хід</strong>Одне питання з теорії — 1 бал.</li>
+   <li><strong>Вогневий рубіж</strong>5 мішеней — 5 питань, лише один постріл на кожну.</li>
+   <li><strong>Штрафне коло</strong>Промах = ${PEN} секунд на штрафному колі з підказкою-правилом.</li>
+  </ul>
+  <p class="small">Разом 24 бали → оцінка = бали ÷ 2. Сертифікат — від 14 балів. Правильні відповіді не показуються: як і в біатлоні, мішень або закрилася, або ні. Кожен отримує свій випадковий набір речень.</p>
+  <form id="f"><label for="nm">Прізвище та ім'я</label><input type="text" id="nm" autocomplete="name" required>
+  <label for="cl">Клас</label><input type="text" id="cl" value="9-">
+  <div class="row"><button class="btn" type="submit">На старт!</button><button class="btn ghost" type="button" data-card>Опорна картка</button></div></form></div>`;
+  try{const p=localStorage.getItem('ber-nm');if(p)$('#nm').value=p}catch(e){}
+  $('#f').addEventListener('submit',e=>{e.preventDefault();const nm=$('#nm').value.trim();if(nm.length<3)return $('#nm').focus();
+    try{localStorage.setItem('ber-nm',nm)}catch(e){}
+    G={nm,cl:$('#cl').value.trim(),legs:build(),leg:0,shot:0,t0:Date.now(),penTotal:0};ski()});
+}
+
+function qHtml(it){return `${it.sent?`<p class="q">${esc(it.sent)}</p>`:''}<div class="opts">${it.opts.map((o,i)=>`<button class="opt" data-i="${i}"><b>${'АБВГ'[i]}</b><span class="${it.mono?'mono':''}">${esc(o)}</span></button>`).join('')}</div>`}
+
+function ski(){
+  const l=G.legs[G.leg],L=LEGS[G.leg];G.view='ski';
+  app.innerHTML=`${track()}<div class="card"><div class="top"><span class="tag">${L.n} · лижний хід</span><span class="chip">Бали: ${score()} / ${MAX}</span></div>
+  <h2>${esc(l.ski.q)}</h2>${qHtml(l.ski)}<div class="fb" id="fb"></div>
+  <div class="row"><button class="btn" id="nx" disabled>До вогневого рубежу</button><button class="btn ghost" data-card>Опорна картка</button></div></div>`;
+  bindOpts(i=>{l.skiOk=i===l.ski.ok;const fb=$('#fb');fb.className='fb show '+(l.skiOk?'ok':'bad');
+    fb.innerHTML=l.skiOk?'<b>Рівний хід! +1</b>':'<b>Ти загубив(-ла) темп.</b> Повтори правило в опорній картці — воно знадобиться на рубежі.';$('#nx').disabled=false;$('#nx').focus()});
+  $('#nx').addEventListener('click',breathe);
+}
+function bindOpts(cb){app.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{if(b.disabled)return;app.querySelectorAll('.opt').forEach(x=>x.disabled=true);b.classList.add('sel');cb(+b.dataset.i)}))}
+
+function breathe(){
+  G.view='breath';const L=LEGS[G.leg];
+  app.innerHTML=`${track()}<div class="card" style="text-align:center"><span class="tag">${L.n} · вогневий рубіж</span>
+  <h2 style="margin-top:8px">Зосередься після бігу</h2><p>Серце калатає, як після 6 кілометрів. Біатлоністки на рубежі роблять повільний видих — і лише тоді стріляють.</p>
+  <div class="breath" aria-hidden="true">вдих · видих</div><p class="small">Тема рубежу: ${L.topic}</p>
+  <div class="row" style="justify-content:center"><button class="btn" id="go" disabled>Я готовий(-а)</button></div></div>`;
+  setTimeout(()=>{const g=$('#go');if(g){g.disabled=false;g.focus()}},3000);
+  $('#go').addEventListener('click',()=>{G.shot=0;shoot()});
+}
+function shoot(){
+  const l=G.legs[G.leg],L=LEGS[G.leg],it=l.shots[G.shot];G.view='shot';
+  app.innerHTML=`${track()}<div class="card"><div class="top"><span class="tag">${L.n} · рубіж · мішень ${G.shot+1} з 5</span><span class="chip">Бали: ${score()} / ${MAX}</span></div>
+  <div class="targets">${[0,1,2,3,4].map(k=>`<span class="t ${l.res[k]===true?'hit':''} ${l.res[k]===false?'miss':''} ${k===G.shot?'cur':''}"></span>`).join('')}</div>
+  <p class="ask">${esc(it.q)}</p>${qHtml(it)}
+  <div class="row"><button class="btn ghost" data-card>Опорна картка</button></div></div>`;
+  bindOpts(i=>{const hit=i===it.ok;l.res[G.shot]=hit;const t=app.querySelectorAll('.t')[G.shot];t.classList.remove('cur');t.classList.add(hit?'hit':'miss');
+    setTimeout(()=>hit?nextShot():penalty(),hit?650:500)});
+}
+function nextShot(){G.shot++;if(G.shot<5)shoot();else legEnd()}
+function penalty(){
+  const l=G.legs[G.leg];l.pen++;G.penTotal++;G.view='pen';
+  app.innerHTML=`${track()}<div class="card"><span class="tag" style="color:var(--bad)">Промах · штрафне коло</span>
+  <h2 style="margin-top:8px">Коло 150 метрів</h2><p>Мішень не закрилася. Поки біжиш штрафне коло — перечитай правило:</p>
+  <div class="gold">${HINT[G.leg]}</div><div class="bar"><i id="pb"></i></div>
+  <div class="row"><button class="btn" id="bk" disabled>Повернутися на рубіж</button></div></div>`;
+  const pb=$('#pb');requestAnimationFrame(()=>{pb.style.transitionDuration=PEN+'s';pb.style.width='100%'});
+  setTimeout(()=>{const b=$('#bk');if(b){b.disabled=false;b.focus()}},PEN*1000);
+  $('#bk').addEventListener('click',nextShot);
+}
+function legEnd(){
+  const l=G.legs[G.leg],L=LEGS[G.leg],hits=l.res.filter(Boolean).length;G.view='leg';
+  const last=G.leg===3;
+  app.innerHTML=`${track()}<div class="card" style="text-align:center"><span class="tag">${L.n} завершено</span>
+  <p class="big" style="margin:14px 0">${hits} / 5</p><p>Влучань на рубежі · лижний хід: ${l.skiOk?'+1':'0'} · штрафних кіл: ${l.pen}</p>
+  <p>${hits===5?'Чистий рубіж — як у чемпіонок!':hits>=3?'Добрий рубіж. Зосередженість тримається.':'Рубіж був важким. Подихай — і далі.'}</p>
+  <div class="row" style="justify-content:center"><button class="btn" id="nx">${last?'На фініш':'Передати естафету → '+LEGS[G.leg+1].who}</button></div></div>`;
+  $('#nx').focus();$('#nx').addEventListener('click',()=>{if(last)finish();else{G.leg++;ski()}});
+}
+function code(s){let h=5381;for(const c of s)h=((h*33)^c.codePointAt(0))>>>0;return h.toString(36).toUpperCase().padStart(7,'0').slice(-7)}
+
+function finish(){
+  G.view='end';G.leg=4;const sc=score(),gr=Math.ceil(sc/2),t=fmtT(Date.now()-G.t0);
+  const lvl=sc>=22?['🥇','Золото','Чистий виступ — рівень олімпійських чемпіонок.']:sc>=18?['🥈','Срібло','Упевнена естафета, кілька промахів — і медаль.']:sc>=14?['🥉','Бронза','Ти дійшов(-ла) до фінішу. Ще одне тренування — і буде вище.']:null;
+  const lines=G.legs.map((l,i)=>`${LEGS[i].n}: ${l.res.map(x=>x?'○':'●').join('')} · лижний хід ${l.skiOk?'+1':'0'}`);
+  const d=new Date(),ds=d.toLocaleDateString('uk-UA');
+  const cd=code([G.nm,G.cl,sc,G.t0,lines.join()].join('#'));
+  const rep=`Естафета рубежів · супідрядність\n${G.nm}, ${G.cl} · ${ds}\nБали: ${sc}/24 → оцінка ${gr}${lvl?' · '+lvl[1]:''}\n${lines.join('\n')}\nШтрафних кіл: ${G.penTotal} · час: ${t}\nКод: ${cd}`;
+  const trackDone='<div class="track">'+LEGS.map((L,i)=>`<div class="leg done"><b>${L.n}</b>${L.who}<div class="dots">${G.legs[i].res.map(x=>x?'○':'●').join('')}</div></div>`).join('')+'</div>';
+  app.innerHTML=`${trackDone}${lvl?`<div class="cert">
+   <div class="medal" aria-hidden="true">${lvl[0]}</div>
+   <p class="small" style="margin:0">Сертифікат учасника естафети</p>
+   <h2>«Однорідна і неоднорідна супідрядність»</h2>
+   <p class="nm">${esc(G.nm)}</p><p style="margin:0">${esc(G.cl)} · ${ds}</p>
+   <p style="margin:10px 0 0"><b>${lvl[1]}</b> — ${lvl[2]}</p>
+   <table><tr><td>Бали</td><td><b>${sc} / 24</b> → оцінка <b>${gr}</b></td></tr><tr><td>Штрафні кола</td><td>${G.penTotal}</td></tr><tr><td>Час на трасі</td><td>${t}</td></tr><tr><td>Код</td><td class="mono">${cd}</td></tr></table>
+   <p class="small" style="margin-top:14px">Зосередженість після навантаження — головна сила біатлоніста.</p>
+   <svg class="ak" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><circle cx="100" cy="100" r="88" stroke-width="4"/><path d="M48 140 L78 60 L108 140"/><path d="M60 110 L96 110"/><path d="M122 60 L122 140"/><path d="M152 60 L122 102 L154 140"/></g></svg>
+  </div>`:`<div class="card" style="text-align:center"><p class="big">${sc} / 24</p><h2>Дистанція ще попереду</h2><p>До сертифіката потрібно щонайменше 14 балів. Перечитай опорну картку й спробуй ще раз — набір речень буде новий.</p></div>`}
+  <div class="card" style="margin-top:16px"><h3>Звіт для вчителя</h3><p class="small">Зроби скріншот сертифіката або скопіюй звіт і надішли в Google Клас.</p><pre id="rp">${esc(rep)}</pre>
+  <div class="row"><button class="btn" id="cp">Скопіювати звіт</button><button class="btn ghost" id="ag">Пробігти ще раз</button><span class="small" id="cm" aria-live="polite"></span></div></div>`;
+  $('#cp').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(rep);$('#cm').textContent='Скопійовано!'}catch(e){const r=document.createRange();r.selectNodeContents($('#rp'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('#cm').textContent='Текст виділено — натисни Ctrl+C.'}});
+  $('#ag').addEventListener('click',start);
+}
+
+document.addEventListener('click',e=>{if(e.target.closest('[data-card]')){$('#ov').classList.add('show');$('#ovx').focus()}});
+$('#ovx').addEventListener('click',()=>$('#ov').classList.remove('show'));
+$('#ov').addEventListener('click',e=>{if(e.target.id==='ov')$('#ov').classList.remove('show')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')return $('#ov').classList.remove('show');
+  if(!G||!['ski','shot'].includes(G.view)||$('#ov').classList.contains('show'))return;
+  const i='1234'.indexOf(e.key);if(i>=0){const b=app.querySelectorAll('.opt')[i];if(b&&!b.disabled)b.click()}});
+start();
+}
+</script>
+</body>
+</html>
