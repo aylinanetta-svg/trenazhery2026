@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Тренажер складнопідрядних речень</title>
+<meta name="claude:search" content="Інтерактивний тренажер з української мови для розпізнавання складнопідрядних речень: учень розставляє коми, знаходить підрядну частину, ставить питання й визначає вид підрядного. Є бліц на швидкість, режим пасток, шпаргалка і підсумок у вигляді козацького звання з аналізом помилок. Схоже на шкільний зошит з маркером.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: бадьорий шкільний тренажер, без дитячості
+   IDEA: зошит у клітинку з червоним полем, підрядне — під жовтим маркером
+   PICTURE: саме речення на картці-аркуші, велике, з маркером і комами-кнопками
+   COLOUR+TYPE: папір, чорнильно-синій, маркерний жовтий, червоне поле; Unbounded + Manrope
+   LAYOUT: одна колонка до 900px, режими плитками, гра — одна велика картка */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6fb,#10141f);--paper:light-dark(#fff,#181e2e);--ink:light-dark(#141a33,#e9ecf6);--mut:light-dark(#5b6382,#9aa3c0);--blue:light-dark(#1f45d1,#7d9bff);--red:light-dark(#d93a2b,#ff7a6b);--hl:light-dark(#ffe45c,#8a7413);--ok:light-dark(#0f8a4b,#4fd18c);--line:light-dark(#dfe4f2,#2a3248);--grid:light-dark(#e9eef9,#1c2336)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Unbounded,Manrope,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{max-width:960px;margin:0 auto;padding:clamp(18px,4vw,40px) max(4vw,14px) 60px}
+.hide{display:none!important}
+.btn{min-height:44px;padding:10px 18px;border-radius:12px;border:2px solid var(--ink);background:var(--paper);font-weight:800}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:center;margin-bottom:28px}
+.hero h1{font-size:clamp(30px,5vw,48px)}
+.hero p{color:var(--mut);max-width:46ch;margin:14px 0 0}
+.demo{background:var(--paper);border-radius:18px;padding:22px 22px 22px 46px;position:relative;font-size:19px;font-weight:600;line-height:1.9;box-shadow:0 10px 30px -18px #1f45d155;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:22px 22px}
+.demo::before{content:"";position:absolute;left:30px;top:0;bottom:0;width:2px;background:var(--red)}
+.demo small{display:block;font-size:13px;color:var(--mut);font-weight:600;line-height:1.4;margin-top:8px}
+mark.sub{background:linear-gradient(transparent 35%,var(--hl) 35%,var(--hl) 90%,transparent 90%);color:inherit;padding:0 2px}
+.cm{color:var(--red);font-weight:800}
+@media(max-width:700px){.hero{grid-template-columns:1fr}}
+</style>
+<section id="home">
+  <div class="hero">
+    <div>
+      <h1>Складнопідрядне — до автоматизму</h1>
+      <p>Коми, головна і підрядна частина, питання — і головне: вид підрядного. Обери режим, налаштуй види і тренуйся, доки рука сама не тягнеться до правильної відповіді.</p>
+    </div>
+    <div class="demo">Ніч була така темна<span class="cm">,</span> <mark class="sub">що не було видно стежки</mark>.
+      <small>головне → <b>якою мірою?</b> → способу дії і ступеня</small></div>
+  </div>
+
+<style>
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.mode{text-align:left;background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:18px;min-height:150px;display:flex;flex-direction:column;gap:6px;transition:transform .15s,border-color .15s}
+.mode:hover{transform:translateY(-3px);border-color:var(--blue)}
+.mode b{font-family:Unbounded,sans-serif;font-size:17px;font-weight:700}
+.mode span{color:var(--mut);font-size:14px}
+.mode i{font-style:normal;margin-top:auto;font-size:13px;font-weight:800;color:var(--blue)}
+.mode.key{border-color:var(--blue);background:linear-gradient(160deg,var(--paper) 60%,light-dark(#e8eeff,#1d2a52))}
+.set{margin-top:26px;background:var(--paper);border-radius:16px;padding:20px;border:2px solid var(--line)}
+.set h3{font-size:15px;margin:0 0 10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.chip{min-height:40px;padding:6px 13px;border-radius:999px;border:2px solid var(--line);background:transparent;font-weight:600;font-size:14px}
+.chip.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.small{font-size:13px;color:var(--mut)}
+.links{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+</style>
+  <div class="modes">
+    <button class="mode key" data-m="blitz"><b>Бліц: види</b><span>Підрядне вже виділене — миттєво визнач вид. Таймер, серії, бонус за швидкість.</span><i>Головний режим для автоматизму →</i></button>
+    <button class="mode" data-m="full"><b>Повний розбір</b><span>Коми → де підрядне → питання → вид. Крок за кроком.</span><i>4 кроки на речення →</i></button>
+    <button class="mode" data-m="trap"><b>Полювання на пастки</b><span>Ті самі «коли», «що», «де», «як», «щоб» — а види різні.</span><i>Для тих, хто вже впевнений →</i></button>
+    <button class="mode" data-m="comma"><b>Розстав коми</b><span>Клацай між словами, де потрібна кома.</span><i>Пунктуація окремо →</i></button>
+  </div>
+
+  <div class="set">
+    <h3>Кількість речень</h3>
+    <div class="row" id="cnt"></div>
+    <h3>Види, які тренуємо</h3>
+    <div class="row" id="types"></div>
+    <div class="links"><button class="chip" id="allT">Усі види</button><button class="chip" id="baseT">Тільки означальні, з’ясувальні й обставинні</button><button class="chip" id="tmr">Таймер у бліці: увімк.</button></div>
+  </div>
+
+<style>
+.map{margin-top:26px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}
+.card{background:var(--paper);border-radius:16px;padding:20px;border:2px solid var(--line)}
+.card h3{font-size:15px;margin-bottom:12px}
+.bar{display:grid;grid-template-columns:11em minmax(0,1fr) 3.2em;gap:10px;align-items:center;font-size:14px;margin:6px 0}
+.bar .tr{height:10px;border-radius:9px;background:var(--grid);overflow:hidden}
+.bar .tr div{height:100%;border-radius:9px;background:var(--blue)}
+.bar em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;color:var(--mut)}
+.hist{list-style:none;margin:0;padding:0;font-size:14px}
+.hist li{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+@media(max-width:700px){.map{grid-template-columns:1fr}.bar{grid-template-columns:8.5em minmax(0,1fr) 3em}}
+</style>
+  <div class="map">
+    <div class="card"><h3>Мапа знань (усі спроби на цьому пристрої)</h3><div id="pmap"></div></div>
+    <div class="card"><h3>Останні спроби</h3><ul class="hist" id="hist"></ul>
+      <div class="links" style="margin-top:14px"><button class="btn" id="openSheet">Шпаргалка</button><button class="chip" id="reset">Скинути статистику</button></div></div>
+  </div>
+</section>
+
+<style>
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-bottom:14px}
+.top .lbl{font-family:Unbounded,sans-serif;font-size:15px}
+.pill{font-weight:800;font-variant-numeric:tabular-nums;background:var(--paper);border:2px solid var(--line);border-radius:999px;padding:4px 12px;font-size:14px;white-space:nowrap}
+.pill.fire{border-color:var(--red);color:var(--red)}
+.prog{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin-bottom:6px}
+.prog div{height:100%;background:var(--blue);transition:width .3s}
+.timer{height:6px;border-radius:9px;background:var(--line);overflow:hidden;margin-bottom:16px}
+.timer div{height:100%;background:var(--red)}
+.sheet{background:var(--paper);border-radius:20px;padding:26px 22px 26px clamp(40px,7vw,64px);position:relative;box-shadow:0 18px 40px -26px #1f45d188;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;min-height:340px}
+.sheet::before{content:"";position:absolute;left:clamp(26px,5vw,46px);top:0;bottom:0;width:2px;background:var(--red)}
+.step{font-size:13px;font-weight:800;color:var(--blue);margin-bottom:8px}
+.ask{font-family:Unbounded,sans-serif;font-size:clamp(16px,2.4vw,20px);margin-bottom:14px}
+.sent{font-size:clamp(20px,3.2vw,27px);font-weight:600;line-height:1.85;margin-bottom:20px}
+.gap{display:inline-block;width:20px;height:1.3em;vertical-align:-0.15em;border:0;background:transparent;border-radius:6px;padding:0;margin:0 1px;position:relative}
+.gap::after{content:"";position:absolute;left:50%;bottom:0;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--line)}
+.gap:hover{background:light-dark(#e6ecff,#26315a)}
+.gap.on::after,.gap.miss::after,.gap.good::after,.gap.bad::after{content:",";width:auto;height:auto;background:none;color:var(--ink);font-weight:800;bottom:-.1em;margin-left:-.18em;font-size:1em}
+.gap.good::after{color:var(--ok)}.gap.bad::after{color:var(--red);text-decoration:line-through}
+.gap.miss::after{color:var(--red)}.gap.miss{background:light-dark(#ffe1dc,#4a2320)}
+.part{display:inline;border:0;background:transparent;padding:2px 4px;border-radius:8px;font-weight:600;line-height:1.85;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+button.part:hover{background:light-dark(#e6ecff,#26315a)}
+.part.good{background:var(--hl)}.part.bad{background:light-dark(#ffd3cc,#5a2620)}
+.main{border-bottom:3px double var(--mut)}
+.conj{font-weight:800;color:var(--blue)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.opt{min-height:52px;text-align:left;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--paper);font-weight:700;display:flex;gap:10px;align-items:center}
+.opt:hover{border-color:var(--blue)}
+.opt kbd{font:800 12px Manrope;min-width:22px;height:22px;display:grid;place-items:center;border-radius:6px;background:var(--grid);color:var(--mut)}
+.opt.good{border-color:var(--ok);background:light-dark(#dcf6e8,#123a26)}
+.opt.bad{border-color:var(--red);background:light-dark(#ffe1dc,#4a2320)}
+.opt:disabled{cursor:default}
+.fb{margin-top:18px;padding:14px 16px;border-radius:12px;font-size:15px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.fb.ok{background:light-dark(#dcf6e8,#123a26)}.fb.no{background:light-dark(#fff1c9,#3b3112)}
+.fb p{margin:0;flex:1 1 300px}
+.fb b{display:block;font-size:16px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.legend{font-size:13px;color:var(--mut);margin-top:-8px;margin-bottom:14px}
+</style>
+<section id="play" class="hide">
+  <div class="top">
+    <button class="chip" id="quit">← Вийти</button>
+    <span class="lbl" id="mname"></span>
+    <span class="pill" id="pnum"></span>
+    <span class="pill" id="pscore"></span>
+    <span class="pill" id="pstreak"></span>
+  </div>
+  <div class="prog"><div id="progb"></div></div>
+  <div class="timer" id="timerw"><div id="timerb"></div></div>
+  <div class="sheet" id="sheet"></div>
+</section>
+
+<style>
+.res{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:22px;align-items:center;margin-bottom:22px}
+.medal{width:100%;max-width:330px;margin:0 auto;display:block}
+.res h2{font-size:clamp(30px,5vw,46px)}
+.res .say{font-size:17px;margin:12px 0 16px;color:var(--mut)}
+.stats{display:flex;flex-wrap:wrap;gap:10px}
+.stat{background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:10px 14px}
+.stat b{display:block;font:700 24px Unbounded,sans-serif;font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;color:var(--mut)}
+.badges{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.badge{border-radius:14px;padding:12px 14px;border:2px dashed var(--line);color:var(--mut);font-size:14px}
+.badge b{display:block;color:inherit;font-size:15px}
+.badge.got{border:2px solid var(--blue);color:var(--ink);background:light-dark(#eef2ff,#1d2a52)}
+.foes li{margin:0 0 10px}
+.foes b{color:var(--red)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}
+.confetti{position:fixed;top:-20px;width:10px;height:14px;border-radius:2px;z-index:9;animation:fall 2.6s ease-in forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+@media(max-width:700px){.res,.grid2{grid-template-columns:1fr}}
+</style>
+<section id="result" class="hide">
+  <div class="res">
+    <svg class="medal" id="medal" viewBox="0 0 300 300" role="img" aria-label="Відзнака"></svg>
+    <div>
+      <div class="step" id="rmode"></div>
+      <h2 id="rrank"></h2>
+      <p class="say" id="rsay"></p>
+      <div class="stats" id="rstats"></div>
+    </div>
+  </div>
+  <div class="card"><h3>Відзнаки</h3><div class="badges" id="rbadges"></div></div>
+  <div class="grid2">
+    <div class="card"><h3>Як іде з кожним видом</h3><div id="rtypes"></div></div>
+    <div class="card"><h3>Твої «вороги» — що плутаєш</h3><ul class="foes" id="rfoes" style="padding-left:18px;margin:0"></ul></div>
+  </div>
+  <div class="actions"><button class="btn pri" id="again">Ще раз</button><button class="btn" id="weak">Тренувати слабкі види</button><button class="btn" id="home2">На головну</button></div>
+</section>
+
+<style>
+.ref{width:100%;border-collapse:collapse;font-size:15px;background:var(--paper);border-radius:16px;overflow:hidden}
+.ref th,.ref td{padding:11px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.ref th{background:var(--grid);font-size:13px}
+.ref td:first-child{font-weight:800}
+.rules{margin-top:18px}
+.rules li{margin-bottom:8px}
+</style>
+<section id="ref" class="hide">
+  <div class="top"><button class="chip" id="refBack">← Назад</button><h2 style="font-size:24px">Шпаргалка</h2></div>
+  <table class="ref stack"><thead><tr><th>Вид</th><th>Питання</th><th>Засоби зв’язку</th><th>Як упізнати</th><th>Приклад</th></tr></thead><tbody id="refBody"></tbody></table>
+  <div class="card rules"><h3>Алгоритм і коми</h3><ol>
+    <li><b>Знайди граматичні основи</b> — скільки основ, стільки простих речень.</li>
+    <li><b>Підрядна частина</b> починається зі сполучника чи сполучного слова (що, який, коли, бо, щоб…). Без неї головна зберігає зміст.</li>
+    <li><b>Постав питання від головної до підрядної</b> — від одного слова (іменника, дієслова) чи від усього речення.</li>
+    <li><b>Кома</b> відділяє підрядну частину від головної; якщо підрядне всередині головного — <b>з обох боків</b>.</li>
+    <li><b>Складені сполучники</b> (тому що, через те що, для того щоб, після того як) — кома або перед усім сполучником, або в середині, коли наголошуємо на першій частині: «через те, що».</li>
+    <li>Між однорідними підрядними, поєднаними одиничним <b>і, й, та, або</b>, кома не ставиться.</li>
+  </ol></div>
+</section>
+
+</div>
+
+<script>
+{
+const T={
+oz:{n:"Означальне",q:"який? чий? котрий?",g:"який? (чий? котрий?)",c:"який, чий, котрий, що, де, куди, звідки, коли",h:"Залежить від іменника (займенника) в головному.",ex:"Книжка, що лежить на столі, — моя."},
+zya:{n:"З’ясувальне",q:"питання відмінків: що? чого? про що?",g:"про що? (що? чого?)",c:"що, щоб, чи, ніби; хто, що, як, де, коли, чому",h:"Залежить від дієслова мовлення, думки, почуття, сприйняття (знати, казати, питати, здаватися).",ex:"Я знаю, що завтра контрольна."},
+mis:{n:"Місця",q:"де? куди? звідки?",g:"де? куди? звідки?",c:"де, куди, звідки (у головному часто там, туди, звідти)",h:"Вказує на місце дії; залежить від дієслова або слів там/туди.",ex:"Сідай там, де тобі зручно."},
+chas:{n:"Часу",q:"коли? відколи? доки?",g:"коли? доки?",c:"коли, як, поки, доки, щойно, відколи, як тільки, після того як",h:"Стосується всього головного, називає час дії.",ex:"Коли задзвонив дзвоник, учні вибігли."},
+spos:{n:"Способу дії і ступеня",q:"як? яким способом? якою мірою?",g:"як? якою мірою?",c:"як, що, щоб, ніби, мов + у головному так, такий, настільки",h:"У головному є вказівне слово так, такий, настільки, до такої міри.",ex:"Ніч була така темна, що не видно стежки."},
+por:{n:"Порівняльне",q:"як що? подібно до чого?",g:"як що? подібно до чого?",c:"як, мов, мовби, наче, неначе, ніби, немов, ніж",h:"Порівнює дію головного з іншою дією; вказівного «так» немає.",ex:"Він мовчав, наче води в рот набрав."},
+meta:{n:"Мети",q:"навіщо? з якою метою?",g:"з якою метою?",c:"щоб, аби, для того щоб",h:"Пояснює, заради чого відбувається дія головного.",ex:"Ми встали рано, щоб устигнути на потяг."},
+prych:{n:"Причини",q:"чому? з якої причини?",g:"чому? з якої причини?",c:"бо, тому що, через те що, оскільки, адже",h:"Називає причину того, про що йдеться в головному.",ex:"Ми вдома, бо надворі дощ."},
+umov:{n:"Умови",q:"за якої умови?",g:"за якої умови?",c:"якщо, якби, коли (= якщо), як (= якщо), раз",h:"Сполучник можна замінити на «якщо».",ex:"Якщо буде сонячно, підемо в похід."},
+dop:{n:"Допустове",q:"незважаючи на що?",g:"незважаючи на що?",c:"хоч, хоча, хоч як, дарма що, нехай, незважаючи на те що",h:"Дія головного відбувається всупереч підрядному.",ex:"Хоч був мороз, діти гралися в сніжки."},
+nasl:{n:"Наслідкове",q:"питання не ставиться (що з того вийшло?)",g:"питання не ставиться",c:"так що",h:"Стоїть після всього головного й називає наслідок; «так що» — разом, після коми.",ex:"Ішов дощ, так що ми не вийшли."},
+supr:{n:"Супровідне",q:"питання не ставиться",g:"питання не ставиться",c:"що, чим, від чого, через що, внаслідок чого",h:"Додаткове повідомлення до всього головного (можна замінити на «і це…»).",ex:"Пішов дощ, що потішило городників."}};
+const KEYS=Object.keys(T);
+const BASE=KEYS.filter(k=>k!=="supr");
+const RAW=`Будинок,|{у якому я живу,}|стоїть біля парку.#oz#який?#будинок#у якому#
+Я люблю ту пору,|{коли цвітуть каштани.}#oz#яку?#пору#коли#1
+Ми приїхали до села,|{де народився мій дід.}#oz#якого?#села#де#1
+Книжка,|{що лежить на столі,}|належить сестрі.#oz#яка?#книжка#що#1
+Нам потрібен капітан,|{чий досвід допоможе команді.}#oz#який?#капітан#чий#
+Нарешті настав день,|{якого ми так чекали.}#oz#який?#день#якого#
+Ось той струмок,|{звідки починається річка.}#oz#який?#струмок#звідки#1
+Діти знайшли стежку,|{котра вела до озера.}#oz#яку?#стежку#котра#
+Я знаю,|{що завтра буде контрольна.}#zya#що?#знаю#що#1
+Мама попросила,|{щоб ми повернулися до вечора.}#zya#про що?#попросила#щоб#1
+Учитель запитав,|{чи всі виконали завдання.}#zya#про що?#запитав#чи#
+Ніхто не знав,|{коли повернеться потяг.}#zya#чого?#не знав#коли#1
+Розкажи мені,|{де ти був учора.}#zya#про що?#розкажи#де#1
+Мені здалося,|{ніби хтось постукав у двері.}#zya#що?#здалося#ніби#1
+Ми довго думали про те,|{як розв’язати задачу.}#zya#про що?#думали про те#як#1
+Я не розумію,|{чому він образився.}#zya#чого?#не розумію#чому#1
+Там,|{де річка робить поворот,}|стоїть старий млин.#mis#де?#стоїть там#де#1
+Ми пішли туди,|{куди показував дороговказ.}#mis#куди?#пішли туди#куди#
+Птахи повертаються туди,|{звідки відлетіли восени.}#mis#куди?#повертаються туди#звідки#
+Сідай там,|{де тобі зручно.}#mis#де?#сідай там#де#1
+{Де згода в сімействі,}|там мир і тишина.#mis#де?#там#де#
+Іди,|{куди веде тебе серце.}#mis#куди?#іди#куди#
+Ми зупинилися там,|{звідки було видно все місто.}#mis#де?#зупинилися там#звідки#
+{Коли задзвонив дзвоник,}|учні вибігли з класу.#chas#коли?#*#коли#1
+Не кажи «гоп»,|{поки не перескочиш.}#chas#доки?#*#поки#
+{Щойно зійшло сонце,}|ми вирушили в дорогу.#chas#коли?#*#щойно#
+Я чекатиму,|{доки ти не повернешся.}#chas#доки?#*#доки#
+{Відколи ми переїхали,}|минуло три роки.#chas#відколи?#*#відколи#
+{Як тільки почався дощ,}|усі сховалися під дах.#chas#коли?#*#як тільки#1
+{Після того як закінчилися уроки,}|ми пішли на тренування.#chas#коли?#*#після того як#
+{Як прийшла весна,}|зазеленіли луки.#chas#коли?#*#як#1
+Зроби так,|{як тебе навчили.}#spos#як?#зроби так#як#1
+Він говорив так тихо,|{що ми ледве чули.}#spos#якою мірою?#так тихо#що#1
+Ніч була така темна,|{що не було видно стежки.}#spos#якою мірою?#така темна#що#1
+Дівчинка співала так,|{ніби змагалася з солов’єм.}#spos#як?#співала так#ніби#1
+Пиши так,|{щоб усі могли прочитати.}#spos#як?#пиши так#щоб#1
+Вітер дув з такою силою,|{що гнулися дерева.}#spos#якою мірою?#з такою силою#що#1
+Усе сталося саме так,|{як ми й передбачали.}#spos#як?#сталося так#як#
+Сонце пекло,|{ніби хотіло все спалити.}#por#як що?#пекло#ніби#1
+Хлопець мовчав,|{наче води в рот набрав.}#por#як що?#мовчав#наче#
+Сніжинки кружляли,|{мов білі метелики танцювали.}#por#як що?#кружляли#мов#
+Він дивився на мене,|{немов уперше бачив.}#por#як що?#дивився#немов#
+Голос лунав,|{як дзвін розливається над селом.}#por#як що?#лунав#як#1
+Вона засміялася,|{мовби почула щось смішне.}#por#як що?#засміялася#мовби#
+Краще один раз побачити,|{ніж сто разів почути.}#por#подібно до чого?#*#ніж#
+Ми встали рано,|{щоб устигнути на потяг.}#meta#з якою метою?#встали#щоб#1
+Учитель повторив пояснення,|{аби всі зрозуміли тему.}#meta#з якою метою?#повторив#аби#
+{Щоб усі встигли,}|ми почали раніше.#meta#з якою метою?#почали#щоб#1
+Мама відчинила вікно,|{щоб у кімнаті стало свіжіше.}#meta#навіщо?#відчинила#щоб#1
+Я записав номер,|{аби не забути його.}#meta#навіщо?#записав#аби#
+Ми посадили дерева для того,|{щоб у дворі була тінь.}#meta#навіщо?#посадили#для того щоб#
+Говори голосніше,|{щоб тебе почули в останньому ряду.}#meta#з якою метою?#говори#щоб#1
+Ми залишилися вдома,|{бо надворі йшов дощ.}#prych#чому?#*#бо#
+Він запізнився,|{тому що проспав.}#prych#чому?#*#тому що#
+{Оскільки всі зібралися,}|можна починати.#prych#чому?#*#оскільки#
+Я не прийшов через те,|{що захворів.}#prych#чому?#*#через те що#1
+Квіти зів’яли,|{адже їх давно не поливали.}#prych#чому?#*#адже#
+{Через те що міст ремонтували,}|ми поїхали в об’їзд.#prych#з якої причини?#*#через те що#
+Мовчу,|{бо не знаю відповіді.}#prych#чому?#*#бо#
+{Якщо завтра буде сонячно,}|ми підемо в похід.#umov#за якої умови?#*#якщо#
+{Якби я мав крила,}|я б полетів до моря.#umov#за якої умови?#*#якби#
+{Коли не знаєш броду,}|не лізь у воду.#umov#за якої умови?#*#коли#1
+{Як будеш старанно вчитися,}|то все в тебе вийде.#umov#за якої умови?#*#як#1
+{Раз ти пообіцяв,}|то мусиш зробити.#umov#за якої умови?#*#раз#
+Ми встигнемо,|{якщо вийдемо зараз.}#umov#за якої умови?#*#якщо#
+Я допоможу тобі,|{якщо попросиш.}#umov#за якої умови?#*#якщо#
+{Хоч надворі був мороз,}|діти гралися в сніжки.#dop#незважаючи на що?#*#хоч#
+Ми вирушили в дорогу,|{хоча небо затягло хмарами.}#dop#незважаючи на що?#*#хоча#
+{Незважаючи на те що було пізно,}|бібліотека ще працювала.#dop#незважаючи на що?#*#незважаючи на те що#
+Він усміхався,|{дарма що на душі було сумно.}#dop#незважаючи на що?#*#дарма що#
+{Нехай буде важко,}|ми не відступимо.#dop#незважаючи на що?#*#нехай#
+{Хоч як я старався,}|задача не розв’язувалася.#dop#незважаючи на що?#*#хоч як#
+Ми виграли матч,|{хоча суперник був сильніший.}#dop#незважаючи на що?#*#хоча#
+Дощ ішов цілий день,|{так що ми не вийшли надвір.}#nasl#питання не ставиться (що з того вийшло?)#*#так що#1
+Сніг замів дороги,|{так що автобус не приїхав.}#nasl#питання не ставиться (що з того вийшло?)#*#так що#
+Я все підготував заздалегідь,|{так що можемо починати.}#nasl#питання не ставиться (що з того вийшло?)#*#так що#
+Ми швидко впоралися з роботою,|{так що встигли в кіно.}#nasl#питання не ставиться (що з того вийшло?)#*#так що#
+Задача виявилася легкою,|{так що всі розв’язали її за хвилину.}#nasl#питання не ставиться (що з того вийшло?)#*#так що#
+Вітер стих,|{так що човни вийшли в море.}#nasl#питання не ставиться (що з того вийшло?)#*#так що#
+Пішов теплий дощ,|{що дуже потішило городників.}#supr#питання не ставиться#*#що#1
+Брат склав іспит на відмінно,|{чим дуже нас здивував.}#supr#питання не ставиться#*#чим#
+Сонце сховалося за хмари,|{від чого одразу похолоднішало.}#supr#питання не ставиться#*#від чого#
+Потяг запізнився на годину,|{через що ми пропустили пересадку.}#supr#питання не ставиться#*#через що#1
+Усі прийшли вчасно,|{що траплялося нечасто.}#supr#питання не ставиться#*#що#1
+Учні дружно взялися до роботи,|{внаслідок чого клас засяяв чистотою.}#supr#питання не ставиться#*#внаслідок чого#`;
+const S=RAW.split("\n").map((l,id)=>{const [s,t,q,w,c,tr]=l.split("#");const parts=s.split("|").map(p=>({t:p.replace(/[{}]/g,""),s:p.startsWith("{")}));return{id,t,q,w,c,trap:tr==="1",parts}});
+
+const TIPS={"oz|zya":"Означальне тягнеться від іменника (яке? село, де…), з’ясувальне — від дієслова мовлення чи думки (знаю, питаю, кажу що?).","mis|oz":"«Де, куди, звідки» після іменника (село, де…) — означальне; після дієслова чи слова «там» — місця.","chas|oz":"«Коли» після іменника (пора, коли…) — означальне; якщо стосується всього головного — часу.","chas|zya":"«Коли» після «знати, питати, сказати» — з’ясувальне (чого? про що?); до всього головного — часу.","mis|zya":"«Де» після «розкажи, знаю, питаю» — з’ясувальне (про що?); після «там» чи дієслова руху — місця.","meta|zya":"«Щоб» після «просити, хотіти, наказати, сказати» — з’ясувальне; при звичайній дії (встав, відчинив) — мети.","por|zya":"«Ніби, мов» після «здалося, почулося, приснилося» — з’ясувальне (що здалося?).","prych|zya":"«Чому» після «не розумію, запитав» — з’ясувальне (чого не розумію?); «бо, тому що» — причини.","nasl|spos":"Є «так, такий» у головному — способу дії і ступеня. «Так що» разом після всього головного — наслідкове.","por|spos":"«Так… ніби» з вказівним словом — способу дії; без «так» — порівняльне.","meta|spos":"«Так, щоб» з вказівним словом — способу дії; просто «щоб» при дії — мети.","chas|umov":"Якщо «коли / як» можна замінити на «якщо» — умови; якщо на «у той час, як» — часу.","oz|supr":"«Що» до одного іменника (книжка, що…) — означальне; до всієї події (= і це) — супровідне.","nasl|supr":"Наслідкове — тільки «так що»; супровідне — «що, чим, від чого, через що».","prych|supr":"«Через те що» — причини; «через що» (= і через це) — супровідне.","dop|umov":"«Хоч, хоча» — дія всупереч (допустове); «якщо, якби» — умова.","meta|prych":"Мета — навіщо? (щоб, аби); причина — чому? (бо, тому що).","chas|mis":"«Де, куди» — місце; «коли, поки» — час.","chas|por":"«Як» = «коли» — часу; «як» = «наче» — порівняльне.","por|umov":"«Як» = «якщо» — умови; «як» = «наче» — порівняльне."};
+const tip=(a,b)=>TIPS[[a,b].sort().join("|")]||"Постав питання від головного до підрядного й подивись, від чого воно залежить.";
+const RANKS=[{n:"Джура синтаксису",m:0,s:"Кожен гетьман колись був джурою. Почни з бліцу на трьох-чотирьох видах — і звання полізе вгору."},{n:"Козак-новобранець",m:40,s:"Шаблю тримаєш, але пастки ще кусаються. Глянь у «ворогів» нижче — там уся стратегія."},{n:"Сотник ком і сполучників",m:60,s:"Сотня вже під твоєю рукою. Ще кілька заходів — і полковницький пернач твій."},{n:"Полковник підрядних",m:75,s:"Сильно! Види розрізняєш упевнено, лишилося відшліфувати пастки."},{n:"Гетьман Синтаксису",m:90,s:"Булава твоя. Складнопідрядні тебе бояться, а коми стають на місце самі."}];
+const MODES={full:"Повний розбір",blitz:"Бліц: види",trap:"Полювання на пастки",comma:"Розстав коми"};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+
+let store={prog:{},hist:[]};
+try{store=Object.assign(store,JSON.parse(localStorage.getItem("spp-trainer-v1"))||{})}catch(e){}
+const save=()=>{try{localStorage.setItem("spp-trainer-v1",JSON.stringify(store))}catch(e){}};
+let sel=new Set(BASE),count=15,useTimer=true,G=null,timerRaf=0;
+
+function drawHome(){
+  $("cnt").innerHTML=[10,15,20,30].map(n=>`<button class="chip ${n===count?"on":""}" data-n="${n}">${n}</button>`).join("");
+  $("types").innerHTML=KEYS.map(k=>`<button class="chip ${sel.has(k)?"on":""}" data-k="${k}">${T[k].n}</button>`).join("");
+  $("tmr").textContent="Таймер у бліці: "+(useTimer?"увімк.":"вимк.");
+  $("pmap").innerHTML=KEYS.map(k=>{const p=store.prog[k];const v=p&&p.n?Math.round(p.c/p.n*100):null;return`<div class="bar"><span>${T[k].n}</span><div class="tr"><div style="width:${v||0}%;background:${v===null?"var(--line)":v<60?"var(--red)":v<80?"var(--blue)":"var(--ok)"}"></div></div><em>${v===null?"—":v+"%"}</em></div>`}).join("");
+  $("hist").innerHTML=store.hist.length?store.hist.slice(-6).reverse().map(h=>`<li><span>${esc(h.d)} · ${esc(MODES[h.m]||"")}</span><b>${esc(h.a)}% · ${esc(h.r)}</b></li>`).join(""):`<li><span>Ще жодної спроби</span></li>`;
+}
+function show(id){for(const s of ["home","play","result","ref"])$(s).classList.toggle("hide",s!==id);window.scrollTo(0,0)}
+
+function start(mode){
+  let pool=S.filter(x=>sel.has(x.t));
+  if(mode==="trap"){const tp=pool.filter(x=>x.trap);pool=tp.length>=5?tp:S.filter(x=>x.trap)}
+  if(!pool.length)pool=S;
+  let q=shuf(pool);while(q.length<count&&pool.length)q=q.concat(shuf(pool));
+  G={mode,q:q.slice(0,count),i:0,step:0,score:0,streak:0,best:0,log:[],steps:mode==="full"?["comma","sub","q","type"]:mode==="comma"?["comma"]:["type"]};
+  $("mname").textContent=MODES[mode];
+  show("play");next(true);
+}
+function next(first){
+  if(!first){G.step++;if(G.step>=G.steps.length){G.i++;G.step=0}}
+  if(G.i>=G.q.length)return finish();
+  if(G.step===0)G.cur={it:G.q[G.i],res:{},t0:performance.now(),pick:null};
+  render();
+}
+function hud(){
+  $("pnum").textContent=`${G.i+1} / ${G.q.length}`;
+  $("pscore").textContent=`${G.score} балів`;
+  $("pstreak").textContent=`серія ${G.streak}`;$("pstreak").classList.toggle("fire",G.streak>=5);
+  $("progb").style.width=(G.i/G.q.length*100)+"%";
+}
+function sentHTML(it,mode){
+  return it.parts.map(p=>{
+    if(!p.s)return`<span class="main">${esc(p.t)}</span>`;
+    let h=esc(p.t);const c=esc(it.c);const ix=h.toLowerCase().indexOf(c.toLowerCase());
+    if(ix>=0&&mode!=="plain")h=h.slice(0,ix)+`<span class="conj">${h.slice(ix,ix+c.length)}</span>`+h.slice(ix+c.length);
+    return`<mark class="sub">${h}</mark>`}).join(" ");
+}
+function stepTitle(){return G.mode==="full"?`Крок ${G.step+1} з 4`:""}
+function render(){
+  hud();cancelAnimationFrame(timerRaf);
+  const it=G.cur.it,st=G.steps[G.step],sh=$("sheet");
+  $("timerw").classList.toggle("hide",!(useTimer&&st==="type"&&G.mode!=="full"));
+  if(st==="comma"){
+    const words=it.parts.map(p=>p.t).join(" ").split(" ");
+    G.cur.words=words;
+    sh.innerHTML=`<div class="step">${stepTitle()}</div><div class="ask">Розстав коми: клацай між словами</div>
+    <div class="sent" id="cs">${words.map((w,i)=>esc(w.replace(/,$/,""))+(i<words.length-1?`<button class="gap" data-i="${i}" aria-label="Кома після «${esc(w.replace(/,$/,""))}»"></button>`:"")).join("")}</div>
+    <div class="actions"><button class="btn pri" id="chk">Перевірити</button></div><div id="fb"></div>`;
+    sh.querySelectorAll(".gap").forEach(b=>b.onclick=()=>b.classList.toggle("on"));
+    $("chk").onclick=checkCommas;
+  }else if(st==="sub"){
+    sh.innerHTML=`<div class="step">${stepTitle()}</div><div class="ask">Де підрядна частина? Клацни на неї</div>
+    <div class="sent">${it.parts.map((p,i)=>`<button class="part" data-i="${i}">${esc(p.t)}</button>`).join(" ")}</div><div id="fb"></div>`;
+    sh.querySelectorAll(".part").forEach(b=>b.onclick=()=>{
+      if(G.cur.res.sub!==undefined)return;const ok=it.parts[+b.dataset.i].s;
+      sh.querySelectorAll(".part").forEach((x,i)=>{x.disabled=true;if(it.parts[i].s)x.classList.add("good")});if(!ok)b.classList.add("bad");
+      grade("sub",ok,ok?"Так, це підрядна частина.":"Підрядна — інша частина.",`Вона починається з «${it.c}» і залежить від головної; без неї головна зберігає зміст.`)});
+  }else if(st==="q"){
+    const gen=KEYS.filter(k=>k!==it.t&&!(["nasl","supr"].includes(it.t)&&["nasl","supr"].includes(k))).map(k=>T[k].g);
+    const opts=shuf([it.q].concat(shuf([...new Set(gen)]).slice(0,3)));
+    const from=it.w==="*"?"від усього головного":`від «${esc(it.w)}»`;
+    sh.innerHTML=`<div class="step">${stepTitle()}</div><div class="ask">Яке питання ставимо від головної до підрядної?</div>
+    <div class="sent">${sentHTML(it)}</div><div class="opts">${opts.map((o,i)=>`<button class="opt" data-o="${esc(o)}"><kbd>${i+1}</kbd>${esc(o)}</button>`).join("")}</div><div id="fb"></div>`;
+    bindOpts(o=>o===it.q,o=>o===it.q,ok=>grade("q",ok,ok?"Правильне питання!":`Правильне питання: ${it.q}`,`Ставимо ${from}.`));
+  }else{
+    const ks=G.mode==="full"?KEYS.filter(k=>sel.has(k)||k===it.t):KEYS.filter(k=>sel.has(k)||k===it.t);
+    sh.innerHTML=`<div class="step">${stepTitle()}${G.mode!=="full"&&it.trap&&G.mode==="trap"?"Пастка: «"+esc(it.c)+"»":""}</div><div class="ask">Який вид підрядного?</div>
+    <div class="sent">${sentHTML(it)}</div><div class="legend">жовтим — підрядне, подвійним підкресленням — головне</div>
+    <div class="opts">${ks.map((k,i)=>`<button class="opt" data-o="${k}">${i<9?`<kbd>${i+1}</kbd>`:""}${T[k].n}</button>`).join("")}</div><div id="fb"></div>`;
+    G.cur.pickT0=performance.now();
+    bindOpts(o=>o===it.t,o=>o===it.t,(ok,o)=>{
+      G.cur.pick=o;
+      const from=it.w==="*"?"від усього головного":`від «${it.w}»`;
+      grade("type",ok,ok?`${T[it.t].n} ✓`:`Це ${T[it.t].n.toLowerCase()}, а не ${o?T[o].n.toLowerCase():"…"}`,
+        `Питання ${from}: ${it.q}. Засіб зв’язку — «${it.c}». ${ok?T[it.t].h:(o?tip(o,it.t):T[it.t].h)}`)});
+    if(useTimer&&G.mode!=="full")runTimer(15000);
+  }
+}
+function bindOpts(isOk,isGood,cb){
+  const sh=$("sheet");
+  sh.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+    if(sh.dataset.done==="1")return;sh.dataset.done="1";cancelAnimationFrame(timerRaf);
+    const o=b.dataset.o,ok=isOk(o);
+    sh.querySelectorAll(".opt").forEach(x=>{x.disabled=true;if(isGood(x.dataset.o))x.classList.add("good")});
+    if(!ok)b.classList.add("bad");cb(ok,o)});
+  sh.dataset.done="0";
+}
+function runTimer(ms){
+  const t0=performance.now(),b=$("timerb");
+  const f=now=>{const r=Math.max(0,1-(now-t0)/ms);b.style.width=r*100+"%";
+    if(r<=0){const sh=$("sheet");if(sh.dataset.done!=="1"){sh.dataset.done="1";const it=G.cur.it;
+      sh.querySelectorAll(".opt").forEach(x=>{x.disabled=true;if(x.dataset.o===it.t)x.classList.add("good")});
+      G.cur.pick=null;grade("type",false,"Час вийшов!",`Це ${T[it.t].n.toLowerCase()}. ${T[it.t].h}`)}return}
+    timerRaf=requestAnimationFrame(f)};
+  timerRaf=requestAnimationFrame(f);
+}
+function checkCommas(){
+  const sh=$("sheet"),w=G.cur.words;let ok=true;
+  sh.querySelectorAll(".gap").forEach(b=>{const i=+b.dataset.i,need=w[i].endsWith(","),on=b.classList.contains("on");b.disabled=true;
+    b.classList.remove("on");if(need&&on)b.classList.add("good");else if(need){b.classList.add("miss");ok=false}else if(on){b.classList.add("bad");ok=false}});
+  $("chk").remove();
+  const it=G.cur.it,mid=!it.parts[0].s&&!it.parts[it.parts.length-1].s;
+  grade("comma",ok,ok?"Коми на місці!":"Є помилка в комах.",(mid?"Підрядне стоїть усередині головного — виділяємо його комами з обох боків. ":"Кома відділяє підрядну частину від головної. ")+(it.c.split(" ").length>2&&it.c!=="незважаючи на те що"&&it.c!=="внаслідок чого"?"Складений сполучник можна розділити комою, якщо наголошуємо на першій частині.":""));
+}
+function grade(step,ok,title,expl){
+  const c=G.cur;c.res[step]=ok;
+  if(step==="type"){const ms=performance.now()-(c.pickT0||c.t0);c.ms=ms;
+    const p=store.prog[c.it.t]||{c:0,n:0};p.n++;if(ok)p.c++;store.prog[c.it.t]=p;}
+  if(ok){G.streak++;G.best=Math.max(G.best,G.streak);
+    let pts=G.mode==="full"?25:100;if(step==="type"&&G.mode!=="full"&&c.ms)pts+=Math.max(0,Math.round(50-c.ms/200));
+    G.score+=Math.round(pts*(G.streak>=10?2:G.streak>=5?1.5:1));}
+  else G.streak=0;
+  const last=G.step===G.steps.length-1;
+  if(last)G.log.push(c);
+  hud();
+  $("fb").innerHTML=`<div class="fb ${ok?"ok":"no"}"><p><b>${esc(title)}</b>${esc(expl)}</p><button class="btn pri" id="nx">${last&&G.i===G.q.length-1?"Результат":"Далі"} ↵</button></div>`;
+  $("nx").onclick=()=>next();$("nx").focus({preventScroll:true});
+  if(ok&&G.mode!=="full"&&G.mode!=="comma"){G.auto=setTimeout(()=>{if($("nx"))next()},900)}
+}
+document.addEventListener("keydown",e=>{
+  if($("play").classList.contains("hide"))return;
+  if(e.key==="Enter"&&$("nx")){e.preventDefault();clearTimeout(G.auto);next();return}
+  const n=parseInt(e.key,10);if(n>=1&&n<=9){const b=$("sheet").querySelectorAll(".opt")[n-1];if(b&&!b.disabled)b.click()}
+});
+const _next=next;next=function(f){clearTimeout(G&&G.auto);_next(f)};
+
+function finish(){
+  cancelAnimationFrame(timerRaf);
+  const L=G.log;let tot=0,ok=0;L.forEach(c=>{for(const k in c.res){tot++;if(c.res[k])ok++}});
+  const acc=tot?Math.round(ok/tot*100):0;
+  let ri=0;RANKS.forEach((r,i)=>{if(acc>=r.m)ri=i});const R=RANKS[ri];
+  const tms=L.filter(c=>c.ms).map(c=>c.ms);const avg=tms.length?tms.reduce((a,b)=>a+b,0)/tms.length/1000:0;
+  const traps=L.filter(c=>c.it.trap&&c.res.type!==undefined);
+  const commas=L.filter(c=>c.res.comma!==undefined);
+  const B=[["Блискавка","Середній час на вид менше 5 с при точності від 70%",tms.length>=5&&avg<5&&acc>=70],
+    ["Залізна серія","10 правильних відповідей поспіль",G.best>=10],
+    ["Мисливець на пастки","Усі пастки (від 3) розпізнано",traps.length>=3&&traps.every(c=>c.res.type)],
+    ["Майстер ком","Усі коми на місці (від 3 речень)",commas.length>=3&&commas.every(c=>c.res.comma)],
+    ["Чистий аркуш","Жодної помилки",acc===100&&tot>0]];
+  $("rmode").textContent=MODES[G.mode]+" · "+L.length+" речень";
+  $("rrank").textContent=R.n;$("rsay").textContent=R.s;
+  $("rstats").innerHTML=[[acc+"%","точність"],[G.score,"балів"],[G.best,"найдовша серія"]].concat(tms.length?[[avg.toFixed(1)+" с","на один вид"]]:[]).map(s=>`<div class="stat"><b>${s[0]}</b><span>${s[1]}</span></div>`).join("");
+  $("rbadges").innerHTML=B.map(b=>`<div class="badge ${b[2]?"got":""}"><b>${b[2]?"★ ":"☆ "}${b[0]}</b>${b[1]}</div>`).join("");
+  const per={};L.forEach(c=>{if(c.res.type===undefined&&G.mode!=="comma")return;const k=c.it.t;per[k]=per[k]||{c:0,n:0};per[k].n++;const v=G.mode==="comma"?c.res.comma:c.res.type;if(v)per[k].c++});
+  G.weak=Object.keys(per).filter(k=>per[k].c/per[k].n<0.75);
+  $("rtypes").innerHTML=Object.keys(per).length?KEYS.filter(k=>per[k]).map(k=>{const v=Math.round(per[k].c/per[k].n*100);return`<div class="bar"><span>${T[k].n}</span><div class="tr"><div style="width:${v}%;background:${v<60?"var(--red)":v<80?"var(--blue)":"var(--ok)"}"></div></div><em>${per[k].c}/${per[k].n}</em></div>`}).join(""):`<p class="small">Немає даних.</p>`;
+  const conf={};L.forEach(c=>{if(c.res.type===false&&c.pick){const key=c.pick+">"+c.it.t;conf[key]=(conf[key]||0)+1}});
+  const top=Object.entries(conf).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  $("rfoes").innerHTML=top.length?top.map(([k,n])=>{const [a,b]=k.split(">");return`<li>Замість <b>${T[b].n.toLowerCase()}</b> обираєш <b>${T[a].n.toLowerCase()}</b> (${n}×).<br><span class="small">${esc(tip(a,b))}</span></li>`}).join(""):`<li>Плутанини у видах немає. ${G.mode==="comma"?"Цей режим перевіряв лише коми.":"Так тримати!"}</li>`;
+  $("weak").classList.toggle("hide",!G.weak.length);
+  drawMedal(ri);
+  const d=new Date();store.hist.push({d:`${String(d.getDate()).padStart(2,"0")}.${String(d.getMonth()+1).padStart(2,"0")}`,m:G.mode,a:acc,r:R.n.split(" ")[0]});store.hist=store.hist.slice(-30);save();
+  show("result");if(ri>=3)confetti();
+}
+function drawMedal(ri){
+  const cols=["#8a94b3","#3f8f5a","#1f45d1","#b0261b","#d4a017"];const c=cols[ri];
+  let stars="";for(let i=0;i<5;i++){const a=-Math.PI/2+(i-2)*0.42,x=150+Math.cos(a)*112,y=150+Math.sin(a)*112;stars+=`<text x="${x}" y="${y+8}" text-anchor="middle" font-size="26" fill="${i<=ri?"#ffd84a":"#ffffff44"}">★</text>`}
+  $("medal").innerHTML=`<defs><radialGradient id="mg" cx="40%" cy="35%"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".5" stop-color="${c}"/><stop offset="1" stop-color="#0b1030"/></radialGradient></defs>
+  <path d="M110 230 L90 295 L130 275 L150 300 L150 230Z" fill="#1f45d1"/><path d="M190 230 L210 295 L170 275 L150 300 L150 230Z" fill="#ffd84a"/>
+  <circle cx="150" cy="150" r="130" fill="url(#mg)"/><circle cx="150" cy="150" r="96" fill="none" stroke="#ffffff66" stroke-width="3" stroke-dasharray="4 7"/>
+  ${stars}
+  <g transform="rotate(-30 150 150)"><rect x="144" y="110" width="12" height="105" rx="5" fill="#f4e3b0"/><circle cx="150" cy="100" r="30" fill="#ffd84a"/>
+  ${[0,1,2,3,4,5].map(i=>`<circle cx="${150+Math.cos(i)*20}" cy="${100+Math.sin(i)*20}" r="6" fill="#e2b72d"/>`).join("")}<circle cx="150" cy="100" r="9" fill="#d93a2b"/></g>
+  <text x="150" y="250" text-anchor="middle" font-family="Unbounded,sans-serif" font-size="15" fill="#fff">${["ДЖУРА","КОЗАК","СОТНИК","ПОЛКОВНИК","ГЕТЬМАН"][ri]}</text>`;
+}
+function confetti(){if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;const cs=["#1f45d1","#ffd84a","#d93a2b","#0f8a4b"];
+  for(let i=0;i<60;i++){const s=document.createElement("span");s.className="confetti";s.style.left=Math.random()*100+"vw";s.style.background=cs[i%4];s.style.animationDelay=Math.random()*.8+"s";document.body.appendChild(s);setTimeout(()=>s.remove(),3600)}}
+
+$("refBody").innerHTML=KEYS.map(k=>`<tr><td>${T[k].n}</td><td>${T[k].q}</td><td>${T[k].c}</td><td>${T[k].h}</td><td>${T[k].ex}</td></tr>`).join("");
+document.querySelectorAll(".mode").forEach(b=>b.onclick=()=>start(b.dataset.m));
+$("cnt").onclick=e=>{const n=e.target.dataset.n;if(n){count=+n;drawHome()}};
+$("types").onclick=e=>{const k=e.target.dataset.k;if(!k)return;if(sel.has(k)){if(sel.size>2)sel.delete(k)}else sel.add(k);drawHome()};
+$("allT").onclick=()=>{sel=new Set(KEYS);drawHome()};
+$("baseT").onclick=()=>{sel=new Set(BASE);drawHome()};
+$("tmr").onclick=()=>{useTimer=!useTimer;drawHome()};
+$("quit").onclick=()=>{cancelAnimationFrame(timerRaf);clearTimeout(G.auto);drawHome();show("home")};
+$("again").onclick=()=>start(G.mode);
+$("weak").onclick=()=>{if(G.weak.length>=1){sel=new Set(G.weak.length>=2?G.weak:G.weak.concat(G.weak[0]==="oz"?["zya"]:["oz"]))}start(G.mode==="comma"?"blitz":G.mode)};
+$("home2").onclick=()=>{drawHome();show("home")};
+$("openSheet").onclick=()=>show("ref");$("refBack").onclick=()=>{drawHome();show("home")};
+$("reset").onclick=e=>{if(e.target.dataset.c==="1"){store={prog:{},hist:[]};save();e.target.dataset.c="";e.target.textContent="Скинути статистику";drawHome()}else{e.target.dataset.c="1";e.target.textContent="Точно скинути? Клацни ще раз"}};
+drawHome();
+}
+</script>
+</body>
+</html>
