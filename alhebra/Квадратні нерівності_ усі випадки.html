@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Квадратні нерівності: усі випадки</title>
+<meta name="claude:search" content="Інтерактивна презентація-тренажер з алгебри для 9 класу: квадратні нерівності, коли дискримінант додатний, дорівнює нулю або від’ємний, системи нерівностей, цілі розв’язки та область визначення. Є лабораторія параболи з повзунком, гра «Знайди пару», фізхвилинка, рулетка для опитування учнів і самостійна робота з автоматичною оцінкою за 12-бальною шкалою. Оформлено як зошит у клітинку.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700;800&family=Caveat:wght@600;700&display=swap">
+<style>
+/* VOICE: живий урок біля дошки — коротко, бадьоро, з підказками «на полях».
+   IDEA: шкільний зошит у клітинку: синя ручка, червоні поля, жовтий маркер на відповідях.
+   PICTURE: лабораторія параболи — графік, що рухається повзунком, і вісь із зафарбованими проміжками.
+   COLOUR and TYPE: папір у клітинку, чорнило #1b2a52, червоне поле #d23b2c, маркер #ffe36e; Golos Text + Caveat для приміток.
+   LAYOUT: верхня смуга етапів, одна сцена на екран (зручно для проєктора), внизу Назад / Далі. */
+:root{color-scheme:light dark;--paper:light-dark(#fdfdfb,#141a2b);--grid:light-dark(rgba(60,110,200,.13),rgba(140,170,255,.09));--ink:light-dark(#1b2a52,#e6ebf8);--soft:light-dark(#4d5a7a,#aab4cf);--red:light-dark(#d23b2c,#ff7a6b);--ok:light-dark(#1b7a43,#6fd69a);--bad:light-dark(#b3261e,#ff8a80);--mark:#ffe36e;--card:light-dark(#ffffff,#1c2338);--line:light-dark(#1b2a52,#6b7aa3)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:18px/1.55 'Golos Text',Arial,sans-serif;overflow-x:clip;background:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:26px 26px}
+h1,h2,h3{margin:0;line-height:1.08;text-wrap:balance}h2{font-size:clamp(30px,4.2vw,50px);font-weight:800}h3{font-size:22px;font-weight:700}
+p{margin:0}.soft{color:var(--soft)}.note{font-family:Caveat,cursive;font-size:28px;color:var(--red);line-height:1.1}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 18px;border:2px solid var(--line);background:var(--card);border-radius:10px;cursor:pointer;font-weight:600}
+button:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 3px 0 var(--line)}button:disabled{cursor:default}
+input,textarea{min-height:44px;font-size:18px;padding:8px 12px;border:2px solid var(--line);border-radius:10px;background:var(--card)}
+:focus-visible{outline:3px solid #2f6fd8;outline-offset:2px}
+.ok{color:var(--ok);font-weight:700}.bad{color:var(--bad);font-weight:700}
+.m{white-space:nowrap;font-weight:700}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:6;background:var(--paper);border-bottom:3px solid var(--red);padding:10px max(3vw,12px);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.brand{flex:1 1 230px;font-weight:800}.brand small{display:block;font-weight:500;color:var(--soft);font-size:14px}
+.steps{display:flex;gap:5px;flex-wrap:wrap}.steps button{min-height:34px;min-width:34px;padding:0 8px;font-size:14px;border-radius:8px}
+.steps button.cur{background:var(--ink);color:var(--paper)}.steps button.done{background:color-mix(in srgb,var(--mark) 55%,var(--card));color:#1b2a52}
+.stars{font-weight:800;white-space:nowrap;padding:6px 12px;border:2px solid var(--line);border-radius:10px;background:var(--card)}
+main{max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,40px) max(3vw,12px) 120px;border-left:3px solid color-mix(in srgb,var(--red) 55%,transparent)}
+.stage{display:none}.stage.on{display:block;animation:in .35s ease}@keyframes in{from{opacity:0;transform:translateY(10px)}}
+.sh{display:grid;gap:8px;margin-bottom:24px;max-width:900px}.tl{font-weight:700;color:var(--red);font-size:16px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px;align-items:start}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:12px;box-shadow:4px 4px 0 color-mix(in srgb,var(--ink) 18%,transparent)}
+.big{font-size:clamp(24px,3vw,34px);font-weight:800;line-height:1.2}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--paper);border-top:2px solid var(--line);padding:10px max(3vw,12px);display:flex;justify-content:space-between;gap:10px}
+.go{background:var(--mark);color:#1b2a52;border-color:#1b2a52}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
+/* питання з вибором */
+.mc{display:grid;gap:10px}.mc .q{font-weight:700;font-size:20px}.mc .o{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:8px}
+.mc .o button{text-align:left;font-weight:600}
+.mc .o button.r{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,var(--card))}
+.mc .o button.w{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--card));text-decoration:line-through}
+.fb{min-height:24px;font-weight:600}
+.mark{background:linear-gradient(transparent 35%,var(--mark) 35%,var(--mark) 88%,transparent 88%);color:#1b2a52;padding:0 4px}
+</style>
+<header class="top">
+<div class="brand">Квадратні нерівності · урок 2<small>Алгебра, 9 клас · §12, п. 4–6 і типові задачі</small></div>
+<nav class="steps" id="steps" aria-label="Етапи уроку"></nav>
+<button id="pickBtn" title="Обрати учня для відповіді">Хто відповідає?</button>
+<span class="stars" id="stars" aria-live="polite">Зірочки: 0</span>
+</header>
+<main>
+
+<!-- 0 Обкладинка -->
+<style>
+.cover{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:center}
+@media(max-width:860px){.cover{grid-template-columns:minmax(0,1fr)}}
+.cover h1{font-size:clamp(42px,6.5vw,84px);font-weight:800}
+.plan{list-style:none;padding:0;margin:0;display:grid;gap:8px}.plan li{display:flex;gap:12px;align-items:baseline}.plan b{color:var(--red);min-width:28px}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.trio div{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px;text-align:center;font-weight:700}
+.trio svg{width:100%;height:auto;display:block}
+</style>
+<section class="stage" data-t="Старт">
+<div class="cover">
+<div style="display:grid;gap:18px">
+<span class="tl">Урок-практикум · розв’язування типових завдань</span>
+<h1>Парабола має три характери</h1>
+<p class="big" style="font-weight:600">Два корені, один корінь або жодного — і для кожного випадку своя відповідь.</p>
+<ol class="plan">
+<li><b>1</b>Розминка: що ми вже вміємо</li>
+<li><b>2</b>Лабораторія параболи: рухаємо графік</li>
+<li><b>3</b>Нові випадки: D = 0 і D &lt; 0</li>
+<li><b>4</b>Гра «Знайди пару» і фізхвилинка</li>
+<li><b>5</b>Системи, цілі розв’язки, область визначення</li>
+<li><b>6</b>Самостійна робота з оцінкою</li>
+</ol>
+</div>
+<div class="trio" aria-label="Три випадки розташування параболи">
+<div><svg viewBox="0 0 120 120" aria-hidden="true"><line x1="5" y1="70" x2="115" y2="70" stroke="currentColor" stroke-width="2"/><path d="M20 10 Q60 170 100 10" fill="none" stroke="#d23b2c" stroke-width="5"/></svg>D &gt; 0<br><span class="soft" style="font-weight:500">два корені</span></div>
+<div><svg viewBox="0 0 120 120" aria-hidden="true"><line x1="5" y1="90" x2="115" y2="90" stroke="currentColor" stroke-width="2"/><path d="M25 10 Q60 170 95 10" fill="none" stroke="#2f6fd8" stroke-width="5"/></svg>D = 0<br><span class="soft" style="font-weight:500">один корінь</span></div>
+<div><svg viewBox="0 0 120 120" aria-hidden="true"><line x1="5" y1="110" x2="115" y2="110" stroke="currentColor" stroke-width="2"/><path d="M25 10 Q60 150 95 10" fill="none" stroke="#1b7a43" stroke-width="5"/></svg>D &lt; 0<br><span class="soft" style="font-weight:500">коренів немає</span></div>
+</div>
+</div>
+</section>
+
+<!-- 1 Розминка -->
+<section class="stage" data-t="Розминка">
+<div class="sh"><span class="tl">Розминка · 4 запитання з минулого уроку</span><h2>Що ми вже вміємо?</h2><p class="soft">Правильна відповідь з першої спроби — зірочка. Учитель може натиснути «Хто відповідає?», щоб обрати учня.</p></div>
+<div class="grid2" id="warm"></div>
+</section>
+
+<!-- 2 Мапа теми -->
+<style>
+.map{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:16px}
+.tile{position:relative;border:2px solid var(--line);border-radius:14px;padding:18px;background:var(--card);display:grid;gap:6px;text-align:left;min-height:150px;align-content:start}
+.tile .st{font-weight:800;font-size:15px}.tile.done .st{color:var(--ok)}.tile.new .st{color:var(--red)}
+.tile.new{border-style:dashed}
+</style>
+<section class="stage" data-t="Мапа теми">
+<div class="sh"><span class="tl">Порівнюємо: що вже знаємо і чого ще ні</span><h2>Мапа теми «Квадратні нерівності»</h2><p class="soft">Минулого разу ми розв’язували нерівності, коли парабола перетинає вісь x у двох точках. Сьогодні — все інше. Натисни на картку, щоб побачити приклад.</p></div>
+<div class="map" id="map"></div>
+<p class="card fb" id="mapOut" style="margin-top:18px" aria-live="polite">Обери картку.</p>
+</section>
+
+<!-- 3 Лабораторія -->
+<style>
+.lab{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:900px){.lab{grid-template-columns:minmax(0,1fr)}}
+.fig{position:relative;aspect-ratio:5/3;background:var(--card);border:2px solid var(--line);border-radius:14px;overflow:hidden}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{min-width:60px;font-size:22px;font-weight:800}.seg button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+input[type=range]{width:100%;accent-color:#d23b2c;min-height:30px;padding:0;border:0;background:transparent}
+.readout{display:grid;gap:6px;font-size:20px}.readout b{font-size:clamp(22px,2.6vw,30px)}
+</style>
+<section class="stage" data-t="Лабораторія">
+<div class="sh"><span class="tl">Лабораторія параболи · зміни графік сам</span><h2>Рухай параболу — дивись, як змінюється відповідь</h2></div>
+<div class="lab">
+<div class="fig"><svg id="lab" viewBox="0 0 600 360" role="img" aria-label="Графік параболи та розв’язки нерівності на осі x"></svg></div>
+<div class="card">
+<label for="kR" style="font-weight:700">Зміни положення вершини параболи</label>
+<input type="range" id="kR" min="0" max="8" step="1" value="2">
+<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span style="font-weight:700">Гілки:</span><div class="seg" id="aSeg"><button data-a="1" aria-pressed="true">вгору</button><button data-a="-1" aria-pressed="false">вниз</button></div></div>
+<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span style="font-weight:700">Знак:</span><div class="seg" id="sSeg"><button data-s="&gt;" aria-pressed="true">&gt;</button><button data-s="≥" aria-pressed="false">≥</button><button data-s="&lt;" aria-pressed="false">&lt;</button><button data-s="≤" aria-pressed="false">≤</button></div></div>
+<div class="readout" aria-live="polite"><span id="labEq"></span><span id="labD"></span><span>Відповідь: <b class="mark" id="labAns"></b></span></div>
+<p class="note">Важливо лише: де корені і куди дивляться гілки!</p>
+</div>
+</div>
+</section>
+
+<!-- 4 D = 0 -->
+<style>
+.mini{width:100%;max-width:340px;height:auto;justify-self:center}
+</style>
+<section class="stage" data-t="D = 0">
+<div class="sh"><span class="tl">Новий випадок · один корінь (приклади 4–5)</span><h2>Парабола лише торкається осі</h2><p class="soft">x² − 6x + 9 = (x − 3)². Дискримінант дорівнює нулю, корінь один: x = 3. Передбач відповіді!</p></div>
+<div class="cols">
+<div class="card" style="justify-items:center">
+<svg class="mini" viewBox="0 0 340 220" aria-label="Парабола гілками вгору дотикається до осі x у точці 3"><line x1="10" y1="170" x2="330" y2="170" stroke="currentColor" stroke-width="2.5"/><path d="M80 10 Q170 330 260 10" fill="none" stroke="#d23b2c" stroke-width="5"/><circle cx="170" cy="170" r="8" fill="var(--card)" stroke="#2f6fd8" stroke-width="4"/><text x="164" y="200" font-size="22" font-weight="700" fill="currentColor">3</text><text x="315" y="160" font-size="20" fill="currentColor">x</text></svg>
+<p class="note">Квадрат числа не буває від’ємним: (x − 3)² ≥ 0 завжди!</p>
+</div>
+<div class="grid2" id="d0" style="grid-template-columns:minmax(0,1fr)"></div>
+</div>
+</section>
+
+<!-- 5 D < 0 -->
+<section class="stage" data-t="D &lt; 0">
+<div class="sh"><span class="tl">Новий випадок · коренів немає (приклади 6–7)</span><h2>Парабола не торкається осі взагалі</h2><p class="soft">−x² + 2x − 7: D = 2² − 4·(−1)·(−7) = −24 &lt; 0, гілки вниз — уся парабола під віссю x.</p></div>
+<div class="cols">
+<div class="card" style="justify-items:center">
+<svg class="mini" viewBox="0 0 340 220" aria-label="Парабола гілками вниз повністю під віссю x"><line x1="10" y1="40" x2="330" y2="40" stroke="currentColor" stroke-width="2.5"/><path d="M70 215 Q170 -30 270 215" fill="none" stroke="#1b7a43" stroke-width="5"/><text x="315" y="30" font-size="20" fill="currentColor">x</text></svg>
+<p class="note">Коренів немає → відповідь: або «усі числа», або «немає розв’язків»</p>
+</div>
+<div class="grid2" id="dn" style="grid-template-columns:minmax(0,1fr)"></div>
+</div>
+</section>
+
+<!-- 6 Шпаргалка -->
+<style>
+.cheat{width:100%;border-collapse:separate;border-spacing:6px;font-size:18px}
+.cheat th{text-align:left;padding:8px}.cheat td{padding:0}
+.cheat button{width:100%;min-height:64px;font-size:17px}
+.cheat button.shown{background:color-mix(in srgb,var(--mark) 60%,var(--card));color:#1b2a52}
+.scroll{overflow-x:auto}
+</style>
+<section class="stage" data-t="Шпаргалка">
+<div class="sh"><span class="tl">Складаємо разом · для a &gt; 0 (гілки вгору)</span><h2>Шпаргалка: три випадки × чотири знаки</h2><p class="soft">Спершу учні називають відповідь, потім учитель відкриває клітинку. x₁, x₂ — корені, x₀ — єдиний корінь.</p></div>
+<div class="scroll"><table class="cheat" id="cheat"></table></div>
+<div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap"><button id="cheatAll">Відкрити все</button><button id="cheatHide">Сховати все</button></div>
+</section>
+
+<!-- 7 Фізхвилинка -->
+<style>
+.moves{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px}
+.mv{border:2px solid var(--line);border-radius:14px;padding:16px;background:var(--card);display:grid;gap:4px}
+.mv b{font-size:22px}
+.flash{font-size:clamp(34px,6vw,70px);font-weight:800;text-align:center;padding:30px 10px}
+</style>
+<section class="stage" data-t="Фізхвилинка">
+<div class="sh"><span class="tl">Фізхвилинка · зміна діяльності</span><h2>Покажи відповідь тілом!</h2></div>
+<div class="moves">
+<div class="mv"><b>Руки вгору</b><span>розв’язок — будь-яке число</span></div>
+<div class="mv"><b>Присісти</b><span>розв’язків немає</span></div>
+<div class="mv"><b>Руки в боки</b><span>розв’язок — одна точка</span></div>
+<div class="mv"><b>Руки вперед</b><span>розв’язок — проміжок(и)</span></div>
+</div>
+<div class="card" style="margin-top:18px">
+<div class="flash" id="fx" aria-live="polite">Готові?</div>
+<p class="fb" id="fxA" style="text-align:center;font-size:22px"></p>
+<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button id="fxShow">Показати відповідь</button><button class="go" id="fxNext">Наступна нерівність</button></div>
+</div>
+</section>
+
+<!-- 8 Знайди пару -->
+<style>
+.pairs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.pairs .colp{display:grid;gap:10px;align-content:start}
+.pairs button{text-align:left;font-size:19px}
+.pairs button.sel{background:var(--ink);color:var(--paper)}
+.pairs button.done{background:color-mix(in srgb,var(--ok) 20%,var(--card));border-color:var(--ok)}
+.pairs button.err{animation:shake .4s}@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+</style>
+<section class="stage" data-t="Знайди пару">
+<div class="sh"><span class="tl">Гра «Знайди пару» · №12.20</span><h2>Нерівність ↔ відповідь</h2><p class="soft">Натисни нерівність, потім її відповідь. Підказка: тут усі тричлени — повні квадрати, D = 0.</p></div>
+<div class="pairs"><div class="colp" id="pL"></div><div class="colp" id="pR"></div></div>
+<p class="fb" id="pMsg" style="margin-top:14px" aria-live="polite"></p>
+</section>
+
+<!-- 9 Системи -->
+<style>
+.nl{width:100%;height:auto;display:block}
+.lay{opacity:0;transition:opacity .5s}.lay.on{opacity:1}
+</style>
+<section class="stage" data-t="Системи">
+<div class="sh"><span class="tl">Системи нерівностей · приклад 8</span><h2>Система — це спільна частина відповідей</h2>
+<p class="big" style="font-weight:600">x² + 2x &gt; 0  і  x² + x − 12 ≤ 0</p></div>
+<div class="cols">
+<div class="card">
+<svg class="nl" viewBox="0 0 600 190" aria-label="Координатна пряма з розв’язками двох нерівностей та їх перетином">
+<line x1="10" y1="120" x2="585" y2="120" stroke="currentColor" stroke-width="2.5"/><path d="M585 120l-12-6v12z" fill="currentColor"/>
+<g class="lay" id="L1"><path d="M10 100 H210 M280 100 H585" stroke="#2f6fd8" stroke-width="8"/><circle cx="210" cy="120" r="8" fill="var(--card)" stroke="#2f6fd8" stroke-width="4"/><circle cx="280" cy="120" r="8" fill="var(--card)" stroke="#2f6fd8" stroke-width="4"/><text x="20" y="88" font-size="17" fill="#2f6fd8" font-weight="700">x² + 2x &gt; 0</text></g>
+<g class="lay" id="L2"><path d="M140 140 H385" stroke="#d23b2c" stroke-width="8"/><circle cx="140" cy="120" r="8" fill="#d23b2c"/><circle cx="385" cy="120" r="8" fill="#d23b2c"/><text x="400" y="168" font-size="17" fill="#d23b2c" font-weight="700">x² + x − 12 ≤ 0</text></g>
+<g class="lay" id="L3"><rect x="140" y="108" width="70" height="24" fill="#ffe36e" opacity=".85"/><rect x="280" y="108" width="105" height="24" fill="#ffe36e" opacity=".85"/></g>
+<g font-size="18" font-weight="700" fill="currentColor"><text x="130" y="185">−4</text><text x="200" y="185">−2</text><text x="275" y="185">0</text><text x="380" y="185">3</text><text x="572" y="105">x</text></g>
+</svg>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button data-l="L1">1. Перша нерівність</button><button data-l="L2">2. Друга нерівність</button><button class="go" data-l="L3">3. Перетин</button></div>
+<p class="fb" id="sysA" aria-live="polite"></p>
+</div>
+<div class="grid2" id="sysQ" style="grid-template-columns:minmax(0,1fr)"></div>
+</div>
+</section>
+
+<!-- 10 Цілі розв'язки -->
+<style>
+.num{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.num input{width:130px;font-size:22px;font-weight:700;text-align:center}
+.hint{border-left:4px solid var(--red);padding-left:12px}
+</style>
+<section class="stage" data-t="Цілі розв’язки">
+<div class="sh"><span class="tl">Типові задачі · цілі розв’язки (№12.22, 12.24, 12.25)</span><h2>Розв’яжи — і розгадай число</h2><p class="soft">Розв’яжи нерівність у зошиті, випиши цілі числа з відповіді та введи результат.</p></div>
+<div class="grid2" id="ints"></div>
+</section>
+
+<!-- 11 Область визначення -->
+<section class="stage" data-t="Область визначення">
+<div class="sh"><span class="tl">Типові задачі · область визначення (№12.18)</span><h2>Де «живе» функція?</h2><p class="soft">Під коренем — вираз ≥ 0. Якщо корінь ще й у знаменнику — вираз &gt; 0 (на нуль ділити не можна!).</p></div>
+<div class="grid2" id="dom"></div>
+</section>
+
+<!-- 12 Самостійна -->
+<style>
+.test{display:grid;gap:16px;max-width:900px}
+.tq{border:2px solid var(--line);border-radius:14px;padding:18px;background:var(--card);display:grid;gap:10px}
+.lvl{font-size:14px;font-weight:700;color:var(--red)}
+.res{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:center}
+.grade{width:150px;height:150px;border-radius:50%;border:4px solid var(--red);display:grid;place-items:center;font-size:72px;font-weight:800;color:var(--red);font-family:Caveat,cursive;transform:rotate(-8deg)}
+@media(max-width:600px){.res{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}}
+</style>
+<section class="stage" data-t="Самостійна">
+<div class="sh"><span class="tl">Самостійна робота · 12 завдань = 12 балів</span><h2>Перевір себе й отримай оцінку</h2><p class="soft">Одна спроба на кожне завдання. Розв’язуй у зошиті, а тут обирай або вводь відповідь. Оцінка з’явиться, коли дасиш відповідь на всі 12 завдань.</p></div>
+<form class="card" id="tStart" style="max-width:560px"><label style="display:grid;gap:6px;font-weight:700">Прізвище та ім’я<input id="tName" maxlength="40" autocomplete="off"></label><button class="go" type="submit">Почати самостійну</button><p class="fb" id="tMsg" role="status"></p></form>
+<div class="test" id="test" hidden></div>
+<div class="card" id="tRes" hidden style="max-width:900px;margin-top:18px"></div>
+</section>
+
+<!-- 13 Рефлексія -->
+<style>
+.refl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
+.refl button{min-height:120px;font-size:20px;display:grid;gap:6px;place-items:center;text-align:center}
+.refl button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+</style>
+<section class="stage" data-t="Рефлексія">
+<div class="sh"><span class="tl">Рефлексія · «Сходинки успіху»</span><h2>На якій ти сходинці?</h2></div>
+<div class="refl" id="refl">
+<button aria-pressed="false"><b>Сходинка 1</b>Розв’язую, коли D &gt; 0, але плутаю нові випадки</button>
+<button aria-pressed="false"><b>Сходинка 2</b>Розумію всі три випадки, ще помиляюсь у системах</button>
+<button aria-pressed="false"><b>Сходинка 3</b>Розв’язую все й можу пояснити іншому</button>
+</div>
+<p class="fb" id="reflA" style="margin-top:12px" aria-live="polite"></p>
+<div class="card" style="margin-top:20px;max-width:900px"><h3>Закінчи речення</h3><p>Якщо D &lt; 0 і гілки вгору, то нерівність … &gt; 0 має розв’язком …<br>Найважче сьогодні було …<br>Я допоможу однокласнику з …</p></div>
+</section>
+</main>
+
+<!-- Рулетка учнів -->
+<style>
+dialog{border:3px solid var(--line);border-radius:16px;background:var(--paper);color:var(--ink);max-width:min(640px,94vw);width:100%;padding:22px}
+dialog::backdrop{background:rgba(10,15,30,.55)}
+.who{font-size:clamp(34px,6vw,60px);font-weight:800;text-align:center;min-height:80px;display:grid;place-items:center}
+.log{max-height:200px;overflow:auto;font-size:16px}.log table{width:100%;border-collapse:collapse}.log td{padding:4px 6px;border-bottom:1px solid var(--grid)}
+</style>
+<dialog id="dlg">
+<div style="display:grid;gap:12px">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h3>Хто відповідає?</h3><button id="dlgX" aria-label="Закрити">Закрити</button></div>
+<div class="who" id="who" aria-live="polite">?</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button class="go" id="spin">Обрати учня</button><button id="mPlus" disabled>+ Правильно</button><button id="mMinus" disabled>− Помилився(-лась)</button></div>
+<details><summary style="cursor:pointer;font-weight:700;min-height:40px">Список класу (по одному імені в рядку)</summary><textarea id="names" rows="6" style="width:100%" placeholder="Іваненко Марія&#10;Петренко Остап&#10;…"></textarea></details>
+<div class="log" id="log"></div>
+</div>
+</dialog>
+
+<nav class="nav"><button id="prev">← Назад</button><button class="go" id="next">Далі →</button></nav>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='kvnerivn-urok2-v1';
+let S={stage:0,stars:0,got:{},names:'',log:{},test:null};
+try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v)S=Object.assign(S,v)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const upStars=()=>{$('#stars').textContent='Зірочки: '+S.stars};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* навігація */
+const st=$$('.stage');
+$('#steps').innerHTML=st.map((s,i)=>`<button title="${s.dataset.t}" aria-label="Етап ${i+1}: ${s.dataset.t}">${i+1}</button>`).join('');
+const sb=$$('#steps button');
+function show(i){S.stage=Math.max(0,Math.min(st.length-1,i));save();st.forEach((s,k)=>s.classList.toggle('on',k===S.stage));
+  sb.forEach((b,k)=>{b.classList.toggle('cur',k===S.stage);b.classList.toggle('done',k<S.stage)});$('#prev').disabled=!S.stage;$('#next').disabled=S.stage===st.length-1;window.scrollTo({top:0});if(S.stage===3)drawLab()}
+sb.forEach((b,k)=>b.onclick=()=>show(k));$('#prev').onclick=()=>show(S.stage-1);$('#next').onclick=()=>show(S.stage+1);
+document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea')||$('#dlg').open)return;if(e.key==='ArrowRight')show(S.stage+1);if(e.key==='ArrowLeft')show(S.stage-1)});
+
+/* питання з вибором: id, текст, варіанти (перший правильний), пояснення */
+function mc(box,id,q,opts,why){const order=shuffle(opts.map((o,i)=>i));
+  const el=document.createElement('div');el.className='card mc';
+  el.innerHTML=`<p class="q">${q}</p><div class="o">${order.map(i=>`<button data-i="${i}">${opts[i]}</button>`).join('')}</div><p class="fb" aria-live="polite"></p>`;
+  box.appendChild(el);let tries=0;
+  el.querySelectorAll('button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;tries++;
+    if(i===0){b.classList.add('r');el.querySelectorAll('button').forEach(x=>x.disabled=true);
+      if(tries===1&&!S.got[id]){S.got[id]=1;S.stars++;save();upStars()}
+      el.querySelector('.fb').innerHTML=`<span class="ok">${tries===1?'Правильно! +1 зірочка.':'Так, тепер правильно.'}</span> ${why||''}`}
+    else{b.classList.add('w');b.disabled=true;el.querySelector('.fb').innerHTML='<span class="bad">Ні. Подумай ще: де корені і куди гілки?</span>'}})}
+
+/* 1 розминка */
+const W=$('#warm');
+mc(W,'w1','x² + 3x − 4 &lt; 0',['(−4; 1)','[−4; 1]','(−∞; −4) ∪ (1; +∞)','(−1; 4)'],'Гілки вгору, «&lt; 0» — між коренями, точки виколоті.');
+mc(W,'w2','x² − 16 ≤ 0',['[−4; 4]','(−4; 4)','(−∞; −4] ∪ [4; +∞)','[0; 4]'],'Корені ±4, знак нестрогий — дужки квадратні.');
+mc(W,'w3','−x² + 2x ≥ 0 <span class="soft">(№12.5)</span>',['[0; 2]','(−∞; 0] ∪ [2; +∞)','(0; 2)','[−2; 0]'],'Гілки вниз — над віссю парабола між коренями 0 і 2.');
+mc(W,'w4','Зафарбована точка на осі означає, що…',['корінь входить у відповідь','корінь не входить у відповідь','це вершина параболи','D &lt; 0'],'Для знаків ≤ і ≥ корені — теж розв’язки.');
+
+/* 2 мапа теми */
+const MAP=[['done','Вивчили','D &gt; 0: два корені','x² + 3x − 4 &lt; 0 → (−4; 1). Відповідь — між коренями або зовні.'],
+['new','Сьогодні','D = 0: один корінь','x² − 6x + 9 &gt; 0 → усі x, крім 3. А x² − 6x + 9 ≤ 0 → лише x = 3.'],
+['new','Сьогодні','D &lt; 0: коренів немає','−x² + 2x − 7 &lt; 0 → (−∞; +∞), а −x² + 2x − 7 ≥ 0 → розв’язків немає.'],
+['new','Сьогодні','Системи нерівностей','Розв’язуємо кожну нерівність і шукаємо спільну частину на координатній прямій.'],
+['new','Сьогодні','Цілі розв’язки','Розв’язуємо нерівність і випиcуємо всі цілі числа з проміжку.'],
+['new','Сьогодні','Область визначення','√(вираз) існує, коли вираз ≥ 0; у знаменнику — коли &gt; 0.']];
+$('#map').innerHTML=MAP.map((m,k)=>`<button class="tile ${m[0]}" data-k="${k}"><span class="st">${m[1]}</span><b style="font-size:21px">${m[2]}</b></button>`).join('');
+$$('#map .tile').forEach(b=>b.onclick=()=>{const m=MAP[+b.dataset.k];$('#mapOut').innerHTML=`<b>${m[2]}.</b> ${m[3]}`});
+
+/* 3 лабораторія */
+const KS=[-4,-2.25,-1,-0.25,0,0.25,1,2.25,4];
+let A=1,SG='>';
+const fmt=v=>{const r=Math.round(v*100)/100;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};
+function solve(a,roots,s){const neg=(s==='<'||s==='≤'),strict=(s==='<'||s==='>');const wantPos=a>0?!neg:neg;// чи шукаємо «зовні»
+  if(roots.length===2){const[l,r]=roots.map(fmt),o=strict?'(':'[',c=strict?')':']';return wantPos?`(−∞; ${l}${c} ∪ ${o}${r}; +∞)`:`${o}${l}; ${r}${c}`}
+  if(roots.length===1){const r=fmt(roots[0]);if(wantPos)return strict?`(−∞; ${r}) ∪ (${r}; +∞)`:'(−∞; +∞)';return strict?'розв’язків немає':`x = ${r}`}
+  return wantPos?'(−∞; +∞)':'розв’язків немає'}
+function drawLab(){const kk=A>0?KS[+$('#kR').value]:-KS[+$('#kR').value];
+  // y = A(x−3)² + kk ; при A>0 мінус k → корені
+  const q=-kk/A,roots=q>0?[3-Math.sqrt(q),3+Math.sqrt(q)]:q===0?[3]:[];
+  const sx=x=>(x+1)*75,sy=y=>160-y*28;
+  let d='';for(let px=0;px<=600;px+=5){const x=px/75-1,y=A*(x-3)**2+kk;d+=(px?'L':'M')+px+' '+sy(y).toFixed(1)}
+  const b=-6*A,c=9*A+kk,D=b*b-4*A*c;
+  // проміжки розв'язку на осі
+  const neg=(SG==='<'||SG==='≤'),strict=(SG==='<'||SG==='>'),wantPos=A>0?!neg:neg;let segs=[],dots='';
+  if(roots.length===2){segs=wantPos?[[-1,roots[0]],[roots[1],7]]:[[roots[0],roots[1]]]}
+  else if(roots.length===1){if(wantPos)segs=[[-1,7]];}
+  else if(wantPos)segs=[[-1,7]];
+  const showPts=roots.length===2||(roots.length===1&&(wantPos||!strict));
+  const sol=solve(A,roots,SG);
+  const segSvg=sol==='розв’язків немає'?'':segs.map(s=>`<line x1="${sx(s[0])}" y1="${sy(0)}" x2="${sx(s[1])}" y2="${sy(0)}" stroke="#ffd21f" stroke-width="12" stroke-linecap="butt"/>`).join('');
+  roots.forEach(r=>{if(showPts){const filled=!strict;dots+=`<circle cx="${sx(r)}" cy="${sy(0)}" r="8" fill="${filled?'#2f6fd8':'var(--card)'}" stroke="#2f6fd8" stroke-width="4"/>`}
+    dots+=`<text x="${sx(r)}" y="${sy(0)+32}" text-anchor="middle" font-size="18" font-weight="700" fill="currentColor">${fmt(r)}</text>`});
+  if(roots.length===1&&!wantPos&&!strict)dots+=`<circle cx="${sx(roots[0])}" cy="${sy(0)}" r="9" fill="#ffd21f" stroke="#2f6fd8" stroke-width="4"/>`;
+  let grid='';for(let x=0;x<=6;x++)grid+=`<line x1="${sx(x)}" y1="0" x2="${sx(x)}" y2="360" stroke="var(--grid)"/>`;
+  $('#lab').innerHTML=`<defs><clipPath id="cp"><rect width="600" height="360"/></clipPath></defs>${grid}<line x1="75" y1="0" x2="75" y2="360" stroke="currentColor" stroke-width="1.5" opacity=".5"/>
+  ${segSvg}<line x1="0" y1="${sy(0)}" x2="590" y2="${sy(0)}" stroke="currentColor" stroke-width="2.5"/><path d="M598 ${sy(0)}l-12-6v12z" fill="currentColor"/><text x="580" y="${sy(0)-12}" font-size="18" fill="currentColor">x</text>
+  <path d="${d}" clip-path="url(#cp)" fill="none" stroke="#d23b2c" stroke-width="5" stroke-linejoin="round"/>${dots}<text x="84" y="20" font-size="16" fill="currentColor">y</text>`;
+  const cs=c===0?'':(c>0?' + ':' − ')+fmt(Math.abs(c));
+  $('#labEq').innerHTML=`Нерівність: <b class="m">${A>0?'':'−'}x² ${A>0?'−':'+'} 6x${cs} ${SG} 0</b>`;
+  $('#labD').innerHTML=`D = ${fmt(D)} ${D>0?'&gt; 0 — два корені':D===0?'= 0 — один корінь':'&lt; 0 — коренів немає'}`;
+  $('#labAns').textContent=sol}
+$('#kR').oninput=drawLab;
+$$('#aSeg button').forEach(b=>b.onclick=()=>{A=+b.dataset.a;$$('#aSeg button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawLab()});
+$$('#sSeg button').forEach(b=>b.onclick=()=>{SG=b.dataset.s;$$('#sSeg button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawLab()});
+
+/* 4 D=0 */
+const D0=$('#d0');
+mc(D0,'a1','x² − 6x + 9 &gt; 0',['(−∞; 3) ∪ (3; +∞)','(−∞; +∞)','розв’язків немає','x = 3'],'Парабола над віссю всюди, крім точки дотику x = 3.');
+mc(D0,'a2','x² − 6x + 9 ≥ 0',['(−∞; +∞)','(−∞; 3) ∪ (3; +∞)','x = 3','розв’язків немає'],'Тепер точку дотику теж беремо: будь-яке x.');
+mc(D0,'a3','x² − 6x + 9 &lt; 0',['розв’язків немає','x = 3','(−∞; 3)','(3; +∞)'],'Жодна точка параболи не лежить нижче осі.');
+mc(D0,'a4','x² − 6x + 9 ≤ 0',['x = 3','розв’язків немає','(−∞; +∞)','[3; +∞)'],'Нижче осі точок немає, але на осі — одна: x = 3.');
+
+/* 5 D<0 */
+const DN=$('#dn');
+mc(DN,'b1','−x² + 2x − 7 &lt; 0',['(−∞; +∞)','розв’язків немає','(−7; 1)','x = 1'],'Уся парабола під віссю — нерівність правильна для будь-якого x.');
+mc(DN,'b2','−x² + 2x − 7 ≥ 0',['розв’язків немає','(−∞; +∞)','x = 1','[1; 7]'],'Жодна точка не лежить над віссю чи на ній.');
+mc(DN,'b3','x² + 9 &gt; 0 — чому відповідь «усі числа»?',['x² ≥ 0, тож x² + 9 ≥ 9 &gt; 0','бо 9 — додатне число','бо коренів два','бо a &lt; 0'],'Ще швидше, ніж через D!');
+
+/* 6 шпаргалка */
+const CH=[['&gt; 0','(−∞; x₁) ∪ (x₂; +∞)','усі x, крім x₀','(−∞; +∞)'],['≥ 0','(−∞; x₁] ∪ [x₂; +∞)','(−∞; +∞)','(−∞; +∞)'],['&lt; 0','(x₁; x₂)','розв’язків немає','розв’язків немає'],['≤ 0','[x₁; x₂]','x = x₀','розв’язків немає']];
+$('#cheat').innerHTML='<tr><th>Знак</th><th>D &gt; 0</th><th>D = 0</th><th>D &lt; 0</th></tr>'+CH.map(r=>`<tr><th class="big">${r[0]}</th>${r.slice(1).map(c=>`<td><button data-a="${esc(c)}">?</button></td>`).join('')}</tr>`).join('');
+const cell=(b,on)=>{b.classList.toggle('shown',on);b.textContent=on?b.dataset.a:'?'};
+$$('#cheat button').forEach(b=>b.onclick=()=>cell(b,!b.classList.contains('shown')));
+$('#cheatAll').onclick=()=>$$('#cheat button').forEach(b=>cell(b,true));$('#cheatHide').onclick=()=>$$('#cheat button').forEach(b=>cell(b,false));
+
+/* 7 фізхвилинка */
+const FX=[['x² + 4 &gt; 0','Руки вгору — будь-яке число'],['x² + 4 &lt; 0','Присісти — розв’язків немає'],['(x − 5)² ≤ 0','Руки в боки — одна точка: x = 5'],['x² − 9 &lt; 0','Руки вперед — проміжок (−3; 3)'],['−x² − 1 &lt; 0','Руки вгору — будь-яке число'],['(x + 2)² &gt; 0','Руки вперед — усі x, крім −2'],['−(x − 1)² ≥ 0','Руки в боки — одна точка: x = 1'],['−x² − 3 &gt; 0','Присісти — розв’язків немає']];
+let fi=-1;$('#fxNext').onclick=()=>{fi=(fi+1)%FX.length;$('#fx').innerHTML=FX[fi][0];$('#fxA').textContent=''};
+$('#fxShow').onclick=()=>{if(fi>=0)$('#fxA').innerHTML=FX[fi][1]};
+
+/* 8 знайди пару (12.20) */
+const PR=[['x² + 10x + 25 ≥ 0','(−∞; +∞)'],['25 − 20x + 4x² &lt; 0','розв’язків немає'],['9x² − 6x + 1 &gt; 0','усі x, крім 1/3'],['x² − 8x + 16 ≤ 0','x = 4'],['−x² − 2x − 1 &lt; 0','усі x, крім −1'],['10x − x² − 25 ≥ 0','x = 5']];
+let pSel=null,pDone=0,pErr=0;
+$('#pL').innerHTML=PR.map((p,i)=>`<button data-i="${i}">${p[0]}</button>`).join('');
+$('#pR').innerHTML=shuffle(PR.map((p,i)=>i)).map(i=>`<button data-i="${i}">${PR[i][1]}</button>`).join('');
+$$('#pL button').forEach(b=>b.onclick=()=>{if(b.classList.contains('done'))return;$$('#pL button').forEach(x=>x.classList.toggle('sel',x===b));pSel=b});
+$$('#pR button').forEach(b=>b.onclick=()=>{if(!pSel||b.classList.contains('done')){$('#pMsg').textContent='Спершу обери нерівність ліворуч.';return}
+  if(b.dataset.i===pSel.dataset.i){b.classList.add('done');pSel.classList.add('done');pSel.classList.remove('sel');b.disabled=true;pSel.disabled=true;pSel=null;pDone++;
+    $('#pMsg').innerHTML=pDone===6?`<span class="ok">Усі пари знайдено!${pErr===0?' Без жодної помилки — +2 зірочки.':''}</span>`:`<span class="ok">Пара! Залишилось: ${6-pDone}.</span>`;
+    if(pDone===6&&pErr===0&&!S.got.pairs){S.got.pairs=1;S.stars+=2;save();upStars()}}
+  else{pErr++;b.classList.remove('err');void b.offsetWidth;b.classList.add('err');$('#pMsg').innerHTML='<span class="bad">Не пара. Виділи повний квадрат: (…)² і подумай про знак.</span>'}});
+
+/* 9 системи */
+$$('[data-l]').forEach(b=>b.onclick=()=>{$('#'+b.dataset.l).classList.add('on');
+  const t={L1:'x² + 2x &gt; 0 → (−∞; −2) ∪ (0; +∞)',L2:'x² + x − 12 ≤ 0 → [−4; 3]',L3:'Перетин (жовте): <b class="mark">[−4; −2) ∪ (0; 3]</b>'};$('#sysA').innerHTML=t[b.dataset.l]});
+mc($('#sysQ'),'s1','Твоя черга (№12.36 (1)):<br>2x² + 5x − 18 ≥ 0 і x &lt; 0',['(−∞; −4,5]','[−4,5; 0)','(−∞; −4,5] ∪ [2; +∞)','[2; +∞)'],'Корені −4,5 і 2. Перша дає (−∞; −4,5] ∪ [2; +∞), а з умовою x &lt; 0 лишається (−∞; −4,5].');
+mc($('#sysQ'),'s2','№12.35 (1): x² + 7x − 8 &lt; 0 і x &gt; 0',['(0; 1)','(−8; 1)','(−8; 0)','(1; +∞)'],'Перша: (−8; 1). Спільне з x &gt; 0 — (0; 1).');
+
+/* 10 цілі розв'язки */
+function numTask(box,id,html,ans,hint){const el=document.createElement('div');el.className='card';
+  el.innerHTML=`${html}<form class="num"><input inputmode="numeric" aria-label="Відповідь" autocomplete="off"><button>Перевірити</button></form><p class="fb" aria-live="polite"></p><details><summary style="cursor:pointer;min-height:40px;font-weight:600">Підказка</summary><p class="hint">${hint}</p></details>`;
+  box.appendChild(el);let tries=0;
+  el.querySelector('form').onsubmit=e=>{e.preventDefault();const v=el.querySelector('input').value.trim().replace('−','-').replace(',','.');if(v==='')return;tries++;
+    if(Number(v)===ans){el.querySelector('.fb').innerHTML=`<span class="ok">Правильно!${tries===1?' +1 зірочка.':''}</span>`;el.querySelector('input').disabled=true;if(tries===1&&!S.got[id]){S.got[id]=1;S.stars++;save();upStars()}}
+    else el.querySelector('.fb').innerHTML='<span class="bad">Ще ні. Перевір корені й дужки.</span>'}}
+numTask($('#ints'),'i1','<p class="lvl">№12.22 (2)</p><p class="big">9x − 2x² − 4 ≥ 0</p><p>Скільки цілих розв’язків має нерівність?</p>',4,'Перепиши: 2x² − 9x + 4 ≤ 0. Корені 0,5 і 4 → [0,5; 4]. Цілі: 1, 2, 3, 4.');
+numTask($('#ints'),'i2','<p class="lvl">№12.24 · Острозька академія, 1576 р.</p><p class="big">19x + 51 − 10x² ≥ 0</p><p>Знайди суму всіх цілих розв’язків — і дізнаєшся, скільки іноземних мов вивчали перші студенти академії.</p>',5,'10x² − 19x − 51 ≤ 0, D = 2401 = 49². Корені −1,5 і 3,4. Цілі: −1, 0, 1, 2, 3.');
+numTask($('#ints'),'i3','<p class="lvl">№12.25 · «Ігри нескорених», 2025</p><p class="big">49x − 5x² − 72 ≥ 0</p><p>Знайди добуток найменшого й найбільшого натуральних розв’язків — це кількість медалей української команди в зимових видах.</p>',16,'5x² − 49x + 72 ≤ 0, D = 961 = 31². Корені 1,8 і 8. Найменший натуральний — 2, найбільший — 8.');
+
+/* 11 область визначення */
+mc($('#dom'),'o1','y = √(x² + 2x − 3)',['(−∞; −3] ∪ [1; +∞)','[−3; 1]','(−∞; −3) ∪ (1; +∞)','(−3; 1)'],'x² + 2x − 3 ≥ 0, корені −3 і 1, гілки вгору — зовні, точки зафарбовані.');
+mc($('#dom'),'o2','y = 1 / √(12 − x − x²)',['(−4; 3)','[−4; 3]','(−∞; −4) ∪ (3; +∞)','(−3; 4)'],'12 − x − x² &gt; 0 ⇔ x² + x − 12 &lt; 0, корені −4 і 3. Знак строгий — корінь у знаменнику!');
+
+/* 12 самостійна */
+const T=[
+['Рівень 1','x² + x + 7 ≥ 0 <span class="soft">(№12.26)</span>',['(−∞; +∞)','розв’язків немає','[−7; 1]','x = −0,5']],
+['Рівень 1','x² − 2x + 5 &lt; 0 <span class="soft">(№12.26)</span>',['розв’язків немає','(−∞; +∞)','(1; 5)','x = 1']],
+['Рівень 1','x² − 8x + 16 ≤ 0 <span class="soft">(№12.20)</span>',['x = 4','розв’язків немає','(−∞; +∞)','[−4; 4]']],
+['Рівень 2','9x² − 6x + 1 &gt; 0 <span class="soft">(№12.20)</span>',['(−∞; 1/3) ∪ (1/3; +∞)','(−∞; +∞)','x = 1/3','розв’язків немає']],
+['Рівень 2','−3x² + 4x − 5 &gt; 0 <span class="soft">(№12.26)</span>',['розв’язків немає','(−∞; +∞)','(−5; 4)','x = 2/3']],
+['Рівень 2','25x² − 10x + 1 ≥ 0 <span class="soft">(№12.21)</span>',['(−∞; +∞)','x = 0,2','розв’язків немає','[0,2; +∞)']],
+['Рівень 3','Система: x² + 7x − 8 &lt; 0, x &gt; 0 <span class="soft">(№12.35)</span>',['(0; 1)','(−8; 1)','(1; +∞)','(−8; 0)']],
+['Рівень 3','Система: 2x² + 5x − 3 ≥ 0, 2x − 6 &gt; 0 <span class="soft">(№12.35)</span>',['(3; +∞)','[0,5; 3)','(−∞; −3] ∪ (3; +∞)','[0,5; +∞)']],
+['Рівень 3','Область визначення y = √(3 − x² + 2x) <span class="soft">(№12.19)</span>',['[−1; 3]','(−1; 3)','(−∞; −1] ∪ [3; +∞)','[−3; 1]']],
+['Рівень 3','Скільки цілих розв’язків має 2x² − 7x + 3 ≤ 0? <span class="soft">(№12.23)</span>',3],
+['Рівень 4','Найменший цілий розв’язок 4x² + 11x − 20 &lt; 0 <span class="soft">(№12.29)</span>',-3],
+['Рівень 4','Найбільший цілий розв’язок −3x² − 11x + 14 ≥ 0 <span class="soft">(№12.30)</span>',1]];
+function renderTest(){const t=S.test;$('#tStart').hidden=true;$('#test').hidden=false;
+  $('#test').innerHTML=`<p class="big" style="font-weight:600">Учень: ${esc(t.name)}</p>`+T.map((q,k)=>{const isNum=!Array.isArray(q[2]);
+    return `<div class="tq" data-k="${k}"><span class="lvl">${k+1}. ${q[0]}</span><p class="q" style="font-weight:700;font-size:20px">${q[1]}</p>`+
+    (isNum?`<form class="num"><input inputmode="numeric" aria-label="Відповідь до завдання ${k+1}" autocomplete="off"><button>Відповісти</button></form>`:
+    `<div class="mc"><div class="o">${t.ord[k].map(i=>`<button data-i="${i}">${q[2][i]}</button>`).join('')}</div></div>`)+`<p class="fb" aria-live="polite"></p></div>`}).join('');
+  $$('.tq').forEach(box=>{const k=+box.dataset.k;const q=T[k];
+    const mark=(right,val)=>{box.querySelectorAll('button,input').forEach(x=>x.disabled=true);
+      if(Array.isArray(q[2])){box.querySelectorAll('.o button').forEach(b=>{const i=+b.dataset.i;if(i===0)b.classList.add('r');else if(i===val)b.classList.add('w')})}
+      else box.querySelector('input').value=val;
+      box.querySelector('.fb').innerHTML=right?'<span class="ok">Правильно, +1 бал</span>':`<span class="bad">Помилка.</span> Правильна відповідь: <b>${Array.isArray(q[2])?q[2][0]:String(q[2]).replace('-','−')}</b>`};
+    if(t.ans[k]!=null)mark(t.ans[k].r,t.ans[k].v);
+    const answer=(r,v)=>{if(S.test.ans[k]!=null)return;S.test.ans[k]={r,v};save();mark(r,v);checkDone()};
+    if(Array.isArray(q[2]))box.querySelectorAll('.o button').forEach(b=>b.onclick=()=>answer(+b.dataset.i===0,+b.dataset.i));
+    else box.querySelector('form').onsubmit=e=>{e.preventDefault();const raw=box.querySelector('input').value.trim().replace('−','-').replace(',','.');if(raw===''||isNaN(Number(raw)))return;answer(Number(raw)===q[2],raw)}});
+  checkDone()}
+function checkDone(){const t=S.test,n=Object.keys(t.ans).length;if(n<T.length){$('#tRes').hidden=true;return}
+  const sc=Object.values(t.ans).filter(a=>a.r).length,g=Math.max(1,sc);
+  let h=0;for(const ch of t.name+sc+t.date)h=(h*31+ch.charCodeAt(0))>>>0;
+  const word=g>=10?'Високий рівень — блискуче!':g>=7?'Достатній рівень — молодець!':g>=4?'Середній рівень — потренуйся ще.':'Початковий рівень — повтори шпаргалку й лабораторію.';
+  const code='KN2-'+h.toString(36).toUpperCase().slice(-5);const marks=T.map((q,k)=>(k+1)+(t.ans[k].r?'✓':'✗')).join(' ');
+  const line=`${t.name} — Квадратні нерівності (самостійна) — ${sc}/12, оцінка ${g} — ${t.date} — код ${code} — ${marks}`;
+  $('#tRes').hidden=false;$('#tRes').innerHTML=`<div class="res"><div class="grade" aria-label="Оцінка ${g}">${g}</div><div style="display:grid;gap:8px"><h3>${esc(t.name)}: ${sc} з 12 правильних</h3><p class="big" style="font-weight:600">${word}</p><p>Дата: ${t.date} · Код перевірки: <b>${code}</b></p></div></div><div style="display:grid;gap:8px;margin-top:8px"><label for="tCopyTxt" style="font-weight:700">Результат для вчителя</label><textarea id="tCopyTxt" rows="3" readonly style="width:100%;font-size:16px">${esc(line)}</textarea><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="go" id="tCopy">Копіювати результат</button><button id="tAgain">Нова спроба (для іншого учня)</button><span class="fb" id="tCopyMsg" role="status"></span></div></div>`;
+  $('#tCopy').onclick=async()=>{try{await navigator.clipboard.writeText(line);$('#tCopyMsg').innerHTML='<span class="ok">Скопійовано — встав у повідомлення вчителю.</span>'}catch(e){const ta=$('#tCopyTxt');ta.focus();ta.select();$('#tCopyMsg').textContent='Текст виділено — натисни Ctrl + C.'}};
+  $('#tAgain').onclick=()=>{const b=$('#tAgain');if(!b.dataset.s){b.dataset.s=1;b.textContent='Точно? Цей результат зникне — натисни ще раз';return}S.test=null;save();$('#test').hidden=true;$('#tRes').hidden=true;$('#tStart').hidden=false;$('#tName').value=''}}
+const today=()=>{const d=new Date();return String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+d.getFullYear()};
+$('#tStart').onsubmit=e=>{e.preventDefault();const n=$('#tName').value.trim();if(n.length<3){$('#tMsg').innerHTML='<span class="bad">Впиши прізвище та ім’я.</span>';return}
+  S.test={name:n,date:today(),ans:{},ord:T.map(q=>Array.isArray(q[2])?shuffle(q[2].map((o,i)=>i)):null)};save();renderTest()};
+if(S.test)renderTest();
+
+/* 13 рефлексія */
+$$('#refl button').forEach((b,k)=>b.onclick=()=>{$$('#refl button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#reflA').textContent=['Повтори шпаргалку й порухай параболу в лабораторії — побачиш закономірність.','Ти вже близько! Тренуй системи на координатній прямій.','Супер! Спробуй завдання з параметром №12.42.'][k]});
+
+/* рулетка учнів */
+const dlg=$('#dlg');let cur=null;
+$('#names').value=S.names||'';$('#names').oninput=e=>{S.names=e.target.value;save()};
+const list=()=>$('#names').value.split('\n').map(s=>s.trim()).filter(Boolean);
+const drawLog=()=>{const e=Object.entries(S.log);$('#log').innerHTML=e.length?`<table><tr><th style="text-align:left">Учень</th><th>+</th><th>−</th></tr>${e.map(([n,v])=>`<tr><td>${esc(n)}</td><td style="text-align:center">${v[0]}</td><td style="text-align:center">${v[1]}</td></tr>`).join('')}</table>`:'<p class="soft">Тут з’являться позначки за усні відповіді.</p>'};
+$('#pickBtn').onclick=()=>{drawLog();if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','')};
+$('#dlgX').onclick=()=>dlg.close();
+$('#spin').onclick=()=>{const L=list();if(!L.length){$('#who').textContent='Додай список класу ↓';dlg.querySelector('details').open=true;return}
+  let n=0;const iv=setInterval(()=>{$('#who').textContent=L[Math.floor(Math.random()*L.length)];if(++n>14){clearInterval(iv);cur=L[Math.floor(Math.random()*L.length)];$('#who').textContent=cur;$('#mPlus').disabled=$('#mMinus').disabled=false}},90)};
+const markOral=i=>{if(!cur)return;S.log[cur]=S.log[cur]||[0,0];S.log[cur][i]++;save();drawLog();$('#mPlus').disabled=$('#mMinus').disabled=true};
+$('#mPlus').onclick=()=>markOral(0);$('#mMinus').onclick=()=>markOral(1);
+
+upStars();show(S.stage||0);
+}
+</script>
+</body>
+</html>
