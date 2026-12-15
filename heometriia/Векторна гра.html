@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Векторна гра</title>
+<meta name="claude:search" content="Інтерактивна гра для уроку узагальнення з геометрії, 9 клас, тема «Вектори на площині». Табло як у «Своїй грі»: 6 тем по 4 завдання, випадковий вибір учня і рецензента, таймер, покрокове розв’язання, оцінювання класом, рахунок і підсумок із темами для повторення перед діагностувальною роботою. Jeopardy.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Onest:wght@400;600;800&display=swap">
+<style>
+/* VOICE шкільна гра на проєкторі, бадьора і чітка
+   IDEA телевізійне табло вікторини: клітинки з балами, які відкриваються
+   PICTURE саме табло 6×4 на темному полі; у завданні великий текст і таймер-циферблат
+   COLOUR чорнильно-синій фон, жовті клітинки; a синій, b кораловий, правильне зелене
+   TYPE Unbounded + Onest
+   LAYOUT табло ліворуч, рахунок праворуч; на вузькому екрані одне під одним */
+:root{color-scheme:light;--y:#ffd23f;--ink:#15193a;--ink2:#262b57;--a:#1f4fe0;--b:#d92f1e;--ok:#0a7a47;--p:#fffdf4;--t:#fff1bf}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--ink);color:var(--p);font:18px/1.5 Onest,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Unbounded,system-ui,sans-serif;line-height:1.12;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,58px);font-weight:800}h2{font-size:clamp(22px,2.4vw,32px);font-weight:600}
+.v{position:relative;display:inline-block;font-style:italic;font-weight:700;padding-top:.14em}
+.v::before{content:"";position:absolute;left:0;right:-.1em;top:.02em;height:.3em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 8' preserveAspectRatio='none'%3E%3Cpath d='M0 4h18M14 1l5 3-5 3' fill='none' stroke='%23000' stroke-width='1.8'/%3E%3C/svg%3E") center/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 8' preserveAspectRatio='none'%3E%3Cpath d='M0 4h18M14 1l5 3-5 3' fill='none' stroke='%23000' stroke-width='1.8'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+.va{color:var(--a)}.vb{color:var(--b)}.nw{white-space:nowrap}
+button,textarea,select{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--y);outline-offset:3px}
+.btn{min-height:52px;border:0;border-radius:14px;background:var(--y);color:var(--ink);font-weight:800;padding:10px 22px;font-size:18px}
+.ghost{background:none;color:var(--p);border:2px solid #fffdf466}
+[hidden]{display:none!important}
+.wrap{max-width:1500px;margin:auto;padding:22px max(3vw,16px) 32px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#setup .grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:center;margin-top:24px}
+#setup textarea{width:100%;min-height:300px;border-radius:16px;border:0;background:var(--p);color:var(--ink);padding:16px;font-size:18px}
+#setup label{font-weight:600;display:block;margin-bottom:8px}
+.how{display:grid;gap:12px;margin:18px 0}.how div{display:flex;gap:14px;align-items:flex-start}.how b{flex:none;width:44px;height:44px;border-radius:50%;background:var(--y);color:var(--ink);display:grid;place-items:center;font:800 20px Unbounded,sans-serif}
+@media(max-width:800px){#setup .grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="setup" class="wrap">
+<h1>Векторна гра</h1>
+<p style="font-size:21px;margin:10px 0 0;max-width:60ch">Узагальнення з теми «Вектори на площині». Готуємося до діагностувальної роботи разом.</p>
+<div class="grid"><div>
+<div class="how"><div><b>1</b><span>Гра обирає, хто відповідає. Учень обирає тему і бали та розв’язує біля дошки.</span></div>
+<div><b>2</b><span>Гра обирає рецензента. Він перевіряє розв’язання і пояснює помилки, якщо вони є.</span></div>
+<div><b>3</b><span>Клас голосує: «Усе правильно», «Є недоліки» чи «Не вийшло». Бали йдуть на табло.</span></div>
+<div><b>4</b><span>Двічі на табло ховається «Кіт у мішку»: це завдання треба віддати однокласнику.</span></div></div>
+<button class="btn ghost" id="cheat1">Опорний конспект теми</button>
+</div><div>
+<label for="names">Список класу, кожне ім’я з нового рядка</label>
+<textarea id="names" placeholder="Залиш порожнім, і гратимуть три ряди"></textarea>
+<div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:14px"><button class="btn" id="go">Почати гру</button><button class="btn ghost" id="cont" hidden>Продовжити збережену гру</button></div>
+</div></div></section>
+
+<style>
+#game .top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+#game .top div{display:flex;gap:10px;flex-wrap:wrap}
+.lay{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;align-items:start}
+.board{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.cat{background:var(--ink2);border-radius:12px;padding:12px 8px;text-align:center;font-weight:800;font-size:clamp(14px,1.25vw,19px);line-height:1.25;display:grid;place-items:center;min-height:78px}
+.cell{min-height:clamp(70px,10vh,112px);border:0;border-radius:12px;background:var(--y);color:var(--ink);font:800 clamp(30px,3.6vw,54px)/1 Unbounded,sans-serif;transition:transform .15s}
+.cell:hover{transform:scale(1.04)}
+.cell.done{background:#2f3566;color:#fffdf4;font:600 14px/1.3 Onest,sans-serif;padding:6px}
+.cell.done b{display:block;font:800 22px Unbounded,sans-serif;color:var(--y)}
+.side{background:var(--ink2);border-radius:18px;padding:18px}
+.side h3{font-size:18px;margin-bottom:10px}
+.pl{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;align-items:center;padding:7px 4px;border-bottom:1px solid #fffdf41f;font-size:17px}
+.pl .r{color:#a7acd6;font-size:14px}.pl .s{font:800 18px Unbounded,sans-serif;color:var(--y);white-space:nowrap}
+.pl .c{font-size:13px;color:#a7acd6}
+#pick{width:100%;margin-top:14px}
+.now{background:var(--y);color:var(--ink);border-radius:14px;padding:12px 14px;margin-top:12px;text-align:center}
+.now small{display:block;font-weight:600}.now b{font:800 24px Unbounded,sans-serif;display:block;line-height:1.2;overflow-wrap:anywhere}
+.list{max-height:46vh;overflow:auto}
+@media(max-width:980px){.lay{grid-template-columns:minmax(0,1fr)}.board{gap:6px}.cat{font-size:12px;min-height:64px;padding:6px 3px}}
+@media(max-width:600px){.board{gap:4px}.cat{font-size:10px;hyphens:auto;overflow-wrap:anywhere;padding:4px 2px}.cell{font-size:24px}.cell.done{font-size:10px;padding:2px}.cell.done b{font-size:15px}}
+</style>
+<section id="game" class="wrap" hidden>
+<div class="top"><h2>Вектори на площині</h2><div><button class="btn ghost" id="cheat2">Конспект</button><button class="btn ghost" id="fin">Завершити гру</button></div></div>
+<div class="lay"><div class="board" id="board"></div>
+<aside class="side"><h3>Табло</h3><div class="list" id="score"></div>
+<div class="now" id="nowbox"><small>Відповідає</small><b id="now">ще ніхто</b></div>
+<button class="btn" id="pick">Хто наступний?</button></aside></div></section>
+
+<style>
+#task{min-height:100%;background:var(--p);color:var(--ink)}
+#task .head{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.tag{background:var(--ink);color:var(--y);border-radius:99px;padding:6px 16px;font-weight:800}
+.tl{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:36px;margin-top:22px;align-items:start}
+.q{font-size:clamp(26px,3vw,42px);line-height:1.45;font-weight:600}
+.fig{max-width:520px;margin-top:16px}
+.steps{list-style:none;padding:0;margin:22px 0 0;display:grid;gap:10px}
+.steps li{background:var(--t);border-radius:12px;padding:10px 18px;font-size:clamp(20px,2vw,28px);animation:in .35s both}
+.ans{background:var(--ok);color:#fff;border-radius:14px;padding:14px 22px;font:700 clamp(26px,3vw,40px)/1.3 Onest,sans-serif;margin-top:10px;animation:in .35s both}
+.ans .v{color:#fff}
+@keyframes in{from{opacity:0;transform:translateY(12px)}}
+.who{background:var(--ink);color:var(--p);border-radius:18px;padding:16px;display:grid;gap:10px}
+.who small{color:#a7acd6;font-weight:600}.who b{font:800 22px/1.2 Unbounded,sans-serif;display:block;overflow-wrap:anywhere}
+.who select{width:100%;min-height:44px;border-radius:10px;border:0;background:var(--p);color:var(--ink);padding:6px 10px}
+#clock{display:block;width:100%;max-width:220px;margin:0 auto}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.dark{background:var(--ink);color:var(--p)}
+.cat2{background:var(--b);color:#fff;border-radius:16px;padding:16px 20px;font-size:22px;margin-top:16px}
+.vote{background:var(--ink);color:var(--p);border-radius:18px;padding:20px;margin-top:22px}
+.vote h3{font-size:22px}.crit{margin:8px 0 0;padding-left:1.2em;color:#d7daf2}
+.vbtn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.vbtn button{min-height:64px;border:3px solid transparent;border-radius:14px;font-weight:800;font-size:18px;color:#fff}
+.vbtn button.on{border-color:var(--y)}
+.chk{display:flex;gap:12px;align-items:center;margin-top:14px;font-size:18px;min-height:44px}.chk input{width:26px;height:26px}
+@media(max-width:900px){.tl{grid-template-columns:minmax(0,1fr)}.vbtn{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="task" hidden><div class="wrap">
+<div class="head"><span class="tag" id="ttag"></span><button class="btn dark" id="back">До табло без оцінки</button></div>
+<div class="tl"><div><div class="q" id="tq"></div><div id="tcat"></div><ol class="steps" id="tsteps"></ol><div id="tans"></div>
+<div class="row"><button class="btn dark" id="nextstep">Показати перший крок</button><button class="btn" id="showans">Показати відповідь</button></div>
+<div class="vote" id="vote" hidden><h3>Клас оцінює</h3><ol class="crit"><li>Чи правильна відповідь?</li><li>Чи правильно записано розв’язання?</li><li>Чи зміг учень пояснити кожен крок?</li></ol>
+<div class="vbtn"><button data-k="1" style="background:var(--ok)">Усе правильно</button><button data-k=".5" style="background:#b8860b">Є недоліки</button><button data-k="0" style="background:var(--b)">Не вийшло</button></div>
+<label class="chk"><input type="checkbox" id="revok"> Рецензія влучна: +1 бал рецензенту</label>
+<button class="btn" id="save" style="margin-top:12px" disabled>Записати бали і до табло</button></div></div>
+<aside class="who"><svg id="clock" viewBox="0 0 120 120" aria-label="Таймер"></svg><button class="btn" id="tbtn">Старт</button>
+<div><small>Відповідає</small><select id="selA" aria-label="Хто відповідає"></select></div>
+<div><small>Рецензент</small><b id="rev"></b><button class="btn ghost" id="reroll" style="margin-top:8px;min-height:44px;width:100%">Інший рецензент</button></div></aside></div>
+</div></section>
+
+<style>
+#final .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;margin-top:22px}
+.bars div{margin-top:12px}.bars .lab{display:flex;justify-content:space-between;font-weight:600}.bars .tr{height:18px;background:var(--ink2);border-radius:9px;overflow:hidden;margin-top:4px}.bars .tr i{display:block;height:100%;background:var(--y)}
+.bars .weak .tr i{background:var(--b)}
+#rtext{width:100%;min-height:260px;border-radius:14px;border:0;background:var(--p);color:var(--ink);padding:14px;font-size:15px}
+.rep{background:var(--b);border-radius:16px;padding:16px 20px;margin-top:18px}
+@media(max-width:900px){#final .grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="final" class="wrap" hidden><h1 id="champ"></h1>
+<div class="grid"><div><h2>Як клас знає тему</h2><div class="bars" id="bars"></div><div class="rep" id="rep"></div></div>
+<div><h2>Результати для журналу</h2><textarea id="rtext" readonly aria-label="Результати"></textarea>
+<div class="row"><button class="btn" id="copy">Скопіювати результати</button><button class="btn ghost" id="toboard">Повернутися до табло</button><button class="btn ghost" id="reset">Нова гра</button></div></div></div></section>
+
+<style>
+#cheat{position:fixed;inset:0;background:#15193ae6;display:grid;place-items:center;padding:16px;z-index:5}
+#cheat .in{background:var(--p);color:var(--ink);border-radius:20px;max-width:1100px;width:100%;max-height:92vh;overflow:auto;padding:24px}
+.cg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:12px;margin-top:16px}
+.cg div{background:var(--t);border-radius:14px;padding:14px 16px;font-size:18px}.cg h3{font-size:17px;margin-bottom:6px}
+.cg p{margin:4px 0}
+</style>
+<div id="cheat" hidden><div class="in"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h2>Опорний конспект</h2><button class="btn" id="cx">Закрити</button></div><div class="cg" id="cg"></div></div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const V=(l,c)=>`<span class="v ${c===0?'va':c===1?'vb':''}">${l}</span>`;
+const a=V('a',0),b=V('b',1),AB=V('AB'),AD=V('AD'),AC=V('AC'),BC=V('BC'),CD=V('CD'),DB=V('DB'),AO=V('AO');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const para=(o)=>`<svg class="fig" viewBox="0 0 420 220" aria-label="Паралелограм ABCD"><path d="M40 190L120 30H380L300 190Z" fill="#fff1bf" stroke="#15193a" stroke-width="3"/>${o?'<path d="M40 190L380 30M120 30L300 190" stroke="#8b90b8" stroke-width="2" stroke-dasharray="7 6"/><circle cx="210" cy="110" r="6" fill="#15193a"/><text x="220" y="136" font-size="24" font-weight="700" fill="#15193a">O</text>':''}<g font-size="26" font-weight="700" fill="#15193a" font-family="Onest,sans-serif"><text x="14" y="206">A</text><text x="100" y="22">B</text><text x="386" y="26">C</text><text x="306" y="214">D</text></g></svg>`;
+const quad=`<svg class="fig" viewBox="0 0 420 220" aria-label="Ламана ABCD"><path d="M40 180L130 40L300 60L380 190" fill="none" stroke="#15193a" stroke-width="3"/><path d="M40 180L380 190" stroke="#0a7a47" stroke-width="3" stroke-dasharray="8 6"/><g font-size="26" font-weight="700" fill="#15193a" font-family="Onest,sans-serif"><text x="14" y="196">A</text><text x="116" y="32">B</text><text x="300" y="50">C</text><text x="386" y="212">D</text></g></svg>`;
+const CATS=[
+{n:'Координати і модуль',t:[
+ {q:`Знайдіть координати вектора ${AB}, якщо A(2; −1), B(5; 3).`,s:[`${AB}(x<sub>B</sub> − x<sub>A</sub>; y<sub>B</sub> − y<sub>A</sub>)`,`${AB}(5 − 2; 3 − (−1))`],r:`${AB}(3; 4)`},
+ {q:`Знайдіть |${a}|, якщо ${a}(−6; 8).`,s:[`|${a}| = √(x² + y²)`,`|${a}| = √(36 + 64) = √100`],r:'10'},
+ {q:`Знайдіть довжину відрізка AB, якщо A(−1; 2), B(3; −1).`,s:[`${AB}(3 − (−1); −1 − 2) = ${AB}(4; −3)`,`|${AB}| = √(16 + 9) = √25`],r:'AB = 5'},
+ {q:`Модуль вектора ${a}(x; 12) дорівнює 13. Знайдіть x.`,s:[`x² + 12² = 13²`,`x² = 169 − 144 = 25`],r:'x = 5 або x = −5'}]},
+{n:'Дії з векторами',t:[
+ {q:`${a}(2; −3), ${b}(−1; 4). Знайдіть координати ${a} + ${b}.`,s:[`Додаємо відповідні координати: (2 + (−1); −3 + 4)`],r:'(1; 1)'},
+ {q:`${a}(2; −3), ${b}(−1; 4). Знайдіть координати ${a} − ${b}.`,s:[`Віднімаємо відповідні координати: (2 − (−1); −3 − 4)`],r:'(3; −7)'},
+ {cat:1,q:`${a}(1; 2), ${b}(−1; 0). Знайдіть координати вектора 2${a} − 3${b}.`,s:[`2${a}(2; 4), &nbsp;3${b}(−3; 0)`,`(2 − (−3); 4 − 0)`],r:'(5; 4)'},
+ {q:`${a}(1; −1), ${b}(1; 7). Знайдіть |3${a} + ${b}|.`,s:[`3${a}(3; −3)`,`3${a} + ${b} = (4; 4)`,`|(4; 4)| = √(16 + 16) = √32`],r:'4√2'}]},
+{n:'Вектори у фігурах',t:[
+ {q:`ABCD — паралелограм. Знайдіть суму ${AB} + ${AD}.`,f:para(0),s:[`Правило паралелограма: сума — це діагональ, що виходить зі спільного початку A`],r:AC},
+ {q:`Спростіть вираз ${AB} + ${BC} + ${CD}.`,f:quad,s:[`Правило многокутника: кінець кожного вектора — початок наступного`,`Ідемо A → B → C → D, тобто з A одразу в D`],r:AD},
+ {q:`ABCD — паралелограм. Знайдіть різницю ${AB} − ${AD}.`,f:para(0),s:[`Вектори мають спільний початок A`,`Різниця йде від кінця від’ємника до кінця зменшуваного: від D до B`],r:DB},
+ {q:`ABCD — паралелограм, O — точка перетину діагоналей. ${AB} = ${a}, ${AD} = ${b}. Виразіть ${AO} через ${a} і ${b}.`,f:para(1),s:[`${AC} = ${a} + ${b} (правило паралелограма)`,`Діагоналі паралелограма точкою перетину діляться навпіл`,`${AO} = ½ ${AC}`],r:`${AO} = ½(${a} + ${b})`}]},
+{n:'Колінеарні вектори',t:[
+ {q:`Чи колінеарні вектори ${a}(2; −4) і ${b}(−1; 2)?`,s:[`Відношення координат: 2 : (−1) = −2 і −4 : 2 = −2`,`Відношення рівні, отже ${a} = −2${b}`],r:'Так, і вони протилежно напрямлені'},
+ {cat:1,q:`За якого y вектори ${a}(3; y) і ${b}(6; −8) колінеарні?`,s:[`Координати пропорційні: 3 : 6 = y : (−8)`,`y = −8 · ½`],r:'y = −4'},
+ {q:`Знайдіть вектор, однаково напрямлений з ${a}(3; −4), модуль якого дорівнює 10.`,s:[`|${a}| = √(9 + 16) = 5`,`Потрібен вектор удвічі довший і того ж напрямку: 2${a}`],r:'(6; −8)'},
+ {q:`Вектор ${a} колінеарний вектору ${b}(−1; 4), а ${a} · ${b} = −34. Знайдіть координати ${a}.`,s:[`${a} = k${b}, тобто ${a}(−k; 4k)`,`${a} · ${b} = k + 16k = 17k`,`17k = −34, k = −2`],r:`${a}(2; −8)`}]},
+{n:'Скалярний добуток',t:[
+ {q:`Знайдіть ${a} · ${b}, якщо ${a}(3; −2), ${b}(4; 5).`,s:[`${a} · ${b} = x₁x₂ + y₁y₂`,`3 · 4 + (−2) · 5 = 12 − 10`],r:'2'},
+ {q:`|${a}| = 4, |${b}| = 3, кут між ними 60°. Знайдіть ${a} · ${b}.`,s:[`${a} · ${b} = |${a}| · |${b}| · cos φ`,`4 · 3 · ½`],r:'6'},
+ {q:`|${a}| = 2, |${b}| = 3, кут між ними 120°. Знайдіть (${a} + ${b}) · ${a}.`,s:[`(${a} + ${b}) · ${a} = ${a}² + ${a} · ${b}`,`${a}² = |${a}|² = 4`,`${a} · ${b} = 2 · 3 · (−½) = −3`],r:'4 − 3 = 1'},
+ {q:`|${a}| = 3, |${b}| = 4, кут між ними 60°. Знайдіть |${a} − ${b}|.`,s:[`|${a} − ${b}|² = ${a}² − 2${a} · ${b} + ${b}²`,`${a} · ${b} = 3 · 4 · ½ = 6`,`9 − 12 + 16 = 13`],r:'√13'}]},
+{n:'Кут і перпендикуляр&shy;ність',t:[
+ {q:`Чи перпендикулярні вектори ${a}(4; −3) і ${b}(6; 8)?`,s:[`${a} · ${b} = 4 · 6 + (−3) · 8 = 24 − 24 = 0`],r:'Так, бо скалярний добуток дорівнює 0'},
+ {q:`За якого x вектори ${a}(x; 2) і ${b}(4; −6) перпендикулярні?`,s:[`${a} · ${b} = 0: &nbsp;4x + 2 · (−6) = 0`,`4x = 12`],r:'x = 3'},
+ {q:`Знайдіть кут між векторами ${a}(1; 1) і ${b}(0; −3).`,s:[`${a} · ${b} = 0 − 3 = −3`,`|${a}| = √2, &nbsp;|${b}| = 3`,`cos φ = −3 : (3√2) = −√2/2`],r:'φ = 135°'},
+ {q:`Знайдіть кут A трикутника ABC, якщо A(1; 2), B(4; 2), C(4; 5).`,s:[`${AB}(3; 0), &nbsp;${AC}(3; 3)`,`${AB} · ${AC} = 9; &nbsp;|${AB}| = 3, &nbsp;|${AC}| = 3√2`,`cos A = 9 : (9√2) = √2/2`],r:'∠A = 45°'}]}];
+const CHEAT=[['Координати вектора',`${AB}(x<sub>B</sub> − x<sub>A</sub>; y<sub>B</sub> − y<sub>A</sub>)`],['Модуль',`|${a}| = √(x² + y²)`],['Сума і різниця',`${a} ± ${b} = (x₁ ± x₂; y₁ ± y₂)`],['Множення на число',`k${a} = (kx; ky)`],['Правила',`Трикутника: ${AB} + ${V('BC')} = ${AC}<br>Паралелограма: ${AB} + ${AD} = ${AC}`],['Колінеарність',`Координати пропорційні: x₁ : x₂ = y₁ : y₂, тобто ${b} = k${a}`],['Скалярний добуток',`${a} · ${b} = x₁x₂ + y₁y₂<br>${a} · ${b} = |${a}| · |${b}| · cos φ`],['Скалярний квадрат',`${a}² = |${a}|²`],['Перпендикулярність',`${a} ⊥ ${b} ⟺ ${a} · ${b} = 0`],['Кут між векторами',`cos φ = (x₁x₂ + y₁y₂) : (|${a}| · |${b}|)`],['Косинуси',`cos 0° = 1, cos 30° = √3/2, cos 45° = √2/2, cos 60° = ½, cos 90° = 0, cos 120° = −½, cos 135° = −√2/2, cos 180° = −1`]];
+$('cg').innerHTML=CHEAT.map(([h,t])=>`<div><h3>${h}</h3><p>${t}</p></div>`).join('');
+const TIME=[60,90,120,180];
+let S={players:[],done:{},now:null};
+const KEY='vgra-v1',save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const show=id=>{for(const s of['setup','game','task','final'])$(s).hidden=s!==id;scrollTo(0,0)};
+const fmt=x=>String(x).replace('.',',');
+function renderBoard(){
+  $('board').innerHTML=CATS.map(c=>`<div class="cat">${c.n}</div>`).join('')+[0,1,2,3].map(r=>CATS.map((c,ci)=>{const id=ci+'-'+r,d=S.done[id];
+   return d?`<button class="cell done" data-id="${id}" aria-label="${esc(d.who)}, ${fmt(d.pts)} з ${r+1}"><b>${fmt(d.pts)}/${r+1}</b>${esc(d.who)}</button>`:`<button class="cell" data-id="${id}" aria-label="${c.n.replace('&shy;','')}, ${r+1} бал">${r+1}</button>`}).join('')).join('');
+  const P=[...S.players].sort((x,y)=>y.pts-x.pts||x.name.localeCompare(y.name));
+  $('score').innerHTML=P.map((p,i)=>`<div class="pl"><span class="r">${i+1}</span><span>${esc(p.name)}<span class="c"> · відповідей: ${p.n}</span></span><span class="s">${fmt(p.pts)}</span></div>`).join('');
+  $('now').textContent=S.now==null?'ще ніхто':S.players[S.now].name;
+}
+const rnd=k=>Math.floor(Math.random()*k);
+function pickNext(cb){const m=Math.min(...S.players.map(p=>p.n)),pool=S.players.map((p,i)=>i).filter(i=>S.players[i].n===m&&(i!==S.now||S.players.length===1));
+  const fin=pool[rnd(pool.length)];if(matchMedia('(prefers-reduced-motion: reduce)').matches){S.now=fin;save();renderBoard();return}
+  let k=0;const t=setInterval(()=>{$('now').textContent=S.players[rnd(S.players.length)].name;if(++k>14){clearInterval(t);S.now=fin;save();renderBoard()}},80)}
+$('pick').onclick=()=>pickNext();
+function start(list){S={players:list.map(n=>({name:n,pts:0,n:0})),done:{},now:null};save();renderBoard();show('game')}
+$('go').onclick=()=>{const L=[...new Set($('names').value.split('\n').map(s=>s.trim()).filter(Boolean))];start(L.length>=2?L:['Ряд 1','Ряд 2','Ряд 3'])};
+{try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.players&&o.players.length){$('cont').hidden=false;$('cont').onclick=()=>{S=o;renderBoard();show('game')}}}catch(e){}}
+for(const b of[$('cheat1'),$('cheat2')])b.onclick=()=>{$('cheat').hidden=false;$('cx').focus()};
+$('cx').onclick=()=>$('cheat').hidden=true;$('cheat').onclick=e=>{if(e.target===$('cheat'))$('cheat').hidden=true};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('cheat').hidden=true});
+/* завдання */
+let cur=null,step=0,vote=null,rev=null,tleft=0,tmax=0,tid=null;
+function clock(){const f=tmax?tleft/tmax:0,ang=f*2*Math.PI,x=60+50*Math.sin(ang),y=60-50*Math.cos(ang);
+  const arc=f>=1?'<circle cx="60" cy="60" r="50" fill="#ffd23f"/>':f<=0?'':`<path d="M60 60V10A50 50 0 ${ang>Math.PI?1:0} 1 ${x.toFixed(2)} ${y.toFixed(2)}Z" fill="${tleft<=10?'#d92f1e':'#ffd23f'}"/>`;
+  $('clock').innerHTML=`<circle cx="60" cy="60" r="56" fill="#262b57"/>${arc}<circle cx="60" cy="60" r="34" fill="#15193a"/><text x="60" y="68" text-anchor="middle" font-size="22" font-weight="800" fill="#fffdf4" font-family="Unbounded,sans-serif">${tleft>0?Math.floor(tleft/60)+':'+String(tleft%60).padStart(2,'0'):'Час!'}</text>`}
+function stopT(){clearInterval(tid);tid=null;$('tbtn').textContent=tleft>0?'Старт':'Ще раз'}
+$('tbtn').onclick=()=>{if(tid){stopT();return}if(tleft<=0)tleft=tmax;$('tbtn').textContent='Пауза';tid=setInterval(()=>{tleft--;clock();if(tleft<=0)stopT()},1000)};
+function pickRev(){const A=+$('selA').value,pool=S.players.map((p,i)=>i).filter(i=>i!==A&&i!==rev);rev=pool.length?pool[rnd(pool.length)]:null;$('rev').textContent=rev==null?'клас':S.players[rev].name}
+$('reroll').onclick=pickRev;
+function openCell(id){const [ci,r]=id.split('-').map(Number),T=CATS[ci].t[r];cur={id,ci,r,T};step=0;vote=null;
+  $('ttag').textContent=`${CATS[ci].n.replace('&shy;','')} · ${r+1} ${r?r<4?'бали':'балів':'бал'}`;
+  $('tq').innerHTML=T.q+(T.f||'');$('tsteps').innerHTML='';$('tans').innerHTML='';$('vote').hidden=true;$('save').disabled=true;$('revok').checked=false;
+  for(const x of document.querySelectorAll('.vbtn button'))x.classList.remove('on');
+  $('nextstep').hidden=false;$('nextstep').textContent='Показати перший крок';$('showans').hidden=false;
+  $('selA').innerHTML=S.players.map((p,i)=>`<option value="${i}">${esc(p.name)}</option>`).join('');
+  if(S.now==null)S.now=rnd(S.players.length);$('selA').value=S.done[id]?S.done[id].a:S.now;
+  $('tcat').innerHTML=T.cat?'<div class="cat2"><b>Кіт у мішку!</b> Відповідач не розв’язує сам: він обирає, кому віддати завдання. Зміни ім’я у списку «Відповідає».</div>':'';
+  rev=null;pickRev();tmax=TIME[r];tleft=tmax;stopT();clock();show('task')}
+$('board').onclick=e=>{const c=e.target.closest('.cell');if(c)openCell(c.dataset.id)};
+$('selA').onchange=()=>{if(+$('selA').value===rev)pickRev()};
+$('nextstep').onclick=()=>{const s=cur.T.s;if(step<s.length){$('tsteps').insertAdjacentHTML('beforeend',`<li>${s[step]}</li>`);step++}
+  $('nextstep').textContent=step<s.length?'Наступний крок':'Кроки показано';if(step>=s.length)$('nextstep').hidden=true};
+$('showans').onclick=()=>{while(step<cur.T.s.length)$('nextstep').click();$('tans').innerHTML=`<div class="ans">Відповідь: ${cur.T.r}</div>`;$('showans').hidden=true;$('vote').hidden=false;stopT();$('vote').scrollIntoView({behavior:'smooth',block:'nearest'})};
+document.querySelector('.vbtn').onclick=e=>{const x=e.target.closest('button');if(!x)return;vote=+x.dataset.k;for(const y of document.querySelectorAll('.vbtn button'))y.classList.toggle('on',y===x);$('save').disabled=false};
+$('save').onclick=()=>{const {id,r}=cur,A=+$('selA').value,old=S.done[id];
+  if(old){S.players[old.a].pts-=old.pts;S.players[old.a].n--;if(old.rv!=null&&old.rb)S.players[old.rv].pts-=1}
+  const pts=vote*(r+1),rb=$('revok').checked&&rev!=null;
+  S.players[A].pts+=pts;S.players[A].n++;if(rb)S.players[rev].pts+=1;
+  S.done[id]={a:A,who:S.players[A].name,pts,rv:rev,rb,max:r+1};S.now=A;save();stopT();renderBoard();show('game');
+  if(Object.keys(S.done).length===24)finish();else pickNext()};
+$('back').onclick=()=>{stopT();renderBoard();show('game')};
+/* підсумок */
+function finish(){stopT();const P=[...S.players].sort((x,y)=>y.pts-x.pts);
+  const top=P.filter(p=>p.pts===P[0].pts&&p.pts>0);$('champ').textContent=top.length?(top.length>1?'Переможці: ':'Переможець: ')+top.map(p=>p.name).join(', '):'Гру завершено';
+  const st=CATS.map((c,ci)=>{let g=0,m=0;for(let r=0;r<4;r++){const d=S.done[ci+'-'+r];if(d){g+=d.pts;m+=d.max}}return{n:c.n.replace('&shy;',''),g,m,p:m?Math.round(g/m*100):null}});
+  const played=st.filter(x=>x.p!=null),low=Math.min(...played.map(x=>x.p));
+  $('bars').innerHTML=st.map(x=>`<div class="${x.p!=null&&x.p===low&&x.p<75?'weak':''}"><div class="lab"><span>${x.n}</span><span>${x.p==null?'не грали':x.p+'%'}</span></div><div class="tr"><i style="width:${x.p||0}%"></i></div></div>`).join('');
+  const weak=played.filter(x=>x.p<75).sort((x,y)=>x.p-y.p);
+  $('rep').innerHTML=weak.length?`<b>Повторити перед діагностувальною:</b> ${weak.map(x=>x.n).join(', ')}.`:played.length?'<b>Усі теми засвоєно на 75% і більше.</b> Перед діагностувальною повторіть опорний конспект.':'<b>Ще не розіграно жодного завдання.</b>';
+  const d=new Date(),z=x=>String(x).padStart(2,'0');
+  $('rtext').value=`УЗАГАЛЬНЕННЯ: ВЕКТОРИ НА ПЛОЩИНІ\nДата: ${z(d.getDate())}.${z(d.getMonth()+1)}.${d.getFullYear()}\n\nБали учнів:\n`+P.map((p,i)=>`${i+1}. ${p.name}: ${fmt(p.pts)} (відповідей: ${p.n})`).join('\n')+`\n\nЗасвоєння тем:\n`+st.map(x=>`${x.n}: ${x.p==null?'не грали':x.p+'%'}`).join('\n');
+  show('final')}
+$('fin').onclick=finish;$('toboard').onclick=()=>{renderBoard();show('game')};
+$('reset').onclick=()=>{$('names').value=S.players.map(p=>p.name).join('\n');show('setup')};
+$('copy').onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText($('rtext').value);ok=true}catch(e){}if(!ok){$('rtext').select();try{ok=document.execCommand('copy')}catch(e){}}$('copy').textContent=ok?'Скопійовано!':'Виділіть текст і скопіюйте';setTimeout(()=>$('copy').textContent='Скопіювати результати',3000)};
+}
+</script></body></html>
