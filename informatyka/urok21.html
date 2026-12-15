@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Урок 21. Безпечна синхронізація пристроїв</title>
+<meta name="claude:search" content="Інтерактивний урок інформатики для 9 класу про безпечну синхронізацію пристроїв. Учень проходить слайди з симуляторами: синхронізація нотаток між телефоном і ноутбуком, запит до ШІ, налаштування проєктора, план А і план Б, центр безпеки акаунта. Наприкінці є міні-тест і сертифікат з балами. Схоже на інтерактивну презентацію або тренажер.">
+<style>@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}</style>
+<style>
+:root{--bg:#eef3f9;--ink:#14213d;--mut:#5b6b82;--pri:#0f6cbd;--pri2:#0b4f8a;--acc:#f59e0b;--ok:#16a34a;--bad:#dc2626;--card:#fff;--line:#d5dfeb;--soft:#e6f0fb}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Segoe UI",Roboto,Arial,sans-serif}
+button,select,input,textarea{font:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:8px 14px;transition:.15s}
+button:hover{border-color:var(--pri)}
+button.pri{background:var(--pri);border-color:var(--pri);color:#fff}
+button.pri:hover{background:var(--pri2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+select,input[type=text],textarea{border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:#fff;color:var(--ink);max-width:100%}
+textarea{width:100%;min-height:90px;resize:vertical}
+header{position:sticky;top:0;z-index:20;background:linear-gradient(90deg,#0b3a66,#0f6cbd);color:#fff;padding:10px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header .tt{font-weight:700;flex:1;min-width:200px}
+header .tt small{display:block;font-weight:400;opacity:.8;font-size:13px}
+.badge{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:4px 14px;font-weight:700;white-space:nowrap}
+.prog{height:5px;background:#cfe0f3}
+.prog i{display:block;height:100%;width:0;background:var(--acc);transition:.3s}
+main{max-width:1180px;margin:0 auto;padding:22px 18px 110px}
+.slide{display:none;animation:fade .35s}
+.slide.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+h1{font-size:34px;line-height:1.2;margin:.2em 0 .4em}
+h2{font-size:27px;margin:0 0 .5em;line-height:1.25}
+h3{font-size:19px;margin:0 0 .5em}
+.kicker{display:inline-block;background:var(--acc);color:#3b2600;font-weight:700;font-size:13px;border-radius:999px;padding:3px 12px;margin-bottom:8px;letter-spacing:.3px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 2px 8px rgba(20,33,61,.05)}
+.soft{background:var(--soft);border:1px solid #c6dbf2;border-radius:14px;padding:14px 16px}
+.warn{background:#fff7e6;border:1px solid #f5d08a;border-radius:14px;padding:12px 16px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.small{font-size:14px;color:var(--mut)}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+.nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;z-index:20}
+.dots{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.dots b{width:12px;height:12px;border-radius:50%;background:#cbd6e3;cursor:pointer;display:block}
+.dots b.on{background:var(--pri);transform:scale(1.25)}
+.dots b.dn{background:var(--ok)}
+/* title */
+.hero{display:grid;grid-template-columns:1.2fr 1fr;gap:24px;align-items:center}
+.hero .ill{font-size:90px;text-align:center;line-height:1.1}
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+/* flip cards */
+.flip{perspective:900px;cursor:pointer;min-height:130px}
+.flip .in{position:relative;width:100%;height:100%;min-height:130px;transition:transform .5s;transform-style:preserve-3d}
+.flip.fl .in{transform:rotateY(180deg)}
+.flip .f,.flip .b{position:absolute;inset:0;backface-visibility:hidden;border-radius:14px;padding:14px;display:flex;align-items:center;justify-content:center;text-align:center}
+.flip .f{background:#fff;border:2px solid #c6dbf2;font-weight:600}
+.flip .b{background:#0f6cbd;color:#fff;transform:rotateY(180deg);font-size:15px}
+.flip.hi .f{border-color:var(--acc);box-shadow:0 0 0 4px #fde7b5}
+.timer{font-variant-numeric:tabular-nums;font-weight:700;font-size:22px;min-width:70px;text-align:center}
+/* theory svg */
+.tog{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;margin-bottom:8px}
+.sw{width:50px;height:28px;border-radius:999px;background:#cbd5e1;border:none;position:relative;padding:0;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.sw.on{background:var(--ok)}
+.sw.on::after{left:25px}
+.risk{cursor:pointer}
+.risk .ans{display:none;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);color:#0b4f8a}
+.risk.op .ans{display:block}
+.risk.op{border-color:#93c5fd}
+/* sim sync */
+.sim{display:grid;grid-template-columns:280px 170px 1fr;gap:14px;align-items:start}
+.phone{border:10px solid #1f2937;border-radius:32px;background:#f8fafc;min-height:470px;padding:10px;position:relative}
+.phone::before{content:"";display:block;width:70px;height:6px;border-radius:9px;background:#1f2937;margin:-4px auto 8px}
+.pbar{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin-bottom:6px}
+.mini{font-size:12px;padding:3px 8px;border-radius:999px}
+.mini.on{background:#dcfce7;border-color:#86efac}
+.mini.off{background:#fee2e2;border-color:#fca5a5}
+.lbl{font-size:12px;color:var(--mut);display:block;margin-top:4px}
+.note{background:#fff7d6;border:1px solid #f1df9b;border-radius:10px;padding:7px 9px;margin:6px 0;display:flex;gap:6px;align-items:flex-start;font-size:14px}
+.note .tx{flex:1;word-break:break-word}
+.note button{padding:1px 7px;font-size:13px}
+.pend{font-size:12px;color:#b45309;white-space:nowrap}
+.addrow{display:flex;gap:6px;margin-top:8px}
+.addrow input{flex:1;min-width:0;font-size:14px}
+.addrow button{padding:6px 10px;font-size:14px}
+.laptop .scr{border:12px solid #1f2937;border-bottom-width:16px;border-radius:12px 12px 0 0;background:#fff;min-height:330px}
+.laptop .base{height:14px;background:#9ca3af;border-radius:0 0 14px 14px;margin:0 -14px}
+.brow{background:#e5e7eb;padding:6px 10px;font-size:13px;display:flex;gap:8px;align-items:center}
+.brow .url{background:#fff;border-radius:999px;padding:2px 12px;flex:1;color:#374151}
+.keep{padding:10px}
+.keep .ng{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.cloud{text-align:center;padding-top:60px}
+.cloud .ic{font-size:64px;transition:.3s}
+.cloud.pulse .ic{transform:scale(1.25);filter:drop-shadow(0 0 12px #60a5fa)}
+.cstat{font-size:13px;border-radius:10px;padding:8px;margin-top:6px}
+.cstat.g{background:#dcfce7;color:#14532d}
+.cstat.r{background:#fee2e2;color:#7f1d1d}
+.mis li{margin:4px 0;list-style:none;padding-left:4px}
+.mis li::before{content:"○ ";color:#94a3b8;font-weight:700}
+.mis li.dn::before{content:"✓ ";color:var(--ok)}
+.mis li.dn{color:var(--ok)}
+.log{font-size:13px;color:var(--mut);max-height:130px;overflow:auto;background:#f8fafc;border-radius:8px;padding:6px 10px;border:1px solid var(--line)}
+/* ai */
+.prompt{background:#0f172a;color:#e2e8f0;border-radius:12px;padding:14px;font-family:Consolas,monospace;font-size:14px;white-space:pre-wrap;min-height:120px}
+.meter{height:12px;background:#e2e8f0;border-radius:999px;overflow:hidden}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,#ef4444,#f59e0b,#16a34a);transition:.3s}
+.step{border:2px solid var(--line);border-radius:10px;padding:8px 12px;margin:6px 0;cursor:pointer;background:#fff}
+.step.mk{border-color:var(--bad);background:#fef2f2}
+.step.good{border-color:var(--ok);background:#f0fdf4}
+.step.miss{border-color:#f59e0b;background:#fffbeb}
+/* projector */
+.pj{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.pscreen{aspect-ratio:16/9;border-radius:6px;display:flex;align-items:center;justify-content:center;text-align:center;padding:16px;font-weight:700;font-size:20px;border:6px solid #e5e7eb;box-shadow:0 8px 24px rgba(0,0,0,.15)}
+.pscreen.ns{background:#1e3a8a;color:#bfdbfe}
+.pscreen.oor{background:#111827;color:#fbbf24}
+.pscreen.desk{background:linear-gradient(135deg,#0ea5e9,#6366f1);color:#fff}
+.pscreen.good{background:#fff;color:var(--ink);border-color:#22c55e}
+.pjdev{background:#374151;color:#fff;border-radius:12px;padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.pjdev button{background:#111827;color:#fff;border-color:#4b5563}
+.lscreen{background:#fff;border:10px solid #1f2937;border-radius:10px;aspect-ratio:16/10;display:flex;align-items:center;justify-content:center;font-weight:700;text-align:center;padding:10px}
+.winp{display:none;gap:6px;flex-direction:column;margin-top:8px}
+.winp.on{display:flex}
+.winp button{text-align:left}
+.winp button.cur{border-color:var(--pri);background:var(--soft)}
+/* plan */
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.pitem{display:flex;justify-content:space-between;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:6px 0;background:#fff;flex-wrap:wrap}
+.pitem .bs{display:flex;gap:4px}
+.pitem .bs button{padding:4px 10px;font-size:14px}
+.pitem .bs button.sa{background:#2563eb;color:#fff;border-color:#2563eb}
+.pitem .bs button.sb{background:#7c3aed;color:#fff;border-color:#7c3aed}
+.pitem .bs button.sn{background:#dc2626;color:#fff;border-color:#dc2626}
+.pitem.r{border-color:var(--ok);background:#f0fdf4}
+.pitem.w{border-color:var(--bad);background:#fef2f2}
+/* security */
+.sec{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.dev{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0;background:#fff;font-size:15px}
+.dev.gone{opacity:.45;text-decoration:line-through}
+.mail{border:1px solid #fca5a5;background:#fff;border-radius:12px;padding:12px}
+.shield{font-size:46px;text-align:center}
+/* eye */
+.eyebox{position:relative;height:360px;background:linear-gradient(135deg,#ecfeff,#eef2ff);border-radius:18px;overflow:hidden;border:1px solid var(--line)}
+.eyedot{position:absolute;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fde68a,#f59e0b);box-shadow:0 0 20px #f59e0b;left:calc(50% - 22px);top:calc(50% - 22px)}
+.eyebox.run .eyedot{animation:eyes 40s linear forwards}
+@keyframes eyes{
+0%{left:calc(50% - 22px);top:calc(50% - 22px)}
+8%{left:4%;top:calc(50% - 22px)}16%{left:calc(96% - 44px);top:calc(50% - 22px)}
+24%{left:calc(50% - 22px);top:4%}32%{left:calc(50% - 22px);top:calc(96% - 44px)}
+40%{left:4%;top:4%}48%{left:calc(96% - 44px);top:calc(96% - 44px)}
+56%{left:calc(96% - 44px);top:4%}64%{left:4%;top:calc(96% - 44px)}
+72%{left:calc(50% - 22px);top:4%}78%{left:calc(96% - 44px);top:calc(50% - 22px)}84%{left:calc(50% - 22px);top:calc(96% - 44px)}90%{left:4%;top:calc(50% - 22px)}
+100%{left:calc(50% - 22px);top:calc(50% - 22px)}}
+/* test */
+.q{margin-bottom:14px}
+.q .opts{display:grid;gap:6px;margin-top:6px}
+.q .opts button{text-align:left}
+.q .opts button.sel{border-color:var(--pri);background:var(--soft);font-weight:600}
+.q .opts button.r{border-color:var(--ok);background:#dcfce7}
+.q .opts button.w{border-color:var(--bad);background:#fee2e2}
+.q .ex{display:none;font-size:14px;color:#0b4f8a;margin-top:6px}
+.q.ch .ex{display:block}
+/* conclusions */
+.conc{cursor:pointer;min-height:110px}
+.conc .a{display:none;margin-top:6px;color:#0b4f8a}
+.conc.op .a{display:block}
+/* cert */
+.cert-wrap canvas{width:100%;height:auto;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.15);background:#fff}
+.chk li{margin:3px 0}
+@media (max-width:980px){.sim{grid-template-columns:1fr}.cloud{padding-top:0}.grid3{grid-template-columns:1fr 1fr}.pj,.sec,.grid2,.hero{grid-template-columns:1fr}.phone{max-width:320px;margin:0 auto}}
+@media (max-width:600px){.grid3{grid-template-columns:1fr}h1{font-size:26px}h2{font-size:22px}}
+@media print{header,.nav,.noprint,.prog{display:none!important}.slide{display:none!important}#s-cert{display:block!important}main{padding:0}}
+</style>
+</head>
+<body>
+<header>
+  <div class="tt">Інформатика · 9 клас · Урок 21<small>Безпечна синхронізація пристроїв</small></div>
+  <div class="badge" id="who">👤 —</div>
+  <div class="badge" id="pts">⭐ 0 / 100</div>
+</header>
+<div class="prog"><i id="progBar"></i></div>
+
+<main>
+
+<!-- 0 TITLE -->
+<section class="slide" data-t="Титул" id="s-title">
+  <div class="hero">
+    <div>
+      <span class="kicker">ІНФОРМАТИКА · УРОК 21</span>
+      <h1>Безпечна синхронізація пристроїв</h1>
+      <p>Сьогодні ти налаштуєш синхронізацію між телефоном і ноутбуком, захистиш свій обліковий запис і разом з класом розберешся, як діяти, коли техніка підводить на презентації.</p>
+      <div class="card" style="max-width:460px">
+        <div class="field"><label for="inName">Прізвище та ім’я</label><input type="text" id="inName" placeholder="Наприклад: Коваленко Олена" maxlength="40"></div>
+        <div class="field"><label for="inCls">Клас</label><input type="text" id="inCls" placeholder="9-А" maxlength="8"></div>
+        <div class="row"><button class="pri" type="button" id="startBtn">Почати урок →</button><span class="small" id="startMsg"></span></div>
+      </div>
+    </div>
+    <div class="ill" aria-hidden="true">📱 ⇄ ☁️ ⇄ 💻<div style="font-size:60px">🔐</div></div>
+  </div>
+</section>
+
+<!-- 1 GOALS -->
+<section class="slide" data-t="Мета">
+  <span class="kicker">МЕТА УРОКУ</span>
+  <h2>Що ми сьогодні зробимо</h2>
+  <div class="grid3">
+    <div class="card"><div style="font-size:40px">🔄</div><h3>Зрозуміємо синхронізацію</h3><p>Як дані самі оновлюються на телефоні, планшеті й ноутбуці і що для цього потрібно.</p></div>
+    <div class="card"><div style="font-size:40px">🛡️</div><h3>Налаштуємо захист</h3><p>Пароль, двоетапна перевірка, список пристроїв: як не віддати свій акаунт чужим.</p></div>
+    <div class="card"><div style="font-size:40px">⚖️</div><h3>Оцінимо ризики</h3><p>Чим зручна хмара і чим вона небезпечна. Що робити, коли техніка підвела в найважливіший момент.</p></div>
+  </div>
+  <div class="soft" style="margin-top:16px"><b>Як працюємо:</b> симулятори спершу проходимо разом на дошці, потім кожен відтворює їх у себе. Бали за кожне завдання видно вгорі праворуч, а в кінці буде сертифікат.</div>
+</section>
+
+<!-- 2 WARMUP -->
+<section class="slide" data-t="Поміркуй">
+  <span class="kicker">ПОМІРКУЙ</span>
+  <h2>Розминка: питання-рулетка</h2>
+  <p class="small">Натисни «Крутити»: вибереться випадкове питання. Хвилина на відповідь, потім переверни картку й перевір себе.</p>
+  <div class="row" style="margin-bottom:12px"><button class="pri" type="button" id="spin">🎲 Крутити</button><button type="button" id="wuT">⏱ 1:00</button><span class="timer" id="wuTime">1:00</span></div>
+  <div class="grid3" id="wuGrid"></div>
+</section>
+
+<!-- 3 THEORY -->
+<section class="slide" data-t="Синхронізація">
+  <span class="kicker">НОВА ТЕМА</span>
+  <h2>Що таке синхронізація</h2>
+  <div class="grid2">
+    <div>
+      <div class="card" style="margin-bottom:12px"><b>Синхронізація</b> — це автоматичне узгодження даних на кількох пристроях. Змінив нотатку на телефоні, і вона вже оновилася на ноутбуці та планшеті. Посередником між пристроями є <b>хмарний сервіс</b>: Google Drive, OneDrive, iCloud, Google Keep, синхронізація в Chrome чи Edge.</div>
+      <h3>Увімкни три умови й подивись, що станеться</h3>
+      <div class="tog"><span>👤 Один обліковий запис на всіх пристроях</span><button type="button" class="sw" data-c="0" aria-label="Один обліковий запис"></button></div>
+      <div class="tog"><span>🔄 Синхронізацію увімкнено в налаштуваннях</span><button type="button" class="sw" data-c="1" aria-label="Синхронізацію увімкнено"></button></div>
+      <div class="tog"><span>🌐 Є підключення до інтернету</span><button type="button" class="sw" data-c="2" aria-label="Є інтернет"></button></div>
+      <div class="cstat r" id="thMsg">Дані не синхронізуються: умови не виконано.</div>
+    </div>
+    <div class="card" style="display:flex;align-items:center;justify-content:center">
+      <svg viewBox="0 0 400 300" width="100%" style="max-width:420px" aria-label="Схема синхронізації">
+        <g id="thPaths" stroke="#cbd5e1" stroke-width="4" fill="none" stroke-dasharray="8 8">
+          <path id="pa" d="M70 230 Q90 120 200 80"/><path id="pb" d="M200 80 Q310 120 330 230"/><path id="pc" d="M200 80 L200 230"/>
+        </g>
+        <g id="thDots" style="display:none" fill="#0f6cbd">
+          <circle r="7"><animateMotion dur="2s" repeatCount="indefinite"><mpath href="#pa"/></animateMotion></circle>
+          <circle r="7" fill="#16a34a"><animateMotion dur="2s" begin="1s" repeatCount="indefinite"><mpath href="#pb"/></animateMotion></circle>
+          <circle r="7" fill="#f59e0b"><animateMotion dur="2s" begin=".5s" repeatCount="indefinite"><mpath href="#pc"/></animateMotion></circle>
+        </g>
+        <text x="200" y="75" font-size="60" text-anchor="middle">☁️</text>
+        <text x="70" y="275" font-size="50" text-anchor="middle">📱</text>
+        <text x="200" y="275" font-size="50" text-anchor="middle">📟</text>
+        <text x="330" y="275" font-size="50" text-anchor="middle">💻</text>
+        <text x="70" y="296" font-size="13" text-anchor="middle" fill="#5b6b82">телефон</text>
+        <text x="200" y="296" font-size="13" text-anchor="middle" fill="#5b6b82">планшет</text>
+        <text x="330" y="296" font-size="13" text-anchor="middle" fill="#5b6b82">ноутбук</text>
+      </svg>
+    </div>
+  </div>
+  <div class="warn" style="margin-top:14px">⚠️ <b>Синхронізація — не резервна копія!</b> Якщо видалити файл на одному пристрої, він зникне на всіх. Рятують кошик хмари (зазвичай близько 30 днів) та історія версій.</div>
+</section>
+
+<!-- 4 RISKS -->
+<section class="slide" data-t="Ризики">
+  <span class="kicker">БЕЗПЕКА</span>
+  <h2>Ризик → захист</h2>
+  <p class="small">Спершу обговоріть, як захиститися від кожного ризику, а потім натисніть на картку й порівняйте.</p>
+  <div class="grid3" id="riskGrid"></div>
+</section>
+
+<!-- 5 SIM SYNC -->
+<section class="slide" data-t="Симулятор 1">
+  <span class="kicker">ЗАВДАННЯ 13 · СИМУЛЯТОР</span>
+  <h2>Два пристрої — один акаунт</h2>
+  <p class="small">Телефон і ноутбук учня. Виконай місії праворуч. Підказку про те, чому синхронізація не працює, показує хмара посередині.</p>
+  <div class="sim">
+    <div class="phone"><div id="phScr"></div></div>
+    <div class="cloud" id="cloud"><div class="ic">☁️</div><div class="small">Хмара Google</div><div id="cStat"></div></div>
+    <div>
+      <div class="laptop"><div class="scr"><div class="brow"><span>◀ ▶ ⟳</span><span class="url">🔒 keep.google.com</span></div><div class="keep" id="lpScr"></div></div><div class="base"></div></div>
+    </div>
+  </div>
+  <div class="grid2" style="margin-top:16px">
+    <div class="card"><h3>Місії (4 бали кожна)</h3><ol class="mis" id="mis" style="padding-left:0;margin:0"></ol></div>
+    <div class="card"><h3>Журнал подій</h3><div class="log" id="syLog"></div>
+      <div class="row" style="margin-top:8px"><button type="button" id="syReset">↺ Почати симулятор спочатку</button></div></div>
+  </div>
+</section>
+
+<!-- 6 AI PROMPT -->
+<section class="slide" data-t="Запит до ШІ">
+  <span class="kicker">ЗАВДАННЯ 13 · ЗАПИТ ДО ШІ</span>
+  <h2>Склади запит і перевір інструкцію від ШІ</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>Крок 1. Конструктор запиту (6 балів)</h3>
+      <div class="field"><label for="aiPhone">Модель телефона</label><select id="aiPhone"><option value="">— не вказувати —</option><option>Samsung Galaxy A15 (Android 14)</option><option>Xiaomi Redmi Note 13 (Android 14)</option><option>iPhone 13 (iOS 18)</option><option>Motorola moto g54 (Android 14)</option></select></div>
+      <div class="field"><label for="aiBr">Браузер</label><select id="aiBr"><option value="">— не вказувати —</option><option>Google Chrome</option><option>Microsoft Edge</option><option>Mozilla Firefox</option><option>Safari</option></select></div>
+      <div class="field"><span>Що синхронізувати</span>
+        <div class="row" id="aiWhat"><label><input type="checkbox" value="закладки"> закладки</label><label><input type="checkbox" value="паролі"> паролі</label><label><input type="checkbox" value="історію"> історію</label><label><input type="checkbox" value="відкриті вкладки"> вкладки</label></div></div>
+      <label style="display:block"><input type="checkbox" id="aiFmt"> Покрокова інструкція з нумерацією, назви кнопок у лапках</label>
+      <label style="display:block"><input type="checkbox" id="aiChk"> Додай, як перевірити, що синхронізація працює</label>
+      <label style="display:block"><input type="checkbox" id="aiSec"> Додай 2–3 поради з безпеки</label>
+    </div>
+    <div>
+      <div class="prompt" id="aiOut"></div>
+      <div style="margin:10px 0"><div class="meter"><i id="aiMeter"></i></div><div class="small" id="aiMiss" style="margin-top:4px"></div></div>
+      <div class="row"><button class="pri" type="button" id="aiSave">Зафіксувати запит</button><button type="button" id="aiCopy">📋 Копіювати</button><span class="small" id="aiSaved"></span></div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h3>Крок 2. ШІ відповів. Знайди 2 помилки (4 бали)</h3>
+    <p class="small">Відповідь для Chrome на Android. Натисни на кроки, які вважаєш хибними, і натисни «Перевірити». Перевірити можна лише один раз!</p>
+    <div id="aiSteps"></div>
+    <div class="row"><button class="pri" type="button" id="aiCheck">Перевірити</button><span id="aiRes"></span></div>
+    <div class="soft" style="margin-top:10px">🧪 <b>Перевірка на практиці (вдома або з дозволу вчителя):</b> увійди в той самий акаунт Google на телефоні й комп’ютері. Створи нотатку в Google Keep, потім зміни її на іншому пристрої. Чи оновилася вона всюди?</div>
+  </div>
+</section>
+
+<!-- 7 PROJECTOR -->
+<section class="slide" data-t="Симулятор 2">
+  <span class="kicker">ЗАВДАННЯ 12 · СИМУЛЯТОР · ПЛАН А</span>
+  <h2>Проєктор не показує презентацію</h2>
+  <p class="small">До початку презентації 2 хвилини, а на екрані немає зображення. Знайди всі несправності за якомога менше дій. Розумний порядок дій: кабель → джерело сигналу → Win+P → роздільна здатність.</p>
+  <div class="pj">
+    <div>
+      <div class="small">Проєктор</div>
+      <div class="pscreen ns" id="pjScr"></div>
+      <div class="pjdev"><span>📽 Пульт:</span><button type="button" id="pjSrc">SOURCE / INPUT</button><span id="pjIn" style="font-weight:700"></span><button type="button" id="pjRst">⏻ Перезапуск</button></div>
+    </div>
+    <div>
+      <div class="small">Ноутбук</div>
+      <div class="lscreen" id="pjLap"></div>
+      <div class="row" style="margin-top:10px">
+        <button type="button" id="pjCab">🔌 Перевірити кабель</button>
+        <button type="button" id="pjWinP">⊞ Win + P</button>
+        <label>Роздільна здатність: <select id="pjRes"><option>3840×2160</option><option>1920×1080</option><option>1280×800</option><option>800×600</option></select></label>
+        <button type="button" id="pjDrv">Оновити драйвер відеокарти</button>
+      </div>
+      <div class="winp" id="pjMenu"></div>
+    </div>
+  </div>
+  <div class="grid2" style="margin-top:14px">
+    <div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Хід діагностики</h3><span class="badge" style="background:#e6f0fb;color:var(--ink);border-color:#c6dbf2" id="pjActs">Дій: 0</span></div><div class="log" id="pjLog" style="margin-top:8px"></div></div>
+    <div class="card"><div id="pjRes2" class="small">Розв’яжи випадок, щоб отримати до 15 балів. Що менше зайвих дій, то більше балів.</div><div class="row" style="margin-top:8px"><button type="button" id="pjNew">🎲 Новий випадок</button></div></div>
+  </div>
+</section>
+
+<!-- 8 PLAN A/B -->
+<section class="slide" data-t="План А / Б">
+  <span class="kicker">ЗАВДАННЯ 12 · РОБОТА В ПАРІ</span>
+  <h2>План А чи план Б?</h2>
+  <p><b>План А</b> — швидко усунути проблему. <b>План Б</b> — продовжити роботу іншим способом, якщо швидко не вийшло. <b>✗</b> — так робити не можна (небезпечно або шкідливо).</p>
+  <div class="tabs" id="plTabs"></div>
+  <div id="plList"></div>
+  <div class="row" style="margin-top:10px"><button class="pri" type="button" id="plCheck">Перевірити</button><span id="plRes"></span></div>
+  <p class="small">За першу перевірку кожної ситуації — до 10 балів (зараховується найкращий результат). Обговоріть у парі: один пропонує дію, інший пояснює, чому вона належить до плану А, плану Б чи до заборонених.</p>
+</section>
+
+<!-- 9 SECURITY -->
+<section class="slide" data-t="Симулятор 3">
+  <span class="kicker">СИМУЛЯТОР · БЕЗПЕКА</span>
+  <h2>Центр безпеки акаунта</h2>
+  <p class="small">Акаунт <b>uchen9a@gmail.com</b> синхронізується на кількох пристроях, і його захист слабкий. Виправ налаштування, а коли закінчиш, натисни «Зберегти налаштування». Обережно: за помилки знімаються бали.</p>
+  <div class="sec">
+    <div>
+      <div class="card" style="margin-bottom:12px"><h3>🔑 Пароль</h3><div id="scPwd"></div></div>
+      <div class="card" style="margin-bottom:12px"><h3>📲 Двоетапна перевірка</h3><div class="tog"><span>Код підтвердження на телефоні під час входу</span><button type="button" class="sw" id="sc2fa" aria-label="Двоетапна перевірка"></button></div>
+        <div class="tog"><span>Резервна пошта й номер телефону для відновлення</span><button type="button" class="sw" id="scBk" aria-label="Резервні контакти"></button></div></div>
+      <div class="card"><h3>🖥 Шкільний комп’ютер (Chrome)</h3><div class="tog"><span>Пропонувати зберігати паролі на цьому комп’ютері</span><button type="button" class="sw on" id="scSave" aria-label="Зберігати паролі"></button></div></div>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:12px"><h3>📱 Пристрої, де виконано вхід</h3><div id="scDev"></div></div>
+      <div class="card" style="margin-bottom:12px"><h3>✉️ Новий лист</h3><div class="mail" id="scMail"></div></div>
+      <div class="card"><div class="shield" id="scShield">🛡️</div><div class="meter"><i id="scMeter"></i></div><div class="row" style="justify-content:space-between;margin-top:6px"><span id="scLvl" class="small"></span><span id="scPen" class="small bad"></span></div>
+        <div class="row" style="margin-top:8px"><button class="pri" type="button" id="scSaveBtn">Зберегти налаштування</button><span id="scRes"></span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 10 EYES -->
+<section class="slide" data-t="Гімнастика">
+  <span class="kicker">ПЕРЕРВА</span>
+  <h2>Гімнастика для очей</h2>
+  <p>Сядь рівно, голова нерухома. Стеж за сонечком тільки очима. Після вправи 5 секунд поморгай і подивись у вікно вдалину.</p>
+  <div class="row" style="margin-bottom:10px"><button class="pri" type="button" id="eyeGo">▶ Почати (40 с)</button><span class="timer" id="eyeT">0:40</span></div>
+  <div class="eyebox" id="eyeBox"><div class="eyedot"></div></div>
+</section>
+
+<!-- 11 TEST -->
+<section class="slide" data-t="Міні-перевірка">
+  <span class="kicker">МІНІ-ПЕРЕВІРКА</span>
+  <h2>10 запитань · 25 балів</h2>
+  <div id="tst"></div>
+  <div class="row"><button class="pri" type="button" id="tCheck">Перевірити відповіді</button><button type="button" id="tAgain" style="display:none">↺ Пройти ще раз</button><span id="tRes" style="font-weight:700"></span></div>
+</section>
+
+<!-- 12 CONCLUSIONS -->
+<section class="slide" data-t="Висновки">
+  <span class="kicker">ОБГОВОРІТЬ І ЗРОБІТЬ ВИСНОВКИ</span>
+  <h2>Що ми з’ясували?</h2>
+  <p class="small">Спочатку дайте відповідь усно, потім натисніть на картку.</p>
+  <div class="grid3" id="concGrid"></div>
+</section>
+
+<!-- 13 REFLECTION -->
+<section class="slide" data-t="Рефлексія">
+  <span class="kicker">РЕФЛЕКСІЯ</span>
+  <h2>«Плюс — мінус — цікаво»</h2>
+  <div class="grid3">
+    <div class="card"><h3 class="ok">➕ Плюс</h3><p class="small">Що сподобалось, було корисним?</p><textarea id="r1"></textarea></div>
+    <div class="card"><h3 class="bad">➖ Мінус</h3><p class="small">Що було важким чи незрозумілим?</p><textarea id="r2"></textarea></div>
+    <div class="card"><h3 style="color:#7c3aed">❓ Цікаво</h3><p class="small">Що нового дізнався(-лась)? Про що хочеш дізнатися ще?</p><textarea id="r3"></textarea></div>
+  </div>
+  <div class="row" style="margin-top:12px"><button class="pri" type="button" id="rSave">Зберегти (5 балів)</button><span id="rMsg"></span></div>
+</section>
+
+<!-- 14 CERT -->
+<section class="slide" data-t="Сертифікат" id="s-cert">
+  <span class="kicker noprint">ПІДСУМОК</span>
+  <h2 class="noprint">Твій сертифікат</h2>
+  <div class="grid2" style="grid-template-columns:1.5fr 1fr">
+    <div class="cert-wrap"><canvas id="cv" width="1600" height="1130"></canvas></div>
+    <div class="noprint">
+      <div class="card"><h3>Чекліст завдань</h3><ul id="chk" class="chk" style="padding-left:20px;margin:0 0 10px"></ul><b style="font-size:20px" id="cTot"></b></div>
+      <div class="soft" style="margin-top:14px">
+        <h3>Як здати роботу</h3>
+        <ol style="padding-left:20px;margin:0 0 10px"><li>Перевір ім’я та клас.</li><li>Натисни «Завантажити сертифікат (PNG)».</li><li>У Classroom: завдання → «Додати або створити» → «Файл» → «Здати».</li></ol>
+        <div class="row"><button class="pri" type="button" id="dl">Завантажити сертифікат (PNG)</button><button type="button" id="pr">Друк / PDF</button><button type="button" id="cp">Копіювати звіт</button></div>
+        <p class="small" style="margin-top:8px" id="dlHint">Якщо завантаження не спрацювало, зроби знімок екрана сертифіката (Windows: Win+Shift+S).</p>
+      </div>
+      <div class="row" style="margin-top:12px"><button type="button" id="restart">Почати урок заново (новий учень)</button></div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<div class="nav">
+  <button type="button" id="prev">← Назад</button>
+  <div class="dots" id="dots"></div>
+  <button class="pri" type="button" id="next">Далі →</button>
+</div>
+
+<script>
+(function(){
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ===== STATE ===== */
+const TASKS=[
+ {k:'sync',t:'Симулятор «Два пристрої — один акаунт» (завд. 13)',m:20},
+ {k:'ai',t:'Запит до ШІ і перевірка інструкції (завд. 13)',m:10},
+ {k:'proj',t:'Симулятор «Проєктор не показує» (завд. 12)',m:15},
+ {k:'plan',t:'План А і план Б (завд. 12)',m:10},
+ {k:'sec',t:'Симулятор «Центр безпеки акаунта»',m:15},
+ {k:'test',t:'Міні-перевірка',m:25},
+ {k:'ref',t:'Рефлексія',m:5}];
+const KEY='urok21-sync-safe';
+let S={name:'',cls:'',sc:{},ref:['','',''],aiP:0,aiE:0};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.sc)S=Object.assign(S,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const total=()=>Math.round(TASKS.reduce((a,t)=>a+Math.min(t.m,S.sc[t.k]||0),0)*10)/10;
+const grade=p=>Math.max(1,Math.min(12,Math.round(p/100*12)));
+const level=g=>g>=10?'високий':g>=7?'достатній':g>=4?'середній':'початковий';
+function setScore(k,v){const t=TASKS.find(x=>x.k===k);v=Math.max(0,Math.min(t.m,Math.round(v*10)/10));if(v>(S.sc[k]||0)){S.sc[k]=v;save()}updHead()}
+function updHead(){$('#pts').textContent='⭐ '+total()+' / 100';$('#who').textContent='👤 '+(S.name?S.name+(S.cls?', '+S.cls:''):'—')}
+
+/* ===== NAV ===== */
+const slides=$$('.slide');let cur=0;
+const dots=$('#dots');
+slides.forEach((s,i)=>{const b=document.createElement('b');b.title=s.dataset.t;b.onclick=()=>go(i);dots.appendChild(b)});
+function go(i){
+  if(i>0&&!S.name){cur=0;show();$('#startMsg').textContent='Спершу впиши прізвище та ім’я ↑';$('#startMsg').className='small bad';return}
+  cur=Math.max(0,Math.min(slides.length-1,i));show();
+}
+function show(){
+  slides.forEach((s,i)=>s.classList.toggle('on',i===cur));
+  [...dots.children].forEach((d,i)=>d.classList.toggle('on',i===cur));
+  $('#progBar').style.width=(cur/(slides.length-1)*100)+'%';
+  $('#prev').disabled=cur===0;$('#next').style.visibility=cur===slides.length-1?'hidden':'visible';
+  if(slides[cur].id==='s-cert')drawCert();
+  window.scrollTo(0,0);
+}
+$('#prev').onclick=()=>go(cur-1);$('#next').onclick=()=>go(cur+1);
+document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+
+/* ===== TITLE ===== */
+$('#inName').value=S.name;$('#inCls').value=S.cls;
+$('#startBtn').onclick=()=>{const n=$('#inName').value.trim(),c=$('#inCls').value.trim();
+  if(n.length<3){$('#startMsg').textContent='Впиши прізвище та ім’я';$('#startMsg').className='small bad';return}
+  S.name=n;S.cls=c;save();updHead();go(1)};
+
+/* ===== WARMUP ===== */
+const WU=[
+ ['Що таке цифровий пристрій?','Пристрій, що обробляє інформацію в цифровому вигляді: смартфон, ноутбук, планшет, розумний годинник, принтер.'],
+ ['Якими цифровими пристроями ти користуєшся щодня?','Телефон, ноутбук, навушники, годинник, телевізор, ігрова консоль… Скільки з них мають доступ до твого акаунта?'],
+ ['Як можна з’єднати пристрої між собою?','Кабель (USB, HDMI), Wi-Fi, Bluetooth, NFC, через хмарний сервіс.'],
+ ['Для чого Bluetooth, а для чого Wi-Fi?','Bluetooth — для близьких пристроїв (навушники, мишка), Wi-Fi — для доступу до мережі й інтернету, він швидший і далекобійніший.'],
+ ['Назви 3 способи передати файл з телефона на ноутбук.','Кабель USB, хмара (Google Drive, OneDrive), месенджер/пошта, Bluetooth, Nearby Share / Quick Share.'],
+ ['Що таке обліковий запис і навіщо він потрібний?','Профіль користувача (логін + пароль), що зберігає твої дані й налаштування та відкриває доступ до сервісів на будь-якому пристрої.']];
+$('#wuGrid').innerHTML=WU.map((q,i)=>`<div class="flip" data-i="${i}"><div class="in"><div class="f">${esc(q[0])}</div><div class="b">${esc(q[1])}</div></div></div>`).join('');
+$$('#wuGrid .flip').forEach(f=>f.onclick=()=>f.classList.toggle('fl'));
+let wuInt=null;
+function timer(sec,el,done){let t=sec;const f=()=>{el.textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};f();
+  const id=setInterval(()=>{t--;f();if(t<=0){clearInterval(id);el.style.color='var(--bad)';done&&done()}},1000);el.style.color='';return id}
+$('#spin').onclick=()=>{const cards=$$('#wuGrid .flip');cards.forEach(c=>c.classList.remove('hi','fl'));let n=0;const tgt=Math.floor(Math.random()*cards.length)+cards.length*2;
+  const id=setInterval(()=>{cards.forEach(c=>c.classList.remove('hi'));cards[n%cards.length].classList.add('hi');n++;if(n>tgt){clearInterval(id);clearInterval(wuInt);wuInt=timer(60,$('#wuTime'))}},90)};
+$('#wuT').onclick=()=>{clearInterval(wuInt);wuInt=timer(60,$('#wuTime'))};
+
+/* ===== THEORY ===== */
+const th=[false,false,false];
+$$('[data-c]').forEach(b=>b.onclick=()=>{const i=+b.dataset.c;th[i]=!th[i];b.classList.toggle('on',th[i]);
+  const all=th.every(Boolean);$('#thDots').style.display=all?'':'none';$('#thPaths').setAttribute('stroke',all?'#60a5fa':'#cbd5e1');
+  const miss=['немає спільного акаунта','синхронізацію вимкнено','немає інтернету'].filter((x,j)=>!th[j]);
+  $('#thMsg').className='cstat '+(all?'g':'r');
+  $('#thMsg').textContent=all?'✅ Дані синхронізуються: зміна на будь-якому пристрої з’являється на інших.':'Дані не синхронізуються: '+miss.join(', ')+'.'});
+
+/* ===== RISKS ===== */
+const RISKS=[
+ ['📱','Загубили телефон','Блокування екрана (PIN, відбиток). Функція «Знайти пристрій»: віддалено заблокувати телефон і вийти з акаунта.'],
+ ['🏫','Не вийшли з акаунта на шкільному ПК','Завжди натискати «Вийти» і не зберігати пароль. На чужому комп’ютері краще працювати в гостьовому режимі або режимі інкогніто.'],
+ ['🔓','Слабкий або однаковий пароль','Довгий унікальний пароль-фраза для кожного сервісу і двоетапна перевірка (2FA).'],
+ ['🎣','Фішинговий лист «акаунт заблоковано»','Не переходити за посиланням. Перевірити адресу відправника й сайту, відкрити сервіс самому, позначити лист як фішинг.'],
+ ['☕','Вхід через відкритий Wi-Fi у кафе','Не вводити паролі в публічних мережах. Краще мобільний інтернет; перевіряти, що адреса сайту починається з https.'],
+ ['🗑️','Видалив файл — зник на всіх пристроях','Кошик хмари, історія версій і окрема резервна копія (наприклад, на зовнішній диск).']];
+$('#riskGrid').innerHTML=RISKS.map(r=>`<div class="card risk"><div style="font-size:34px">${r[0]}</div><b>${esc(r[1])}</b><div class="ans">🛡️ ${esc(r[2])}</div></div>`).join('');
+$$('.risk').forEach(c=>c.onclick=()=>c.classList.toggle('op'));
+
+/* ===== SIM 1: SYNC ===== */
+const ACC={school:'uchen9a@gmail.com',game:'gamer.pro2010@gmail.com'};
+let SY;
+function syInit(){SY={ph:{acc:'',sync:false,wifi:true,notes:[],dirty:{},edit:null},lp:{acc:'game',edit:null},
+  cloud:{school:[{id:'c1',text:'Розклад на пн: алгебра, інформатика, фізика',by:'cloud'}],game:[{id:'c2',text:'Квест: дійти до 42 рівня',by:'cloud'}]},
+  f:{},done:{},log:[]};slog('Ноутбук: у браузері виконано вхід в акаунт '+ACC.game);syRender()}
+function slog(t){SY.log.unshift(new Date().toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit',second:'2-digit'})+' — '+t);SY.log=SY.log.slice(0,30)}
+const phOK=()=>SY.ph.acc&&SY.ph.sync&&SY.ph.wifi;
+function pulse(){const c=$('#cloud');c.classList.add('pulse');setTimeout(()=>c.classList.remove('pulse'),700)}
+function sySync(){const p=SY.ph;
+  if(phOK()){const c=SY.cloud[p.acc];let pushed=0;
+    for(const id in p.dirty){const n=p.dirty[id];const i=c.findIndex(x=>x.id===id);if(i>=0)c[i]={...n};else c.push({...n});pushed++}
+    if(pushed){slog('Телефон → хмара: надіслано змін — '+pushed);pulse()}
+    p.dirty={};p.notes=c.map(x=>({...x}));}
+  syCheck();syRender()}
+const accOpts=sel=>`<option value="" ${!sel?'selected':''}>— вхід не виконано —</option>`+Object.keys(ACC).map(k=>`<option value="${k}" ${sel===k?'selected':''}>${ACC[k]}</option>`).join('');
+const MIS=[['m1','Увійди на обох пристроях в один навчальний акаунт <b>uchen9a@gmail.com</b>.'],
+ ['m2','Увімкни синхронізацію нотаток на телефоні.'],
+ ['m3','Створи нотатку на <b>телефоні</b> й переконайся, що вона з’явилася на ноутбуці.'],
+ ['m4','Зміни або додай нотатку на <b>ноутбуці</b> й перевір, що зміна видна на телефоні.'],
+ ['m5','Вимкни Wi-Fi на телефоні й додай нотатку: вона позначиться «⏳ очікує». Увімкни Wi-Fi і переконайся, що нотатка дійшла до ноутбука.']];
+function syCheck(){const p=SY.ph,l=SY.lp,d=SY.done,f=SY.f;
+  if(p.acc==='school'&&l.acc==='school')d.m1=1;
+  if(p.acc==='school'&&p.sync)d.m2=1;
+  if(l.acc&&l.acc===p.acc&&SY.cloud[l.acc].some(n=>n.by==='phone'))d.m3=1;
+  if(f.lap&&phOK()&&p.acc===f.lap.acc&&p.notes.some(n=>n.id===f.lap.id&&n.text===f.lap.text))d.m4=1;
+  if(f.off&&l.acc===f.off.acc&&SY.cloud[f.off.acc].some(n=>n.id===f.off.id))d.m5=1;
+  const c=Object.keys(d).length;setScore('sync',c*4);
+  if(c===5&&!f.fin){f.fin=1;slog('🎉 Усі місії виконано! +20 балів')}}
+function noteHTML(n,dev,editing,pending){
+  if(editing)return `<div class="note"><input type="text" id="${dev}EdIn" value="${esc(n.text)}" style="flex:1;min-width:0;font-size:14px"><button type="button" data-a="${dev}sv" data-id="${n.id}">💾</button></div>`;
+  return `<div class="note"><span class="tx">${esc(n.text)} ${pending?'<span class="pend">⏳ очікує синхронізації</span>':''}</span><button type="button" data-a="${dev}ed" data-id="${n.id}" title="Редагувати">✎</button></div>`}
+function syRender(){const p=SY.ph,l=SY.lp;
+  let h=`<div class="pbar"><b>12:35</b><button type="button" class="mini ${p.wifi?'on':'off'}" data-a="wifi">📶 Wi-Fi: ${p.wifi?'увімк.':'вимк.'}</button></div>
+  <div style="font-weight:700;font-size:15px">📝 Нотатки (Keep)</div>
+  <label class="lbl" for="phAcc">Обліковий запис</label><select id="phAcc" data-ch="phacc" style="width:100%;font-size:13px">${accOpts(p.acc)}</select>
+  <div class="tog" style="margin-top:8px;padding:6px 8px;font-size:13px"><span>Синхронізація нотаток</span><button type="button" class="sw ${p.sync?'on':''}" data-a="phsync" aria-label="Синхронізація нотаток"></button></div>`;
+  if(!p.acc)h+=`<p class="small">Увійди в обліковий запис, щоб користуватися нотатками.</p>`;
+  else{
+    if(!p.notes.length)h+=`<p class="small">${phOK()?'Нотаток ще немає.':'Нотатки з хмари не завантажено.'}</p>`;
+    h+=p.notes.map(n=>noteHTML(n,'ph',p.edit===n.id,!!p.dirty[n.id])).join('');
+    h+=`<div class="addrow"><input type="text" id="phNew" placeholder="Нова нотатка…" maxlength="60"><button type="button" data-a="phadd">＋</button></div>`;}
+  $('#phScr').innerHTML=h;
+  let k=`<div class="row" style="justify-content:space-between;margin-bottom:8px"><b>Google Keep</b><span class="small">Акаунт: <select data-ch="lpacc" style="font-size:13px">${accOpts(l.acc)}</select></span></div>`;
+  if(!l.acc)k+=`<p class="small">Увійдіть в обліковий запис Google, щоб побачити нотатки.</p>`;
+  else{const c=SY.cloud[l.acc];k+=`<div class="ng">${c.map(n=>noteHTML(n,'lp',l.edit===n.id,false)).join('')}</div>
+    <div class="addrow" style="max-width:420px"><input type="text" id="lpNew" placeholder="Нова нотатка на ноутбуці…" maxlength="60"><button type="button" data-a="lpadd">＋</button></div>`}
+  $('#lpScr').innerHTML=k;
+  let st,g=false;
+  if(!p.acc)st='Телефон: не виконано вхід в акаунт.';
+  else if(!p.sync)st='Телефон: синхронізацію вимкнено.';
+  else if(!p.wifi)st='Телефон: немає інтернету. Зміни чекають у черзі.';
+  else if(l.acc&&l.acc!==p.acc)st='Синхронізація працює, але на телефоні й ноутбуці <b>різні акаунти</b>!';
+  else if(!l.acc)st='Ноутбук: не виконано вхід.';
+  else{st='🔄 Синхронізація активна';g=true}
+  $('#cStat').innerHTML=`<div class="cstat ${g?'g':'r'}">${st}</div>`;
+  $('#mis').innerHTML=MIS.map(m=>`<li class="${SY.done[m[0]]?'dn':''}">${m[1]}</li>`).join('');
+  $('#syLog').innerHTML=SY.log.map(esc).join('<br>');}
+const simEl=$('.sim');
+simEl.addEventListener('change',e=>{const a=e.target.dataset.ch;if(!a)return;
+  if(a==='phacc'){SY.ph.acc=e.target.value;SY.ph.notes=[];SY.ph.dirty={};SY.ph.edit=null;slog('Телефон: '+(SY.ph.acc?'вхід в '+ACC[SY.ph.acc]:'вихід з акаунта'))}
+  if(a==='lpacc'){SY.lp.acc=e.target.value;SY.lp.edit=null;slog('Ноутбук: '+(SY.lp.acc?'вхід в '+ACC[SY.lp.acc]:'вихід з акаунта'))}
+  sySync()});
+simEl.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const id=e.target.id;
+  const m={phNew:'phadd',lpNew:'lpadd',phEdIn:'phsv',lpEdIn:'lpsv'}[id];if(!m)return;
+  const b=simEl.querySelector(`[data-a="${m}"]`);b&&b.click()});
+simEl.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,p=SY.ph,l=SY.lp;
+  if(a==='wifi'){p.wifi=!p.wifi;slog('Телефон: Wi-Fi '+(p.wifi?'увімкнено':'вимкнено'))}
+  if(a==='phsync'){p.sync=!p.sync;slog('Телефон: синхронізацію '+(p.sync?'увімкнено':'вимкнено'))}
+  if(a==='phadd'){const t=$('#phNew').value.trim();if(!t)return;const n={id:'p'+Date.now(),text:t,by:'phone'};p.notes.push(n);p.dirty[n.id]={...n};
+    slog('Телефон: створено нотатку «'+t+'»');if(!phOK()&&p.acc&&p.sync&&!p.wifi)SY.f.off={id:n.id,acc:p.acc}}
+  if(a==='phed'){p.edit=b.dataset.id}
+  if(a==='phsv'){const t=$('#phEdIn').value.trim();const n=p.notes.find(x=>x.id===b.dataset.id);if(n&&t){n.text=t;p.dirty[n.id]={...n};slog('Телефон: змінено нотатку')}p.edit=null}
+  if(a==='lpadd'){const t=$('#lpNew').value.trim();if(!t||!l.acc)return;const n={id:'l'+Date.now(),text:t,by:'laptop'};SY.cloud[l.acc].push(n);SY.f.lap={acc:l.acc,id:n.id,text:t};slog('Ноутбук → хмара: нова нотатка «'+t+'»');pulse()}
+  if(a==='lped'){l.edit=b.dataset.id}
+  if(a==='lpsv'){const t=$('#lpEdIn').value.trim();const n=SY.cloud[l.acc].find(x=>x.id===b.dataset.id);if(n&&t){n.text=t;SY.f.lap={acc:l.acc,id:n.id,text:t};slog('Ноутбук → хмара: змінено нотатку');pulse()}l.edit=null}
+  sySync();
+  if(a==='phed'||a==='lped'){const inp=$('#'+a.slice(0,2)+'EdIn');inp&&inp.focus()}
+  if(a==='phadd'||a==='lpadd'){const inp=$('#'+a.slice(0,2)+'New');inp&&inp.focus()}});
+$('#syReset').onclick=syInit;syInit();
+
+/* ===== AI PROMPT ===== */
+function aiBuild(){const ph=$('#aiPhone').value,br=$('#aiBr').value,wh=$$('#aiWhat input:checked').map(x=>x.value),fmt=$('#aiFmt').checked,chk=$('#aiChk').checked,sec=$('#aiSec').checked;
+  let t='Ти — консультант із цифрової грамотності. Поясни учню 9 класу, як увімкнути синхронізацію';
+  t+=wh.length?' ('+wh.join(', ')+')':'';t+=' у браузері '+(br||'[браузер?]')+' на телефоні '+(ph||'[модель?]')+' і на комп’ютері з Windows, використовуючи один акаунт.';
+  if(fmt)t+='\nФормат: покрокова інструкція з нумерацією, назви кнопок і пунктів меню — у лапках.';
+  if(chk)t+='\nНаприкінці додай, як перевірити, що синхронізація справді працює.';
+  if(sec)t+='\nДодай 2–3 поради з безпеки (вихід з акаунта на чужих пристроях, двоетапна перевірка).';
+  let s=0,miss=[];if(ph)s+=1.5;else miss.push('модель телефона');if(br)s+=1.5;else miss.push('браузер');if(wh.length)s+=1;else miss.push('що синхронізувати');
+  if(fmt)s+=1;else miss.push('формат відповіді');if(chk)s+=1;else miss.push('спосіб перевірки');
+  if(br==='Safari'&&ph&&!ph.includes('iPhone')){miss.push('⚠️ Safari немає на Android — обери інший браузер');s-=1.5}
+  s=Math.max(0,s);
+  $('#aiOut').textContent=t;$('#aiMeter').style.width=(s/6*100)+'%';
+  $('#aiMiss').innerHTML=miss.length?'Не вистачає: '+miss.map(esc).join(', '):'<span class="ok">✅ Запит повний і точний!</span>';return s}
+$$('#aiPhone, #aiBr, #aiWhat input, #aiFmt, #aiChk, #aiSec').forEach(x=>x.addEventListener('change',aiBuild));aiBuild();
+$('#aiSave').onclick=()=>{const s=aiBuild();S.aiP=Math.max(S.aiP||0,s);setScore('ai',S.aiP+(S.aiE||0));$('#aiSaved').innerHTML=`Зараховано: <b>${s}</b> з 6`};
+$('#aiCopy').onclick=()=>copyText($('#aiOut').textContent,$('#aiSaved'));
+const AIS=[['Відкрий Chrome і натисни ⋮ (три крапки) → «Налаштування».',0],
+ ['Торкнись свого імені або «Увійти в Chrome» і вибери навчальний акаунт Google.',0],
+ ['Відкрий розділ «Синхронізація» і вибери, що синхронізувати: закладки, паролі, історію.',0],
+ ['Вкладки з режиму інкогніто теж синхронізуються, тож шукай їх на комп’ютері.',1,'Режим інкогніто нічого не зберігає й не синхронізує.'],
+ ['На комп’ютері відкрий Chrome і увійди в той самий акаунт Google.',0],
+ ['Якщо закладки не з’явилися одразу, вийди з акаунта на телефоні: так синхронізація прискориться.',1,'Після виходу з акаунта синхронізація зупиняється. Треба зачекати, перевірити інтернет або оновити сторінку.'],
+ ['Додай закладку на телефоні й перевір, чи з’явилася вона на комп’ютері.',0]];
+let aiMk=new Set(),aiDone=false;
+function aiStepsR(){$('#aiSteps').innerHTML=AIS.map((s,i)=>{let c='';if(aiDone){c=s[1]?(aiMk.has(i)?'good':'miss'):(aiMk.has(i)?'mk':'')}else if(aiMk.has(i))c='mk';
+  return `<div class="step ${c}" data-i="${i}"><b>${i+1}.</b> ${esc(s[0])}${aiDone&&s[1]?`<div class="small">💡 ${esc(s[2])}</div>`:''}</div>`}).join('')}
+$('#aiSteps').addEventListener('click',e=>{const s=e.target.closest('.step');if(!s||aiDone)return;const i=+s.dataset.i;aiMk.has(i)?aiMk.delete(i):aiMk.add(i);aiStepsR()});
+$('#aiCheck').onclick=()=>{if(aiDone)return;aiDone=true;let r=0,w=0;aiMk.forEach(i=>AIS[i][1]?r++:w++);const s=Math.max(0,r*2-w);
+  S.aiE=Math.max(S.aiE||0,s);setScore('ai',(S.aiP||0)+S.aiE);aiStepsR();$('#aiCheck').disabled=true;
+  $('#aiRes').innerHTML=`Знайдено помилок: <b>${r}</b> з 2${w?`, хибних позначок: ${w}`:''} → <b>${s}</b> з 4 балів`};
+aiStepsR();
+
+/* ===== PROJECTOR ===== */
+const PJ_IN=['HDMI 1','HDMI 2','VGA','USB-C'];
+const MODES={pc:'Лише екран ПК',dup:'Дублювати',ext:'Розширити',sec:'Лише другий екран'};
+const RES_OK=['1920×1080','1280×800','800×600'];
+let PJ={};
+function pjNew(){const port=Math.random()<.5?'HDMI 1':'HDMI 2';const nf=2+Math.floor(Math.random()*2);
+  const faults=shuffle(['cable','source','mode','res']).slice(0,nf);
+  PJ={port,faults,cable:!faults.includes('cable'),src:faults.includes('source')?shuffle(PJ_IN.filter(x=>x!==port))[0]:port,
+    mode:faults.includes('mode')?(Math.random()<.5?'pc':'ext'):'dup',res:faults.includes('res')?'3840×2160':'1920×1080',acts:0,solved:false,log:[]};
+  $('#pjRes').value=PJ.res;$('#pjMenu').classList.remove('on');pjLog('Учитель: «Ноутбук під’єднано до проєктора, але зображення немає. Допоможи!»');
+  $('#pjRes2').innerHTML='Розв’яжи випадок, щоб отримати до 15 балів. Що менше зайвих дій, то більше балів.';pjRender()}
+function pjLog(t){PJ.log.unshift(t);pjRender()}
+function pjState(){if(!PJ.cable||PJ.src!==PJ.port||PJ.mode==='pc')return['ns','Немає сигналу<br><small>Вхід: '+PJ.src+'</small>'];
+  if(!RES_OK.includes(PJ.res))return['oor','⚠ Сигнал не підтримується<br><small>Out of range: '+PJ.res+'</small>'];
+  if(PJ.mode==='ext')return['desk','🖥 Порожній робочий стіл<br><small>Презентації тут немає. Проєктор працює як окремий монітор.</small>'];
+  return['good','📊 Урок 21<br>Безпечна синхронізація пристроїв<br><small class="ok">✓ Зображення є!</small>']}
+function pjRender(){const [c,t]=pjState();const s=$('#pjScr');s.className='pscreen '+c;s.innerHTML=t;
+  $('#pjIn').textContent=PJ.src;$('#pjActs').textContent='Дій: '+PJ.acts;
+  $('#pjLap').innerHTML=PJ.mode==='sec'?'<span style="color:#9ca3af">Екран ноутбука вимкнено<br><small>(режим «Лише другий екран»)</small></span>':'📊 Урок 21<br><small>Презентація відкрита</small>';
+  $('#pjMenu').innerHTML='<b class="small">Проєктування (Win+P):</b>'+Object.entries(MODES).map(([k,v])=>`<button type="button" data-m="${k}" class="${PJ.mode===k?'cur':''}">${v}</button>`).join('');
+  $('#pjLog').innerHTML=PJ.log.map((x,i)=>`${PJ.log.length-i}. ${esc(x)}`).join('<br>');
+  if(!PJ.solved&&c==='good'){PJ.solved=true;const extra=Math.max(0,PJ.acts-(PJ.faults.length+3));const sc=Math.max(7,15-extra);setScore('proj',sc);
+    const nm={cable:'кабель не до кінця вставлений',source:'обрано не той вхід',mode:'неправильний режим Win+P',res:'завелика роздільна здатність'};
+    $('#pjRes2').innerHTML=`<b class="ok">✅ Випадок розв’язано! Кількість дій: ${PJ.acts}.</b><br>Несправності: ${PJ.faults.map(f=>nm[f]).join('; ')}.<br>Бали: <b>${sc}</b> з 15. Спробуй новий випадок, щоб покращити результат.`}}
+function act(){if(PJ.solved)return false;PJ.acts++;return true}
+$('#pjCab').onclick=()=>{if(!act())return;if(!PJ.cable){PJ.cable=true;pjLog('Кабель HDMI був вставлений не до кінця. Під’єднано щільно ✓')}else pjLog('Кабель під’єднано надійно, з ним усе гаразд.')};
+$('#pjSrc').onclick=()=>{if(!act())return;PJ.src=PJ_IN[(PJ_IN.indexOf(PJ.src)+1)%PJ_IN.length];pjLog('Пульт: перемкнено вхід на '+PJ.src+(PJ.src===PJ.port?' (ноутбук під’єднано саме сюди)':''))};
+$('#pjWinP').onclick=()=>$('#pjMenu').classList.toggle('on');
+$('#pjMenu').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b||!act())return;PJ.mode=b.dataset.m;$('#pjMenu').classList.remove('on');
+  const tip={pc:'Зображення лише на ноутбуці — проєктор нічого не отримує.',dup:'На обох екранах однакове зображення ✓',ext:'Проєктор став додатковим монітором, і презентації на ньому немає.',sec:'Зображення лише на проєкторі ✓'};pjLog('Win+P → «'+MODES[PJ.mode]+'». '+tip[PJ.mode])});
+$('#pjRes').onchange=e=>{if(!act()){e.target.value=PJ.res;return}PJ.res=e.target.value;pjLog('Роздільна здатність: '+PJ.res+(RES_OK.includes(PJ.res)?' — проєктор її підтримує.':' — завелика для цього проєктора.'))};
+$('#pjRst').onclick=()=>{if(!act())return;pjLog('Проєктор перезапущено (пішла ~1 хв). Нічого не змінилося: причина в підключенні або налаштуваннях.')};
+$('#pjDrv').onclick=()=>{if(!act())return;pjLog('Драйвер відеокарти вже актуальний. Цей крок варто робити останнім.')};
+$('#pjNew').onclick=pjNew;pjNew();
+
+/* ===== PLAN A/B ===== */
+const PL=[
+ {t:'Не можуть увійти в Classroom / Teams',it:[
+  ['Перевірити, чи відкриваються інші сайти (чи є інтернет)','A'],['Перевірити, чи вхід виконано в навчальний, а не особистий акаунт','A'],['Скористатися «Забули пароль?» або звернутися до адміністратора школи','A'],
+  ['Показати завдання на екрані, учні працюють у зошитах','B'],['Працювати в парі з однокласником, у якого вхід вдався (кожен зі свого акаунта)','B'],
+  ['Повідомити свій пароль однокласнику, щоб він увійшов замість тебе','N'],['Створити новий акаунт з вигаданим іменем','N']]},
+ {t:'«Неправильний пароль» / акаунт заблоковано',it:[
+  ['Перевірити розкладку клавіатури та Caps Lock','A'],['Відновити доступ через резервну пошту чи номер телефону','A'],['Попросити адміністратора школи розблокувати акаунт','A'],
+  ['Виконати завдання у файлі чи зошиті й здати після відновлення доступу','B'],
+  ['Вводити паролі навмання багато разів поспіль','N'],['Ввести пароль на сайті з листа «Ваш акаунт заблоковано, підтвердьте дані»','N']]},
+ {t:'Онлайн-урок зупинився',it:[
+  ['Перевірити підключення до інтернету, перезапустити Wi-Fi','A'],['Перепідключитися до зустрічі за тим самим посиланням','A'],['Тимчасово перейти на мобільний інтернет','A'],
+  ['Продовжити спілкування в чаті класу й дати завдання в Classroom','B'],['Записати пояснення на відео й надіслати учням пізніше','B'],
+  ['Мовчки чекати, нічого не повідомивши учням','N'],['Встановити невідому програму «для прискорення інтернету»','N']]}];
+let plCur=0;const plSel=PL.map(p=>p.it.map(()=>null)),plChk=PL.map(()=>false),plOrder=PL.map(p=>shuffle(p.it.map((x,i)=>i)));
+function plR(){$('#plTabs').innerHTML=PL.map((p,i)=>`<button type="button" data-i="${i}" class="${i===plCur?'on':''}">${plChk[i]?'✓ ':''}${esc(p.t)}</button>`).join('');
+  const p=PL[plCur];$('#plList').innerHTML=plOrder[plCur].map(i=>{const it=p.it[i],s=plSel[plCur][i];let c='';if(plChk[plCur])c=s===it[1]?'r':'w';
+   const L={A:'План А',B:'План Б',N:'✗'};
+   return `<div class="pitem ${c}"><span>${esc(it[0])}${plChk[plCur]&&s!==it[1]?` <small class="bad">(правильно: ${L[it[1]]})</small>`:''}</span><span class="bs">${['A','B','N'].map(k=>`<button type="button" data-i="${i}" data-k="${k}" class="${s===k?'s'+k.toLowerCase():''}" ${plChk[plCur]?'disabled':''}>${L[k]}</button>`).join('')}</span></div>`}).join('');
+  $('#plCheck').disabled=plChk[plCur];$('#plRes').textContent=''}
+$('#plTabs').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;plCur=+b.dataset.i;plR()});
+$('#plList').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b||plChk[plCur])return;plSel[plCur][+b.dataset.i]=b.dataset.k;plR()});
+$('#plCheck').onclick=()=>{const p=PL[plCur],s=plSel[plCur];if(s.some(x=>x===null)){$('#plRes').innerHTML='<span class="bad">Розподіли всі дії.</span>';return}
+  plChk[plCur]=true;const r=p.it.filter((it,i)=>s[i]===it[1]).length;const sc=10*r/p.it.length;setScore('plan',sc);plR();
+  $('#plRes').innerHTML=`Правильно: <b>${r}</b> з ${p.it.length} → ${Math.round(sc*10)/10} бала`};
+plR();
+
+/* ===== SECURITY ===== */
+const SC={pwd:false,tfa:false,bk:false,save:true,dev:{},mail:null,pen:0,done:false};
+const PWDS=[['uchen2010',false,'Ім’я і рік народження легко вгадати.'],['Kit!ZelenyiLystok-27',true,'Довга фраза з літерами різного регістру, цифрами й символами ✓'],['qwerty123',false,'Один із найпоширеніших паролів у світі.']];
+const DEVS=[['me','📱 Samsung Galaxy A15 — цей телефон','зараз',false],['home','💻 Домашній ноутбук (Chrome)','сьогодні, 08:10',false],['sch','🏫 Windows — шкільний ПК, каб. 21','3 тижні тому',true],['unk','❓ Невідомий пристрій, Linux','вчора о 03:12',true]];
+function scR(){
+  $('#scPwd').innerHTML=SC.pwd?'<p class="ok">✅ Встановлено надійний пароль.</p>':`<p class="small">Поточний пароль: <code>12345678</code> 😬 Обери новий:</p>`+PWDS.map((p,i)=>`<button type="button" data-p="${i}" style="margin:3px">${esc(p[0])}</button>`).join('')+'<div id="scPwM" class="small"></div>';
+  $('#sc2fa').classList.toggle('on',SC.tfa);$('#scBk').classList.toggle('on',SC.bk);$('#scSave').classList.toggle('on',SC.save);
+  $('#scDev').innerHTML=DEVS.map(d=>`<div class="dev ${SC.dev[d[0]]?'gone':''}"><span>${d[1]}<br><small class="small">Останній вхід: ${d[2]}</small></span>${SC.dev[d[0]]?'<small>вихід виконано</small>':`<button type="button" data-d="${d[0]}">Вийти</button>`}</div>`).join('');
+  $('#scMail').innerHTML=SC.mail==='ph'?'<p class="ok">✅ Лист позначено як фішинг і видалено.</p>':`<b>Від:</b> security@g00gle-acount.top<br><b>Тема:</b> ⚠️ Ваш акаунт буде видалено через 24 год!<br><span class="small">Підтвердьте пароль за посиланням, щоб зберегти дані…</span><div class="row" style="margin-top:8px"><button type="button" data-ml="go">Перейти й підтвердити</button><button type="button" data-ml="ph">🚩 Позначити як фішинг</button></div>${SC.mail==='go'?'<p class="bad small">❌ Це фішинг! Адреса підроблена (g00gle з нулями). Ніколи не вводь пароль за посиланням з листа. −3 бали.</p>':''}`;
+  const e=scEarn();const lvl=Math.round(e/15*100);$('#scMeter').style.width=lvl+'%';$('#scLvl').textContent='Рівень захисту: '+lvl+'%';$('#scShield').textContent=lvl>=90?'🛡️✅':lvl>=50?'🛡️':'⚠️';
+  $('#scPen').textContent=SC.pen?'Штраф: −'+SC.pen:'';$('#scSaveBtn').disabled=SC.done}
+function scEarn(){return (SC.pwd?3:0)+(SC.tfa?3:0)+(SC.bk?2:0)+(SC.save?0:1)+(SC.dev.sch?2:0)+(SC.dev.unk?2:0)+(SC.mail==='ph'?2:0)}
+$('#s-cert');const secEl=$('.sec');
+secEl.addEventListener('click',e=>{if(SC.done)return;let b;
+  if((b=e.target.closest('[data-p]'))){const p=PWDS[+b.dataset.p];if(p[1])SC.pwd=true;else{SC.pen+=1;scR();$('#scPwM').innerHTML='<span class="bad">❌ '+esc(p[2])+' −1 бал.</span>';return}}
+  else if((b=e.target.closest('[data-d]'))){const d=b.dataset.d;if(d==='me'||d==='home'){SC.pen+=2;scR();alertBox(b.closest('.dev'),'Це твій власний пристрій! Тепер доведеться входити знову. −2 бали.');return}SC.dev[d]=true}
+  else if((b=e.target.closest('[data-ml]'))){if(b.dataset.ml==='go'){if(SC.mail!=='go'){SC.mail='go';SC.pen+=3}}else SC.mail='ph'}
+  else if(e.target.id==='sc2fa')SC.tfa=!SC.tfa;
+  else if(e.target.id==='scBk')SC.bk=!SC.bk;
+  else if(e.target.id==='scSave')SC.save=!SC.save;
+  else return;scR()});
+function alertBox(el,t){const d=document.createElement('div');d.className='small bad';d.textContent='❌ '+t;el.after(d);setTimeout(()=>d.remove(),3500)}
+$('#scSaveBtn').onclick=()=>{SC.done=true;const sc=Math.max(0,scEarn()-SC.pen);setScore('sec',sc);scR();
+  const miss=[];if(!SC.pwd)miss.push('надійний пароль');if(!SC.tfa)miss.push('двоетапна перевірка');if(!SC.bk)miss.push('резервні контакти');if(SC.save)miss.push('збереження паролів на шкільному ПК');if(!SC.dev.sch)miss.push('вихід зі шкільного ПК');if(!SC.dev.unk)miss.push('вихід з невідомого пристрою');if(SC.mail!=='ph')miss.push('позначити фішинг');
+  $('#scRes').innerHTML=`<b>${sc}</b> з 15 балів.`+(miss.length?` <span class="small">Пропущено: ${miss.join(', ')}.</span>`:' <span class="ok">Ідеально!</span>')+' <button type="button" id="scAgain">↺ Ще раз</button>';
+  $('#scAgain').onclick=()=>{Object.assign(SC,{pwd:false,tfa:false,bk:false,save:true,dev:{},mail:null,pen:0,done:false});$('#scRes').textContent='';scR()}};
+scR();
+
+/* ===== EYES ===== */
+let eyeId=null;
+$('#eyeGo').onclick=()=>{const b=$('#eyeBox');b.classList.remove('run');void b.offsetWidth;b.classList.add('run');clearInterval(eyeId);eyeId=timer(40,$('#eyeT'),()=>{$('#eyeT').textContent='Молодець! 👏'})};
+
+/* ===== TEST ===== */
+const QS=[
+ ['Синхронізація — це…',['автоматичне узгодження даних на кількох пристроях через спільний акаунт і хмару','ручне копіювання файлів на флешку','передавання одного файлу через Bluetooth','видалення дублікатів файлів'],'Синхронізація відбувається автоматично: зміна на одному пристрої з’являється на інших.'],
+ ['Що потрібно, щоб нотатка з телефона з’явилася на ноутбуці?',['один акаунт, увімкнена синхронізація та інтернет','однакова модель телефона й ноутбука','Bluetooth-з’єднання між пристроями','однакові шпалери на екранах'],'Усі три умови обов’язкові. Ти перевірив(-ла) це в симуляторі.'],
+ ['Ти видалив(-ла) файл у синхронізованій папці на телефоні. Що станеться?',['файл зникне й на інших пристроях, але його часто можна відновити з кошика','файл залишиться на ноутбуці назавжди','хмара автоматично створить дві копії','нічого — видалення не синхронізується'],'Синхронізація — не резервна копія: видалення теж поширюється на всі пристрої.'],
+ ['Після роботи на шкільному комп’ютері потрібно…',['вийти з акаунта й не зберігати пароль у браузері','просто закрити вкладку','вимкнути монітор','залишити вхід, щоб наступного разу не вводити пароль'],'Інакше наступний користувач отримає доступ до всіх твоїх синхронізованих даних.'],
+ ['Чим корисна двоетапна перевірка?',['навіть знаючи пароль, зловмисник не увійде без коду з твого телефона','пароль стає непотрібним','інтернет працює швидше','акаунт не можна заблокувати'],'Другий фактор (код, підтвердження на телефоні) захищає, навіть якщо пароль украдено.'],
+ ['У списку пристроїв акаунта є невідомий пристрій. Що робити?',['вийти з нього (завершити сеанс) і змінити пароль','нічого — це, мабуть, збій','видалити свій телефон зі списку','написати в коментарях пароль, щоб перевірили'],'Невідомий пристрій — ознака злому. Заверши сеанс, зміни пароль, увімкни 2FA.'],
+ ['Проєктор показує «Немає сигналу», хоча кабель під’єднано. Логічний наступний крок —',['натиснути Source/Input і вибрати вхід, до якого під’єднано ноутбук','одразу оновити BIOS','купити новий проєктор','перевстановити Windows'],'Спочатку прості дії: кабель → джерело сигналу → Win+P → роздільна здатність.'],
+ ['Для чого комбінація клавіш Win+P?',['щоб вибрати режим виведення зображення на другий екран','щоб надрукувати документ','щоб відкрити Диспетчер завдань','щоб заблокувати комп’ютер'],'Для презентації обирай «Дублювати» або «Лише другий екран».'],
+ ['Проєктор показує порожній робочий стіл без презентації. Імовірна причина —',['обрано режим «Розширити»','кабель від’єднано','вимкнено Wi-Fi','занизька гучність'],'У режимі «Розширити» проєктор працює як окремий монітор, тому презентація залишається на ноутбуці.'],
+ ['Що таке «план Б»?',['запасний спосіб продовжити роботу, якщо проблему швидко не усунути','повторювати ті самі дії, поки не запрацює','скасувати урок','звернутися до хакерів'],'План А — швидко полагодити, план Б — продовжити роботу інакше.']];
+let tOrd,tAns,tDone=false;
+function tInit(){tOrd=shuffle(QS.map((q,i)=>i)).map(i=>({i,o:shuffle(QS[i][1].map((x,j)=>j))}));tAns={};tDone=false;tR();$('#tCheck').disabled=false;$('#tAgain').style.display='none';$('#tRes').textContent=''}
+function tR(){$('#tst').innerHTML=tOrd.map((q,n)=>{const Q=QS[q.i];return `<div class="card q ${tDone?'ch':''}"><b>${n+1}. ${esc(Q[0])}</b><div class="opts">${q.o.map(j=>{let c='';if(tDone){if(j===0)c='r';else if(tAns[q.i]===j)c='w'}else if(tAns[q.i]===j)c='sel';
+  return `<button type="button" data-q="${q.i}" data-o="${j}" class="${c}">${esc(Q[1][j])}</button>`}).join('')}</div><div class="ex">💡 ${esc(Q[2])}</div></div>`}).join('')}
+$('#tst').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b||tDone)return;tAns[+b.dataset.q]=+b.dataset.o;tR()});
+$('#tCheck').onclick=()=>{const n=Object.keys(tAns).length;if(n<QS.length){$('#tRes').innerHTML=`<span class="bad">Дай відповідь на всі запитання (${n}/${QS.length})</span>`;return}
+  tDone=true;const r=QS.filter((q,i)=>tAns[i]===0).length;setScore('test',r*2.5);tR();$('#tCheck').disabled=true;$('#tAgain').style.display='';
+  $('#tRes').innerHTML=`Правильно: ${r} з 10 → ${r*2.5} з 25 балів`};
+$('#tAgain').onclick=tInit;tInit();
+
+/* ===== CONCLUSIONS ===== */
+const CONC=[['Що потрібно для синхронізації?','Один обліковий запис на всіх пристроях, увімкнена синхронізація в налаштуваннях та інтернет.'],
+ ['Чому синхронізація — не резервна копія?','Видалення чи помилка теж миттєво потрапляють на всі пристрої. Потрібні кошик, історія версій і окрема копія.'],
+ ['Як захистити синхронізований акаунт?','Надійний пароль, двоетапна перевірка, резервні контакти, вихід з чужих пристроїв, регулярна перевірка списку пристроїв.'],
+ ['Як розпізнати фішинг?','Підроблена адреса, залякування («видалимо за 24 год»), прохання ввести пароль за посиланням.'],
+ ['Алгоритм «проєктор не показує»','Кабель → Source/Input → Win+P → роздільна здатність → перезапуск → драйвери.'],
+ ['Навіщо план Б?','Щоб урок чи виступ не зірвався: якщо швидко не полагодити, переходимо на інший спосіб роботи.']];
+$('#concGrid').innerHTML=CONC.map(c=>`<div class="card conc"><b>${esc(c[0])}</b><div class="a">✅ ${esc(c[1])}</div></div>`).join('');
+$$('.conc').forEach(c=>c.onclick=()=>c.classList.toggle('op'));
+
+/* ===== REFLECTION ===== */
+['r1','r2','r3'].forEach((id,i)=>{$('#'+id).value=S.ref[i]||''});
+$('#rSave').onclick=()=>{S.ref=['r1','r2','r3'].map(id=>$('#'+id).value.trim());save();
+  if(S.ref.every(x=>x.length>=3)){setScore('ref',5);$('#rMsg').innerHTML='<span class="ok">✅ Збережено! +5 балів</span>'}
+  else $('#rMsg').innerHTML='<span class="bad">Заповни всі три колонки.</span>'};
+
+/* ===== CERT ===== */
+function code(){const s=S.name+'|'+total()+'|'+new Date().toDateString();let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return 'U21-'+h.toString(36).toUpperCase().slice(0,6)}
+function wrap(ctx,t,x,y,maxW,lh){const w=t.split(' ');let line='';for(const word of w){const test=line?line+' '+word:word;if(ctx.measureText(test).width>maxW&&line){ctx.fillText(line,x,y);line=word;y+=lh}else line=test}ctx.fillText(line,x,y);return y}
+function drawCert(){const cv=$('#cv'),c=cv.getContext('2d'),W=cv.width,H=cv.height,p=total(),g=grade(p);
+  c.fillStyle='#fff';c.fillRect(0,0,W,H);
+  const gr=c.createLinearGradient(0,0,W,H);gr.addColorStop(0,'#0b3a66');gr.addColorStop(1,'#0f6cbd');
+  c.strokeStyle=gr;c.lineWidth=28;c.strokeRect(14,14,W-28,H-28);c.strokeStyle='#f59e0b';c.lineWidth=4;c.strokeRect(46,46,W-92,H-92);
+  c.fillStyle='#eef5fd';c.beginPath();c.arc(W-170,170,95,0,7);c.fill();c.font='90px serif';c.textAlign='center';c.fillText('🔐',W-170,200);
+  c.fillStyle='#0b3a66';c.font='bold 92px Georgia,serif';c.fillText('СЕРТИФІКАТ',W/2,215);
+  c.fillStyle='#5b6b82';c.font='30px Arial';c.fillText('засвідчує, що',W/2,285);
+  c.fillStyle='#14213d';c.font='bold 66px Georgia,serif';c.fillText(S.name||'Учень / учениця',W/2,380);
+  c.font='32px Arial';c.fillStyle='#5b6b82';c.fillText(S.cls?'учень / учениця '+S.cls+' класу':'',W/2,430);
+  c.fillStyle='#14213d';c.font='34px Arial';wrap(c,'успішно опанував(-ла) тему «Безпечна синхронізація пристроїв»',W/2,505,1150,46);
+  c.font='26px Arial';c.fillStyle='#5b6b82';c.fillText('Інформатика · 9 клас · Урок 21',W/2,600);
+  const bx=[[W/2-420,'Бали',p+' / 100'],[W/2,'Оцінка',g+' / 12'],[W/2+420,'Рівень',level(g)]];
+  bx.forEach(([x,l,v])=>{c.fillStyle='#e6f0fb';c.beginPath();c.roundRect?c.roundRect(x-180,650,360,150,22):c.rect(x-180,650,360,150);c.fill();c.fillStyle='#5b6b82';c.font='26px Arial';c.fillText(l,x,700);c.fillStyle='#0b3a66';c.font='bold 52px Arial';c.fillText(v,x,770)});
+  c.textAlign='left';c.font='22px Arial';c.fillStyle='#14213d';
+  TASKS.forEach((t,i)=>{const v=S.sc[t.k]||0;const col=i<4?0:1;const y=860+(i%4)*38;const x=col?W/2+40:150;c.fillStyle=v>0?'#16a34a':'#94a3b8';c.fillText((v>0?'✔ ':'○ ')+t.t.replace(/ \(завд\. \d+\)/,'')+': '+v+'/'+t.m,x,y)});
+  c.textAlign='center';c.fillStyle='#5b6b82';c.font='22px Arial';
+  c.fillText('Дата: '+new Date().toLocaleDateString('uk-UA')+'   ·   Код перевірки: '+code(),W/2,H-80);
+  $('#chk').innerHTML=TASKS.map(t=>{const v=S.sc[t.k]||0;return `<li class="${v>0?'ok':''}">${v>0?'✔':'○'} ${esc(t.t)} — <b>${v}</b>/${t.m}</li>`}).join('');
+  $('#cTot').textContent=`Разом: ${p} / 100 · Оцінка ${g} (${level(g)})`}
+let DLS=null;try{if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{DLS=d;if(d){const b=document.getElementById('pr');if(b)b.style.display='none'}}).catch(()=>{})}catch(e){}
+$('#dl').onclick=async()=>{drawCert();const fn='Сертифікат_урок21_'+(S.name||'учень').replace(/[^\p{L}\d]+/gu,'_')+'.png';
+  try{if(DLS){const blob=await new Promise(r=>$('#cv').toBlob(r,'image/png'));await DLS.save({filename:fn,data:blob});return}
+    const a=document.createElement('a');a.download=fn;a.href=$('#cv').toDataURL('image/png');document.body.appendChild(a);a.click();a.remove()}catch(e){if(!e||e.code!=='declined')$('#dlHint').classList.add('bad')}};
+$('#pr').onclick=()=>{drawCert();window.print()};
+function report(){return `Урок 21. Безпечна синхронізація пристроїв\n${S.name}, ${S.cls}\n`+TASKS.map(t=>`${t.t}: ${S.sc[t.k]||0}/${t.m}`).join('\n')+`\nРазом: ${total()}/100, оцінка ${grade(total())}\nКод: ${code()}\nРефлексія: + ${S.ref[0]||'—'} | − ${S.ref[1]||'—'} | ? ${S.ref[2]||'—'}`}
+function copyText(t,msgEl){const ok=()=>{if(msgEl){msgEl.textContent='Скопійовано ✓'}};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,()=>fb());else fb();
+  function fb(){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');ok()}catch(e){}ta.remove()}}
+$('#cp').onclick=()=>copyText(report(),$('#dlHint'));
+$('#restart').onclick=()=>{if(!confirmInline())return;try{localStorage.removeItem(KEY)}catch(e){}location.reload()};
+let rsArm=false;function confirmInline(){if(rsArm)return true;rsArm=true;$('#restart').textContent='Натисни ще раз, щоб стерти результати';setTimeout(()=>{rsArm=false;$('#restart').textContent='Почати урок заново (новий учень)'},4000);return false}
+
+updHead();show();
+})();
+</script>
+</body>
+</html>
