@@ -1,0 +1,779 @@
+
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Літературний код — Дмитро Павличко</title>
+<style>
+:root{
+  --ink:#26343d;
+  --muted:#667478;
+  --cream:#f6f2e9;
+  --paper:#fffdf9;
+  --wine:#853e50;
+  --olive:#667c6d;
+  --line:#e0dfd7;
+  --correct:#e4f2e9;
+  --wrong:#fae8e5;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;padding:22px;
+  background:#e9ebe7;
+  color:var(--ink);
+  font-family:Arial,sans-serif;
+}
+.app{
+  max-width:850px;margin:auto;
+  background:var(--paper);
+  border-radius:22px;
+  overflow:hidden;
+  box-shadow:0 15px 50px #172c3420;
+}
+header{
+  background:linear-gradient(125deg,#243e47,#47635c);
+  color:#fff;padding:34px;
+}
+.eyebrow{
+  font-size:12px;
+  letter-spacing:2px;
+  color:#d3e7dc;
+}
+h1{
+  font:normal clamp(31px,5vw,48px) Georgia,serif;
+  margin:13px 0;
+}
+header p{
+  color:#e3ece6;
+  line-height:1.65;
+  max-width:660px;
+}
+main{padding:32px}
+.progress{
+  height:9px;background:#e7e8e2;
+  border-radius:20px;overflow:hidden;
+}
+.fill{
+  height:100%;width:0;
+  background:var(--wine);
+  transition:width .3s;
+}
+.meta{
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  margin:17px 0 26px;
+  font-size:14px;color:var(--muted);
+}
+.category{
+  color:var(--wine);
+  font-weight:bold;
+  font-size:12px;
+  letter-spacing:1.2px;
+}
+h2{
+  font:normal 26px/1.4 Georgia,serif;
+  margin:13px 0 19px;
+}
+.evidence{
+  padding:17px 20px;
+  margin:18px 0 23px;
+  background:var(--cream);
+  border-left:4px solid var(--olive);
+  font:italic 18px/1.6 Georgia,serif;
+  white-space:pre-line;
+}
+.option{
+  display:flex;align-items:flex-start;
+  gap:13px;width:100%;
+  border:2px solid var(--line);
+  border-radius:13px;
+  background:white;
+  padding:16px;
+  margin:11px 0;
+  color:var(--ink);
+  font:16px/1.55 Arial,sans-serif;
+  text-align:left;
+  cursor:pointer;
+}
+.option:hover:not(:disabled){
+  border-color:#a97882;
+  background:#fff9f7;
+}
+.letter{
+  flex-shrink:0;
+  display:inline-block;
+  min-width:35px;
+  text-align:center;
+  padding:5px;
+  border-radius:7px;
+  background:#eaf0eb;
+  color:#3b6155;
+  font-weight:bold;
+}
+.option.correct{
+  border-color:#40865d;
+  background:var(--correct);
+}
+.option.wrong{
+  border-color:#bf625b;
+  background:var(--wrong);
+}
+.option:disabled{cursor:default}
+.feedback{
+  margin-top:23px;
+  padding:20px;
+  border-radius:14px;
+  background:#f2f0e9;
+  line-height:1.7;
+}
+.feedback strong{
+  display:block;
+  margin-bottom:8px;
+}
+.next{
+  background:var(--wine);
+  color:white;
+  border:0;
+  border-radius:11px;
+  padding:15px 24px;
+  font-size:16px;
+  font-weight:bold;
+  cursor:pointer;
+  margin-top:20px;
+}
+.next:hover{background:#662d3d}
+.hidden{display:none!important}
+.result{text-align:center}
+.score{
+  font:normal 65px Georgia,serif;
+  color:var(--wine);
+  margin:15px;
+}
+.result p{line-height:1.7}
+.review{
+  background:#f4f3ed;
+  padding:20px;
+  border-radius:13px;
+  text-align:left;
+  line-height:1.7;
+  margin:24px 0;
+}
+.review ul{padding-left:23px}
+footer{
+  text-align:center;
+  background:#f3f2ed;
+  color:#738079;
+  font-size:12px;
+  padding:17px;
+}
+@media(max-width:600px){
+  body{padding:7px}
+  header,main{padding:22px}
+  h2{font-size:22px}
+  .option{font-size:15px}
+  .evidence{font-size:16px}
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+<header>
+  <div class="eyebrow">
+    УКРАЇНСЬКА ЛІТЕРАТУРА · 9 КЛАС
+  </div>
+  <h1>Літературний код</h1>
+  <p>
+    Дмитро Павличко. Шістдесятництво.
+    «Ти зрікся мови рідної…»
+  </p>
+  <p>
+    12 аналітичних завдань · формувальне оцінювання
+  </p>
+</header>
+
+<main>
+<section id="quiz">
+  <div class="progress">
+    <div class="fill" id="fill"></div>
+  </div>
+  <div class="meta">
+    <span id="counter"></span>
+    <span id="points"></span>
+  </div>
+
+  <div class="category" id="category"></div>
+  <h2 id="question"></h2>
+  <div id="evidence" class="evidence hidden"></div>
+  <div id="options"></div>
+
+  <div id="feedback" class="feedback hidden"></div>
+
+  <button id="next" class="next hidden"
+    onclick="nextQuestion()">
+    Наступне запитання
+  </button>
+</section>
+
+<section id="finish" class="result hidden">
+  <h2>Літературний код розкрито</h2>
+  <div class="score" id="score"></div>
+  <p id="message"></p>
+  <div class="review" id="review"></div>
+  <button class="next" onclick="restart()">
+    Пройти повторно
+  </button>
+</section>
+</main>
+
+<footer>
+  Формувальне оцінювання · Дмитро Павличко
+</footer>
+</div>
+
+<script>
+const questions = [
+
+{
+  cat:"ІСТОРИЧНИЙ КОНТЕКСТ",
+  q:"Яка послідовність подій відповідає історичному контексту творчості Дмитра Павличка?",
+  evidence:"1955 · 1956 · 1958",
+  answers:[
+    {
+      id:"a",
+      text:"Написання «Ти зрікся мови рідної…» — ХХ з’їзд КПРС — вихід збірки «Правда кличе!»",
+      correct:true
+    },
+    {
+      id:"b",
+      text:"ХХ з’їзд КПРС — написання «Ти зрікся мови рідної…» — вихід збірки «Правда кличе!»"
+    },
+    {
+      id:"c",
+      text:"Написання «Ти зрікся мови рідної…» — вихід збірки «Правда кличе!» — ХХ з’їзд КПРС"
+    }
+  ],
+  why:"Поезію датовано 1955 роком, ХХ з’їзд КПРС відбувся 1956 року, а збірка «Правда кличе!» вийшла 1958 року. Важливо не переносити створення вірша на час після ХХ з’їзду.",
+  skill:"Хронологія та історичний контекст"
+},
+
+{
+  cat:"ЛІТЕРАТУРНА БІОГРАФІЯ",
+  q:"Який твір Павличка використовує історичну алегорію для осмислення живучості тиранії?",
+  answers:[
+    {
+      id:"a",
+      text:"«Ти зрікся мови рідної…» — через образ відступника, що втрачає зв’язок із народом."
+    },
+    {
+      id:"b",
+      text:"«Коли помер кривавий Торквемада» — через образ історичного інквізитора.",
+      correct:true
+    },
+    {
+      id:"c",
+      text:"«Два кольори» — через символіку червоного й чорного як життєвих випробувань."
+    }
+  ],
+  why:"Сонет «Коли помер кривавий Торквемада» використовує історичний образ для алегоричного осмислення тиранії. Інші два твори мають іншу образну основу.",
+  skill:"Творчість Павличка"
+},
+
+{
+  cat:"ІСТОРИЧНИЙ КОНТЕКСТ",
+  q:"Яке твердження найточніше характеризує становище українських митців під час «відлиги»?",
+  answers:[
+    {
+      id:"a",
+      text:"Цензурні обмеження залишалися незмінними, тому культурне пожвавлення фактично не відбулося."
+    },
+    {
+      id:"b",
+      text:"Послаблення цензури означало можливість відкрито критикувати радянську систему без наслідків."
+    },
+    {
+      id:"c",
+      text:"Культурні можливості розширилися, але ідеологічний контроль і цензурні обмеження зберігалися.",
+      correct:true
+    }
+  ],
+  why:"«Відлига» відкрила певний простір для культурного оновлення, однак не ліквідувала цензуру. Саме співіснування цих явищ пояснює суперечливість епохи.",
+  skill:"Історичний контекст"
+},
+
+{
+  cat:"ПОЕТИЧНИЙ ТЕКСТ",
+  q:"Яке тлумачення найточніше передає художню функцію образу землі в першій строфі?",
+  evidence:"«Твоя земля родити перестане»",
+  answers:[
+    {
+      id:"a",
+      text:"Земля постає образом утраченого духовного зв’язку: зречення мови художньо осмислено як відчуження від рідного світу.",
+      correct:true
+    },
+    {
+      id:"b",
+      text:"Земля уособлює суспільне осудження: автор насамперед показує, як інші люди відмовляються визнавати відступника."
+    },
+    {
+      id:"c",
+      text:"Земля означає втрату родинної спадщини: поет передусім застерігає від позбавлення матеріального майна."
+    }
+  ],
+  why:"Образ землі не слід читати буквально як прогноз неврожаю чи втрати майна. Це художнє перебільшення духовного відчуження людини від свого коріння.",
+  skill:"Образність першої строфи"
+},
+
+{
+  cat:"ПОЕТИЧНИЙ ТЕКСТ",
+  q:"Який смисловий відтінок додає образ зеленої гілки до попереднього образу землі?",
+  evidence:"«Зелена гілка в лузі на вербі\nВід доторку твого зів’яне!»",
+  answers:[
+    {
+      id:"a",
+      text:"Переносить осуд із ліричного адресата на природу, що нібито сама винна у втраті життєвої сили."
+    },
+    {
+      id:"b",
+      text:"Робить духовне відчуження зримим: навіть жива, зелена гілка в художньому світі твору в’яне від дотику відступника.",
+      correct:true
+    },
+    {
+      id:"c",
+      text:"Пом’якшує попередній осуд: зелена гілка символізує можливість швидкого примирення без зміни поведінки адресата."
+    }
+  ],
+  why:"Контраст між зеленою, живою гілкою та її раптовим в’яненням посилює драматизм першої строфи. Природа реагує на моральний розрив у художній уяві поета.",
+  skill:"Образність першої строфи"
+},
+
+{
+  cat:"ХУДОЖНІ ЗАСОБИ",
+  q:"Який художній прийом найточніше визначає вислів «Ганьба тебе зустріне»?",
+  evidence:"«Ганьба тебе зустріне на шляху вузькому…»",
+  answers:[
+    {
+      id:"a",
+      text:"Метонімія: назву почуття вжито замість назви людей, які засуджують учинок."
+    },
+    {
+      id:"b",
+      text:"Порівняння: осуд зіставлено з реальною зустріччю на дорозі."
+    },
+    {
+      id:"c",
+      text:"Персоніфікація: абстрактному поняттю надано здатність діяти як людині.",
+      correct:true
+    }
+  ],
+  why:"Ганьба — абстрактне поняття, але у вірші вона «зустрічає» людину. Це персоніфікація. Прямого порівняльного сполучника у вислові немає.",
+  skill:"Художні засоби"
+},
+
+{
+  cat:"ПОЕТИЧНА ІНТОНАЦІЯ",
+  q:"Що саме додає порівняння журби зі снігом до інтонації другої строфи?",
+  evidence:"«Впаде на тебе, наче сніг, журба»",
+  answers:[
+    {
+      id:"a",
+      text:"Відчуття раптового й невідворотного тягаря, який накриває людину.",
+      correct:true
+    },
+    {
+      id:"b",
+      text:"Відчуття поступового примирення, після якого осуд утрачає свою гостроту."
+    },
+    {
+      id:"c",
+      text:"Відчуття очищення, завдяки якому людина вже позбулася наслідків зречення."
+    }
+  ],
+  why:"У контексті гнівного звернення сніг підсилює враження журби, що несподівано падає на людину. Значення очищення тут не підтримане найближчим контекстом.",
+  skill:"Інтонація та підтекст"
+},
+
+{
+  cat:"КОМПОЗИЦІЯ",
+  q:"Як змінюється простір художнього осуду від першої до третьої строфи?",
+  answers:[
+    {
+      id:"a",
+      text:"Від особистого переживання до опису природи, а потім — до спогаду про дитинство."
+    },
+    {
+      id:"b",
+      text:"Від відчуження від рідної землі через ганьбу й журбу до розриву з родом і народом.",
+      correct:true
+    },
+    {
+      id:"c",
+      text:"Від втрати суспільної пошани через родинну суперечку до примирення з рідним краєм."
+    }
+  ],
+  why:"Перша строфа змальовує відчуження через природу, друга — через моральний осуд і журбу, третя — через втрату зв’язку з родом і народом. Так розгортається смислове наростання.",
+  skill:"Композиція твору"
+},
+
+{
+  cat:"ПОЕТИЧНИЙ ТЕКСТ",
+  q:"Яку функцію виконує повтор «Ти зрікся мови рідної» на початку строф?",
+  answers:[
+    {
+      id:"a",
+      text:"Виконує роль рефрену, але не впливає на логіку звинувачення, бо кожна строфа розвиває незалежну тему."
+    },
+    {
+      id:"b",
+      text:"Утворює кільцеву композицію, оскільки початок і завершення всіх строф повністю збігаються."
+    },
+    {
+      id:"c",
+      text:"Є анафорою, яка повертає читача до причини щоразу тяжчих наслідків зречення.",
+      correct:true
+    }
+  ],
+  why:"Повтор на початку строф — анафора. Він пов’язує три різні виміри втрати з одним учинком адресата. Це не кільцева композиція.",
+  skill:"Композиція та художні засоби"
+},
+
+{
+  cat:"ЛІРИЧНИЙ АДРЕСАТ",
+  q:"Як змінюється смисл звертання на «ти», коли його читати в контексті всієї поезії?",
+  answers:[
+    {
+      id:"a",
+      text:"Особистий докір набуває узагальненого характеру: адресат стає образом людини, відповідальної за свій мовний вибір.",
+      correct:true
+    },
+    {
+      id:"b",
+      text:"Особистий докір поступово перетворюється на історичну розповідь про конкретного відомого сучасника поета."
+    },
+    {
+      id:"c",
+      text:"Особистий докір утрачає моральний зміст і стає насамперед описом суспільних мовних звичок."
+    }
+  ],
+  why:"Поетичне «ти» не обов’язково позначає конкретну історичну особу. Через безпосереднє звертання автор ставить ширше питання моральної відповідальності.",
+  skill:"Ліричний адресат"
+},
+
+{
+  cat:"ІНТЕРПРЕТАЦІЯ",
+  q:"Який висновок найточніше пояснює слова про втрату «роду» й «народу»?",
+  evidence:"«Нема тепер у тебе роду, ні народу»",
+  answers:[
+    {
+      id:"a",
+      text:"Ліричний адресат юридично втрачає громадянство, тому вже не може належати до свого народу."
+    },
+    {
+      id:"b",
+      text:"Зречення рідної мови поет осмислює як духовне самовідчуження від культурної та родинної спадщини.",
+      correct:true
+    },
+    {
+      id:"c",
+      text:"Ліричний адресат утрачає можливість повернутися додому, тому всі родинні зв’язки фактично припиняються."
+    }
+  ],
+  why:"Вислів має художній, морально-символічний характер. Йдеться про духовний розрив, а не про буквальне припинення громадянства чи фізичне зникнення родини.",
+  skill:"Підтекст і символіка"
+},
+
+{
+  cat:"АВТОРСЬКА ПОЗИЦІЯ",
+  q:"Яке твердження найкраще узгоджується з усіма трьома строфами поезії?",
+  answers:[
+    {
+      id:"a",
+      text:"Головним наслідком зречення мови є втрата поваги інших людей; решта образів лише уточнює цю суспільну оцінку."
+    },
+    {
+      id:"b",
+      text:"Головним наслідком зречення мови є особиста журба; образи землі й народу підпорядковані описові психологічного стану."
+    },
+    {
+      id:"c",
+      text:"Зречення рідної мови постає як багатовимірна духовна втрата: зв’язку із землею, внутрішньої опори та належності до народу.",
+      correct:true
+    }
+  ],
+  why:"Кожна строфа розкриває окремий вимір духовної втрати. Жоден із них не вичерпує ідеї твору сам по собі.",
+  skill:"Цілісне розуміння твору"
+}
+
+];
+
+let current=0;
+let points=0;
+let answered=false;
+let orders=[];
+let history=[];
+
+const letters=["А","Б","В"];
+
+function shuffle(items){
+  const a=[...items];
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+function createOrders(){
+  const positions=shuffle([
+    0,0,0,0,
+    1,1,1,1,
+    2,2,2,2
+  ]);
+
+  return questions.map((q,i)=>{
+    const correct=q.answers.find(a=>a.correct);
+    const others=shuffle(
+      q.answers.filter(a=>!a.correct)
+    );
+
+    const result=new Array(3);
+    result[positions[i]]=correct;
+
+    let n=0;
+    for(let p=0;p<3;p++){
+      if(p!==positions[i]){
+        result[p]=others[n++];
+      }
+    }
+    return result;
+  });
+}
+
+function showQuestion(){
+  answered=false;
+
+  const q=questions[current];
+  const order=orders[current];
+
+  document.getElementById("counter").textContent=
+    `Запитання ${current+1} із ${questions.length}`;
+
+  document.getElementById("points").textContent=
+    `Правильних: ${points}`;
+
+  document.getElementById("fill").style.width=
+    `${current/questions.length*100}%`;
+
+  document.getElementById("category").textContent=q.cat;
+  document.getElementById("question").textContent=q.q;
+
+  const evidence=document.getElementById("evidence");
+  if(q.evidence){
+    evidence.textContent=q.evidence;
+    evidence.classList.remove("hidden");
+  }else{
+    evidence.classList.add("hidden");
+  }
+
+  const area=document.getElementById("options");
+  area.innerHTML="";
+
+  document.getElementById("feedback")
+    .classList.add("hidden");
+  document.getElementById("next")
+    .classList.add("hidden");
+
+  order.forEach((answer,position)=>{
+    const button=document.createElement("button");
+    button.type="button";
+    button.className="option";
+
+    const letter=document.createElement("span");
+    letter.className="letter";
+    letter.textContent=letters[position];
+
+    const text=document.createElement("span");
+    text.textContent=answer.text;
+
+    button.append(letter,text);
+    button.addEventListener("click",()=>{
+      choose(answer.id,position);
+    });
+
+    area.appendChild(button);
+  });
+}
+
+function choose(answerId,selectedPosition){
+  if(answered)return;
+  answered=true;
+
+  const q=questions[current];
+  const order=orders[current];
+
+  const chosen=order[selectedPosition];
+  const correct=order.find(a=>a.correct);
+  const correctPosition=order.findIndex(a=>a.correct);
+
+  const isCorrect=
+    chosen.id===answerId &&
+    chosen.id===correct.id;
+
+  if(isCorrect)points++;
+
+  history.push({
+    skill:q.skill,
+    correct:isCorrect
+  });
+
+  const buttons=[
+    ...document.querySelectorAll(".option")
+  ];
+
+  buttons.forEach((button,p)=>{
+    button.disabled=true;
+
+    if(order[p].id===correct.id){
+      button.classList.add("correct");
+    }else if(p===selectedPosition){
+      button.classList.add("wrong");
+    }
+  });
+
+  const feedback=document.getElementById("feedback");
+  feedback.innerHTML="";
+
+  const heading=document.createElement("strong");
+
+  if(isCorrect){
+    heading.textContent=
+      `Правильно. Відповідь ${letters[selectedPosition]}.`;
+  }else{
+    heading.textContent=
+      `Ви обрали ${letters[selectedPosition]}. `+
+      `Правильна відповідь — ${letters[correctPosition]}.`;
+  }
+
+  const correctText=document.createElement("p");
+  correctText.textContent=
+    `Правильне тлумачення: ${correct.text}`;
+
+  const explanation=document.createElement("p");
+  explanation.textContent=q.why;
+
+  feedback.append(
+    heading,
+    correctText,
+    explanation
+  );
+
+  feedback.classList.remove("hidden");
+
+  document.getElementById("points").textContent=
+    `Правильних: ${points}`;
+
+  const next=document.getElementById("next");
+  next.textContent=
+    current===questions.length-1
+    ?"Переглянути підсумок"
+    :"Наступне запитання";
+
+  next.classList.remove("hidden");
+}
+
+function nextQuestion(){
+  current++;
+
+  if(current<questions.length){
+    showQuestion();
+  }else{
+    showResult();
+  }
+}
+
+function showResult(){
+  document.getElementById("quiz")
+    .classList.add("hidden");
+
+  document.getElementById("finish")
+    .classList.remove("hidden");
+
+  document.getElementById("score").textContent=
+    `${points} / ${questions.length}`;
+
+  const message=document.getElementById("message");
+
+  if(points>=11){
+    message.textContent=
+      "Ви впевнено читаєте художній текст і розрізняєте близькі за змістом тлумачення.";
+  }else if(points>=8){
+    message.textContent=
+      "Основний зміст засвоєно. Зверніть увагу на художні деталі та точність інтерпретації.";
+  }else if(points>=5){
+    message.textContent=
+      "Ви пам’ятаєте частину матеріалу. Поверніться до тексту поезії та пояснень.";
+  }else{
+    message.textContent=
+      "Рекомендуємо перечитати поезію й повторити матеріал попереднього уроку.";
+  }
+
+  const weak=[
+    ...new Set(
+      history
+        .filter(x=>!x.correct)
+        .map(x=>x.skill)
+    )
+  ];
+
+  const review=document.getElementById("review");
+  review.innerHTML="";
+
+  const heading=document.createElement("strong");
+  heading.textContent="Моя навчальна самооцінка";
+  review.appendChild(heading);
+
+  const p=document.createElement("p");
+  p.textContent=weak.length
+    ?"Потребують уваги такі питання:"
+    :"Усі завдання виконано правильно.";
+  review.appendChild(p);
+
+  if(weak.length){
+    const ul=document.createElement("ul");
+    weak.forEach(skill=>{
+      const li=document.createElement("li");
+      li.textContent=skill;
+      ul.appendChild(li);
+    });
+    review.appendChild(ul);
+  }
+
+  const reflection=document.createElement("p");
+  reflection.textContent=
+    "Поміркуйте: який художній образ ви тепер можете пояснити точніше, ніж до виконання вправи?";
+  review.appendChild(reflection);
+}
+
+function restart(){
+  current=0;
+  points=0;
+  history=[];
+  orders=createOrders();
+
+  document.getElementById("finish")
+    .classList.add("hidden");
+
+  document.getElementById("quiz")
+    .classList.remove("hidden");
+
+  showQuestion();
+}
+
+restart();
+</script>
+</body>
+</html>
+
+
