@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Формули з логічним вибором: IF, AND, OR</title>
+<meta name="claude:search" content="Інтерактивний урок інформатики для 8 класу про формули з логічним вибором і складні умови. Учні на найпростіших прикладах тренують логічні вирази, збирають формулу IF з частин, передбачають результат, шукають помилки, а потім працюють у тренажері, схожому на вікно Excel, зі шпаргалкою поруч і розбором формули. Є завдання про лінійне рівняння ax=b, міні-тест і сертифікат.">
+<style>
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+:root{--bg:#eef4f0;--ink:#14261c;--mut:#5a6b61;--pri:#217346;--pri2:#185c37;--acc:#f59e0b;--ok:#16a34a;--bad:#dc2626;--card:#fff;--line:#d3e0d8;--soft:#e6f2ea}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Segoe UI",Roboto,Arial,sans-serif}
+button,select,input,textarea{font:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:8px 14px}
+button:hover{border-color:var(--pri)}
+button.pri{background:var(--pri);border-color:var(--pri);color:#fff}
+button.pri:hover{background:var(--pri2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+input[type=text],textarea{border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:#fff;color:var(--ink);max-width:100%}
+textarea{width:100%;min-height:90px;resize:vertical}
+header{position:sticky;top:0;z-index:50;background:linear-gradient(90deg,#185c37,#217346);color:#fff;padding:10px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header .tt{font-weight:700;flex:1;min-width:200px}
+header .tt small{display:block;font-weight:400;opacity:.85;font-size:13px}
+.badge{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:4px 14px;font-weight:700;white-space:nowrap}
+.prog{height:5px;background:#cfe3d6}.prog i{display:block;height:100%;width:0;background:var(--acc);transition:.3s}
+main{max-width:1300px;margin:0 auto;padding:22px 18px 110px}
+.slide{display:none;animation:fade .35s}.slide.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+h1{font-size:36px;line-height:1.15;margin:.2em 0 .4em}h2{font-size:27px;margin:0 0 .5em;line-height:1.25}h3{font-size:19px;margin:0 0 .5em}
+.kicker{display:inline-block;background:var(--acc);color:#3b2600;font-weight:700;font-size:13px;border-radius:999px;padding:3px 12px;margin-bottom:8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 2px 8px rgba(20,38,28,.05)}
+.soft{background:var(--soft);border:1px solid #c3dccb;border-radius:14px;padding:14px 16px}
+.warn{background:#fff7e6;border:1px solid #f5d08a;border-radius:14px;padding:12px 16px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.small{font-size:14px;color:var(--mut)}.ok{color:var(--ok)}.bad{color:var(--bad)}
+code,.mono{font-family:Consolas,"Courier New",monospace}
+.fx{font-family:Consolas,monospace;background:#0f1f17;color:#d1fae5;border-radius:10px;padding:10px 14px;font-size:16px;display:block;white-space:pre-wrap;word-break:break-word}
+.nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;z-index:50}
+.dots{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.dots b{width:12px;height:12px;border-radius:50%;background:#c4d4ca;cursor:pointer;display:block}.dots b.on{background:var(--pri);transform:scale(1.25)}
+.hero{display:grid;grid-template-columns:1.2fr 1fr;gap:24px;align-items:center}
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.timer{font-variant-numeric:tabular-nums;font-weight:700;font-size:22px;min-width:70px;text-align:center}
+/* mini sheet on theory */
+.ms{border-collapse:collapse;font-size:16px}
+.ms th{background:#f3f3f3;border:1px solid #d4d4d4;font-weight:400;color:#555;padding:2px 10px}
+.ms td{border:1px solid #d4d4d4;padding:4px 14px;text-align:right;min-width:70px;transition:.2s}
+.ms td.hl{background:#fef08a;font-weight:700}.ms td.ex{color:#9ca3af;text-decoration:line-through}
+.fnb{display:flex;flex-wrap:wrap;gap:6px}.fnb button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.big{font-size:40px;font-weight:800;color:var(--pri)}
+.lx{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin:6px 0;background:#fff;flex-wrap:wrap}
+.lx .bs button{padding:4px 12px;font-size:14px}
+.lx .bs button.s{background:var(--pri);color:#fff}
+.lx.r{border-color:var(--ok);background:#f0fdf4}.lx.w{border-color:var(--bad);background:#fef2f2}
+input[type=range]{width:100%;accent-color:var(--pri)}
+.tv{display:inline-block;min-width:70px;text-align:center;font-weight:800;border-radius:8px;padding:2px 10px}
+.tv.t{background:#dcfce7;color:#14532d}.tv.f{background:#fee2e2;color:#7f1d1d}
+.tt2{border-collapse:collapse;width:100%;font-size:15px}.tt2 td,.tt2 th{border:1px solid var(--line);padding:4px 8px;text-align:center}.tt2 tr.cur td{background:#fef08a;font-weight:700}
+.lad{border-left:4px solid #cbd5e1;padding:4px 10px;margin:4px 0;border-radius:4px;transition:.2s}
+.lad.chk{border-color:#f59e0b;background:#fffbeb}.lad.hit{border-color:var(--ok);background:#dcfce7;font-weight:700}
+/* ===== EXCEL ===== */
+.xlwrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;margin-top:10px;align-items:start}
+.xl{border:1px solid #bfbfbf;border-radius:10px;overflow:hidden;background:#fff;position:relative;font:14px "Segoe UI",Calibri,Arial,sans-serif;box-shadow:0 8px 26px rgba(0,0,0,.12);color:#222}
+.xl button{border-radius:4px;font-size:13px}
+.xl-top{background:#217346;color:#fff;display:flex;align-items:center;gap:6px;padding:5px 10px}
+.xl-top button{background:transparent;border:1px solid transparent;color:#fff;padding:0 8px;font-size:17px}
+.xl-top button:hover{border-color:rgba(255,255,255,.5)}
+.xl-logo{background:#fff;color:#217346;font-weight:800;border-radius:4px;width:22px;height:22px;display:grid;place-items:center;font-size:14px}
+.xl-name{flex:1;text-align:center;font-size:13px}.xl-save{font-size:12px;opacity:.85}
+.xl-tabs{background:#217346;display:flex;gap:2px;padding:0 8px;overflow-x:auto}
+.xl-tabs button{background:transparent;border:none;border-radius:6px 6px 0 0;color:#fff;padding:5px 12px;font-size:13px;white-space:nowrap}
+.xl-tabs button.on{background:#f3f3f3;color:#185c37;font-weight:700}
+.xl-rib{background:#f3f3f3;border-bottom:1px solid #d4d4d4;display:flex;gap:2px;padding:6px 8px;min-height:82px;align-items:stretch;overflow-x:auto}
+.grp{display:flex;flex-direction:column;align-items:center;border-right:1px solid #d4d4d4;padding:0 6px;flex:none}
+.grp .gb{display:flex;gap:2px;flex:1;align-items:center}
+.grp>small{font-size:11px;color:#777}
+.rb{background:transparent!important;border:1px solid transparent!important;padding:3px 7px!important;display:flex;flex-direction:column;align-items:center;font-size:12px!important;gap:2px;min-width:52px;color:#222}
+.rb:hover{background:#dbeadf!important;border-color:#b5d3c0!important}
+.rb i{font-style:normal;font-size:20px;line-height:1.1;font-weight:700;color:#217346}
+.rb.on{background:#c6e0cf!important}
+.xl-fb{display:flex;align-items:center;gap:4px;padding:4px 8px;border-bottom:1px solid #d4d4d4;background:#fff}
+#xName{width:84px;text-align:center;border:1px solid #c8c8c8;border-radius:2px;padding:3px;font-size:14px}
+.xl-fbtns{display:flex}.xl-fbtns button{border:none;background:none;padding:2px 7px;color:#555;font-size:15px}
+.xl-fbtns button:hover{background:#e7e7e7}
+#xBar{flex:1;min-width:0;font-family:Consolas,monospace;font-size:14px;border:1px solid #c8c8c8;border-radius:2px;padding:4px 8px}
+.xl-gw{position:relative;overflow:auto;height:440px;outline:none;background:#fff}
+.xl-g{border-collapse:separate;border-spacing:0;table-layout:fixed}
+.xl-g th{background:#f3f3f3;border-right:1px solid #d4d4d4;border-bottom:1px solid #d4d4d4;font-weight:400;color:#444;font-size:12px;position:sticky;top:0;z-index:3;height:22px;user-select:none;padding:0}
+.xl-g th.rh{left:0;z-index:3;text-align:center}
+.xl-g th.cn{left:0;z-index:4}
+.xl-g td{border-right:1px solid #e3e3e3;border-bottom:1px solid #e3e3e3;height:24px;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:cell;user-select:none;font-size:14px;line-height:23px}
+.xl-g td.n{text-align:right}.xl-g td.bo,.xl-g td.e{text-align:center}.xl-g td.e{color:#c00;font-weight:600}
+.xl-g td.fm{font-family:Consolas,monospace;font-size:12px;color:#1e40af;text-align:left}
+.xl-g td.insel{background-color:#e1efe6}
+.xl-g td.bd{font-weight:700}
+.xl-g th.hs{background:#d2e7da;color:#185c37;font-weight:700;border-bottom:2px solid #217346}
+.xl-g th.rh.hs{border-bottom:1px solid #d4d4d4;border-right:2px solid #217346}
+.xl-sel{position:absolute;border:2px solid #217346;pointer-events:none;z-index:2;display:none}
+.xl-fill{position:absolute;right:-5px;bottom:-5px;width:9px;height:9px;background:#217346;border:1px solid #fff;pointer-events:auto;cursor:crosshair}
+.xl-fp{position:absolute;border:2px dashed #555;pointer-events:none;z-index:2;display:none}
+.xl-ed{position:absolute;display:none;z-index:6;border:2px solid #217346;padding:0 3px;font:14px "Segoe UI",Calibri,Arial,sans-serif;outline:none;box-shadow:0 2px 8px rgba(0,0,0,.2);background:#fff;height:26px}
+.xl-sh{display:flex;gap:2px;background:#f3f3f3;border-top:1px solid #d4d4d4;padding:0 8px;overflow-x:auto}
+.xl-sh button{border:none;border-radius:0;background:transparent;padding:5px 14px;font-size:13px;white-space:nowrap;color:#333}
+.xl-sh button.on{background:#fff;color:#185c37;font-weight:700;box-shadow:inset 0 -3px 0 #217346}
+.xl-sh button .ck{color:var(--ok)}
+.xl-st{background:#217346;color:#fff;font-size:12px;display:flex;justify-content:space-between;gap:10px;padding:3px 10px;flex-wrap:wrap}
+.xl-menu{position:absolute;display:none;background:#fff;border:1px solid #c8c8c8;box-shadow:0 6px 18px rgba(0,0,0,.18);z-index:20;min-width:250px;border-radius:6px;padding:4px 0}
+.xl-menu button{display:block;width:100%;text-align:left;border:none;border-radius:0;padding:6px 14px;font-size:14px;background:#fff}
+.xl-menu button:hover{background:#e1efe6}.xl-menu button small{color:#777;display:block;font-size:12px}
+.xl-dlg{position:absolute;display:none;top:150px;right:16px;width:min(470px,94%);background:#fff;border:1px solid #9e9e9e;box-shadow:0 10px 30px rgba(0,0,0,.28);z-index:30;border-radius:8px;font-size:14px}
+.xl-dlg .hd{background:#217346;color:#fff;padding:6px 12px;display:flex;justify-content:space-between;align-items:center;border-radius:7px 7px 0 0}
+.xl-dlg .hd button{background:transparent;border:none;color:#fff;font-size:16px}
+.xl-dlg .bd{padding:12px}
+.xl-dlg .ar{display:grid;grid-template-columns:150px 1fr auto;gap:6px;align-items:center;margin:6px 0}
+.xl-dlg .ar input{font-family:Consolas,monospace;font-size:14px;border:1px solid #c8c8c8;padding:4px 6px;min-width:0}
+.xl-dlg .ar .pv{grid-column:2/4;font-size:12px;color:#555;margin-top:-4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xl-dlg select{width:100%;font-size:14px}
+.xl-dlg .lst{border:1px solid #c8c8c8;height:150px;overflow:auto;margin:6px 0}
+.xl-dlg .lst div{padding:3px 8px;cursor:pointer;font-family:Consolas,monospace}
+.xl-dlg .lst div.on{background:#217346;color:#fff}
+.xl-toast{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);background:#fff3cd;border:1px solid #f0c36d;color:#5c3c00;padding:10px 14px;border-radius:8px;z-index:40;display:none;max-width:90%;box-shadow:0 6px 18px rgba(0,0,0,.18);font-size:14px}
+.xl-task h3{margin-bottom:6px}
+.chk2{list-style:none;padding:0;margin:8px 0}
+.chk2 li{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0;font-size:15px;background:#fff}
+.chk2 li.dn{border-color:#86efac;background:#f0fdf4}
+.chk2 li .h{display:none;font-family:Consolas,monospace;font-size:13px;background:#0f1f17;color:#d1fae5;border-radius:6px;padding:4px 8px;margin-top:6px;word-break:break-all}
+.chk2 li.hv .h{display:block}
+.chk2 li button{font-size:12px;padding:2px 8px;margin-top:4px}
+.chk2 .pt{float:right;font-weight:700;font-size:13px;color:var(--mut)}
+.chk2 li.dn .pt{color:var(--ok)}
+/* eye */
+.eyebox{position:relative;height:340px;background:linear-gradient(135deg,#ecfdf5,#eff6ff);border-radius:18px;overflow:hidden;border:1px solid var(--line)}
+.eyedot{position:absolute;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fde68a,#f59e0b);box-shadow:0 0 20px #f59e0b;left:calc(50% - 22px);top:calc(50% - 22px)}
+.eyebox.run .eyedot{animation:eyes 40s linear forwards}
+@keyframes eyes{0%{left:calc(50% - 22px);top:calc(50% - 22px)}10%{left:4%;top:calc(50% - 22px)}20%{left:calc(96% - 44px);top:calc(50% - 22px)}30%{left:calc(50% - 22px);top:4%}40%{left:calc(50% - 22px);top:calc(96% - 44px)}50%{left:4%;top:4%}60%{left:calc(96% - 44px);top:calc(96% - 44px)}70%{left:calc(96% - 44px);top:4%}80%{left:4%;top:calc(96% - 44px)}100%{left:calc(50% - 22px);top:calc(50% - 22px)}}
+/* test */
+.q{margin-bottom:14px}.q .opts{display:grid;gap:6px;margin-top:6px}.q .opts button{text-align:left}
+.q .opts button.sel{border-color:var(--pri);background:var(--soft);font-weight:600}
+.q .opts button.r{border-color:var(--ok);background:#dcfce7}.q .opts button.w{border-color:var(--bad);background:#fee2e2}
+.q .ex{display:none;font-size:14px;color:#185c37;margin-top:6px}.q.ch .ex{display:block}
+.conc{cursor:pointer;min-height:110px}.conc .a{display:none;margin-top:6px;color:#185c37}.conc.op .a{display:block}
+.cert-wrap canvas{width:100%;height:auto;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.15);background:#fff}
+.chk li{margin:3px 0}
+@media (max-width:1100px){.xlwrap{grid-template-columns:1fr}}
+@media (max-width:900px){.grid3{grid-template-columns:1fr 1fr}.grid2,.hero{grid-template-columns:1fr}}
+@media (max-width:600px){.grid3{grid-template-columns:1fr}h1{font-size:27px}h2{font-size:22px}.xl-gw{height:380px}}
+@media print{header,.nav,.noprint,.prog{display:none!important}.slide{display:none!important}#s-cert{display:block!important}main{padding:0}}
+</style>
+<style>
+.hbtn{background:#fff;color:#185c37;border:none;font-weight:700;border-radius:999px;padding:5px 14px}
+.cs h3{margin:0 0 8px}
+.csb{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0;font-size:14.5px;background:#fff;line-height:1.45}
+.csb code{background:#eef4f0;border-radius:4px;padding:0 4px;font-size:13.5px}
+.cst{border-collapse:collapse;width:100%;margin-top:4px}.cst td{border:1px solid var(--line);padding:2px 6px;font-size:13.5px}
+.ifc{font-family:Consolas,monospace;font-size:15px;margin-top:4px;line-height:1.9}
+.p0{color:#334155;font-weight:700}.p1{background:#fef3c7;border-radius:4px;padding:1px 5px}.p2{background:#dcfce7;border-radius:4px;padding:1px 5px}.p3{background:#fee2e2;border-radius:4px;padding:1px 5px}
+.tpl{display:block!important;margin:4px 0;padding:4px 6px!important;cursor:pointer;word-break:break-all;border:1px dashed transparent}
+.tpl:hover{border-color:var(--pri)}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(380px,92vw);background:var(--bg);box-shadow:-8px 0 30px rgba(0,0,0,.2);z-index:80;padding:16px;overflow:auto;transform:translateX(105%);transition:transform .25s}
+.drawer.on{transform:none}
+.xl-g td:has(.ovr){overflow:visible}.ovr{position:relative;z-index:1;white-space:nowrap}
+.xl-exp{background:#fffbeb;border-bottom:1px solid #f5d08a;padding:5px 10px;font-size:13.5px;min-height:30px;line-height:1.5}
+.xl-exp .mono{font-size:13px}
+.aside2{display:flex;flex-direction:column;gap:12px;max-height:calc(100vh - 150px);overflow:auto;position:sticky;top:80px}
+.mis2{font-size:13px;color:#7f1d1d;margin-top:4px}
+.cases{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}.cases td,.cases th{border:1px solid var(--line);padding:2px 5px;text-align:center}
+.cases tr.okr td{background:#f0fdf4}.cases tr.bdr td{background:#fef2f2}
+/* puzzle */
+.pz{border:2px dashed #b5d3c0;border-radius:12px;min-height:52px;padding:8px;display:flex;flex-wrap:wrap;gap:6px;background:#fff;align-items:center}
+.pool{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{font-family:Consolas,monospace;font-size:16px;padding:6px 10px;border-radius:8px;border:1px solid #9ec5ad;background:#f0f7f2}
+.pz .chip{background:#e0f2fe;border-color:#7dd3fc}
+.pz.good{border-color:var(--ok);background:#f0fdf4}.pz.badz{border-color:var(--bad);background:#fef2f2}
+.scale{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:20px}
+.scale select,.scale input[type=number]{font-size:18px;padding:4px 8px;border:1px solid var(--line);border-radius:8px}
+.scale input[type=number]{width:90px}
+.pred{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;background:#fff}
+.pred .opts2{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.pred .opts2 button{font-size:14px;padding:5px 10px}
+.pred .opts2 button.sel{background:var(--pri);color:#fff}
+.pred .opts2 button.r{background:#dcfce7;border-color:var(--ok);color:var(--ink)}.pred .opts2 button.w{background:#fee2e2;border-color:var(--bad);color:var(--ink)}
+.pred .ex2{display:none;font-size:14px;color:#185c37;margin-top:4px}.pred.ch .ex2{display:block}
+.mist{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
+.mist li{margin:4px 0}
+</style>
+</head>
+<body>
+<header>
+  <div class="tt">Інформатика · 8 клас · Урок 29<small>Формули з логічним вибором. Складні умови</small></div>
+  <button type="button" class="hbtn" id="csOpen">🧾 Шпаргалка</button>
+  <div class="badge" id="who">👤 —</div>
+  <div class="badge" id="pts">⭐ 0 / 100</div>
+</header>
+<div class="prog"><i id="progBar"></i></div>
+<aside class="drawer" id="drawer"><div class="row" style="justify-content:flex-end"><button type="button" id="csClose">✕ Закрити</button></div><div class="cs" id="csD"></div></aside>
+<main>
+
+<!-- TITLE -->
+<section class="slide" data-t="Титул" id="s-title">
+  <div class="hero">
+    <div>
+      <span class="kicker">ІНФОРМАТИКА · 8 КЛАС · УРОК 29</span>
+      <h1>Формули з логічним вибором. Складні умови</h1>
+      <p>Повторюємо IF, AND та OR <b>крок за кроком</b>: від найпростішого порівняння до розв’язування рівняння в таблиці. Шпаргалка весь час під рукою — кнопка <b>🧾 Шпаргалка</b> вгорі.</p>
+      <div class="card" style="max-width:480px">
+        <div class="field"><label for="inName">Прізвище та ім’я</label><input type="text" id="inName" placeholder="Наприклад: Коваленко Олена" maxlength="40"></div>
+        <div class="field"><label for="inCls">Клас</label><input type="text" id="inCls" placeholder="8-А" maxlength="8"></div>
+        <div class="row"><button class="pri" type="button" id="startBtn">Почати урок →</button><button type="button" id="goXl">⚡ Одразу в тренажер Excel</button></div>
+        <div class="small" id="startMsg" style="margin-top:6px"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ifc" style="font-size:20px"><span class="p0">=IF(</span><span class="p1">A1&gt;10</span><span class="p0">;</span><span class="p2">"так"</span><span class="p0">;</span><span class="p3">"ні"</span><span class="p0">)</span></div>
+      <p style="margin:10px 0 0">🟨 <b>умова</b> — питання, на яке є відповідь TRUE або FALSE<br>🟩 що показати, якщо <b>TRUE</b><br>🟥 що показати, якщо <b>FALSE</b></p>
+    </div>
+  </div>
+</section>
+
+<!-- GOALS + MISTAKES -->
+<section class="slide" data-t="Мета">
+  <span class="kicker">МЕТА УРОКУ</span>
+  <h2>Сьогодні ми навчимося</h2>
+  <div class="grid3">
+    <div class="card"><div class="big">?</div><h3>Порівнювати</h3><p>Писати логічні вирази й розуміти, коли вони TRUE, а коли FALSE.</p></div>
+    <div class="card"><div class="big">IF</div><h3>Обирати варіант</h3><p>Записувати три аргументи IF по черзі і передбачати результат формули.</p></div>
+    <div class="card"><div class="big">&amp;</div><h3>Описувати складні умови</h3><p>Поєднувати умови функціями AND, OR, NOT і розв’язати рівняння ax = b.</p></div>
+  </div>
+  <div class="mist" style="margin-top:16px"><h3>⚠️ Типові помилки минулого уроку</h3><ul>
+    <li>Немає знака <code>=</code> на початку, тому Excel вважає формулу звичайним текстом.</li>
+    <li>Текст без лапок: <code>так</code> замість <code>"так"</code> → помилка <code>#ІМ'Я?</code></li>
+    <li><code>=&gt;</code> замість <code>&gt;=</code>. Правильно: спочатку «більше», потім «дорівнює».</li>
+    <li>Забута дужка в <code>AND(…)</code> або <code>OR(…)</code>.</li>
+    <li>Аргументи розділено не тим знаком. У нас роздільник — <code>;</code></li></ul></div>
+</section>
+
+<!-- LOGIC EXPR -->
+<section class="slide" data-t="Логічний вираз">
+  <span class="kicker">КРОК 1 · ЛОГІЧНИЙ ВИРАЗ · 5 БАЛІВ</span>
+  <h2>Логічний вираз — це питання «так чи ні?»</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>⚖️ Терези</h3>
+      <p class="small">Зміни число в A1, знак і число праворуч. Excel відповідає TRUE (так) або FALSE (ні).</p>
+      <label>Значення в клітинці A1: <b id="scV">7</b></label><input type="range" id="scA" min="-5" max="20" value="7">
+      <div class="scale" style="margin-top:10px"><span class="mono">=A1</span><select id="scOp"><option>&gt;</option><option>&lt;</option><option>=</option><option>&lt;&gt;</option><option>&gt;=</option><option>&lt;=</option></select><input type="number" id="scN" value="10"><span>→</span><span class="tv" id="scR"></span></div>
+      <p id="scE" style="font-size:18px"></p>
+    </div>
+    <div class="card">
+      <h3>Тренажер: A1 = 7, B1 = 3, C1 = "кіт"</h3>
+      <div id="lxL"></div>
+      <div class="row" style="margin-top:8px"><button class="pri" type="button" id="lxC">Перевірити</button><span id="lxR"></span></div>
+    </div>
+  </div>
+</section>
+
+<!-- IF PUZZLE -->
+<section class="slide" data-t="Збери IF">
+  <span class="kicker">КРОК 2 · ФУНКЦІЯ IF · 5 БАЛІВ</span>
+  <h2>Збери формулу IF з частин</h2>
+  <div class="grid2" style="grid-template-columns:1.4fr 1fr">
+    <div class="card">
+      <div class="tabs" id="pzTabs" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px"></div>
+      <p id="pzQ" style="font-size:18px;font-weight:600"></p>
+      <div class="pz" id="pzT"></div>
+      <div class="pool" id="pzP"></div>
+      <div class="row" style="margin-top:10px"><button class="pri" type="button" id="pzC">Перевірити</button><button type="button" id="pzR">↺ Почати спочатку</button><span id="pzM"></span></div>
+      <p class="small">Клацни частину, щоб додати її у формулу. Клацни частину у формулі, щоб повернути її назад. Серед частин є 2 зайві!</p>
+    </div>
+    <div class="card">
+      <h3>Як Excel читає IF</h3>
+      <div class="ifc"><span class="p0">=IF(</span><span class="p1">умова</span><span class="p0">;</span><span class="p2">якщо TRUE</span><span class="p0">;</span><span class="p3">якщо FALSE</span><span class="p0">)</span></div>
+      <ol style="padding-left:20px">
+        <li>Перевіряє <span class="p1">умову</span>.</li>
+        <li>Якщо вона TRUE, записує в клітинку <span class="p2">другий аргумент</span>.</li>
+        <li>Якщо FALSE — <span class="p3">третій аргумент</span>.</li></ol>
+      <div class="soft small">Аргументами можуть бути число, <b>текст у лапках</b> або вираз для обчислення. Порожні лапки <code>""</code> означають порожню клітинку. Якщо третій аргумент пропустити, Excel покаже FALSE.</div>
+    </div>
+  </div>
+</section>
+
+<!-- PREDICT -->
+<section class="slide" data-t="Передбач результат">
+  <span class="kicker">КРОК 3 · ПЕРЕДБАЧ РЕЗУЛЬТАТ · 5 БАЛІВ</span>
+  <h2>Що з’явиться в клітинці?</h2>
+  <p class="small">Спочатку визнач, умова TRUE чи FALSE, а потім обери відповідний аргумент.</p>
+  <div id="prL"></div>
+  <div class="row"><button class="pri" type="button" id="prC">Перевірити</button><span id="prR" style="font-weight:700"></span></div>
+</section>
+
+<!-- EYES -->
+<section class="slide" data-t="Гімнастика">
+  <span class="kicker">ПЕРЕРВА</span>
+  <h2>Гімнастика для очей</h2>
+  <p>Голова нерухома, стеж за сонечком лише очима. Після вправи поморгай і подивись удалину.</p>
+  <div class="row" style="margin-bottom:10px"><button class="pri" type="button" id="eyeGo">▶ Почати (40 с)</button><span class="timer" id="eyeT">0:40</span></div>
+  <div class="eyebox" id="eyeBox"><div class="eyedot"></div></div>
+</section>
+
+<!-- AND OR -->
+<section class="slide" data-t="AND / OR / NOT">
+  <span class="kicker">КРОК 4 · СКЛАДЕНІ УМОВИ</span>
+  <h2>Дві умови одночасно: AND, OR, NOT</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>Чи двоцифрове число x?</h3>
+      <p class="small">Число двоцифрове, якщо виконуються <b>обидві</b> умови: 9 &lt; x <b>і</b> x &lt; 100.</p>
+      <label>x (у клітинці A2) = <b id="dgV"></b></label><input type="range" id="dgS" min="0" max="150" value="57">
+      <div class="lx"><span class="mono">A2&gt;9</span><span class="tv" id="dg1"></span></div>
+      <div class="lx"><span class="mono">A2&lt;100</span><span class="tv" id="dg2"></span></div>
+      <div class="lx" style="border-width:2px"><span class="mono">AND(A2&gt;9;A2&lt;100)</span><span class="tv" id="dg3"></span></div>
+      <div class="ifc" style="font-size:14px">=IF(AND(A2&gt;9;A2&lt;100);"двоцифрове";"ні") → <b id="dg4"></b></div>
+    </div>
+    <div class="card">
+      <h3>Вихідний чи робочий?</h3>
+      <p class="small">День вихідний, якщо це субота <b>або</b> неділя: досить, щоб справдилась <b>хоча б одна</b> умова.</p>
+      <div class="row" id="dyB"></div>
+      <div class="lx"><span class="mono">D2="сб"</span><span class="tv" id="dy1"></span></div>
+      <div class="lx"><span class="mono">D2="нд"</span><span class="tv" id="dy2"></span></div>
+      <div class="lx" style="border-width:2px"><span class="mono">OR(D2="сб";D2="нд")</span><span class="tv" id="dy3"></span></div>
+      <div class="lx"><span class="mono">NOT(OR(D2="сб";D2="нд"))</span><span class="tv" id="dy4"></span></div>
+      <div class="ifc" style="font-size:14px">=IF(OR(D2="сб";D2="нд");"вихідний";"робочий") → <b id="dy5"></b></div>
+    </div>
+  </div>
+  <div class="soft" style="margin-top:14px"><b>AND</b> = «і»: TRUE, лише коли всі умови TRUE. &nbsp; <b>OR</b> = «або»: TRUE, коли хоча б одна умова TRUE. &nbsp; <b>NOT</b> = «не»: міняє TRUE на FALSE і навпаки.</div>
+</section>
+
+<!-- DETECTOR -->
+<section class="slide" data-t="Знайди помилку">
+  <span class="kicker">КРОК 5 · ДЕТЕКТОР ПОМИЛОК · 5 БАЛІВ</span>
+  <h2>Правильна формула чи з помилкою?</h2>
+  <div id="dtL"></div>
+  <div class="row"><button class="pri" type="button" id="dtC">Перевірити</button><span id="dtR" style="font-weight:700"></span></div>
+</section>
+
+<!-- EXCEL -->
+<section class="slide" data-t="Тренажер Excel" id="s-xl">
+  <div class="row" style="justify-content:space-between;align-items:flex-end">
+    <div><span class="kicker">ПРАКТИКА · ТРЕНАЖЕР EXCEL · 55 БАЛІВ</span><h2 style="margin:0">Від простого до складного</h2></div>
+    <div class="small">Аркуші 1→4 — від найпростішого до завдання 4 з інструкційної картки. Жовтий рядок під формулою пояснює, як Excel її читає.</div>
+  </div>
+  <div class="xlwrap" style="grid-template-columns:minmax(0,1fr) 370px">
+    <div class="xl" id="xl">
+      <div class="xl-top"><span class="xl-logo">X</span><button type="button" id="xUndo" title="Скасувати (Ctrl+Z)">↶</button><button type="button" id="xRedo" title="Повторити (Ctrl+Y)">↷</button><span class="xl-name">Урок_29_IF_AND_OR.xlsx — Excel</span><span class="xl-save">✓ Автозбереження</span></div>
+      <div class="xl-tabs" id="xTabs"></div>
+      <div class="xl-rib" id="xRib"></div>
+      <div class="xl-fb"><input id="xName" aria-label="Поле імені" autocomplete="off"><div class="xl-fbtns"><button type="button" id="xX" title="Скасувати">✕</button><button type="button" id="xOk" title="Ввести">✓</button><button type="button" id="xFx" title="Вставити функцію"><i>fx</i></button></div><input id="xBar" aria-label="Рядок формул" autocomplete="off" spellcheck="false"></div>
+      <div class="xl-exp" id="xExp"></div>
+      <div class="xl-gw" id="xGW" tabindex="0"><table class="xl-g" id="xG"></table><div id="xSel" class="xl-sel"><div id="xFill" class="xl-fill" title="Маркер заповнення: потягни вниз"></div></div><div id="xFP" class="xl-fp"></div><input id="xEd" class="xl-ed" autocomplete="off" spellcheck="false" aria-label="Редагування клітинки"></div>
+      <div class="xl-sh" id="xSh"></div>
+      <div class="xl-st"><span id="xMsg">Готово</span><span id="xStat"></span></div>
+      <div class="xl-menu" id="xMenu"></div>
+      <div class="xl-dlg" id="xDlg"></div>
+      <div class="xl-toast" id="xToast"></div>
+    </div>
+    <div class="aside2">
+      <div class="card xl-task" id="xTask"></div>
+      <div class="card cs" id="csA"></div>
+    </div>
+  </div>
+</section>
+
+<!-- TEST -->
+<section class="slide" data-t="Міні-перевірка">
+  <span class="kicker">МІНІ-ПЕРЕВІРКА</span>
+  <h2>10 запитань · 20 балів</h2>
+  <p class="small">Шпаргалку відкривати можна 🙂</p>
+  <div id="tst"></div>
+  <div class="row"><button class="pri" type="button" id="tCheck">Перевірити відповіді</button><button type="button" id="tAgain" style="display:none">↺ Пройти ще раз</button><span id="tRes" style="font-weight:700"></span></div>
+</section>
+
+<!-- SUMMARY -->
+<section class="slide" data-t="Підсумок">
+  <span class="kicker">ПІДСУМОК</span>
+  <h2>Відповімо на питання уроку</h2>
+  <p class="small">Спочатку дайте відповідь усно, потім натисніть на картку.</p>
+  <div class="grid3" id="concGrid"></div>
+</section>
+
+<!-- REFLECTION -->
+<section class="slide" data-t="Рефлексія">
+  <span class="kicker">РЕФЛЕКСІЯ</span>
+  <h2>«Плюс — мінус — цікаво»</h2>
+  <div class="grid3">
+    <div class="card"><h3 class="ok">➕ Плюс</h3><p class="small">Що сподобалось, було корисним?</p><textarea id="r1"></textarea></div>
+    <div class="card"><h3 class="bad">➖ Мінус</h3><p class="small">Що було важким чи незрозумілим?</p><textarea id="r2"></textarea></div>
+    <div class="card"><h3 style="color:#7c3aed">❓ Цікаво</h3><p class="small">Що нового дізнався(-лась)? Що хочеш дізнатися ще?</p><textarea id="r3"></textarea></div>
+  </div>
+  <div class="row" style="margin-top:12px"><button class="pri" type="button" id="rSave">Зберегти (5 балів)</button><span id="rMsg"></span></div>
+  <div class="soft" style="margin-top:14px">🏠 <b>Домашнє завдання:</b> повторити підручник, с. 81–86, доробити практичну роботу. Тренажер працює і вдома, результати збережуться в цьому браузері.</div>
+</section>
+
+<!-- CERT -->
+<section class="slide" data-t="Сертифікат" id="s-cert">
+  <span class="kicker noprint">ПІДСУМОК</span>
+  <h2 class="noprint">Твій сертифікат</h2>
+  <div class="grid2" style="grid-template-columns:1.5fr 1fr">
+    <div class="cert-wrap"><canvas id="cv" width="1600" height="1130"></canvas></div>
+    <div class="noprint">
+      <div class="card"><h3>Чекліст завдань</h3><ul id="chk" class="chk" style="padding-left:20px;margin:0 0 10px"></ul><b style="font-size:20px" id="cTot"></b></div>
+      <div class="soft" style="margin-top:14px">
+        <h3>Як здати роботу</h3>
+        <ol style="padding-left:20px;margin:0 0 10px"><li>Перевір ім’я та клас.</li><li>Натисни «Завантажити сертифікат (PNG)».</li><li>У Classroom: завдання → «Додати або створити» → «Файл» → «Здати».</li></ol>
+        <div class="row"><button class="pri" type="button" id="dl">Завантажити сертифікат (PNG)</button><button type="button" id="pr">Друк / PDF</button><button type="button" id="cp">Копіювати звіт</button></div>
+        <p class="small" style="margin-top:8px" id="dlHint">Якщо завантаження не спрацювало, зроби знімок екрана сертифіката (Windows: Win+Shift+S).</p>
+      </div>
+      <div class="row" style="margin-top:12px"><button type="button" id="restart">Почати урок заново (новий учень)</button></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<div class="nav">
+  <button type="button" id="prev">← Назад</button>
+  <div class="dots" id="dots"></div>
+  <button class="pri" type="button" id="next">Далі →</button>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ================= STATE ================= */
+const TASKS=[
+ {k:'lx',t:'Логічні вирази',m:5},{k:'pz',t:'Збери формулу IF',m:5},{k:'pr',t:'Передбач результат',m:5},{k:'dt',t:'Детектор помилок',m:5},
+ {k:'x1',t:'Аркуш 1: порівняння',m:8},{k:'x2',t:'Аркуш 2: функція IF',m:12},{k:'x3',t:'Аркуш 3: AND і OR',m:15},{k:'x4',t:'Аркуш 4: рівняння ax=b',m:20},
+ {k:'test',t:'Міні-перевірка',m:20},{k:'ref',t:'Рефлексія',m:5}];
+const KEY='urok29-if-and-or';
+let S={name:'',cls:'',sc:{},ref:['','',''],hint:{},wb:null,flag:{}};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.sc)S=Object.assign(S,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const total=()=>Math.round(TASKS.reduce((a,t)=>a+Math.min(t.m,S.sc[t.k]||0),0)*10)/10;
+const grade=p=>Math.max(1,Math.min(12,Math.round(p/100*12)));
+const level=g=>g>=10?'високий':g>=7?'достатній':g>=4?'середній':'початковий';
+function setScore(k,v){const t=TASKS.find(x=>x.k===k);v=Math.max(0,Math.min(t.m,Math.round(v*10)/10));if(v>(S.sc[k]||0)){S.sc[k]=v;save()}updHead()}
+function updHead(){$('#pts').textContent='⭐ '+total()+' / 100';$('#who').textContent='👤 '+(S.name?S.name+(S.cls?', '+S.cls:''):'—')}
+
+/* ================= CHEAT SHEET ================= */
+const CHEAT=`<h3>🧾 Шпаргалка</h3>
+<div class="csb"><b>1. Формула</b> завжди починається зі знака <code>=</code></div>
+<div class="csb"><b>2. Знаки порівняння</b><table class="cst"><tr><td><code>=</code> дорівнює</td><td><code>&lt;&gt;</code> не дорівнює</td></tr><tr><td><code>&gt;</code> більше</td><td><code>&lt;</code> менше</td></tr><tr><td><code>&gt;=</code> не менше</td><td><code>&lt;=</code> не більше</td></tr></table><small>Пиши <code>&gt;=</code>, а не <code>=&gt;</code></small></div>
+<div class="csb"><b>3. Функція IF</b><div class="ifc"><span class="p0">=IF(</span><span class="p1">умова</span><span class="p0">;</span><span class="p2">якщо TRUE</span><span class="p0">;</span><span class="p3">якщо FALSE</span><span class="p0">)</span></div></div>
+<div class="csb"><b>4. Що писати в «якщо»</b><br>число: <code>100</code> · текст у лапках: <code>"так"</code><br>порожньо: <code>""</code> · обчислення: <code>B4/A4</code></div>
+<div class="csb"><b>5. Кілька умов</b><br><code>AND(умова1;умова2)</code> — TRUE, якщо <b>усі</b> TRUE<br><code>OR(умова1;умова2)</code> — TRUE, якщо <b>хоча б одна</b> TRUE<br><code>NOT(умова)</code> — навпаки</div>
+<div class="csb"><b>6. Шаблони</b> <small>(у тренажері клацни — шаблон вставиться в клітинку, далі виправ адреси)</small>
+<code class="tpl">=IF(A2&gt;10;"так";"ні")</code><code class="tpl">=IF(A2&gt;=0;A2;-A2)</code><code class="tpl">=IF(AND(A2&gt;9;A2&lt;100);"двоцифрове";"ні")</code><code class="tpl">=IF(OR(D2="сб";D2="нд");"вихідний";"робочий")</code><code class="tpl">=IF(A2&gt;0;"плюс";IF(A2&lt;0;"мінус";"нуль"))</code></div>
+<div class="csb"><b>7. Помилки</b><br><code>#ІМ'Я?</code> — текст без лапок або помилка в назві функції<br><code>#ДІЛ/0!</code> — ділення на 0<br>Аргументи розділяємо знаком <code>;</code><br>Кожна <code>(</code> має свою <code>)</code></div>`;
+$('#csD').innerHTML=CHEAT;$('#csA').innerHTML=CHEAT;
+$('#csOpen').onclick=()=>$('#drawer').classList.toggle('on');$('#csClose').onclick=()=>$('#drawer').classList.remove('on');
+
+/* ================= NAV ================= */
+const slides=$$('.slide');let cur=0;const dots=$('#dots');
+slides.forEach((s,i)=>{const b=document.createElement('b');b.title=s.dataset.t;b.onclick=()=>go(i);dots.appendChild(b)});
+function go(i){if(i>0&&!S.name){cur=0;show();$('#startMsg').innerHTML='<span class="bad">Спершу впиши прізвище та ім’я ↑</span>';return}cur=Math.max(0,Math.min(slides.length-1,i));show()}
+function show(){slides.forEach((s,i)=>s.classList.toggle('on',i===cur));[...dots.children].forEach((d,i)=>d.classList.toggle('on',i===cur));
+  $('#progBar').style.width=(cur/(slides.length-1)*100)+'%';$('#prev').disabled=cur===0;$('#next').style.visibility=cur===slides.length-1?'hidden':'visible';
+  if(slides[cur].id==='s-cert')drawCert();if(slides[cur].id==='s-xl'){$('#drawer').classList.remove('on');setTimeout(()=>{xRenderSel();if(!X.ed)$('#xGW').focus({preventScroll:true})},30)}window.scrollTo(0,0)}
+$('#prev').onclick=()=>go(cur-1);$('#next').onclick=()=>go(cur+1);
+document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.target.closest('#xl'))return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+$('#inName').value=S.name;$('#inCls').value=S.cls;
+function start(to){const n=$('#inName').value.trim(),c=$('#inCls').value.trim();if(n.length<3){$('#startMsg').innerHTML='<span class="bad">Впиши прізвище та ім’я</span>';return}S.name=n;S.cls=c;save();updHead();go(to)}
+$('#startBtn').onclick=()=>start(1);$('#goXl').onclick=()=>start(slides.indexOf($('#s-xl')));
+const tvS=(el,v)=>{el.textContent=v?'TRUE':'FALSE';el.className='tv '+(v?'t':'f')};
+
+/* ================= STEP 1: SCALE + LX ================= */
+const OPW={'>':'більше за','<':'менше за','=':'дорівнює','<>':'не дорівнює','>=':'більше або дорівнює (не менше)','<=':'менше або дорівнює (не більше)'};
+function scR(){const a=+$('#scA').value,op=$('#scOp').value,n=+$('#scN').value||0;$('#scV').textContent=a;
+  const r=op==='>'?a>n:op==='<'?a<n:op==='='?a===n:op==='<>'?a!==n:op==='>='?a>=n:a<=n;tvS($('#scR'),r);
+  $('#scE').innerHTML=`Питання: <b>${a}</b> ${OPW[op]} <b>${n}</b>? — ${r?'<span class="ok">Так → TRUE</span>':'<span class="bad">Ні → FALSE</span>'}`}
+['#scA','#scOp','#scN'].forEach(s=>$(s).addEventListener('input',scR));scR();
+const LX=[['A1>B1',1,'7 > 3 — так'],['A1=7',1,'7 = 7 — так'],['B1>=5',0,'3 ≥ 5 — ні'],['A1<>B1',1,'7 ≠ 3 — так'],['C1="кіт"',1,'текст збігається'],['A1+B1<10',0,'10 < 10 — ні, 10 дорівнює 10'],['B1*2>A1',0,'6 > 7 — ні'],['A1<=7',1,'7 ≤ 7 — так']];
+const lxA=LX.map(()=>null);let lxDone=false;
+function lxR(){$('#lxL').innerHTML=LX.map((l,i)=>{let c='';if(lxDone)c=lxA[i]===l[1]?'r':'w';
+  return `<div class="lx ${c}"><span class="mono">=${esc(l[0])}</span>${lxDone?`<span class="small">${esc(l[2])}</span>`:''}<span class="bs">${[1,0].map(v=>`<button type="button" data-i="${i}" data-v="${v}" class="${lxA[i]===v?'s':''}" ${lxDone?'disabled':''}>${v?'TRUE':'FALSE'}</button>`).join(' ')}</span></div>`}).join('')}
+$('#lxL').onclick=e=>{const b=e.target.closest('[data-v]');if(!b||lxDone)return;lxA[+b.dataset.i]=+b.dataset.v;lxR()};
+$('#lxC').onclick=()=>{if(lxA.includes(null)){$('#lxR').innerHTML='<span class="bad">Дай відповідь для всіх виразів.</span>';return}
+  lxDone=true;const r=LX.filter((l,i)=>lxA[i]===l[1]).length;setScore('lx',5*r/LX.length);lxR();$('#lxC').disabled=true;$('#lxR').innerHTML=`Правильно: <b>${r}</b> з ${LX.length}`};lxR();
+
+/* ================= STEP 2: PUZZLE ================= */
+const PZ=[
+ {q:'Якщо число в A1 більше 0 — показати «плюс», інакше — «мінус».',ok:['=','IF(','A1>0',';','"плюс"',';','"мінус"',')'],x:['плюс','A1=>0']},
+ {q:'Якщо бал у B2 не менше 4 — «склав», інакше — «не склав».',ok:['=','IF(','B2>=4',';','"склав"',';','"не склав"',')'],x:['B2=>4','склав']},
+ {q:'Якщо A1 і B1 обидва додатні — «так», інакше — «ні».',ok:['=','IF(','AND(','A1>0',';','B1>0',')',';','"так"',';','"ні"',')'],x:['OR(','і']}];
+let pzI=0;const pzS=PZ.map(p=>({pool:shuffle(p.ok.concat(p.x).map((t,i)=>({t,i}))),built:[],done:false}));
+function pzRender(){const p=PZ[pzI],s=pzS[pzI];
+  $('#pzTabs').innerHTML=PZ.map((x,i)=>`<button type="button" data-i="${i}" class="${i===pzI?'pri':''}">${pzS[i].done?'✓ ':''}Формула ${i+1}</button>`).join('');
+  $('#pzQ').textContent=p.q;$('#pzT').className='pz'+(s.done?' good':'');
+  $('#pzT').innerHTML=s.built.length?s.built.map((c,j)=>`<button type="button" class="chip" data-b="${j}">${esc(c.t)}</button>`).join(''):'<span class="small">Тут з’явиться формула…</span>';
+  $('#pzP').innerHTML=s.pool.map((c,j)=>`<button type="button" class="chip" data-p="${j}">${esc(c.t)}</button>`).join('');$('#pzM').textContent=s.done?'✅ Правильно!':''}
+$('#pzTabs').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;pzI=+b.dataset.i;pzRender()};
+$('#pzP').onclick=e=>{const b=e.target.closest('[data-p]');const s=pzS[pzI];if(!b||s.done)return;s.built.push(s.pool.splice(+b.dataset.p,1)[0]);pzRender()};
+$('#pzT').onclick=e=>{const b=e.target.closest('[data-b]');const s=pzS[pzI];if(!b||s.done)return;s.pool.push(s.built.splice(+b.dataset.b,1)[0]);pzRender()};
+$('#pzR').onclick=()=>{const s=pzS[pzI];if(s.done)return;s.pool=shuffle(s.pool.concat(s.built));s.built=[];pzRender()};
+$('#pzC').onclick=()=>{const p=PZ[pzI],s=pzS[pzI];if(s.done)return;const got=s.built.map(c=>c.t).join('');
+  if(got===p.ok.join('')){s.done=true;setScore('pz',5*pzS.filter(x=>x.done).length/PZ.length);pzRender();return}
+  $('#pzT').className='pz badz';let tip='Перевір порядок: = → IF( → умова → ; → якщо TRUE → ; → якщо FALSE → ).';
+  if(s.built.some(c=>/=>/.test(c.t)))tip='Знак «=>» записано неправильно: треба «>=».';else if(s.built.some(c=>c.t==='плюс'||c.t==='склав'))tip='Текст у формулі має бути в лапках.';else if(s.built.some(c=>c.t==='OR('||c.t==='і'))tip='«Обидва» означає, що мають виконуватися всі умови. Яка функція за це відповідає?';
+  $('#pzM').innerHTML='<span class="bad">❌ '+tip+'</span>'};
+pzRender();
+
+/* ================= STEP 3: PREDICT ================= */
+const PR=[
+ ['=IF(B2>C2;"Перевищення бюджету";"ОК")','B2 = 450, C2 = 500',['ОК','Перевищення бюджету','FALSE'],'450 > 500 — FALSE, тому показується третій аргумент: «ОК».'],
+ ['=IF(B2>C2;"Перевищення бюджету";"ОК")','B2 = 300, C2 = 250',['Перевищення бюджету','ОК','TRUE'],'300 > 250 — TRUE, тому показується другий аргумент.'],
+ ['=IF(A1>A2;100;0)','A1 = 20, A2 = 25',['0','100','20'],'20 > 25 — FALSE → 0.'],
+ ['=IF(A10=100;SUM(B5:B7);"")','A10 = 100, B5 = 32, B6 = 45, B7 = 18',['95','100','порожня клітинка'],'Умова TRUE, тому обчислюється SUM(B5:B7) = 32 + 45 + 18 = 95.'],
+ ['=IF(A10=100;SUM(B5:B7);"")','A10 = 50, B5 = 100, B6 = 210, B7 = 180',['порожня клітинка','490','0'],'50 = 100 — FALSE, тому береться "" і клітинка лишається порожньою.'],
+ ['=IF(A1>=0;A1;-A1)','A1 = -7',['7','-7','0'],'-7 ≥ 0 — FALSE, тому обчислюється -A1 = -(-7) = 7. Це модуль числа!'],
+ ['=IF(A1>5;"так")','A1 = 3',['FALSE','так','порожня клітинка'],'Умова FALSE, а третього аргументу немає, тому Excel показує FALSE.']];
+let prOrd=PR.map((p,i)=>shuffle(p[2].map((x,j)=>j))),prA=PR.map(()=>null),prDone=false;
+function prR(){$('#prL').innerHTML=PR.map((p,i)=>`<div class="pred ${prDone?'ch':''}"><div class="row" style="justify-content:space-between"><span class="mono" style="font-size:17px">${i+1}. ${esc(p[0])}</span><span class="small">${esc(p[1])}</span></div>
+  <div class="opts2">${prOrd[i].map(j=>{let c='';if(prDone){if(j===0)c='r';else if(prA[i]===j)c='w'}else if(prA[i]===j)c='sel';return `<button type="button" data-i="${i}" data-j="${j}" class="${c}">${esc(p[2][j])}</button>`}).join('')}</div><div class="ex2">💡 ${esc(p[3])}</div></div>`).join('')}
+$('#prL').onclick=e=>{const b=e.target.closest('[data-j]');if(!b||prDone)return;prA[+b.dataset.i]=+b.dataset.j;prR()};
+$('#prC').onclick=()=>{if(prA.includes(null)){$('#prR').innerHTML='<span class="bad">Дай відповідь на всі.</span>';return}prDone=true;const r=prA.filter(x=>x===0).length;setScore('pr',5*r/PR.length);prR();$('#prC').disabled=true;$('#prR').textContent=`Правильно: ${r} з ${PR.length}`};prR();
+
+/* ================= EYES ================= */
+function timer(sec,el,done){let t=sec;const f=()=>{el.textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};f();const id=setInterval(()=>{t--;f();if(t<=0){clearInterval(id);done&&done()}},1000);return id}
+let eyeId=null;$('#eyeGo').onclick=()=>{const b=$('#eyeBox');b.classList.remove('run');void b.offsetWidth;b.classList.add('run');clearInterval(eyeId);eyeId=timer(40,$('#eyeT'),()=>{$('#eyeT').textContent='Молодець! 👏'})};
+
+/* ================= STEP 4: AND OR ================= */
+function dgR(){const x=+$('#dgS').value;$('#dgV').textContent=x;tvS($('#dg1'),x>9);tvS($('#dg2'),x<100);tvS($('#dg3'),x>9&&x<100);$('#dg4').textContent=(x>9&&x<100)?'двоцифрове':'ні'}
+$('#dgS').oninput=dgR;dgR();
+const DAYS=['пн','вт','ср','чт','пт','сб','нд'];let day='сб';
+function dyR(){$('#dyB').innerHTML=DAYS.map(d=>`<button type="button" data-d="${d}" class="${d===day?'pri':''}">${d}</button>`).join('');const a=day==='сб',b=day==='нд';
+  tvS($('#dy1'),a);tvS($('#dy2'),b);tvS($('#dy3'),a||b);tvS($('#dy4'),!(a||b));$('#dy5').textContent=(a||b)?'вихідний':'робочий'}
+$('#dyB').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;day=b.dataset.d;dyR()};dyR();
+
+/* ================= STEP 5: DETECTOR ================= */
+const DT=[['=IF(A1>10;так;ні)',0,'Текст без лапок → #ІМ\'Я?. Правильно: "так";"ні"'],['=IF(A1>=10;"так";"ні")',1,'Усе правильно.'],['=IF(A1=>10;"так";"ні")',0,'«=>» — неправильний знак, треба «>=».'],
+ ['IF(A1>10;"так";"ні")',0,'Немає «=» на початку, тому Excel покаже цей запис як звичайний текст.'],['=IF(AND(A1>9;A1<100);"двоцифрове";"ні")',1,'Усе правильно.'],['=IF(AND(A1>9;A1<100;"двоцифрове";"ні")',0,'Не закрито дужку AND: після A1<100 бракує «)».'],
+ ['=IF(OR(B1="сб";B1="нд");"вихідний";"робочий")',1,'Усе правильно.'],['=IF(A1>0;"плюс";"мінус";"нуль")',0,'У IF лише 3 аргументи. Для трьох варіантів потрібен вкладений IF.']];
+const dtA=DT.map(()=>null);let dtDone=false;
+function dtR(){$('#dtL').innerHTML=DT.map((d,i)=>{let c='';if(dtDone)c=dtA[i]===d[1]?'r':'w';
+  return `<div class="lx ${c}"><span class="mono" style="font-size:16px">${esc(d[0])}</span><span class="bs">${[[1,'✓ правильна'],[0,'✗ з помилкою']].map(([v,l])=>`<button type="button" data-i="${i}" data-v="${v}" class="${dtA[i]===v?'s':''}" ${dtDone?'disabled':''}>${l}</button>`).join(' ')}</span>${dtDone?`<div class="small" style="flex-basis:100%">💡 ${esc(d[2])}</div>`:''}</div>`}).join('')}
+$('#dtL').onclick=e=>{const b=e.target.closest('[data-v]');if(!b||dtDone)return;dtA[+b.dataset.i]=+b.dataset.v;dtR()};
+$('#dtC').onclick=()=>{if(dtA.includes(null)){$('#dtR').innerHTML='<span class="bad">Оціни всі формули.</span>';return}dtDone=true;const r=DT.filter((d,i)=>dtA[i]===d[1]).length;setScore('dt',5*r/DT.length);dtR();$('#dtC').disabled=true;$('#dtR').textContent=`Правильно: ${r} з ${DT.length}`};dtR();
+
+/* =====================================================================
+   ===================  SPREADSHEET ENGINE  ============================
+   ===================================================================== */
+const ERR={DIV:{err:'#ДІЛ/0!'},VAL:{err:'#ЗНАЧ!'},NAME:{err:"#ІМ'Я?"},NA:{err:'#Н/Д'},REF:{err:'#ПОСИЛАННЯ!'},NUM:{err:'#ЧИСЛО!'},CYC:{err:'#ЦИКЛ!'}};
+const ERRTIP={'#ДІЛ/0!':'Ділення на нуль або немає чисел для середнього','#ЗНАЧ!':'Неправильний тип даних: наприклад, текст там, де потрібне число',"#ІМ'Я?":'Невідома назва функції або текст без лапок','#Н/Д':'Значення недоступне (наприклад, у MODE немає повторів)','#ПОСИЛАННЯ!':'Посилання вийшло за межі аркуша','#ЧИСЛО!':'Неможливе числове значення','#ЦИКЛ!':'Циклічне посилання: формула посилається сама на себе'};
+const isErr=v=>v!==null&&typeof v==='object'&&'err' in v;
+const chk=v=>{if(isErr(v))throw v;return v};
+const colName=i=>{let s='';i++;while(i>0){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26)}return s};
+const colIdx=s=>{let n=0;for(const ch of s)n=n*26+(ch.charCodeAt(0)-64);return n-1};
+const refN=(c,r)=>colName(c)+(r+1);
+function parseRef(s){const m=/^(\$?)([A-Z]{1,3})(\$?)(\d+)$/.exec(s);return{c:colIdx(m[2]),r:+m[4]-1}}
+const CYR={'А':'A','В':'B','С':'C','Е':'E','Н':'H','І':'I','К':'K','М':'M','О':'O','Р':'P','Т':'T','Х':'X'};
+function normF(f){f=f.replace(/[«»“”„″]/g,'"');let o='',s=false;for(const ch of f){if(ch==='"'){s=!s;o+=ch;continue}if(s){o+=ch;continue}const u=ch.toUpperCase();o+=CYR[u]||u}return o}
+const SYN=m=>({syn:true,msg:m});
+function tokenize(s){const t=[];let i=0;
+  while(i<s.length){const ch=s[i],rest=s.slice(i);let m;
+    if(/\s/.test(ch)){i++;continue}
+    if(ch==='"'){let j=i+1,v='';while(j<s.length){if(s[j]==='"'){if(s[j+1]==='"'){v+='"';j+=2;continue}break}v+=s[j++]}if(j>=s.length)throw SYN('Не закрито лапки "…"');t.push({k:'str',v});i=j+1;continue}
+    if(rest.startsWith('#REF')){t.push({k:'err'});i+=4;continue}
+    if(m=/^\d+(\.\d+)?([eE][+-]?\d+)?/.exec(rest)){t.push({k:'num',v:parseFloat(m[0])});i+=m[0].length;continue}
+    if(m=/^\$?[A-Z]{1,3}\$?\d+(?![A-Z0-9_(.])/.exec(rest)){t.push({k:'ref',v:m[0]});i+=m[0].length;continue}
+    if(m=/^[A-Z_Ѐ-ӿ][A-Z0-9_.Ѐ-ӿ]*/.exec(rest)){t.push({k:'id',v:m[0]});i+=m[0].length;continue}
+    if(m=/^(<>|<=|>=)/.exec(rest)){t.push({k:'op',v:m[0]});i+=2;continue}
+    if('+-*/^&=<>():;,%'.includes(ch)){t.push({k:'op',v:ch});i++;continue}
+    throw SYN('Незрозумілий символ «'+ch+'» у формулі')}
+  return t}
+function parse(tk){let p=0;const pk=()=>tk[p],nx=()=>tk[p++];const is=v=>pk()&&pk().k==='op'&&pk().v===v;
+  const cmp=()=>{let a=cat();while(pk()&&pk().k==='op'&&['=','<>','<','>','<=','>='].includes(pk().v)){const op=nx().v;a={t:'bin',op,a,b:cat()}}return a};
+  const cat=()=>{let a=add();while(is('&')){nx();a={t:'bin',op:'&',a,b:add()}}return a};
+  const add=()=>{let a=mul();while(is('+')||is('-')){const op=nx().v;a={t:'bin',op,a,b:mul()}}return a};
+  const mul=()=>{let a=pw();while(is('*')||is('/')){const op=nx().v;a={t:'bin',op,a,b:pw()}}return a};
+  const pw=()=>{let a=un();while(is('^')){nx();a={t:'bin',op:'^',a,b:un()}}return a};
+  const un=()=>{if(is('-')){nx();return{t:'neg',a:un()}}if(is('+')){nx();return un()}return post()};
+  const post=()=>{let a=prim();while(is('%')){nx();a={t:'pct',a}}return a};
+  const prim=()=>{const k=nx();if(!k)throw SYN('Формула обірвалася: чогось бракує в кінці');
+    if(k.k==='num')return{t:'num',v:k.v};if(k.k==='str')return{t:'str',v:k.v};if(k.k==='err')return{t:'err'};
+    if(k.k==='ref'){const a=parseRef(k.v.replace(/\$/g,'')) ;if(is(':')){nx();const k2=nx();if(!k2||k2.k!=='ref')throw SYN('Після «:» має бути адреса клітинки');const b=parseRef(k2.v.replace(/\$/g,''));
+        return{t:'range',c1:Math.min(a.c,b.c),r1:Math.min(a.r,b.r),c2:Math.max(a.c,b.c),r2:Math.max(a.r,b.r)}}return{t:'ref',c:a.c,r:a.r}}
+    if(k.k==='id'){if(is('(')){nx();const args=[];if(is(')')){nx();return{t:'fn',n:k.v,args}}
+        for(;;){args.push(cmp());if(is(';')||is(',')){nx();continue}if(is(')')){nx();break}throw SYN('Перевір дужки й роздільники «;» у функції '+k.v)}
+        return{t:'fn',n:k.v,args}}
+      if(k.v==='TRUE')return{t:'bool',v:true};if(k.v==='FALSE')return{t:'bool',v:false};return{t:'name',v:k.v}}
+    if(k.k==='op'&&k.v==='('){const e=cmp();if(!is(')'))throw SYN('Бракує закривальної дужки «)»');nx();return e}
+    throw SYN('Зайвий або пропущений знак «'+k.v+'»')};
+  const e=cmp();if(p<tk.length)throw SYN('Зайвий фрагмент у формулі: «'+(tk[p].v||'')+'»');return e}
+const ALIAS={'MODE.SNGL':'MODE','RANK.EQ':'RANK'};
+const FN={
+ SUM:{c:'Математичні',d:'Додає всі числа в аргументах',a:['Число1','Число2'],min:1,max:255},
+ SUMIF:{c:'Математичні',d:'Сума клітинок, що відповідають умові',a:['Діапазон','Критерій','Діапазон_суми'],min:2,max:3},
+ ROUND:{c:'Математичні',d:'Округлює число до вказаної кількості знаків після коми',a:['Число','Кількість_розрядів'],min:2,max:2},
+ ABS:{c:'Математичні',d:'Модуль (абсолютне значення) числа',a:['Число'],min:1,max:1},
+ POWER:{c:'Математичні',d:'Підносить число до степеня',a:['Число','Степінь'],min:2,max:2},
+ SQRT:{c:'Математичні',d:'Квадратний корінь числа',a:['Число'],min:1,max:1},
+ INT:{c:'Математичні',d:'Округлює число вниз до цілого',a:['Число'],min:1,max:1},
+ AVERAGE:{c:'Статистичні',d:'Середнє арифметичне чисел',a:['Число1','Число2'],min:1,max:255},
+ AVERAGEIF:{c:'Статистичні',d:'Середнє значення клітинок, які відповідають умові',a:['Діапазон','Критерій','Діапазон_усереднення'],min:2,max:3},
+ COUNT:{c:'Статистичні',d:'Кількість клітинок, що містять числа',a:['Значення1','Значення2'],min:1,max:255},
+ COUNTA:{c:'Статистичні',d:'Кількість непорожніх клітинок',a:['Значення1','Значення2'],min:1,max:255},
+ COUNTIF:{c:'Статистичні',d:'Кількість клітинок, які відповідають умові',a:['Діапазон','Критерій'],min:2,max:2},
+ MAX:{c:'Статистичні',d:'Найбільше значення',a:['Число1','Число2'],min:1,max:255},
+ MIN:{c:'Статистичні',d:'Найменше значення',a:['Число1','Число2'],min:1,max:255},
+ MEDIAN:{c:'Статистичні',d:'Медіана — середнє за порядком значення',a:['Число1','Число2'],min:1,max:255},
+ MODE:{c:'Статистичні',d:'Значення, що трапляється найчастіше',a:['Число1','Число2'],min:1,max:255},
+ RANK:{c:'Статистичні',d:'Місце числа в списку (за спаданням, якщо Порядок = 0 або пропущено)',a:['Число','Посилання','Порядок'],min:2,max:3},
+ IF:{c:'Логічні',d:'Перевіряє умову: повертає одне значення, якщо TRUE, та інше, якщо FALSE',a:['Лог_вираз','Значення_якщо_істина','Значення_якщо_хибність'],min:1,max:3},
+ AND:{c:'Логічні',d:'TRUE, якщо всі аргументи мають значення TRUE',a:['Логічне1','Логічне2','Логічне3'],min:1,max:255},
+ OR:{c:'Логічні',d:'TRUE, якщо хоча б один аргумент має значення TRUE',a:['Логічне1','Логічне2','Логічне3'],min:1,max:255},
+ NOT:{c:'Логічні',d:'Змінює логічне значення на протилежне',a:['Логічне'],min:1,max:1}};
+function validate(n){if(!n||typeof n!=='object')return;if(n.t==='fn'){const nm=ALIAS[n.n]||n.n,s=FN[nm];
+    if(s&&(n.args.length<s.min||n.args.length>s.max))throw SYN(`Функції ${nm} потрібно аргументів: ${s.min===s.max?s.min:'від '+s.min+' до '+(s.max>9?'багатьох':s.max)}, а введено ${n.args.length}.`);n.args.forEach(validate)}
+  ['a','b'].forEach(k=>n[k]&&validate(n[k]))}
+function parseLit(raw){const s=raw.trim();if(s==='')return null;if(raw[0]==="'")return raw.slice(1);
+  if(/^-?\d+([.,]\d+)?$/.test(s))return parseFloat(s.replace(',','.'));
+  if(/^-?\d+([.,]\d+)?%$/.test(s))return parseFloat(s.replace(',','.'))/100;
+  const u=s.toUpperCase();if(u==='TRUE'||u==='ІСТИНА')return true;if(u==='FALSE'||u==='ХИБНІСТЬ')return false;return raw}
+function num(v){if(v===null)return 0;if(typeof v==='number')return v;if(typeof v==='boolean')return +v;
+  const s=String(v).trim();if(/^-?\d+([.,]\d+)?$/.test(s))return parseFloat(s.replace(',','.'));throw ERR.VAL}
+function txt(v){if(v===null)return'';if(typeof v==='number')return fmtNum(v);if(typeof v==='boolean')return v?'TRUE':'FALSE';return String(v)}
+function toBool(v){if(typeof v==='boolean')return v;if(typeof v==='number')return v!==0;if(v===null)return false;const u=String(v).toUpperCase();if(u==='TRUE')return true;if(u==='FALSE')return false;throw ERR.VAL}
+const rk=v=>typeof v==='number'?0:typeof v==='string'?1:2;
+function cmpV(a,b){if(a===null)a=typeof b==='string'?'':typeof b==='boolean'?false:0;if(b===null)b=typeof a==='string'?'':typeof a==='boolean'?false:0;
+  if(rk(a)!==rk(b))return rk(a)<rk(b)?-1:1;if(typeof a==='string'){const x=a.toLowerCase(),y=b.toLowerCase();return x===y?0:x.localeCompare(y,'uk')<0?-1:1}
+  return a===b?0:a<b?-1:1}
+const AST=new Map();
+function getAst(raw){if(AST.has(raw))return AST.get(raw);let a;try{a=parse(tokenize(raw.slice(1)))}catch(e){a={t:'bad',e}}AST.set(raw,a);return a}
+function cellVal(ctx,c,r){const k=refN(c,r);if(ctx.cache.has(k))return ctx.cache.get(k);if(ctx.stack.has(k))return ERR.CYC;
+  const raw=ctx.cells[k];let v;
+  if(raw==null||raw==='')v=null;
+  else if(raw[0]==='='&&raw.length>1){ctx.stack.add(k);try{const a=getAst(raw);if(a.t==='bad')throw(a.e.syn?ERR.NAME:a.e);v=ev(a,ctx);if(v===null)v=0}catch(e){v=isErr(e)?e:ERR.VAL}ctx.stack.delete(k)}
+  else v=parseLit(raw);
+  ctx.cache.set(k,v);return v}
+function rangeVals(n,ctx){if(n.t==='ref')return[cellVal(ctx,n.c,n.r)];const out=[];for(let r=n.r1;r<=n.r2;r++)for(let c=n.c1;c<=n.c2;c++)out.push(cellVal(ctx,c,r));return out}
+const isRg=n=>n.t==='range'||n.t==='ref';
+function nums(args,ctx){const o=[];for(const a of args){if(isRg(a)){for(const v of rangeVals(a,ctx)){chk(v);if(typeof v==='number')o.push(v)}}
+  else{const v=chk(ev(a,ctx));if(v===null)continue;o.push(num(v))}}return o}
+function matcher(crit){if(typeof crit==='number')return v=>typeof v==='number'?v===crit:(typeof v==='string'&&/^-?\d+([.,]\d+)?$/.test(v.trim())&&parseFloat(v.replace(',','.'))===crit);
+  if(typeof crit==='boolean')return v=>v===crit;const m=/^(<=|>=|<>|<|>|=)?([\s\S]*)$/.exec(String(crit));const op=m[1]||'=',rhs=m[2];
+  if(/^\s*-?\d+([.,]\d+)?\s*$/.test(rhs)){const x=parseFloat(rhs.replace(',','.'));
+    return v=>{if(typeof v!=='number')return op==='<>';return op==='='?v===x:op==='<>'?v!==x:op==='<'?v<x:op==='>'?v>x:op==='<='?v<=x:v>=x}}
+  const y=rhs.toLowerCase();
+  return v=>{if(op==='='||op==='<>'){const eq=(v===null?'':txt(v).toLowerCase())===y;return op==='='?(rhs===''?v===null||v==='':eq):!eq}
+    if(typeof v!=='string')return false;const c=v.toLowerCase().localeCompare(y,'uk');return op==='<'?c<0:op==='>'?c>0:op==='<='?c<=0:c>=0}}
+function ifRange(a,ctx,crit,other){if(!isRg(a))throw ERR.VAL;const rg=a.t==='ref'?{c1:a.c,r1:a.r,c2:a.c,r2:a.r}:a;const f=matcher(chk(ev(crit,ctx)));const res=[];
+  let o=null;if(other){if(!isRg(other))throw ERR.VAL;o=other.t==='ref'?{c1:other.c,r1:other.r}:other}
+  for(let r=rg.r1;r<=rg.r2;r++)for(let c=rg.c1;c<=rg.c2;c++){const v=chk(cellVal(ctx,c,r));if(f(v))res.push(o?cellVal(ctx,o.c1+(c-rg.c1),o.r1+(r-rg.r1)):v)}return res}
+function call(n,ctx){const nm=ALIAS[n.n]||n.n,A=n.args;
+  switch(nm){
+  case'SUM':return nums(A,ctx).reduce((a,b)=>a+b,0);
+  case'AVERAGE':{const x=nums(A,ctx);if(!x.length)throw ERR.DIV;return x.reduce((a,b)=>a+b,0)/x.length}
+  case'MAX':{const x=nums(A,ctx);return x.length?Math.max(...x):0}
+  case'MIN':{const x=nums(A,ctx);return x.length?Math.min(...x):0}
+  case'MEDIAN':{const x=nums(A,ctx).sort((a,b)=>a-b);if(!x.length)throw ERR.NUM;const m=x.length>>1;return x.length%2?x[m]:(x[m-1]+x[m])/2}
+  case'COUNT':{let k=0;for(const a of A){if(isRg(a))k+=rangeVals(a,ctx).filter(v=>typeof v==='number').length;else{try{const v=ev(a,ctx);if(typeof v==='number'||typeof v==='boolean')k++;else if(typeof v==='string'){num(v);k++}}catch(e){}}}return k}
+  case'COUNTA':{let k=0;for(const a of A){if(isRg(a))k+=rangeVals(a,ctx).filter(v=>v!==null&&v!=='').length;else k++}return k}
+  case'MODE':{const x=nums(A,ctx);const f=new Map();let best=null,bc=1;for(const v of x){const c=(f.get(v)||0)+1;f.set(v,c);if(c>bc){bc=c;best=v}}
+    if(best===null)throw ERR.NA;let first=null;for(const v of x)if(f.get(v)===bc){first=v;break}return first}
+  case'RANK':{const v=num(chk(ev(A[0],ctx)));if(!isRg(A[1]))throw ERR.VAL;const x=nums([A[1]],ctx);const ord=A[2]?num(chk(ev(A[2],ctx))):0;
+    if(!x.includes(v))throw ERR.NA;return 1+x.filter(y=>ord?y<v:y>v).length}
+  case'COUNTIF':return ifRange(A[0],ctx,A[1]).length;
+  case'SUMIF':return ifRange(A[0],ctx,A[1],A[2]).filter(v=>typeof v==='number').reduce((a,b)=>a+b,0);
+  case'AVERAGEIF':{const x=ifRange(A[0],ctx,A[1],A[2]).filter(v=>typeof v==='number');if(!x.length)throw ERR.DIV;return x.reduce((a,b)=>a+b,0)/x.length}
+  case'ROUND':{const x=num(chk(ev(A[0],ctx))),d=Math.trunc(num(chk(ev(A[1],ctx))));const p=10**d;return Math.sign(x)*Math.round(Math.abs(x)*p+1e-9)/p}
+  case'POWER':return num(chk(ev(A[0],ctx)))**num(chk(ev(A[1],ctx)));
+  case'ABS':return Math.abs(num(chk(ev(A[0],ctx))));
+  case'INT':return Math.floor(num(chk(ev(A[0],ctx))));
+  case'SQRT':{const x=num(chk(ev(A[0],ctx)));if(x<0)throw ERR.NUM;return Math.sqrt(x)}
+  case'IF':{const c=toBool(chk(ev(A[0],ctx)));if(c)return A.length>1?ev(A[1],ctx):true;return A.length>2?ev(A[2],ctx):false}
+  case'AND':case'OR':{const bs=[];for(const a of A){if(isRg(a)){for(const v of rangeVals(a,ctx)){chk(v);if(typeof v==='boolean'||typeof v==='number')bs.push(toBool(v))}}else bs.push(toBool(chk(ev(a,ctx))))}
+    if(!bs.length)throw ERR.VAL;return nm==='AND'?bs.every(Boolean):bs.some(Boolean)}
+  case'NOT':return!toBool(chk(ev(A[0],ctx)));
+  default:throw ERR.NAME}}
+function ev(n,ctx){switch(n.t){
+  case'num':case'str':case'bool':return n.v;
+  case'err':throw ERR.REF;case'name':throw ERR.NAME;
+  case'ref':return cellVal(ctx,n.c,n.r);
+  case'range':throw ERR.VAL;
+  case'neg':return-num(chk(ev(n.a,ctx)));
+  case'pct':return num(chk(ev(n.a,ctx)))/100;
+  case'fn':return call(n,ctx);
+  case'bin':{const a=chk(ev(n.a,ctx)),b=chk(ev(n.b,ctx));
+    switch(n.op){case'+':return num(a)+num(b);case'-':return num(a)-num(b);case'*':return num(a)*num(b);
+      case'/':{const d=num(b);if(d===0)throw ERR.DIV;return num(a)/d}case'^':return num(a)**num(b);case'&':return txt(a)+txt(b);
+      default:{const c=cmpV(a,b);return n.op==='='?c===0:n.op==='<>'?c!==0:n.op==='<'?c<0:n.op==='>'?c>0:n.op==='<='?c<=0:c>=0}}}}}
+function fmtNum(n){if(!isFinite(n))return'#ЧИСЛО!';let s;const r=Math.round(n*1e9)/1e9;s=String(r);if(/e/.test(s))s=n.toPrecision(6);
+  const p=s.split('.');if(p[1]&&p[1].length>7)s=(+n.toFixed(7)).toString();return s.replace('.',',')}
+const fmtVal=v=>v===null?'':typeof v==='number'?fmtNum(v):typeof v==='boolean'?(v?'TRUE':'FALSE'):isErr(v)?v.err:String(v);
+function shiftF(raw,dr,dc){if(raw[0]!=='=')return raw;let out='',buf='',s=false;
+  const fl=()=>{out+=buf.replace(/(\$?)([A-Z]{1,3})(\$?)(\d+)(?![\d(A-Z_.])/g,(m,a,col,b,row,off,str)=>{const pv=str[off-1];if(pv&&/[A-Z0-9_.$]/.test(pv))return m;
+    let ci=colIdx(col),ri=+row-1;if(!a)ci+=dc;if(!b)ri+=dr;if(ci<0||ri<0)return'#REF';return a+colName(ci)+b+(ri+1)});buf=''};
+  for(const ch of raw){if(ch==='"'){if(!s){fl();out+='"';s=true}else{out+=buf+'"';buf='';s=false}continue}buf+=ch}
+  if(s)out+=buf;else fl();return out}
+
+
+
+/* =====================================================================
+   ===================  WORKBOOK / TASK SHEETS  ========================
+   ===================================================================== */
+const XC=12,XR=26;
+function tbl(rows,start){const o={};rows.forEach((row,i)=>row.forEach((v,j)=>{if(v!==''&&v!=null)o[colName(j)+(start+i)]=String(v)}));return o}
+const col=(c,r1,r2)=>{const a=[];for(let r=r1;r<=r2;r++)a.push(c+r);return a};
+const has=(...re)=>raw=>re.every(r=>r.test(raw));
+const nrm=s=>String(s).trim().toLowerCase().replace(/[’ʼ`']/g,"'").replace(/\s+/g,' ');
+const same=(v,e)=>typeof e==='number'?(typeof v==='number'&&Math.abs(v-e)<1e-6):typeof e==='boolean'?v===e:(typeof v==='string'&&nrm(v)===nrm(e));
+const EQ=[[4,28,7],[0,0,"Безліч розв'язків"],[0,5,"Жодного розв'язку"],[2,-3,-1.5],[-5,10,-2]];
+const SHEETS=[
+ {id:'s1',key:'x1',name:'1 Порівняння',w:[90,150,150],bold:['A1','B1','C1'],
+  data:()=>tbl([['Число','Більше за 10?','Дорівнює 7?'],[4],[15],[10],[7],[23],[-2]],1),
+  title:'Аркуш 1. Просто порівняння',
+  text:'Тут ще немає IF, лише <b>логічний вираз</b>. Excel сам напише TRUE або FALSE.<br>1) У <b>B2</b> введи <span class="mono">=A2&gt;10</span> і натисни Enter.<br>2) Протягни маркер ■ з B2 до B7.<br>3) Так само у стовпці C перевір, чи число дорівнює 7.',
+  checks:[
+   {id:'1a',cells:col('B',2,7),f:has(/A\d+>10/),exp:[false,true,false,false,true,false],t:'B2:B7 — чи число більше за 10',h:'=A2>10',p:4},
+   {id:'1b',cells:col('C',2,7),f:has(/A\d+=7/),exp:[false,false,false,true,false,false],t:'C2:C7 — чи число дорівнює 7',h:'=A2=7',p:4}]},
+ {id:'s2',key:'x2',name:'2 Функція IF',w:[80,130,100,30,100,100,190],bold:['A1','B1','C1','E1','F1','G1'],
+  data:()=>Object.assign(tbl([['Число','Від’ємне?','Модуль'],[5],[-3],[0],[12],[-8]],1),tbl([['Витрати','Бюджет','Статус'],[450,500],[300,250],[250,250]].map(r=>['','','','',...r]),1)),
+  title:'Аркуш 2. Функція IF',
+  text:'<b>B:</b> якщо число менше 0 — «так», інакше — «ні».<br><b>C:</b> модуль числа: якщо число ≥ 0 — саме число, інакше — <span class="mono">-A2</span>.<br><b>G:</b> якщо витрати більші за бюджет — «Перевищення бюджету», інакше — «ОК».<br>Не забувай протягувати формулу вниз!',
+  checks:[
+   {id:'2a',cells:col('B',2,6),f:has(/IF\(/),exp:['ні','так','ні','ні','так'],t:'B2:B6 — «так» / «ні»',h:'=IF(A2<0;"так";"ні")',p:4},
+   {id:'2b',cells:col('C',2,6),f:has(/IF\(/),exp:[5,3,0,12,8],t:'C2:C6 — модуль числа через IF',h:'=IF(A2>=0;A2;-A2)',p:4},
+   {id:'2c',cells:col('G',2,4),f:has(/IF\(/),exp:['ОК','Перевищення бюджету','ОК'],t:'G2:G4 — статус бюджету',h:'=IF(E2>F2;"Перевищення бюджету";"ОК")',p:4}]},
+ {id:'s3',key:'x3',name:'3 AND і OR',w:[80,150,30,80,130],bold:['A1','B1','D1','E1'],
+  data:()=>Object.assign(tbl([['Число','Двоцифрове?'],[5],[9],[10],[57],[99],[100]],1),tbl([['День','Тип дня'],['пн'],['вт'],['ср'],['чт'],['пт'],['сб'],['нд']].map(r=>['','','',...r]),1)),
+  title:'Аркуш 3. Дві умови',
+  text:'<b>B:</b> число двоцифрове, якщо воно більше 9 <b>і</b> менше 100 → «двоцифрове», інакше «ні». Використай <b>AND</b>.<br><b>E:</b> день вихідний, якщо це «сб» <b>або</b> «нд» → «вихідний», інакше «робочий». Використай <b>OR</b>.',
+  checks:[
+   {id:'3a',cells:col('B',2,7),f:has(/IF\(/,/AND\(/),exp:['ні','ні','двоцифрове','двоцифрове','двоцифрове','ні'],t:'B2:B7 — IF разом з AND',h:'=IF(AND(A2>9;A2<100);"двоцифрове";"ні")',p:8},
+   {id:'3b',cells:col('E',2,8),f:has(/IF\(/,/OR\(/),exp:['робочий','робочий','робочий','робочий','робочий','вихідний','вихідний'],t:'E2:E8 — IF разом з OR',h:'=IF(OR(D2="сб";D2="нд");"вихідний";"робочий")',p:7}]},
+ {id:'s4',key:'x4',name:'4 Рівняння ax=b',w:[60,60,40,240],bold:['A1','D3'],
+  data:()=>({A1:'Розв’язування лінійного рівняння ax=b',A3:'a=',B3:'b=',D3:'Розв’язок:',A4:'4',B4:'28'}),
+  title:'Аркуш 4. Завдання 4 з інструкційної картки',
+  text:'Скільки розв’язків має рівняння <b>ax = b</b>?<br>• a = 0 <b>і</b> b = 0 → «Безліч розв’язків»<br>• a = 0 <b>і</b> b ≠ 0 → «Жодного розв’язку»<br>• інакше (a ≠ 0) → x = b / a<br>Введи в <b>D4</b> одну формулу з двома IF та AND. Підказка: другий IF іде на місце третього аргументу першого IF.',
+  checks:[
+   {id:'4a',test:()=>{const cells=WB.s4.cells,raw=cells.D4||'';const rows=[];let ok=0;const good=raw[0]==='='&&/IF\(/.test(raw)&&/AND\(/.test(raw);
+     EQ.forEach(([a,b,e])=>{let v=null;if(good){const ctx={cells:Object.assign({},cells,{A4:String(a),B4:String(b)}),cache:new Map(),stack:new Set()};v=cellVal(ctx,3,3)}const o=good&&same(v,e);if(o)ok++;rows.push(`<tr class="${o?'okr':'bdr'}"><td>${a}</td><td>${b}</td><td>${esc(String(e).replace('.',','))}</td><td>${good?esc(fmtVal(v)):'—'}</td></tr>`)});
+     return{ok,all:EQ.length,det:`<table class="cases"><tr><th>a</th><th>b</th><th>треба</th><th>у тебе</th></tr>${rows.join('')}</table>`}},
+    t:'D4 — формула з IF і AND. Тренажер сам перевірить її на 5 різних парах a і b.',h:"=IF(AND(A4=0;B4=0);\"Безліч розв'язків\";IF(AND(A4=0;B4<>0);\"Жодного розв'язку\";B4/A4))",p:15},
+   {id:'4b',test:()=>{const c=WB.s4.cells;if((c.A4||'').trim()==='0'&&(c.B4||'').trim()==='0'&&X.ctx&&SHEETS[X.si].id==='s4'){const v=cellVal(X.ctx,3,3);if(typeof v==='string'&&/безліч/i.test(v)){S.flag['4b']=1;save()}}return{ok:S.flag['4b']?1:0,all:1}},
+    t:'Перевір себе, як у картці: введи в A4 число 0, потім у B4 число 0. Чи з’явилось у D4 «Безліч розв’язків»?',h:'A4: 0, B4: 0',p:5}]},
+ {id:'s5',key:null,name:'5 Пісочниця',w:[80,90,90,90,220,120],bold:['E1'],
+  data:()=>({A1:'5',A2:'25',B2:'18',E1:'Спробуй (вводь у F):',E2:"'=A1>1",E3:"'=IF(A1>A2;100;0)",E4:"'=IF(A1*B2>0;SQRT(A1*B2);POWER(A1;B2))",E5:"'=IF(A1>=0;A1;-A1)",E6:"'=IF(A1>5;\"так\")"}),
+  title:'Аркуш 5. Пісочниця',text:'Вільний аркуш без балів. Перепиши приклади зі стовпця E у стовпець F (зі знаком =), змінюй A1, A2, B2 і стеж за жовтим рядком розбору.',checks:[]}];
+const defSheet=sh=>{const f={};sh.bold.forEach(r=>f[r]={b:1});return{cells:sh.data(),fmt:f}};
+let WB={};SHEETS.forEach(sh=>{WB[sh.id]=(S.wb&&S.wb[sh.id])||defSheet(sh)});
+let saveT=null;const saveWB=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{S.wb=WB;save()},300)};
+
+/* =====================================================================
+   ===================  EXCEL UI  ======================================
+   ===================================================================== */
+const X={si:0,sel:{c:0,r:0},end:{c:0,r:0},ed:false,enter:false,pt:null,drag:null,showF:false,clip:null,tab:'home',undo:{},redo:{},ctx:null,fillTo:null};
+const gw=$('#xGW'),G=$('#xG'),ED=$('#xEd'),BAR=$('#xBar');
+const SH=()=>WB[SHEETS[X.si].id];
+const rect=()=>({c1:Math.min(X.sel.c,X.end.c),r1:Math.min(X.sel.r,X.end.r),c2:Math.max(X.sel.c,X.end.c),r2:Math.max(X.sel.r,X.end.r)});
+const rectTxt=q=>q.c1===q.c2&&q.r1===q.r2?refN(q.c1,q.r1):refN(q.c1,q.r1)+':'+refN(q.c2,q.r2);
+const tdAt=(c,r)=>G.rows[r+1]&&G.rows[r+1].cells[c+1];
+function toast(m,ms){const t=$('#xToast');t.innerHTML=m;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',ms||4500)}
+function msg(m){$('#xMsg').textContent=m}
+
+function buildGrid(){const sh=SHEETS[X.si];let h='<colgroup><col style="width:42px">';
+  for(let c=0;c<XC;c++)h+=`<col style="width:${(sh.w[c]&&sh.w[c]>40?sh.w[c]:90)}px">`;h+='</colgroup><tr><th class="cn"></th>';
+  for(let c=0;c<XC;c++)h+=`<th data-hc="${c}">${colName(c)}</th>`;h+='</tr>';
+  for(let r=0;r<XR;r++){h+=`<tr><th class="rh" data-hr="${r}">${r+1}</th>`;for(let c=0;c<XC;c++)h+=`<td data-c="${c}" data-r="${r}"></td>`;h+='</tr>'}
+  G.innerHTML=h;G.style.width=(42+[...Array(XC)].reduce((t,_,c)=>t+(sh.w[c]&&sh.w[c]>40?sh.w[c]:90),0))+'px';
+  $('#xSh').innerHTML=SHEETS.map((s,i)=>`<button type="button" data-si="${i}" class="${i===X.si?'on':''}">${esc(s.name)}<span class="ck" id="ck${i}"></span></button>`).join('')}
+function recalc(){const sh=SH();X.ctx={cells:sh.cells,cache:new Map(),stack:new Set()};
+  for(let r=0;r<XR;r++)for(let c=0;c<XC;c++){const td=tdAt(c,r),k=refN(c,r),raw=sh.cells[k],f=sh.fmt[k]||{};
+    if(X.showF&&raw&&raw[0]==='='){td.textContent=raw;td.className='fm';td.title='';continue}
+    const v=cellVal(X.ctx,c,r);const tx=fmtVal(v);if(typeof v==='string'&&tx&&!sh.cells[refN(c+1,r)]){td.textContent='';const sp=document.createElement('span');sp.className='ovr';sp.textContent=tx;td.appendChild(sp)}else td.textContent=tx;
+    td.className=(typeof v==='number'?'n':typeof v==='boolean'?'bo':isErr(v)?'e':'')+(f.b?' bd':'');
+    td.style.background=f.bg||'';td.title=isErr(v)?(ERRTIP[v.err]||''):''}
+  xRenderSel(true);evalChecks();saveWB()}
+function xRenderSel(noBar){const q=rect();
+  $$('#xG td.insel').forEach(td=>td.classList.remove('insel'));$$('#xG th.hs').forEach(th=>th.classList.remove('hs'));
+  for(let r=q.r1;r<=q.r2&&r<XR;r++)for(let c=q.c1;c<=q.c2&&c<XC;c++){const td=tdAt(c,r);if(td&&!(c===X.sel.c&&r===X.sel.r))td.classList.add('insel')}
+  for(let c=q.c1;c<=q.c2;c++){const th=G.rows[0].cells[c+1];th&&th.classList.add('hs')}
+  for(let r=q.r1;r<=q.r2;r++){const th=G.rows[r+1]&&G.rows[r+1].cells[0];th&&th.classList.add('hs')}
+  const a=tdAt(q.c1,q.r1),b=tdAt(q.c2,q.r2),s=$('#xSel');
+  if(a&&b){const g=gw.getBoundingClientRect(),ra=a.getBoundingClientRect(),rb=b.getBoundingClientRect();
+    s.style.display='block';s.style.left=(ra.left-g.left+gw.scrollLeft-1)+'px';s.style.top=(ra.top-g.top+gw.scrollTop-1)+'px';
+    s.style.width=(rb.right-ra.left+1)+'px';s.style.height=(rb.bottom-ra.top+1)+'px'}
+  explain();$('#xName').value=refN(X.sel.c,X.sel.r);
+  if(!X.ed)BAR.value=SH().cells[refN(X.sel.c,X.sel.r)]||'';
+  // status stats
+  let n=0,sum=0,cnt=0;if(X.ctx&&(q.c1!==q.c2||q.r1!==q.r2)){for(let r=q.r1;r<=q.r2;r++)for(let c=q.c1;c<=q.c2;c++){const v=cellVal(X.ctx,c,r);if(v!==null&&v!=='')cnt++;if(typeof v==='number'){n++;sum+=v}}
+    $('#xStat').textContent=(n?`Середнє: ${fmtNum(sum/n)}    `:'')+`Кількість: ${cnt}`+(n?`    Сума: ${fmtNum(sum)}`:'')}else $('#xStat').textContent=''}
+function scrollInto(c,r){const td=tdAt(c,r);if(!td)return;const g=gw.getBoundingClientRect(),t=td.getBoundingClientRect();
+  if(t.bottom>g.bottom-4)gw.scrollTop+=t.bottom-g.bottom+30;if(t.top<g.top+24)gw.scrollTop-=g.top+26-t.top;
+  if(t.right>g.right-4)gw.scrollLeft+=t.right-g.right+30;if(t.left<g.left+44)gw.scrollLeft-=g.left+46-t.left}
+function selectCell(c,r,ext){c=Math.max(0,Math.min(XC-1,c));r=Math.max(0,Math.min(XR-1,r));if(ext)X.end={c,r};else{X.sel={c,r};X.end={c,r}}scrollInto(ext?c:X.sel.c,ext?r:X.sel.r);xRenderSel()}
+function pushUndo(){const id=SHEETS[X.si].id;(X.undo[id]=X.undo[id]||[]).push(JSON.stringify(SH()));if(X.undo[id].length>80)X.undo[id].shift();X.redo[id]=[]}
+function undo(redo){const id=SHEETS[X.si].id,from=(redo?X.redo:X.undo)[id]||[],to=((redo?X.undo:X.redo)[id]=(redo?X.undo:X.redo)[id]||[]);
+  if(!from.length){msg(redo?'Немає дій для повторення':'Немає дій для скасування');return}to.push(JSON.stringify(SH()));WB[id]=JSON.parse(from.pop());recalc();msg(redo?'Дію повторено':'Дію скасовано')}
+function setCell(k,raw){const sh=SH();if(raw===''||raw==null)delete sh.cells[k];else sh.cells[k]=raw}
+
+/* ---- editing ---- */
+function posEd(){const td=tdAt(X.sel.c,X.sel.r);if(!td)return;const g=gw.getBoundingClientRect(),t=td.getBoundingClientRect();
+  ED.style.left=(t.left-g.left+gw.scrollLeft-1)+'px';ED.style.top=(t.top-g.top+gw.scrollTop-1)+'px';ED.style.minWidth=(t.width+2)+'px';ED.style.width=Math.max(t.width+2,Math.min(520,(ED.value.length+2)*8.2))+'px';ED.style.height=(t.height+2)+'px'}
+function startEdit(keep,init,viaBar){X.ed=true;X.enter=!keep;X.pt=null;const raw=keep?(SH().cells[refN(X.sel.c,X.sel.r)]||''):(init||'');
+  ED.value=raw;BAR.value=raw;ED.style.display='block';posEd();msg(raw[0]==='='?'Формула: клацай клітинки, щоб вставити адреси':'Введення');
+  explain();const inp=viaBar?BAR:ED;inp.focus();const L=inp.value.length;inp.setSelectionRange(L,L)}
+function endEdit(){X.ed=false;X.pt=null;ED.style.display='none';msg('Готово');closeMenu();explain()}
+function cancelEdit(){endEdit();BAR.value=SH().cells[refN(X.sel.c,X.sel.r)]||'';gw.focus({preventScroll:true})}
+const actInp=()=>document.activeElement===BAR?BAR:ED;
+function sync(from){(from===ED?BAR:ED).value=from.value;if(from===ED||true)posEd()}
+function commit(){let raw=ED.value;const k=refN(X.sel.c,X.sel.r);
+  if(/^\s+$/.test(raw))raw='';
+  if(raw[0]==='='){let f=normF(raw.trim());let o=0,s=false;for(const ch of f){if(ch==='"')s=!s;else if(!s){if(ch==='(')o++;if(ch===')')o--}}if(o>0)f+=')'.repeat(o);
+    if(/=>|=</.test(f.replace(/"[^"]*"/g,''))){toast('⚠️ Знаки пишуться так: <b>&gt;=</b> і <b>&lt;=</b> — спочатку &gt; або &lt;, потім =.');actInp().focus();return false}
+    if(f==='='){toast('⚠️ Після знака «=» потрібно записати формулу.');actInp().focus();return false}
+    try{const a=parse(tokenize(f.slice(1)));validate(a)}catch(e){if(e&&e.syn){toast('⚠️ <b>Проблема з формулою.</b> '+esc(e.msg));actInp().focus();return false}}
+    raw=f}
+  else if(/^[A-Za-zА-Яа-яІіЇїЄє.]+\(/.test(raw.trim())&&FN[normF(raw.trim()).split('(')[0]])toast('💡 Схоже на формулу, але без знака <b>=</b> на початку — Excel сприйме це як текст.');
+  const old=SH().cells[k]||'';if(old!==raw){pushUndo();setCell(k,raw)}endEdit();recalc();return true}
+function pointable(){if(!X.ed)return false;const inp=actInp(),v=inp.value;if(v[0]!=='=')return false;const p=inp.selectionStart;
+  if(X.pt&&p===X.pt.s+X.pt.l)return true;const b=v.slice(0,p).replace(/\s+$/,'');return /[=(;,+\-*/^&<>:]$/.test(b)}
+function ptInsert(c1,r1,c2,r2){const inp=actInp();let v=inp.value,p=inp.selectionStart;let s=p,l=0;
+  if(X.pt&&p===X.pt.s+X.pt.l){s=X.pt.s;l=X.pt.l}
+  const t=(c1===c2&&r1===r2)?refN(c1,r1):refN(Math.min(c1,c2),Math.min(r1,r2))+':'+refN(Math.max(c1,c2),Math.max(r1,r2));
+  inp.value=v.slice(0,s)+t+v.slice(s+l);X.pt={s,l:t.length};inp.setSelectionRange(s+t.length,s+t.length);sync(inp);
+  const q={c1:Math.min(c1,c2),r1:Math.min(r1,r2),c2:Math.max(c1,c2),r2:Math.max(r1,r2)};showFP(q,true)}
+function insertText(t,caretBack){const inp=actInp();const v=inp.value,a=inp.selectionStart,b=inp.selectionEnd;inp.value=v.slice(0,a)+t+v.slice(b);const p=a+t.length-(caretBack||0);inp.focus();inp.setSelectionRange(p,p);sync(inp);X.pt=null}
+function f4(inp){const v=inp.value,p=inp.selectionStart,re=/\$?[A-Za-z]{1,3}\$?\d+/g;let m;
+  while(m=re.exec(v)){if(p>=m.index&&p<=m.index+m[0].length){const mm=/^(\$?)([A-Za-z]+)(\$?)(\d+)$/.exec(m[0]);const st=(mm[1]?2:0)+(mm[3]?1:0);const nx={0:3,3:1,1:2,2:0}[st];
+    const ns=(nx&2?'$':'')+mm[2].toUpperCase()+(nx&1?'$':'')+mm[4];inp.value=v.slice(0,m.index)+ns+v.slice(m.index+m[0].length);const q=m.index+ns.length;inp.setSelectionRange(q,q);sync(inp);return}}}
+function showFP(q,on){const fp=$('#xFP');if(!on||!q){fp.style.display='none';return}const a=tdAt(q.c1,q.r1),b=tdAt(Math.min(q.c2,XC-1),Math.min(q.r2,XR-1));if(!a||!b)return;
+  const g=gw.getBoundingClientRect(),ra=a.getBoundingClientRect(),rb=b.getBoundingClientRect();fp.style.display='block';
+  fp.style.left=(ra.left-g.left+gw.scrollLeft-1)+'px';fp.style.top=(ra.top-g.top+gw.scrollTop-1)+'px';fp.style.width=(rb.right-ra.left+1)+'px';fp.style.height=(rb.bottom-ra.top+1)+'px';
+  fp.style.borderColor=X.ed?'#2563eb':'#555'}
+function edKey(e){const inp=e.target;
+  if(e.key==='Enter'){e.preventDefault();if(commit())selectCell(X.sel.c,X.sel.r+(e.shiftKey?-1:1)),showFP(null),gw.focus({preventScroll:true});return}
+  if(e.key==='Tab'){e.preventDefault();if(commit())selectCell(X.sel.c+(e.shiftKey?-1:1),X.sel.r),showFP(null),gw.focus({preventScroll:true});return}
+  if(e.key==='Escape'){e.preventDefault();showFP(null);cancelEdit();return}
+  if(e.key==='F4'){e.preventDefault();f4(inp);return}
+  if(X.enter&&inp===ED&&inp.value[0]!=='='&&/^Arrow/.test(e.key)){e.preventDefault();if(commit()){const d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];selectCell(X.sel.c+d[0],X.sel.r+d[1]);gw.focus({preventScroll:true})}}}
+ED.addEventListener('keydown',edKey);BAR.addEventListener('keydown',edKey);
+ED.addEventListener('input',()=>{X.pt=null;sync(ED)});BAR.addEventListener('input',()=>{X.pt=null;sync(BAR)});
+BAR.addEventListener('focus',()=>{if(!X.ed){startEdit(true,null,true)}});
+$('#xOk').onclick=()=>{if(X.ed&&commit())gw.focus({preventScroll:true})};$('#xX').onclick=()=>{if(X.ed)cancelEdit()};
+$('#xName').addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();const v=normF(e.target.value.trim());const m=/^([A-Z]{1,3})(\d+)(?::([A-Z]{1,3})(\d+))?$/.exec(v);
+  if(!m){toast('Введи адресу клітинки, наприклад B13');return}X.sel={c:colIdx(m[1]),r:+m[2]-1};X.end=m[3]?{c:colIdx(m[3]),r:+m[4]-1}:{...X.sel};selectCell(X.sel.c,X.sel.r);if(m[3])selectCell(X.end.c,X.end.r,true);gw.focus({preventScroll:true})});
+
+/* ---- mouse ---- */
+const tdFrom=el=>el&&el.closest&&el.closest('#xG td[data-c]');
+G.addEventListener('mousedown',e=>{closeMenu();const td=tdFrom(e.target);
+  if(!td){const hc=e.target.closest('th[data-hc]'),hr=e.target.closest('th[data-hr]');
+    if(hc&&!X.ed){e.preventDefault();const c=+hc.dataset.hc;X.sel={c,r:0};X.end={c,r:XR-1};xRenderSel();gw.focus({preventScroll:true})}
+    if(hr&&!X.ed){e.preventDefault();const r=+hr.dataset.hr;X.sel={c:0,r};X.end={c:XC-1,r};xRenderSel();gw.focus({preventScroll:true})}return}
+  const c=+td.dataset.c,r=+td.dataset.r;
+  if(X.ed){if(pointable()){e.preventDefault();ptInsert(c,r,c,r);X.drag={pt:1,c0:c,r0:r};return}if(!commit()){e.preventDefault();return}}
+  e.preventDefault();if(e.shiftKey)X.end={c,r};else{X.sel={c,r};X.end={c,r}}X.drag={sel:1};xRenderSel();gw.focus({preventScroll:true})});
+G.addEventListener('dblclick',e=>{const td=tdFrom(e.target);if(!td||X.ed)return;startEdit(true)});
+$('#xFill').addEventListener('mousedown',e=>{if(X.ed)return;e.preventDefault();e.stopPropagation();X.drag={fill:1};X.fillTo=null});
+document.addEventListener('mousemove',e=>{if(!X.drag)return;const td=tdFrom(document.elementFromPoint(e.clientX,e.clientY));if(!td)return;const c=+td.dataset.c,r=+td.dataset.r;
+  if(X.drag.sel){if(X.end.c!==c||X.end.r!==r){X.end={c,r};xRenderSel()}}
+  else if(X.drag.pt){ptInsert(X.drag.c0,X.drag.r0,c,r)}
+  else if(X.drag.fill){const q=rect();let t=null;if(r>q.r2&&(r-q.r2)>=(c-q.c2))t={c1:q.c1,r1:q.r1,c2:q.c2,r2:r};else if(c>q.c2)t={c1:q.c1,r1:q.r1,c2:c,r2:q.r2};X.fillTo=t;showFP(t,!!t)}});
+document.addEventListener('mouseup',()=>{if(!X.drag)return;if(X.drag.fill){doFill();showFP(null)}if(X.drag.pt){}X.drag=null});
+gw.addEventListener('scroll',()=>{if(X.ed)posEd()});
+function doFill(){const t=X.fillTo;if(!t)return;const q=rect(),h=q.r2-q.r1+1,w=q.c2-q.c1+1,sh=SH();pushUndo();let n=0;
+  for(let r=t.r1;r<=t.r2;r++)for(let c=t.c1;c<=t.c2;c++){if(r>=q.r1&&r<=q.r2&&c>=q.c1&&c<=q.c2)continue;const sr=q.r1+((r-q.r1)%h),sc=q.c1+((c-q.c1)%w);
+    const src=sh.cells[refN(sc,sr)];setCell(refN(c,r),src==null?'':shiftF(src,r-sr,c-sc));if(sh.fmt[refN(sc,sr)])sh.fmt[refN(c,r)]={...sh.fmt[refN(sc,sr)]};n++}
+  X.sel={c:t.c1,r:t.r1};X.end={c:t.c2,r:t.r2};recalc();msg('Заповнено клітинок: '+n);gw.focus({preventScroll:true})}
+
+/* ---- keyboard on grid ---- */
+gw.addEventListener('keydown',e=>{if(X.ed||e.target!==gw)return;const k=e.key,ctrl=e.ctrlKey||e.metaKey;
+  const mv={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[k];
+  if(mv){e.preventDefault();if(e.shiftKey)selectCell(X.end.c+mv[0],X.end.r+mv[1],true);else selectCell(X.sel.c+mv[0],X.sel.r+mv[1]);return}
+  if(ctrl){const l=k.toLowerCase();
+    if(l==='z'||l==='я'){e.preventDefault();undo()}else if(l==='y'||l==='н'){e.preventDefault();undo(true)}
+    else if(l==='c'||l==='с'){e.preventDefault();copySel()}else if(l==='v'||l==='м'){e.preventDefault();pasteSel()}
+    else if(l==='b'||l==='и'){e.preventDefault();toggleFmt('b')}else if(k==='`'||k==="'"){e.preventDefault();toggleShowF()}return}
+  if(k==='Enter'){e.preventDefault();selectCell(X.sel.c,X.sel.r+(e.shiftKey?-1:1));return}
+  if(k==='Tab'){e.preventDefault();selectCell(X.sel.c+(e.shiftKey?-1:1),X.sel.r);return}
+  if(k==='Delete'||k==='Backspace'){e.preventDefault();if(k==='Backspace'){startEdit(false,'');return}clearSel();return}
+  if(k==='F2'){e.preventDefault();startEdit(true);return}
+  if(k.length===1&&!e.altKey){e.preventDefault();startEdit(false,k)}});
+function clearSel(){const q=rect();pushUndo();for(let r=q.r1;r<=q.r2;r++)for(let c=q.c1;c<=q.c2;c++)setCell(refN(c,r),'');recalc()}
+function copySel(){const q=rect(),sh=SH(),d=[];for(let r=q.r1;r<=q.r2;r++){const row=[];for(let c=q.c1;c<=q.c2;c++)row.push([sh.cells[refN(c,r)]||'',sh.fmt[refN(c,r)]||null]);d.push(row)}
+  X.clip={q,d};showFP(q,true);msg('Скопійовано '+rectTxt(q)+'. Виділи клітинку й натисни Ctrl+V')}
+function pasteSel(){if(!X.clip){msg('Буфер обміну порожній');return}const {q,d}=X.clip,sh=SH();pushUndo();
+  d.forEach((row,i)=>row.forEach(([raw,f],j)=>{const c=X.sel.c+j,r=X.sel.r+i;setCell(refN(c,r),shiftF(raw,r-(q.r1+i),c-(q.c1+j)));if(f)sh.fmt[refN(c,r)]={...f};else delete sh.fmt[refN(c,r)]}));
+  X.end={c:X.sel.c+d[0].length-1,r:X.sel.r+d.length-1};showFP(null);recalc();msg('Вставлено')}
+function toggleFmt(kk){const q=rect(),sh=SH();pushUndo();const k0=refN(q.c1,q.r1);const on=!(sh.fmt[k0]&&sh.fmt[k0][kk==='b'?'b':'bg']);
+  for(let r=q.r1;r<=q.r2;r++)for(let c=q.c1;c<=q.c2;c++){const k=refN(c,r);const f=sh.fmt[k]||(sh.fmt[k]={});if(kk==='b')f.b=on?1:0;else f.bg=on?'#fff2a8':''}recalc()}
+function toggleShowF(){X.showF=!X.showF;recalc();renderRib();msg(X.showF?'Показано формули (Ctrl+`)':'Показано значення')}
+
+/* ---- ribbon ---- */
+const TABS=[['file','Файл'],['home','Головна'],['ins','Вставлення'],['form','Формули'],['data','Дані'],['view','Вигляд']];
+$('#xTabs').innerHTML=TABS.map(t=>`<button type="button" data-tab="${t[0]}">${t[1]}</button>`).join('');
+$('#xTabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;X.tab=b.dataset.tab;renderRib()};
+const rb=(act,ic,lb,on)=>`<button type="button" class="rb ${on?'on':''}" data-act="${act}"><i>${ic}</i>${lb}</button>`;
+const grp=(lb,inner)=>`<div class="grp"><div class="gb">${inner}</div><small>${lb}</small></div>`;
+function renderRib(){$$('#xTabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===X.tab));let h='';
+  if(X.tab==='home')h=grp('Буфер обміну',rb('paste','📋','Вставити')+rb('copy','⧉','Копіювати'))+grp('Шрифт',rb('bold','Ж','Жирний')+rb('fill','▰','Заливка'))+grp('Редагування',rb('asum','Σ','Автосума ▾')+rb('clear','⌫','Очистити'))+grp('Скасування',rb('undo','↶','Скасувати')+rb('redo','↷','Повторити'));
+  else if(X.tab==='form')h=grp('Бібліотека функцій',rb('fx','𝑓x','Вставити функцію')+rb('asum','Σ','Автосума ▾')+rb('cat:Статистичні','📊','Статистичні ▾')+rb('cat:Логічні','?','Логічні ▾')+rb('cat:Математичні','θ','Математичні ▾'))+grp('Залежності формул',rb('showf','fx','Показати формули',X.showF));
+  else if(X.tab==='file')h=`<div style="padding:8px 12px;font-size:13px">📁 Книга <b>Урок_29_IF_AND_OR.xlsx</b> автоматично зберігається в цьому браузері.<div class="row" style="margin-top:8px"><button type="button" data-act="resetsheet">↺ Скинути поточний аркуш</button><button type="button" data-act="resetall">↺ Скинути всі аркуші</button></div></div>`;
+  else h=`<div style="padding:14px;font-size:13px;color:#666">На цьому уроці вкладка «${TABS.find(t=>t[0]===X.tab)[1]}» не знадобиться. Потрібні інструменти є на вкладках <b>Головна</b> і <b>Формули</b>.</div>`;
+  $('#xRib').innerHTML=h}
+$('#xRib').addEventListener('mousedown',e=>{if(e.target.closest('[data-act]'))e.preventDefault()});
+let resetArm=null;
+$('#xRib').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+  if(a==='copy')copySel();else if(a==='paste')pasteSel();else if(a==='bold')toggleFmt('b');else if(a==='fill')toggleFmt('bg');
+  else if(a==='clear')clearSel();else if(a==='undo')undo();else if(a==='redo')undo(true);else if(a==='showf')toggleShowF();
+  else if(a==='fx')openFnList('Усі');
+  else if(a==='asum')openMenu(b,['SUM','AVERAGE','COUNT','MAX','MIN'].map(f=>[f,{SUM:'Сума',AVERAGE:'Середнє',COUNT:'Кількість чисел',MAX:'Максимум',MIN:'Мінімум'}[f],()=>autoSum(f)]).concat([['…','Інші функції',()=>openFnList('Усі')]]));
+  else if(a.startsWith('cat:')){const cat=a.slice(4);openMenu(b,Object.keys(FN).filter(f=>FN[f].c===cat).map(f=>[f,FN[f].d,()=>openArgs(f)]))}
+  else if(a==='resetsheet'||a==='resetall'){if(resetArm!==a){resetArm=a;b.textContent='Натисни ще раз для підтвердження';setTimeout(()=>{resetArm=null;renderRib()},3500);return}
+    resetArm=null;pushUndo();if(a==='resetall'){SHEETS.forEach(s=>WB[s.id]=defSheet(s));X.undo={};X.redo={}}else WB[SHEETS[X.si].id]=defSheet(SHEETS[X.si]);recalc();renderRib();toast('Аркуш відновлено до початкового вигляду.')}
+  if(!X.ed&&!/^(fx|asum|cat:)/.test(a))gw.focus({preventScroll:true})});
+function openMenu(btn,items){const m=$('#xMenu'),x=$('#xl').getBoundingClientRect(),r=btn.getBoundingClientRect();
+  m.innerHTML=items.map((it,i)=>`<button type="button" data-i="${i}"><b class="mono">${esc(it[0])}</b><small>${esc(it[1])}</small></button>`).join('');
+  m.style.left=Math.min(r.left-x.left,x.width-260)+'px';m.style.top=(r.bottom-x.top+2)+'px';m.style.display='block';m._items=items}
+function closeMenu(){$('#xMenu').style.display='none'}
+$('#xMenu').addEventListener('mousedown',e=>e.preventDefault());
+$('#xMenu').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;const it=$('#xMenu')._items[+b.dataset.i];closeMenu();it[2]()});
+document.addEventListener('mousedown',e=>{if(!e.target.closest('#xMenu')&&!e.target.closest('[data-act]'))closeMenu()});
+function autoSum(f){if(X.ed){insertText(f+'()',1);return}const ctx=X.ctx,c=X.sel.c,r=X.sel.r;const isN=(cc,rr)=>typeof cellVal(ctx,cc,rr)==='number';
+  let r2=r-1;while(r2>=0&&!isN(c,r2))r2--;let rng='';if(r2>=0&&r2>=r-3){let r1=r2;while(r1-1>=0&&isN(c,r1-1))r1--;rng=refN(c,r1)+':'+refN(c,r2)}
+  else{let c2=c-1;while(c2>=0&&!isN(c2,r))c2--;if(c2>=0&&c2>=c-2){let c1=c2;while(c1-1>=0&&isN(c1-1,r))c1--;rng=refN(c1,r)+':'+refN(c2,r)}}
+  startEdit(false,'='+f+'('+rng+')');if(rng){const s=f.length+2;ED.setSelectionRange(s,s+rng.length);X.pt={s:s,l:rng.length}}
+  msg('Перевір діапазон і натисни Enter')}
+
+/* ---- function wizard ---- */
+let dlgFn=null;
+function openFnList(cat){const d=$('#xDlg');const cats=['Усі','Статистичні','Логічні','Математичні'];
+  d.innerHTML=`<div class="hd"><b>Вставлення функції</b><button type="button" data-x>✕</button></div><div class="bd">
+   <label class="small">Категорія</label><select id="dCat">${cats.map(c=>`<option ${c===cat?'selected':''}>${c}</option>`).join('')}</select>
+   <div class="lst" id="dLst"></div><div id="dDesc" class="small" style="min-height:40px"></div>
+   <div class="row" style="justify-content:flex-end"><button type="button" class="pri" id="dOk">OK</button><button type="button" data-x>Скасувати</button></div></div>`;
+  d.style.display='block';let pick=null;
+  const fill=()=>{const c=$('#dCat').value;const fs=Object.keys(FN).filter(f=>c==='Усі'||FN[f].c===c).sort();pick=fs[0];
+    $('#dLst').innerHTML=fs.map(f=>`<div data-f="${f}" class="${f===pick?'on':''}">${f}</div>`).join('');desc()};
+  const desc=()=>{$('#dDesc').innerHTML=pick?`<b class="mono">${pick}(${FN[pick].a.join('; ')})</b><br>${esc(FN[pick].d)}`:''};
+  $('#dCat').onchange=fill;$('#dLst').onclick=e=>{const x=e.target.closest('[data-f]');if(!x)return;pick=x.dataset.f;$$('#dLst div').forEach(y=>y.classList.toggle('on',y===x));desc()};
+  $('#dLst').ondblclick=()=>pick&&openArgs(pick);$('#dOk').onclick=()=>pick&&openArgs(pick);fill()}
+function previewExpr(t){t=t.trim();if(!t)return'';try{const a=parse(tokenize(normF('='+t).slice(1)));
+  if(a.t==='range'){const vs=rangeVals(a,X.ctx).map(fmtVal);return '= {'+vs.slice(0,8).join('; ')+(vs.length>8?'; …':'')+'}'}
+  let v;try{v=ev(a,X.ctx)}catch(e){v=isErr(e)?e:ERR.VAL}return '= '+(typeof v==='string'?'"'+v+'"':fmtVal(v))}catch(e){return '⚠ '+(e.msg||'помилка')}}
+function openArgs(f){dlgFn=f;const s=FN[f],d=$('#xDlg');const n=s.max>3?Math.max(2,s.a.length):s.a.length;const labels=[];for(let i=0;i<n;i++)labels.push(s.a[i]||(s.a[0].replace(/\d$/,'')+(i+1)));
+  d.innerHTML=`<div class="hd"><b>Аргументи функції</b><button type="button" data-x>✕</button></div><div class="bd">
+   <b class="mono">${f}</b> <span class="small">— ${esc(s.d)}</span>
+   ${labels.map((l,i)=>`<div class="ar"><label for="dA${i}" style="${i<s.min?'font-weight:700':''}">${l}</label><input id="dA${i}" data-i="${i}" autocomplete="off"><button type="button" data-sel="${i}" title="Вставити виділений діапазон">⬚ виділене</button><div class="pv" id="dP${i}"></div></div>`).join('')}
+   <p class="small" style="margin:6px 0">Жирні аргументи обов’язкові. Виділи клітинки на аркуші й натисни «⬚ виділене». Текст пиши в лапках.</p>
+   <div style="border-top:1px solid #ddd;padding-top:6px">Значення: <b id="dRes"></b></div>
+   <div class="row" style="justify-content:flex-end;margin-top:8px"><button type="button" class="pri" id="dOk">OK</button><button type="button" data-x>Скасувати</button></div></div>`;
+  d.style.display='block';
+  const fstr=()=>{const v=labels.map((l,i)=>$('#dA'+i).value.trim());while(v.length&&!v[v.length-1])v.pop();return f+'('+v.join(';')+')'};
+  const upd=()=>{labels.forEach((l,i)=>$('#dP'+i).textContent=previewExpr($('#dA'+i).value));$('#dRes').textContent=previewExpr(fstr()).replace(/^= /,'')};
+  d.querySelectorAll('.ar input').forEach(inp=>inp.oninput=upd);
+  d.querySelectorAll('[data-sel]').forEach(b=>b.onclick=()=>{$('#dA'+b.dataset.sel).value=rectTxt(rect());upd()});
+  $('#dOk').onclick=()=>{const t=fstr();d.style.display='none';
+    if(X.ed){insertText(t)}else{const k=refN(X.sel.c,X.sel.r);let raw='='+normF(t);try{validate(parse(tokenize(raw.slice(1))))}catch(e){if(e.syn){d.style.display='block';toast('⚠️ '+esc(e.msg));return}}
+      pushUndo();setCell(k,raw);recalc();gw.focus({preventScroll:true})}};
+  if(!X.ed&&f!=='IF'){const q=rect();if(q.c1!==q.c2||q.r1!==q.r2){$('#dA0').value=rectTxt(q)}}
+  upd();$('#dA0').focus()}
+$('#xDlg').addEventListener('click',e=>{if(e.target.closest('[data-x]'))$('#xDlg').style.display='none'});
+$('#xFx').addEventListener('mousedown',e=>e.preventDefault());
+$('#xFx').onclick=()=>openFnList('Усі');
+$('#xUndo').onclick=()=>undo();$('#xRedo').onclick=()=>undo(true);
+$('#xSh').onclick=e=>{const b=e.target.closest('[data-si]');if(!b)return;if(X.ed&&!commit())return;X.si=+b.dataset.si;X.sel={c:0,r:0};X.end={c:0,r:0};
+  $('#xDlg').style.display='none';$('#xToast').style.display='none';buildGrid();recalc();renderTask();gw.scrollTop=0;gw.scrollLeft=0;xRenderSel();gw.focus({preventScroll:true})};
+
+
+
+/* ---- explainer strip ---- */
+function topIF(raw){if(!/^=IF\(/.test(raw)||!raw.endsWith(')'))return null;const s=raw.slice(4,-1);const out=[];let d=0,q=false,b='';
+  for(const ch of s){if(ch==='"')q=!q;if(!q){if(ch==='(')d++;if(ch===')')d--;if(d<0)return null;if((ch===';'||ch===',')&&d===0){out.push(b);b='';continue}}b+=ch}out.push(b);return out}
+function explain(){const el=$('#xExp');if(!el)return;const k=refN(X.sel.c,X.sel.r),raw=SH().cells[k]||'';
+  if(X.ed){el.innerHTML='✏️ Набираєш формулу. Клацай клітинки, щоб вставити адреси. <b>Enter</b> — готово, <b>Esc</b> — скасувати.';return}
+  if(!raw||raw[0]!=='='||!X.ctx){el.innerHTML='🔍 Обери клітинку з формулою, і тут з’явиться її розбір.'+(raw&&/^[A-Za-zА-Яа-яІі]+\(/.test(raw)?' <b class="bad">У цій клітинці текст: бракує «=» на початку!</b>':'');return}
+  const v=cellVal(X.ctx,X.sel.c,X.sel.r);
+  if(isErr(v)){el.innerHTML=`<b class="bad">${esc(v.err)}</b> — ${esc(ERRTIP[v.err]||'')}`+(v.err==="#ІМ'Я?"?'. Перевір: текст у лапках? Назва функції англійською (IF, AND, OR)?':'');return}
+  const pr=topIF(raw);
+  if(pr){let c;try{c=ev(parse(tokenize(pr[0])),X.ctx)}catch(e){c=isErr(e)?e:ERR.VAL}const t=c===true||(typeof c==='number'&&c!==0);
+    el.innerHTML=`🔍 <span class="p1 mono">${esc(pr[0])}</span> → <b>${esc(isErr(c)?c.err:fmtVal(c))}</b> ⇒ береться ${t?`<span class="p2 mono">${esc(pr[1]===undefined?'TRUE':pr[1])}</span>`:`<span class="p3 mono">${esc(pr[2]===undefined?'FALSE':pr[2])}</span>`} = <b>${esc(fmtVal(v)===''?'(порожньо)':fmtVal(v))}</b>`;return}
+  if(typeof v==='boolean'){el.innerHTML=`🔍 Логічний вираз <span class="p1 mono">${esc(raw.slice(1))}</span> → <b>${v?'TRUE (так, істина)':'FALSE (ні, хибність)'}</b>`;return}
+  el.innerHTML=`🔍 Результат формули: <b>${esc(fmtVal(v))}</b>`}
+$('#csA').addEventListener('mousedown',e=>{if(e.target.closest('.tpl'))e.preventDefault()});
+$('#csA').addEventListener('click',e=>{const t=e.target.closest('.tpl');if(!t)return;if(X.ed){insertText(t.textContent.replace(/^=/,''));return}startEdit(false,t.textContent);msg('Шаблон вставлено: виправ адреси й натисни Enter')});
+
+/* ---- task panel & checks ---- */
+function checkState(sh,ch){if(ch.test)return ch.test();const cells=WB[sh.id].cells;const ctx=sh===SHEETS[X.si]&&X.ctx?X.ctx:{cells,cache:new Map(),stack:new Set()};
+  let ok=0;const bad=[];let any=false;ch.cells.forEach((k,i)=>{const raw=cells[k]||'';if(raw)any=true;const p=parseRef(k);if(raw[0]==='='&&ch.f(raw)&&same(cellVal(ctx,p.c,p.r),ch.exp[i]))ok++;else bad.push(k)});
+  let det='';if(any&&ok<ch.cells.length){const bf=bad.filter(k=>(cells[k]||'')[0]==='='&&!ch.f(cells[k]));det=`<div class="mis2">Ще не так: ${bad.slice(0,8).join(', ')}${bad.length>8?'…':''}${bf.length?' · у формулі бракує потрібної функції':''}</div>`}
+  return{ok,all:ch.cells.length,det}}
+function sheetScore(sh){let s=0;const st=[];sh.checks.forEach(ch=>{const r=checkState(sh,ch);st.push({ch,r,done:r.ok===r.all});s+=(S.hint[ch.id]?ch.p/2:ch.p)*r.ok/r.all});return{s:Math.round(s*10)/10,st}}
+function evalChecks(){const sh=SHEETS[X.si];if(sh.key){const {s}=sheetScore(sh);setScore(sh.key,s)}renderTask();
+  SHEETS.forEach((s2,i)=>{const el=$('#ck'+i);if(el&&s2.key){const m=s2.checks.reduce((a,c)=>a+c.p,0);el.textContent=(S.sc[s2.key]||0)>=m?' ✓':''}});explain()}
+function renderTask(){const sh=SHEETS[X.si];let h=`<h3>${esc(sh.title)}</h3><p style="font-size:15px;margin-top:0">${sh.text}</p>`;
+  if(sh.key){const {s,st}=sheetScore(sh),m=sh.checks.reduce((a,c)=>a+c.p,0);
+    h+=`<div class="row" style="justify-content:space-between"><b>Перевірка</b><b>${s} / ${m}</b></div><ul class="chk2">`+st.map(x=>`<li class="${x.done?'dn':''} ${S.hint[x.ch.id]?'hv':''}"><span class="pt">${x.done?'✓':x.r.all>1?x.r.ok+'/'+x.r.all:'○'} · ${S.hint[x.ch.id]?x.ch.p/2+' (з підказкою)':x.ch.p} б.</span>${esc(x.ch.t)}${x.r.det||''}
+      <div class="h">${esc(x.ch.h)}</div>${S.hint[x.ch.id]||x.done?'':`<br><button type="button" data-h="${x.ch.id}">💡 Підказка (−50% балів)</button>`}</li>`).join('')+'</ul><p class="small">Зараховуються лише формули.</p>'}
+  $('#xTask').innerHTML=h}
+let hintArm=null;
+$('#xTask').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;const id=b.dataset.h;
+  if(hintArm!==id){hintArm=id;b.textContent='Точно? Натисни ще раз';setTimeout(()=>{if(hintArm===id){hintArm=null;renderTask()}},3000);return}hintArm=null;S.hint[id]=1;save();renderTask()});
+buildGrid();renderRib();recalc();renderTask();
+window.addEventListener('resize',()=>{xRenderSel();if(X.ed)posEd()});
+
+/* ================= TEST ================= */
+const QS=[
+ ['Яке значення має логічний вираз =5>3?',['TRUE','FALSE','5','3'],'5 більше за 3 — так, тому TRUE.'],
+ ['Як правильно записати «A1 не менше 10»?',['A1>=10','A1=>10','A1>10','A1<=10'],'«Не менше» — це «більше або дорівнює»: >=.'],
+ ['Скільки аргументів має функція IF?',['3','2','1','скільки завгодно'],'Умова; значення, якщо TRUE; значення, якщо FALSE.'],
+ ['У A1 записано 4. Що покаже =IF(A1>5;"так";"ні")?',['ні','так','TRUE','4'],'4 > 5 — FALSE, тому береться третій аргумент.'],
+ ['Чому =IF(A1>5;так;ні) дає помилку #ІМ\'Я?',['текст записано без лапок','забули знак =','неправильна функція','треба писати кому'],'Текст у формулі завжди беремо в лапки: "так".'],
+ ['Що треба написати як аргумент, щоб клітинка лишилася порожньою?',['""','0','FALSE','пробіл без лапок'],'Порожні лапки "" — це «нічого».'],
+ ['=AND(TRUE;FALSE) дорівнює…',['FALSE','TRUE','#ЗНАЧ!','0'],'AND дає TRUE лише тоді, коли всі умови TRUE.'],
+ ['=OR(TRUE;FALSE) дорівнює…',['TRUE','FALSE','#ЗНАЧ!','1'],'OR дає TRUE, коли хоча б одна умова TRUE.'],
+ ['Яка умова перевіряє, що число в A2 двоцифрове?',['AND(A2>9;A2<100)','OR(A2>9;A2<100)','AND(A2>10;A2<99)','NOT(A2>9)'],'Обидві умови мають виконуватися: 9 < x і x < 100.'],
+ ['Рівняння ax = b: a = 0, b = 5. Скільки розв’язків?',['жодного','безліч','один: x = 0','один: x = 5'],'0·x = 5 не виконується ні для якого x.']];
+let tOrd,tAns,tDone=false;
+function tInit(){tOrd=shuffle(QS.map((q,i)=>i)).map(i=>({i,o:shuffle(QS[i][1].map((x,j)=>j))}));tAns={};tDone=false;tR();$('#tCheck').disabled=false;$('#tAgain').style.display='none';$('#tRes').textContent=''}
+function tR(){$('#tst').innerHTML=tOrd.map((q,n)=>{const Q=QS[q.i];return `<div class="card q ${tDone?'ch':''}"><b>${n+1}. ${esc(Q[0])}</b><div class="opts">${q.o.map(j=>{let c='';if(tDone){if(j===0)c='r';else if(tAns[q.i]===j)c='w'}else if(tAns[q.i]===j)c='sel';
+  return `<button type="button" data-q="${q.i}" data-o="${j}" class="${c}">${esc(Q[1][j])}</button>`}).join('')}</div><div class="ex">💡 ${esc(Q[2])}</div></div>`}).join('')}
+$('#tst').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b||tDone)return;tAns[+b.dataset.q]=+b.dataset.o;tR()});
+$('#tCheck').onclick=()=>{const n=Object.keys(tAns).length;if(n<QS.length){$('#tRes').innerHTML=`<span class="bad">Дай відповідь на всі запитання (${n}/${QS.length})</span>`;return}
+  tDone=true;const r=QS.filter((q,i)=>tAns[i]===0).length;setScore('test',r*2);tR();$('#tCheck').disabled=true;$('#tAgain').style.display='';$('#tRes').innerHTML=`Правильно: ${r} з 10 → ${r*2} з 20 балів`};
+$('#tAgain').onclick=tInit;tInit();
+
+/* ================= SUMMARY ================= */
+const CONC=[['Що таке логічний вираз?','Порівняння (=, <>, >, <, >=, <=), яке має значення TRUE або FALSE.'],
+ ['Як організувати вибір варіантів?','Функцією IF(умова; якщо_TRUE; якщо_FALSE). Аргументи записують по черзі й розділяють знаком «;».'],
+ ['Що може бути аргументом IF?','Число, текст у лапках, "" (порожньо), вираз чи інша функція, зокрема ще один IF.'],
+ ['Як описувати складні умови?','AND — усі умови TRUE; OR — хоча б одна; NOT — заперечення.'],
+ ['Коли потрібен вкладений IF?','Коли варіантів більше двох: другий IF ставлять на місце другого або третього аргументу.'],
+ ['Які статистичні функції ми знаємо?','AVERAGE, MAX, MIN, COUNT, MODE, RANK, AVERAGEIF, COUNTIF.']];
+$('#concGrid').innerHTML=CONC.map(c=>`<div class="card conc"><b>${esc(c[0])}</b><div class="a">✅ ${esc(c[1])}</div></div>`).join('');
+$$('.conc').forEach(c=>c.onclick=()=>c.classList.toggle('op'));
+
+/* ================= REFLECTION ================= */
+['r1','r2','r3'].forEach((id,i)=>{$('#'+id).value=S.ref[i]||''});
+$('#rSave').onclick=()=>{S.ref=['r1','r2','r3'].map(id=>$('#'+id).value.trim());save();
+  if(S.ref.every(x=>x.length>=3)){setScore('ref',5);$('#rMsg').innerHTML='<span class="ok">✅ Збережено! +5 балів</span>'}else $('#rMsg').innerHTML='<span class="bad">Заповни всі три колонки.</span>'};
+
+/* ================= CERT ================= */
+function code(){const s=S.name+'|'+total()+'|'+new Date().toDateString();let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return 'IF29-'+h.toString(36).toUpperCase().slice(0,6)}
+function drawCert(){const cv=$('#cv'),c=cv.getContext('2d'),W=cv.width,H=cv.height,p=total(),g=grade(p);
+  c.fillStyle='#fff';c.fillRect(0,0,W,H);const gr=c.createLinearGradient(0,0,W,H);gr.addColorStop(0,'#185c37');gr.addColorStop(1,'#2e9b5f');
+  c.strokeStyle=gr;c.lineWidth=28;c.strokeRect(14,14,W-28,H-28);c.strokeStyle='#f59e0b';c.lineWidth=4;c.strokeRect(46,46,W-92,H-92);
+  c.fillStyle='#217346';c.beginPath();c.roundRect?c.roundRect(W-270,90,150,130,18):c.rect(W-270,90,150,130);c.fill();c.fillStyle='#fff';c.font='bold 64px Consolas,monospace';c.textAlign='center';c.fillText('IF',W-195,178);
+  c.fillStyle='#185c37';c.font='bold 92px Georgia,serif';c.fillText('СЕРТИФІКАТ',W/2,215);
+  c.fillStyle='#5a6b61';c.font='30px Arial';c.fillText('засвідчує, що',W/2,285);
+  c.fillStyle='#14261c';c.font='bold 66px Georgia,serif';c.fillText(S.name||'Учень / учениця',W/2,380);
+  c.font='32px Arial';c.fillStyle='#5a6b61';c.fillText(S.cls?'учень / учениця '+S.cls+' класу':'',W/2,430);
+  c.fillStyle='#14261c';c.font='34px Arial';c.fillText('успішно опанував(-ла) тему «Формули з логічним вибором.',W/2,500);c.fillText('Складні умови» (IF, AND, OR, NOT)',W/2,546);
+  c.font='26px Arial';c.fillStyle='#5a6b61';c.fillText('Інформатика · 8 клас · Урок 29',W/2,600);
+  [[W/2-420,'Бали',p+' / 100'],[W/2,'Оцінка',g+' / 12'],[W/2+420,'Рівень',level(g)]].forEach(([x,l,v])=>{c.fillStyle='#e6f2ea';c.beginPath();c.roundRect?c.roundRect(x-180,640,360,150,22):c.rect(x-180,640,360,150);c.fill();c.fillStyle='#5a6b61';c.font='26px Arial';c.fillText(l,x,690);c.fillStyle='#185c37';c.font='bold 52px Arial';c.fillText(v,x,760)});
+  c.textAlign='left';c.font='21px Arial';
+  TASKS.forEach((t,i)=>{const v=S.sc[t.k]||0;const cc=i<5?0:1;const y=845+(i%5)*36;const x=cc?W/2+40:150;c.fillStyle=v>0?'#16a34a':'#94a3b8';c.fillText((v>0?'✔ ':'○ ')+t.t+': '+v+'/'+t.m,x,y)});
+  c.textAlign='center';c.fillStyle='#5a6b61';c.font='22px Arial';c.fillText('Дата: '+new Date().toLocaleDateString('uk-UA')+'   ·   Код перевірки: '+code(),W/2,H-75);
+  $('#chk').innerHTML=TASKS.map(t=>{const v=S.sc[t.k]||0;return `<li class="${v>0?'ok':''}">${v>0?'✔':'○'} ${esc(t.t)} — <b>${v}</b>/${t.m}</li>`}).join('');
+  $('#cTot').textContent=`Разом: ${p} / 100 · Оцінка ${g} (${level(g)})`}
+let DLS=null;try{if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{DLS=d;if(d){const b=$('#pr');if(b)b.style.display='none'}}).catch(()=>{})}catch(e){}
+$('#dl').onclick=async()=>{drawCert();const fn='Сертифікат_урок29_'+(S.name||'учень').replace(/[^\p{L}\d]+/gu,'_')+'.png';
+  try{if(DLS){const blob=await new Promise(r=>$('#cv').toBlob(r,'image/png'));await DLS.save({filename:fn,data:blob});return}
+    const a=document.createElement('a');a.download=fn;a.href=$('#cv').toDataURL('image/png');document.body.appendChild(a);a.click();a.remove()}catch(e){if(!e||e.code!=='declined')$('#dlHint').classList.add('bad')}};
+$('#pr').onclick=()=>{drawCert();window.print()};
+function report(){return `Інформатика 8 клас. Урок 29. Формули з логічним вибором\n${S.name}, ${S.cls}\n`+TASKS.map(t=>`${t.t}: ${S.sc[t.k]||0}/${t.m}`).join('\n')+`\nРазом: ${total()}/100, оцінка ${grade(total())}\nКод: ${code()}\nРефлексія: + ${S.ref[0]||'—'} | − ${S.ref[1]||'—'} | ? ${S.ref[2]||'—'}`}
+function copyText(t,el){const ok=()=>{el.textContent='Звіт скопійовано ✓'};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,fb);else fb();
+  function fb(){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');ok()}catch(e){}ta.remove()}}
+$('#cp').onclick=()=>copyText(report(),$('#dlHint'));
+let rsArm=false;$('#restart').onclick=()=>{if(!rsArm){rsArm=true;$('#restart').textContent='Натисни ще раз, щоб стерти результати';setTimeout(()=>{rsArm=false;$('#restart').textContent='Почати урок заново (новий учень)'},4000);return}
+  try{localStorage.removeItem(KEY)}catch(e){}location.reload()};
+
+updHead();show();
+}
+</script>
+</body>
+</html>
