@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Кімната з характером</title>
+<meta name="claude:search" content="Інтерактивний урок-гра з української мови для 6 класу: аналіз творів-описів приміщення. Учні збирають кімнату на плані й отримують текст опису, разом складають чекліст, сканують і оцінюють власний твір, слухають однокласників із бінго та оцінювальним листом і копіюють відгуки. Синьо-жовтий інтерфейс у вигляді конкурсу дизайнерів.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1a30);--ink:light-dark(#1a2238,#eef2fb);--mut:light-dark(#5b6480,#a9b3cc);--blue:#1f3b73;--blue2:light-dark(#e8eefb,#1b2b50);--sun:#ffc83d;--coral:#ff7a59;--ok:light-dark(#1d8a4e,#5fd394);--line:light-dark(#d7deee,#2d3e66);--card:light-dark(#f6f8fd,#16233f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Rubik,system-ui,sans-serif;line-height:1.1;margin:0 0 .4em}h1{font-size:clamp(34px,5vw,52px);font-weight:800}h2{font-size:clamp(26px,3.5vw,38px);font-weight:800}h3{font-size:20px;font-weight:600}
+button,input,textarea,select{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;padding:8px 16px;border-radius:12px;border:2px solid var(--line);background:var(--bg);cursor:pointer;font-weight:700}
+button:hover{border-color:var(--blue)}button.go{background:var(--sun);border-color:var(--sun);color:#1a2238}button.go:hover{filter:brightness(.95)}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+input,textarea,select{border:2px solid var(--line);border-radius:10px;padding:9px 12px;background:var(--bg);width:100%}textarea{min-height:110px;resize:vertical}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}.view{display:none;padding:28px 0 60px}.view.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.mut{color:var(--mut);font-size:15px}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px}
+.chip{display:inline-flex;align-items:center;min-height:36px;padding:4px 12px;border-radius:999px;border:2px solid var(--line);background:var(--bg);font-size:15px;font-weight:700}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--blue);color:#fff;padding:12px 18px;border-radius:12px;z-index:99;display:none;max-width:92vw}
+.next{margin-top:26px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+details.tch{margin-top:18px;border:2px dashed var(--line);border-radius:14px;padding:10px 14px;font-size:15px}details.tch summary{cursor:pointer;font-weight:800;min-height:28px}
+</style>
+</head>
+<body>
+
+<style>
+header{position:sticky;top:0;z-index:20;background:var(--blue);color:#fff}
+header .wrap{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-block:8px}
+header b{font-family:Rubik;font-size:18px}
+nav{display:flex;gap:4px;overflow-x:auto;flex:1}
+nav a{color:#fff;text-decoration:none;padding:8px 12px;border-radius:10px;white-space:nowrap;font-weight:700;font-size:15px;min-height:40px;display:flex;align-items:center}
+nav a.on{background:var(--sun);color:#1a2238}
+.keys{background:rgba(255,255,255,.14);border-radius:999px;padding:4px 14px;font-weight:800;white-space:nowrap}
+</style>
+<header><div class="wrap"><b>Кімната з характером</b>
+<nav id="nav"><a href="#start">Старт</a><a href="#room">1. Збери кімнату</a><a href="#list">2. Наш чекліст</a><a href="#self">3. Перевіряю себе</a><a href="#jury">4. Журі слухає</a><a href="#finish">5. Фінал</a></nav>
+<span class="keys" id="keys">Ключі дизайнера: 0</span></div></header>
+
+<!-- START -->
+<style>
+#start{background:var(--blue);color:#fff;padding-top:36px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:30px;align-items:center}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+.hero p{font-size:18px;max-width:60ch}.hero input{background:#fff;color:#1a2238;border-color:#fff}
+.route{display:grid;gap:8px;margin-top:26px}
+.route div{display:grid;grid-template-columns:110px minmax(0,1fr) 60px;gap:12px;align-items:center;background:rgba(255,255,255,.08);border-radius:12px;padding:8px 14px}
+.route i{display:block;height:10px;border-radius:6px;background:var(--sun)}
+.route span:last-child{text-align:right;font-weight:800}
+</style>
+<section class="view" id="start"><div class="wrap">
+<div class="hero">
+<div>
+<p style="margin:0 0 6px;font-weight:800;color:var(--sun)">Українська мова · 6 клас · розвиток мовлення</p>
+<h1>Конкурс дизайнерів слова: чия кімната оживе в тексті?</h1>
+<p>Удома ви описали свою кімнату. Сьогодні ви дизайнери й журі водночас: перевірите власний твір, послухаєте однокласників і надішлете їм справжні відгуки.</p>
+<div class="g2" style="gap:10px;max-width:520px;grid-template-columns:minmax(0,2fr) minmax(0,1fr)">
+<label>Прізвище та ім’я<input id="inName" maxlength="40" placeholder="Коваленко Олена"></label>
+<label>Клас<input id="inCls" maxlength="6" placeholder="6-А"></label></div>
+<div class="row" style="margin-top:14px"><button class="go" id="startBtn">Розпочати конкурс</button><span id="startMsg"></span></div>
+</div>
+<svg viewBox="0 0 520 380" role="img" aria-label="Затишна кімната: вікно, ліжко, стіл, полиця з книжками, килим і вазон" style="width:100%;height:auto">
+<rect width="520" height="380" rx="22" fill="#2b4f93"/><polygon points="40,300 480,300 520,380 0,380" fill="#c98b5a"/><rect x="40" y="30" width="440" height="270" fill="#fdf1d6"/>
+<g fill="#f6e2b8"><circle cx="80" cy="70" r="5"/><circle cx="140" cy="110" r="5"/><circle cx="420" cy="60" r="5"/><circle cx="450" cy="150" r="5"/><circle cx="110" cy="200" r="5"/></g>
+<rect x="190" y="60" width="140" height="120" rx="6" fill="#8fd3ff" stroke="#fff" stroke-width="8"/><line x1="260" y1="60" x2="260" y2="180" stroke="#fff" stroke-width="6"/><circle cx="300" cy="95" r="16" fill="#ffc83d"/>
+<rect x="175" y="50" width="20" height="150" rx="6" fill="#ff7a59"/><rect x="325" y="50" width="20" height="150" rx="6" fill="#ff7a59"/>
+<rect x="60" y="90" width="100" height="10" rx="3" fill="#8a5a3b"/><rect x="66" y="62" width="12" height="28" fill="#ff7a59"/><rect x="80" y="56" width="12" height="34" fill="#1f3b73"/><rect x="94" y="66" width="10" height="24" fill="#ffc83d"/><rect x="106" y="60" width="14" height="30" fill="#4caf7a"/>
+<rect x="190" y="200" width="150" height="14" rx="4" fill="#8a5a3b"/><rect x="198" y="214" width="10" height="86" fill="#8a5a3b"/><rect x="322" y="214" width="10" height="86" fill="#8a5a3b"/><rect x="230" y="170" width="44" height="30" rx="3" fill="#1a2238"/><polygon points="290,200 312,160 326,166 304,200" fill="#ffc83d"/>
+<rect x="360" y="220" width="130" height="70" rx="12" fill="#ff7a59"/><rect x="360" y="200" width="40" height="40" rx="10" fill="#fff"/><rect x="380" y="240" width="110" height="20" rx="6" fill="#ffd9cc"/>
+<ellipse cx="250" cy="335" rx="150" ry="28" fill="#ffc83d" opacity=".9"/><ellipse cx="250" cy="335" rx="100" ry="17" fill="#ff7a59" opacity=".6"/>
+<path d="M75 300h40l-6-40H81z" fill="#1f3b73"/><g fill="#4caf7a"><ellipse cx="95" cy="240" rx="14" ry="30"/><ellipse cx="78" cy="252" rx="10" ry="22" transform="rotate(-30 78 252)"/><ellipse cx="113" cy="252" rx="10" ry="22" transform="rotate(30 113 252)"/></g>
+</svg>
+</div>
+<div class="route" id="route"></div>
+</div></section>
+
+<!-- ROOM -->
+<style>
+.plan{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:#c98b5a;padding:14px 10px;border-radius:16px;position:relative;border-top:10px solid #8fd3ff}
+.plan button{min-height:92px;border-radius:10px;border:2px dashed rgba(255,255,255,.7);background:rgba(255,255,255,.18);color:#fff;font-size:13px;font-weight:700;padding:6px;line-height:1.2}
+.plan button.full{background:#fff;color:#1a2238;border:2px solid #fff;font-size:15px}
+.plan button.full small{display:block;color:#5b6480;font-weight:400;font-size:12px}
+.plan .door{background:#8a5a3b;border:none;color:#fff;cursor:default}
+.plan::before{content:"вікно";position:absolute;top:-10px;left:50%;transform:translate(-50%,-100%);font-size:13px;color:var(--mut)}
+.pal{display:flex;flex-wrap:wrap;gap:8px}.pal button.sel{background:var(--sun);border-color:var(--sun);color:#1a2238}.pal button.used{opacity:.45}
+.text{background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:14px 16px;font-size:18px;line-height:1.9}
+.text select{width:auto;padding:2px 6px;border-radius:8px;font-size:16px;border-color:var(--sun);background:var(--card)}
+.text .loc{border-bottom:3px solid #4a7bd6}.text .vb{font-weight:800}
+.bad{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.bad .chip.got{background:var(--sun);border-color:var(--sun);color:#1a2238}
+.meter{height:12px;border-radius:8px;background:var(--line);overflow:hidden}.meter i{display:block;height:100%;background:var(--coral);transition:width .3s}
+</style>
+<section class="view" id="room"><div class="wrap">
+<h2>Розминка: збери кімнату й опиши її</h2>
+<p class="mut">Обери предмет унизу, а потім місце на плані. Програма складе речення, а ти зроби його гарним: заміни повтори й додай епітети. Нагорі плану вікно, унизу двері.</p>
+<div class="g2">
+<div>
+<div class="plan" id="plan"></div>
+<h3 style="margin-top:16px">Предмети</h3><div class="pal" id="pal"></div>
+<p class="mut" style="margin-top:8px">Натисни на зайнятий квадрат без вибраного предмета, щоб прибрати річ.</p>
+</div>
+<div>
+<div class="row" style="margin-bottom:8px"><label style="flex:1">Вступ<select id="intro"></select></label><label style="flex:1">Кінцівка<select id="endS"></select></label></div>
+<div class="text" id="rtext"></div>
+<div class="row" style="margin-top:10px"><button id="sortBtn">Упорядкувати: від дверей за годинниковою стрілкою</button><button id="copyRoom">Копіювати текст</button><button id="clearRoom">Очистити</button></div>
+<div style="margin-top:14px"><div class="row" style="justify-content:space-between"><b>Слово «стоїть» набридає?</b><span id="repTxt"></span></div><div class="meter"><i id="repBar"></i></div></div>
+<div class="bad" id="badges"></div>
+</div></div>
+<details class="tch"><summary>Для вчителя</summary>Запитайте клас: «Чому опис звучить нудно, коли всюди “стоїть”?», «Звідки найзручніше починати огляд кімнати?» Кнопка впорядкування показує логіку руху погляду від дверей. Підкреслені синім слова вказують на місце: саме їх ми шукатимемо у творах.</details>
+<div class="next"><a href="#start"><button>← Старт</button></a><a href="#list"><button class="go">Складаємо чекліст →</button></a></div>
+</div></section>
+
+<!-- CHECKLIST -->
+<style>
+.cl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:12px}
+.cl button{text-align:left;min-height:120px;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:6px;justify-content:flex-start;background:var(--blue);color:#fff;border:none;font-weight:700}
+.cl button b{font-family:Rubik;font-size:30px;color:var(--sun);line-height:1}
+.cl button.op{background:var(--card);color:var(--ink);border:2px solid var(--sun);font-weight:400;font-size:16px}
+.cl button.op small{color:var(--mut);font-weight:700}
+.cl .x{border-color:var(--coral)!important}
+</style>
+<section class="view" id="list"><div class="wrap">
+<h2>Складаємо чекліст разом</h2>
+<p class="mut">На кожній картці питання. Спершу клас відповідає вголос, а потім учитель відкриває картку з критерієм. Свій пункт можна додати внизу.</p>
+<div class="cl" id="cl"></div>
+<div class="g2" style="margin-top:18px">
+<div class="card"><h3>Додати пункт класу</h3><div class="row"><input id="newCrit" maxlength="120" placeholder="Наприклад: Описано, що видно з вікна." style="flex:1"><button class="go" id="addCrit">Додати</button></div>
+<div class="row" style="margin-top:10px"><button id="openAll">Відкрити всі картки</button><button id="copyList">Копіювати чекліст</button></div></div>
+<div class="card"><h3>Отримав чекліст у чаті?</h3><p class="mut" style="margin-top:0">Встав його сюди, і всі завдання уроку перевірятимуть саме ці пункти.</p><textarea id="pasteList" placeholder="Встав текст чекліста від учителя"></textarea><button id="usePaste" style="margin-top:8px">Узяти цей чекліст</button></div>
+</div>
+<details class="tch"><summary>Для вчителя</summary>Покажіть екран, відкривайте картки після відповідей учнів, додайте 1–2 пункти, які запропонує клас. Потім натисніть «Копіювати чекліст» і надішліть його в чат класу: учні вставлять текст у поле праворуч, і в усіх буде однаковий чекліст.</details>
+<div class="next"><a href="#room"><button>← Розминка</button></a><a href="#self"><button class="go">Перевіряю себе →</button></a></div>
+</div></section>
+
+<!-- SELF -->
+<style>
+.scan{font-size:17px;line-height:1.9;white-space:pre-wrap;background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:14px;max-height:420px;overflow:auto}
+.scan .l{border-bottom:3px solid #4a7bd6}.scan .r{background:#ffd2c4;color:#1a2238;border-radius:4px;padding:0 2px}.scan .c{background:#ffe9a8;color:#1a2238;border-radius:4px;padding:0 2px}.scan .p{background:#c9f0d8;color:#1a2238;border-radius:4px;padding:0 2px}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.crow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.tri{display:flex;gap:4px}.tri button{min-width:44px;padding:6px 10px;font-size:14px}
+.tri button.s2{background:var(--ok);border-color:var(--ok);color:#fff}.tri button.s1{background:var(--sun);border-color:var(--sun);color:#1a2238}.tri button.s0{background:var(--coral);border-color:var(--coral);color:#fff}
+.score{font-family:Rubik;font-size:44px;font-weight:800;color:var(--coral)}
+</style>
+<section class="view" id="self"><div class="wrap">
+<h2>Перевіряю себе: сканер твору</h2>
+<p class="mut">Встав свій твір (або перепиши кілька речень із зошита) і запусти сканер. Він підсвітить те, що варто помітити. Оцінку ставиш ти сам за чеклістом.</p>
+<div class="g2">
+<div>
+<textarea id="selfText" style="min-height:200px" placeholder="Моя кімната невелика, але світла…"></textarea>
+<div class="row" style="margin-top:8px"><button class="go" id="scanBtn">Сканувати</button><span class="mut" id="scanInfo"></span></div>
+<div class="legend"><span class="chip"><span style="border-bottom:3px solid #4a7bd6">місце</span></span><span class="chip" style="background:#ffd2c4;color:#1a2238">повтор</span><span class="chip" style="background:#ffe9a8;color:#1a2238">колір</span><span class="chip" style="background:#c9f0d8;color:#1a2238">можливе порівняння</span></div>
+<div class="scan" id="scan">Тут з’явиться твій текст із позначками.</div>
+<div class="bad" id="scanTips"></div>
+</div>
+<div class="card">
+<div class="row" style="justify-content:space-between"><h3 style="margin:0">Мій оцінювальний лист</h3><span class="score" id="selfScore">—</span></div>
+<p class="mut" style="margin:4px 0 0">так = 2 · частково = 1 · ні = 0 бал. Праворуч приблизна оцінка за 12-бальною шкалою.</p>
+<div id="selfList"></div>
+<label style="display:block;margin-top:12px">Моє найкраще речення<textarea id="best" style="min-height:60px"></textarea></label>
+<label style="display:block;margin-top:8px">Що я покращу в творі<textarea id="fix" style="min-height:60px"></textarea></label>
+<button id="copySelf" style="margin-top:10px">Копіювати самооцінку</button>
+</div></div>
+<div class="next"><a href="#list"><button>← Чекліст</button></a><a href="#jury"><button class="go">Журі слухає →</button></a></div>
+</div></section>
+
+<!-- JURY -->
+<style>
+.bingo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.bingo button{min-height:74px;font-size:13px;line-height:1.2;padding:6px;border-radius:12px;background:var(--bg)}
+.bingo button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.bingo button.win{background:var(--sun);border-color:var(--sun);color:#1a2238}
+.bwin{font-family:Rubik;font-weight:800;font-size:26px;color:var(--coral);min-height:34px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.chips button{min-height:36px;padding:4px 12px;font-size:14px;border-radius:999px}
+.revs{display:grid;gap:8px}.revs div{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+</style>
+<section class="view" id="jury"><div class="wrap">
+<h2>Журі слухає</h2>
+<p class="mut">Однокласник читає твір. Ти відмічаєш у бінго все, що почуєш. Збереш рядок, стовпець або діагональ, тоді пиши в чат «Бінго!». Після читання заповни оцінювальний лист і надішли відгук автору.</p>
+<div class="g2">
+<div>
+<label>Чий твір слухаємо?<input id="author" maxlength="40" placeholder="Ім’я автора"></label>
+<div class="bwin" id="bwin"></div>
+<div class="bingo" id="bingo"></div>
+</div>
+<div class="card">
+<h3>Оцінювальний лист</h3>
+<div id="juryList"></div>
+<h3 style="margin-top:14px">Дві зірки</h3><div class="chips" id="starChips"></div>
+<input id="star1" maxlength="120" placeholder="Зірка 1: що вдалося"><input id="star2" maxlength="120" placeholder="Зірка 2: що вдалося" style="margin-top:6px">
+<h3 style="margin-top:14px">Одне побажання</h3><div class="chips" id="wishChips"></div>
+<input id="wish" maxlength="140" placeholder="Що варто покращити">
+<div class="row" style="margin-top:12px"><button class="go" id="sendRev">Готово: копіювати відгук</button><button id="nextReader">Наступний читець</button></div>
+</div></div>
+<div class="card" style="margin-top:18px"><h3>Мої відгуки</h3><div class="revs" id="revs"><span class="mut">Поки що порожньо.</span></div></div>
+<details class="tch"><summary>Для вчителя</summary>Перед кожним читанням нагадайте: «Відмічайте бінго, поки слухаєте, а лист заповнюйте вже після». Після 3–4 творів попросіть кількох учнів зачитати свої «дві зірки». Відгук копіюється як готове повідомлення: учень вставляє його в особистий чат автора або в коментар у Classroom.</details>
+<div class="next"><a href="#self"><button>← Перевіряю себе</button></a><a href="#finish"><button class="go">Фінал →</button></a></div>
+</div></section>
+
+<!-- FINISH -->
+<style>
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin-bottom:18px}
+.stats div{background:var(--blue);color:#fff;border-radius:16px;padding:14px 16px}.stats b{display:block;font-family:Rubik;font-size:40px;color:var(--sun);line-height:1.1}
+.nom{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;margin:6px 0}
+.moods{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px}.moods button{min-height:64px;text-align:left}.moods button.on{background:var(--sun);border-color:var(--sun);color:#1a2238}
+</style>
+<section class="view" id="finish"><div class="wrap">
+<h2>Фінал конкурсу</h2>
+<div class="stats" id="stats"></div>
+<div class="g2">
+<div class="card"><h3>Номінації журі</h3><p class="mut" style="margin-top:0">Кого ти нагороджуєш? Обери з тих, кого слухав.</p><div id="noms"></div></div>
+<div class="card"><h3>Яка кімната мого настрою після уроку?</h3><div class="moods" id="moods"></div>
+<label style="display:block;margin-top:12px">Після відгуків я виправлю у творі…<textarea id="plan" style="min-height:70px"></textarea></label></div>
+</div>
+<div class="card" style="margin-top:18px;background:var(--blue);color:#fff;border:none">
+<h3 style="color:var(--sun)">Домашнє завдання</h3>
+<p style="margin:0">Відредагуйте свій твір, спираючись на чекліст і відгуки однокласників. Синім підкресліть слова, що вказують на місце, а синоніми до «стоїть» обведіть кружечком.</p>
+<div class="row" style="margin-top:14px"><button class="go" id="copyReport">Копіювати звіт для вчителя</button><button id="reset" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.5)">Почати заново</button></div>
+</div>
+<div class="next"><a href="#jury"><button>← Журі</button></a></div>
+</div></section>
+
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='opys-kimnaty-6';
+let S={name:'',cls:'',room:{cells:{},order:[],verbs:{},eps:{},intro:-1,end:-1},open:[],extra:[],custom:null,selfText:'',self:{},best:'',fix:'',reviews:[],cur:{author:'',bingo:[],marks:{},s1:'',s2:'',wish:''},nom:{},mood:-1,plan:''};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)S=Object.assign(S,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',2600)}
+function copy(txt){const ok=()=>toast('Скопійовано! Встав у чат (Ctrl+V).');
+ const fb=()=>{const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');ok()}catch(e){toast('Не вдалося скопіювати: виділи текст вручну.')}ta.remove()};
+ try{navigator.clipboard.writeText(txt).then(ok,fb)}catch(e){fb()}}
+const who=()=>(S.name||'Учень')+(S.cls?', '+S.cls:'');
+
+/* ---------- ROUTING ---------- */
+const VIEWS=['start','room','list','self','jury','finish'];
+function route(){let v=location.hash.slice(1);if(!VIEWS.includes(v))v='start';
+ if(v!=='start'&&!S.name){v='start';$('#startMsg').textContent='Спершу впиши прізвище та ім’я.'}
+ $$('.view').forEach(x=>x.classList.toggle('on',x.id===v));$$('#nav a').forEach(a=>a.classList.toggle('on',a.hash==='#'+v));
+ if(v==='finish')renderFinish();window.scrollTo(0,0)}
+window.addEventListener('hashchange',route);
+
+/* ---------- START ---------- */
+$('#route').innerHTML=[['Розминка','Збери кімнату',5],['Чекліст','Складаємо разом',7],['Самооцінка','Сканер і оцінювальний лист',8],['Журі','Слухаємо, бінго, відгуки',18],['Фінал','Номінації й рефлексія',5]]
+ .map(r=>`<div><b>${r[0]}</b><span>${r[1]}<i style="width:${r[2]/18*100}%"></i></span><span>${r[2]} хв</span></div>`).join('');
+$('#inName').value=S.name;$('#inCls').value=S.cls;
+$('#startBtn').onclick=()=>{const n=$('#inName').value.trim();if(n.length<2){$('#startMsg').textContent='Впиши прізвище та ім’я.';return}
+ S.name=n;S.cls=$('#inCls').value.trim();save();location.hash='room'};
+
+/* ---------- ROOM ---------- */
+const ZONES=['У лівому кутку біля вікна','Під вікном','У правому кутку біля вікна','Біля лівої стіни','Посередині кімнати','Біля правої стіни','Ліворуч від дверей',null,'Праворуч від дверей'];
+const CW=[6,3,0,1,2,5,8,4];
+const ITEMS=[
+ {id:'bed',n:'ліжко',v:['стоїть','розташувалося','примостилося'],e:['широке','м’яке','затишне']},
+ {id:'desk',n:'стіл',v:['стоїть','розташувався','примостився'],e:['письмовий','дерев’яний','світлий']},
+ {id:'wardrobe',n:'шафа',v:['стоїть','височіє','розташувалася'],e:['висока','дубова','двостулкова']},
+ {id:'shelf',n:'полиця з книжками',v:['висить','красується','розташувалася'],e:['довга','вузька','світла']},
+ {id:'rug',n:'килим',v:['лежить','розкинувся','простелився'],e:['пухнастий','барвистий','м’який']},
+ {id:'chair',n:'крісло',v:['стоїть','примостилося','розташувалося'],e:['зручне','м’яке','плетене']},
+ {id:'ficus',n:'фікус',v:['стоїть','зеленіє','красується'],e:['розлогий','великий','вічнозелений']},
+ {id:'lamp',n:'торшер',v:['стоїть','височіє','світиться'],e:['високий','старовинний','жовтий']},
+ {id:'aqua',n:'акваріум',v:['стоїть','виблискує','розташувався'],e:['круглий','прозорий','невеликий']},
+ {id:'clock',n:'годинник',v:['висить','цокає','красується'],e:['круглий','настінний','старовинний']}];
+const INTROS=['Моя кімната невелика, але дуже світла й затишна.','Коли я відчиняю двері своєї кімнати, мене зустрічає сонячне світло.','Найзатишніше місце в нашій оселі — моя кімната.'];
+const ENDS=['Я дуже люблю свою кімнату, бо тут мені завжди спокійно.','Моя кімната — це мій маленький світ, де народжуються мрії.','Тут я відпочиваю, читаю й мрію, тому кожна річ мені дорога.'];
+let selItem=null;const R=S.room;
+const fill=(sel,arr,cur,none)=>{sel.innerHTML=`<option value="-1">${none}</option>`+arr.map((t,i)=>`<option value="${i}" ${i===cur?'selected':''}>${esc(t)}</option>`).join('')};
+fill($('#intro'),INTROS,R.intro,'— обери вступ —');fill($('#endS'),ENDS,R.end,'— обери кінцівку —');
+$('#intro').onchange=e=>{R.intro=+e.target.value;save();renderRoom()};$('#endS').onchange=e=>{R.end=+e.target.value;save();renderRoom()};
+const itemBy=id=>ITEMS.find(i=>i.id===id);
+const placed=()=>R.order.filter(z=>R.cells[z]);
+function sentence(z,edit){const it=itemBy(R.cells[z]),vi=R.verbs[it.id]||0,ei=R.eps[it.id]??-1;
+ const vb=edit?`<select data-v="${it.id}" aria-label="Дієслово">${it.v.map((v,i)=>`<option value="${i}" ${i===vi?'selected':''}>${v}</option>`).join('')}</select>`:it.v[vi];
+ const ep=edit?`<select data-e="${it.id}" aria-label="Епітет"><option value="-1">+ епітет</option>${it.e.map((v,i)=>`<option value="${i}" ${i===ei?'selected':''}>${v}</option>`).join('')}</select>`:(ei>=0?it.e[ei]:'');
+ return edit?`<span class="loc">${ZONES[z]}</span> <span class="vb">${vb}</span> ${ep} ${it.n}.`:`${ZONES[z]} ${vb} ${ep?ep+' ':''}${it.n}.`}
+function roomText(){const p=placed();return [R.intro>=0?INTROS[R.intro]:'',...p.map(z=>sentence(z,false)),R.end>=0?ENDS[R.end]:''].filter(Boolean).join(' ')}
+function roomBadges(){const p=placed(),vs=p.map(z=>{const it=itemBy(R.cells[z]);return it.v[R.verbs[it.id]||0]});
+ const uniq=new Set(vs).size,eps=p.filter(z=>(R.eps[R.cells[z]]??-1)>=0).length;
+ const ordered=p.length>=3&&p.join()===CW.filter(z=>R.cells[z]).join();
+ return {vs,uniq,list:[['Кімната обставлена (5+ речей)',p.length>=5],['Без повторів дієслів',p.length>=3&&uniq===p.length],['Логічний порядок',ordered],['Є вступ і кінцівка',R.intro>=0&&R.end>=0],['Три епітети',eps>=3]]}}
+function renderRoom(){
+ $('#plan').innerHTML=ZONES.map((z,i)=>z===null?`<button class="door" disabled>двері</button>`:(R.cells[i]?`<button class="full" data-z="${i}">${esc(itemBy(R.cells[i]).n)}<small>${z.toLowerCase()}</small></button>`:`<button data-z="${i}">${z.toLowerCase()}</button>`)).join('');
+ const used=Object.values(R.cells);
+ $('#pal').innerHTML=ITEMS.map(it=>`<button data-i="${it.id}" class="${selItem===it.id?'sel':''} ${used.includes(it.id)?'used':''}">${it.n}</button>`).join('');
+ const p=placed();
+ $('#rtext').innerHTML=(R.intro>=0?esc(INTROS[R.intro])+' ':'')+(p.length?p.map(z=>sentence(z,true)).join(' '):'<span class="mut">Постав на план хоча б один предмет.</span>')+(R.end>=0?' '+esc(ENDS[R.end]):'');
+ const b=roomBadges(),cnt={};b.vs.forEach(v=>cnt[v]=(cnt[v]||0)+1);const st=cnt['стоїть']||0;
+ $('#repTxt').textContent=st?`«стоїть» × ${st}`:'жодного «стоїть»';$('#repBar').style.width=Math.min(100,st*25)+'%';
+ $('#badges').innerHTML=b.list.map(x=>`<span class="chip ${x[1]?'got':''}">${x[1]?'✓ ':''}${x[0]}</span>`).join('');
+ keys()}
+$('#pal').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;selItem=selItem===b.dataset.i?null:b.dataset.i;renderRoom()};
+$('#plan').onclick=e=>{const b=e.target.closest('[data-z]');if(!b)return;const z=+b.dataset.z;
+ if(selItem){for(const k in R.cells)if(R.cells[k]===selItem){delete R.cells[k];R.order=R.order.filter(x=>x!==+k)}
+  R.cells[z]=selItem;R.order=R.order.filter(x=>x!==z);R.order.push(z);selItem=null}
+ else if(R.cells[z]){delete R.cells[z];R.order=R.order.filter(x=>x!==z)}
+ else{toast('Спершу обери предмет унизу.');return}save();renderRoom()};
+$('#rtext').onchange=e=>{const t=e.target;if(t.dataset.v)R.verbs[t.dataset.v]=+t.value;if(t.dataset.e)R.eps[t.dataset.e]=+t.value;save();renderRoom()};
+$('#sortBtn').onclick=()=>{R.order=CW.filter(z=>R.cells[z]);save();renderRoom();toast('Тепер погляд рухається від дверей по колу.')};
+$('#copyRoom').onclick=()=>{const t=roomText();t?copy(t):toast('Текст поки порожній.')};
+let clrArm=false;$('#clearRoom').onclick=e=>{if(!clrArm){clrArm=true;e.target.textContent='Точно очистити?';setTimeout(()=>{clrArm=false;e.target.textContent='Очистити'},3000);return}
+ clrArm=false;e.target.textContent='Очистити';S.room=Object.assign(R,{cells:{},order:[],verbs:{},eps:{}});save();renderRoom()};
+
+/* ---------- CHECKLIST ---------- */
+const DEF=[
+ ['З чого починається опис?','Є вступ: яке це приміщення і яке перше враження воно справляє.'],
+ ['Як рухається погляд?','Предмети описано в логічному порядку: від дверей по колу або від головного до деталей.'],
+ ['Де що розташовано?','Ужито слова, що вказують на місце: праворуч, ліворуч, біля, посередині, у кутку, над, під.'],
+ ['Які ці речі?','Названо колір, розмір, форму чи матеріал предметів, є влучні епітети.'],
+ ['Чим текст схожий на картину?','Є порівняння або інші художні засоби.'],
+ ['Чи не набридає слово «стоїть»?','Немає повторів: замість «є», «стоїть», «знаходиться» дібрано синоніми.'],
+ ['Чия це кімната?','Є деталь, яка розповідає про характер або захоплення господаря.'],
+ ['Чим завершується опис?','Є кінцівка: моє ставлення до кімнати, її настрій.'],
+ ['Як виглядає текст?','Текст поділено на абзаци, слова написано без помилок.']];
+const crits=()=>S.custom?S.custom.map((t,i)=>({id:'c'+i,t})):DEF.map((d,i)=>({id:'d'+i,t:d[1]})).concat(S.extra.map((t,i)=>({id:'x'+i,t})));
+const checklistText=()=>'Чекліст «Опис приміщення»\n'+crits().map((c,i)=>`${i+1}. ${c.t}`).join('\n');
+function renderList(){let h='';
+ if(S.custom)h=S.custom.map((t,i)=>`<button class="op"><small>Пункт ${i+1}</small>${esc(t)}</button>`).join('');
+ else h=DEF.map((d,i)=>S.open.includes(i)?`<button class="op" data-o="${i}"><small>${i+1}. ${esc(d[0])}</small>${esc(d[1])}</button>`:`<button data-o="${i}"><b>${i+1}</b>${esc(d[0])}</button>`).join('')
+  +S.extra.map((t,i)=>`<button class="op x" data-x="${i}"><small>Наш пункт · натисни двічі, щоб прибрати</small>${esc(t)}</button>`).join('');
+ $('#cl').innerHTML=h;renderSelf();renderJury();keys()}
+$('#cl').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.o!==undefined){const i=+b.dataset.o;if(!S.open.includes(i))S.open.push(i);save();renderList()}};
+$('#cl').ondblclick=e=>{const b=e.target.closest('[data-x]');if(!b)return;S.extra.splice(+b.dataset.x,1);save();renderList()};
+$('#addCrit').onclick=()=>{let t=$('#newCrit').value.trim();if(t.length<4)return;if(S.custom){toast('Зараз діє чекліст із чату.');return}
+ t=t[0].toUpperCase()+t.slice(1);if(!/[.!?]$/.test(t))t+='.';S.extra.push(t);$('#newCrit').value='';save();renderList()};
+$('#newCrit').onkeydown=e=>{if(e.key==='Enter')$('#addCrit').click()};
+$('#openAll').onclick=()=>{S.open=DEF.map((d,i)=>i);save();renderList()};
+$('#copyList').onclick=()=>copy(checklistText());
+$('#usePaste').onclick=()=>{const lines=$('#pasteList').value.split('\n').map(l=>l.replace(/^\s*\d+[.)]\s*/,'').trim()).filter(l=>l&&!/^Чекліст/i.test(l));
+ if(lines.length<2){toast('Не бачу пунктів. Встав увесь текст чекліста.');return}S.custom=lines;S.self={};S.cur.marks={};save();renderList();toast('Чекліст оновлено: пунктів '+lines.length+'.')};
+
+/* ---------- SELF ---------- */
+const LOC=new Set('праворуч ліворуч біля посередині посеред кутку куті кутку над під навпроти поруч поряд обабіч уздовж вздовж між поміж центрі зліва справа угорі вгорі внизу знизу нагорі коло'.split(' '));
+const REP=new Set('є стоїть стоять знаходиться знаходяться розташований розташована розташоване розташовані'.split(' '));
+const CMP=new Set('ніби наче мов немов неначе мовби нібито як'.split(' '));
+const COL=['біл','чорн','червон','жовт','зелен','синій','синя','синє','сині','синього','синьої','блакитн','сір','коричнев','рожев','фіолетов','бузков','помаранчев','золот','срібл','бежев','смарагдов','бірюзов','кремов','салатов'];
+function scan(){const txt=$('#selfText').value;S.selfText=txt;save();if(!txt.trim()){$('#scan').textContent='Тут з’явиться твій текст із позначками.';$('#scanTips').innerHTML='';$('#scanInfo').textContent='';return}
+ const parts=txt.split(/([\p{L}’'ʼ-]+)/u),freq={};let loc=0,col=0,cmp=0;
+ parts.forEach((p,i)=>{if(i%2){const w=p.toLowerCase().replace(/[’ʼ]/g,"'");if(REP.has(w))freq[w]=(freq[w]||0)+1}});
+ const html=parts.map((p,i)=>{if(!(i%2))return esc(p);const w=p.toLowerCase().replace(/[’ʼ]/g,"'");
+  if(LOC.has(w)){loc++;return `<span class="l">${esc(p)}</span>`}
+  if(REP.has(w)&&freq[w]>=2)return `<span class="r">${esc(p)}</span>`;
+  if(CMP.has(w)){cmp++;return `<span class="p">${esc(p)}</span>`}
+  if(w.length>2&&COL.some(s=>w.startsWith(s))){col++;return `<span class="c">${esc(p)}</span>`}
+  return esc(p)}).join('');
+ $('#scan').innerHTML=html;
+ const words=parts.filter((p,i)=>i%2).length,sent=(txt.match(/[.!?…]+/g)||[]).length,par=txt.split(/\n\s*\n|\n/).filter(x=>x.trim()).length;
+ $('#scanInfo').textContent=`слів: ${words} · речень: ${sent} · абзаців: ${par}`;
+ const reps=Object.entries(freq).filter(x=>x[1]>=2);
+ const tips=[[`Слів про місце: ${loc}`,loc>=4],[`Кольорів: ${col}`,col>=2],[cmp?`Можливих порівнянь: ${cmp} (перевір!)`:'Порівнянь не знайдено',cmp>0],[reps.length?'Повтори: '+reps.map(r=>`«${r[0]}» × ${r[1]}`).join(', '):'Повторів «є / стоїть» немає',!reps.length],[`Абзаців: ${par}`,par>=3]];
+ $('#scanTips').innerHTML=tips.map(t=>`<span class="chip" style="${t[1]?'border-color:var(--ok)':'border-color:var(--coral)'}">${t[1]?'✓':'!'} ${esc(t[0])}</span>`).join('')}
+$('#scanBtn').onclick=scan;$('#selfText').value=S.selfText;
+const LAB=['ні','част.','так'];
+const tri=(scope,id,cur)=>`<div class="tri">${[2,1,0].map(v=>`<button data-s="${scope}" data-id="${id}" data-v="${v}" class="${cur===v?'s'+v:''}" aria-label="${LAB[v]}">${LAB[v]}</button>`).join('')}</div>`;
+const scoreOf=m=>{const c=crits(),done=c.filter(x=>m[x.id]!==undefined);if(!done.length)return null;const s=c.reduce((a,x)=>a+(m[x.id]||0),0);return Math.max(1,Math.round(s/(c.length*2)*12))};
+function renderSelf(){$('#selfList').innerHTML=crits().map((c,i)=>`<div class="crow"><span>${i+1}. ${esc(c.t)}</span>${tri('self',c.id,S.self[c.id])}</div>`).join('');
+ const sc=scoreOf(S.self);$('#selfScore').textContent=sc?sc+' / 12':'—'}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;const m=b.dataset.s==='self'?S.self:S.cur.marks;
+ m[b.dataset.id]=+b.dataset.v;save();b.dataset.s==='self'?renderSelf():renderJury();keys()});
+$('#best').value=S.best;$('#fix').value=S.fix;$('#best').oninput=e=>{S.best=e.target.value;save()};$('#fix').oninput=e=>{S.fix=e.target.value;save()};
+$('#copySelf').onclick=()=>{const c=crits();copy(`Самооцінка твору «Моя кімната»\n${who()}\n`+c.map((x,i)=>`${i+1}. ${x.t} — ${S.self[x.id]===undefined?'—':LAB[S.self[x.id]]}`).join('\n')+`\nМоя оцінка: ${scoreOf(S.self)||'—'} / 12\nНайкраще речення: ${S.best||'—'}\nПокращу: ${S.fix||'—'}`)};
+
+/* ---------- JURY ---------- */
+const BINGO=['праворуч чи ліворуч','у кутку','посередині','колір','розмір чи форма','порівняння','звук у кімнаті','запах або світло','улюблена річ','річ про хобі','що видно з вікна','стіни, шпалери','речення про настрій','синонім до «стоїть»','вступ-враження','кінцівка-ставлення'];
+const LINES=[];for(let i=0;i<4;i++){LINES.push([0,1,2,3].map(j=>i*4+j));LINES.push([0,1,2,3].map(j=>j*4+i))}LINES.push([0,5,10,15],[3,6,9,12]);
+const STARS=['Яскраві епітети','Влучне порівняння','Логічний порядок','Цікавий вступ','Тепла кінцівка','Відчувається настрій','Видно характер господаря','Немає повторів'];
+const WISH=['Додай кольорів і форм','Заміни повтори «стоїть»','Додай кінцівку зі ставленням','Опиши улюблену річ детальніше','Дотримуйся порядку опису','Додай порівняння','Поділи текст на абзаци'];
+const C=S.cur;
+function winLines(){return LINES.filter(l=>l.every(i=>C.bingo.includes(i)))}
+function renderJury(){$('#author').value=C.author;
+ const w=winLines(),wc=new Set(w.flat());
+ $('#bingo').innerHTML=BINGO.map((t,i)=>`<button data-b="${i}" class="${wc.has(i)?'win':C.bingo.includes(i)?'on':''}">${t}</button>`).join('');
+ $('#bwin').textContent=w.length?`Бінго!${w.length>1?' × '+w.length:''}`:'';
+ $('#juryList').innerHTML=crits().map((c,i)=>`<div class="crow"><span>${i+1}. ${esc(c.t)}</span>${tri('jury',c.id,C.marks[c.id])}</div>`).join('');
+ $('#star1').value=C.s1;$('#star2').value=C.s2;$('#wish').value=C.wish;
+ $('#revs').innerHTML=S.reviews.length?S.reviews.map((r,i)=>`<div><span><b>${esc(r.author)}</b> · ${r.score?r.score+' / 12':'без балів'}</span><button data-rc="${i}">Копіювати знову</button></div>`).join(''):'<span class="mut">Поки що порожньо.</span>'}
+$('#starChips').innerHTML=STARS.map(t=>`<button data-st="${esc(t)}">${t}</button>`).join('');
+$('#wishChips').innerHTML=WISH.map(t=>`<button data-wi="${esc(t)}">${t}</button>`).join('');
+$('#starChips').onclick=e=>{const b=e.target.closest('[data-st]');if(!b)return;if(!C.s1)C.s1=b.dataset.st;else if(!C.s2)C.s2=b.dataset.st;else C.s2=b.dataset.st;save();renderJury()};
+$('#wishChips').onclick=e=>{const b=e.target.closest('[data-wi]');if(!b)return;C.wish=b.dataset.wi;save();renderJury()};
+['star1','star2','wish','author'].forEach(id=>$('#'+id).oninput=e=>{C[{star1:'s1',star2:'s2',wish:'wish',author:'author'}[id]]=e.target.value;save()});
+$('#bingo').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;const i=+b.dataset.b,had=winLines().length;
+ C.bingo=C.bingo.includes(i)?C.bingo.filter(x=>x!==i):C.bingo.concat(i);save();renderJury();if(winLines().length>had)toast('Бінго! Напиши в чат «Бінго!»');keys()};
+function revText(r){return `Відгук на твір «Моя кімната»\nАвтор: ${r.author}\nРецензент: ${r.from}\n`+r.lines.join('\n')+`\n★ ${r.s1||'—'}\n★ ${r.s2||'—'}\nПобажання: ${r.wish||'—'}\n`+(r.score?`Моя оцінка за чеклістом: ${r.score} / 12\n`:'')+(r.heard.length?`Я почув(-ла): ${r.heard.join(', ')}.`:'')}
+$('#sendRev').onclick=()=>{if(!C.author.trim()){toast('Впиши, чий твір ти слухав(-ла).');$('#author').focus();return}
+ if(!C.s1&&!C.s2){toast('Додай хоча б одну зірку.');return}
+ const c=crits(),r={author:C.author.trim(),from:who(),lines:c.map((x,i)=>`${C.marks[x.id]===2?'✓':C.marks[x.id]===1?'±':C.marks[x.id]===0?'✗':'·'} ${x.t}`),s1:C.s1,s2:C.s2,wish:C.wish,score:scoreOf(C.marks),heard:C.bingo.map(i=>BINGO[i]),bingo:winLines().length};
+ const ix=S.reviews.findIndex(x=>x.author===r.author);if(ix>=0)S.reviews[ix]=r;else S.reviews.push(r);save();copy(revText(r));renderJury();keys()};
+$('#revs').onclick=e=>{const b=e.target.closest('[data-rc]');if(b)copy(revText(S.reviews[+b.dataset.rc]))};
+$('#nextReader').onclick=()=>{Object.assign(C,{author:'',bingo:[],marks:{},s1:'',s2:'',wish:''});save();renderJury();$('#author').focus()};
+
+/* ---------- FINISH ---------- */
+const NOMS=['Найзатишніша кімната','Найяскравіші епітети','Найлогічніший опис','Найкраща кінцівка'];
+const MOODS=[['Сонячна','усе зрозуміло, настрій чудовий'],['Затишна','спокійно, майже все вдалося'],['Задумлива','є над чим попрацювати'],['Захаращена','ще маю запитання']];
+function renderFinish(){const b=roomBadges().list.filter(x=>x[1]).length,bg=S.reviews.reduce((a,r)=>a+(r.bingo?1:0),0);
+ $('#stats').innerHTML=[[keysCount(),'ключів дизайнера'],[scoreOf(S.self)||'—','моя самооцінка'],[S.reviews.length,'відгуків надіслано'],[bg,'разів «Бінго!»'],[b+' / 5','значків розминки']].map(s=>`<div><b>${s[0]}</b>${s[1]}</div>`).join('');
+ const names=S.reviews.map(r=>r.author);
+ $('#noms').innerHTML=names.length?NOMS.map((n,i)=>`<div class="nom"><span>${n}</span><select data-n="${i}"><option value="">—</option>${names.map(a=>`<option ${S.nom[i]===a?'selected':''}>${esc(a)}</option>`).join('')}</select></div>`).join(''):'<p class="mut">Спершу надішли хоча б один відгук у розділі «Журі слухає».</p>';
+ $('#moods').innerHTML=MOODS.map((m,i)=>`<button data-m="${i}" class="${S.mood===i?'on':''}"><b>${m[0]}</b><br><span style="font-weight:400;font-size:14px">${m[1]}</span></button>`).join('');
+ $('#plan').value=S.plan}
+$('#noms').onchange=e=>{const s=e.target.closest('[data-n]');if(!s)return;S.nom[s.dataset.n]=s.value;save()};
+$('#moods').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;S.mood=+b.dataset.m;save();renderFinish();keys()};
+$('#plan').oninput=e=>{S.plan=e.target.value;save()};
+$('#copyReport').onclick=()=>copy(`Урок «Аналіз опису приміщення» · ${who()}\nКлючі дизайнера: ${keysCount()}\nСамооцінка: ${scoreOf(S.self)||'—'} / 12\nВідгуки надіслано: ${S.reviews.map(r=>r.author+(r.score?' ('+r.score+')':'')).join(', ')||'—'}\nНомінації: ${NOMS.map((n,i)=>n+' — '+(S.nom[i]||'—')).join('; ')}\nНастрій: ${S.mood>=0?MOODS[S.mood][0]:'—'}\nВиправлю: ${S.plan||'—'}`);
+let rsArm=false;$('#reset').onclick=e=>{if(!rsArm){rsArm=true;e.target.textContent='Натисни ще раз, щоб стерти все';setTimeout(()=>{rsArm=false;e.target.textContent='Почати заново'},3500);return}
+ try{localStorage.removeItem(KEY)}catch(x){}location.hash='start';location.reload()};
+
+/* ---------- KEYS ---------- */
+function keysCount(){const b=roomBadges().list.filter(x=>x[1]).length;const selfDone=crits().every(c=>S.self[c.id]!==undefined)?2:0;
+ return b+selfDone+S.reviews.length*2+S.reviews.filter(r=>r.bingo).length+(S.mood>=0?1:0)}
+function keys(){$('#keys').textContent='Ключі дизайнера: '+keysCount()}
+
+renderRoom();renderList();if(S.selfText)scan();route();
+}
+</script>
+</body>
+</html>
