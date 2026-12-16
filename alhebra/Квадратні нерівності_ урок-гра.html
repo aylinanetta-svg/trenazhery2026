@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Квадратні нерівності: урок-гра</title>
+<meta name="claude:search" content="Інтерактивний урок закріплення з алгебри для 9 класу на тему «Квадратні нерівності». Розминка «Правда чи міф», командна «Своя гра» з таймером, табло балів і котом у мішку, індивідуальний квест «Відкрий сейф» з 12 завдань з автоматичною оцінкою за 12-бальною шкалою та результатом для копіювання. Оформлено як шкільна дошка з крейдою.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700;800&family=Caveat:wght@600;700&display=swap">
+<style>
+/* VOICE: азартний, як шкільна гра на перерві, але точний у математиці.
+   IDEA: шкільна дошка — крейда, магнітні картки, табло балів, сейф.
+   PICTURE: поле «Своєї гри» з кольоровими картками і сейф із 12 цифрами, що відкривається.
+   COLOUR and TYPE: зелена дошка #1d3a2c, крейда #f3f1e7, кольорова крейда: жовта #f6df6b, рожева #f3a6b9, блакитна #96cff2; Caveat для «написаного крейдою», Golos Text для тексту.
+   LAYOUT: вкладки вгорі, одна велика сцена (для проєктора), на телефоні все в один стовпець. */
+:root{color-scheme:dark;--board:#1d3a2c;--board2:#244635;--chalk:#f3f1e7;--soft:#b9c9bd;--yel:#f6df6b;--pink:#f3a6b9;--blue:#96cff2;--ok:#8fe0a6;--bad:#ff9d8f;--frame:#7a5534}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--chalk);font:18px/1.55 'Golos Text',Arial,sans-serif;overflow-x:clip;background:var(--board);background-image:radial-gradient(ellipse at 30% 20%,rgba(255,255,255,.05),transparent 60%),radial-gradient(ellipse at 80% 90%,rgba(0,0,0,.18),transparent 60%);min-height:100vh}
+h1,h2,h3{margin:0;line-height:1.05;text-wrap:balance;font-family:Caveat,cursive;font-weight:700}
+h1{font-size:clamp(52px,8vw,104px)}h2{font-size:clamp(40px,5.5vw,64px)}h3{font-size:32px}
+p{margin:0}.soft{color:var(--soft)}
+button,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 18px;border:2px solid var(--chalk);background:transparent;border-radius:10px;cursor:pointer;font-weight:700}
+button:hover:not(:disabled){background:rgba(255,255,255,.08)}button:disabled{cursor:default;opacity:.55}
+input,textarea{min-height:44px;font-size:18px;padding:8px 12px;border:2px solid var(--chalk);border-radius:10px;background:rgba(0,0,0,.2)}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.ok{color:var(--ok);font-weight:700}.bad{color:var(--bad);font-weight:700}
+.y{color:var(--yel)}.go{background:var(--yel);color:#1d3a2c;border-color:var(--yel)}.go:hover:not(:disabled){background:#fff0a0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:5;background:var(--board);border-bottom:10px solid var(--frame);padding:10px max(3vw,12px);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.brand{flex:1 1 220px;font-family:Caveat,cursive;font-size:30px;font-weight:700;line-height:1}.brand small{display:block;font:500 14px 'Golos Text',sans-serif;color:var(--soft)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}.tabs button{min-height:40px;padding:4px 14px}.tabs button[aria-current=true]{background:var(--chalk);color:var(--board)}
+main{max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,40px) max(3vw,12px) 60px}
+.view{display:none}.view.on{display:block;animation:in .35s ease}@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.sh{display:grid;gap:8px;margin-bottom:22px;max-width:900px}.tl{font-weight:700;color:var(--yel);font-size:16px}
+.card{border:2px dashed rgba(243,241,231,.55);border-radius:14px;padding:20px;display:grid;gap:12px;background:rgba(0,0,0,.12)}
+</style>
+<header class="top">
+<div class="brand">Квадратні нерівності · урок-гра<small>Алгебра, 9 клас · закріплення §12</small></div>
+<nav class="tabs" id="tabs"><button data-v="v0">Старт</button><button data-v="v1">Правда чи міф</button><button data-v="v2">Своя гра</button><button data-v="v3">Квест «Сейф»</button><button data-v="v4">Фінал</button></nav>
+</header>
+<main>
+
+<!-- Старт -->
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:30px;align-items:center}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+.chalkfig svg{width:100%;height:auto;display:block}
+.route{list-style:none;padding:0;margin:0;display:grid;gap:10px}.route li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center}
+.route b{font-family:Caveat,cursive;font-size:36px;color:var(--yel);text-align:center}
+</style>
+<section class="view" id="v0">
+<div class="hero">
+<div style="display:grid;gap:18px">
+<span class="tl">Урок закріплення · гра + квест + оцінка</span>
+<h1>Нерівності — це гра. Граємо?</h1>
+<ul class="route">
+<li><b>1</b><span><b class="y">Правда чи міф</b> — розминка всім класом, голосуємо руками</span></li>
+<li><b>2</b><span><b style="color:var(--pink)">Своя гра</b> — команди змагаються за бали біля дошки</span></li>
+<li><b>3</b><span><b style="color:var(--blue)">Квест «Сейф»</b> — кожен сам відкриває сейф і отримує оцінку</span></li>
+</ul>
+<button class="go" style="justify-self:start" data-goto="v1">Почати урок →</button>
+</div>
+<div class="chalkfig" aria-hidden="true">
+<svg viewBox="0 0 520 380"><g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path d="M20 250 H500" stroke="#f3f1e7" stroke-width="4"/><path d="M500 250 l-16 -8 M500 250 l-16 8" stroke="#f3f1e7" stroke-width="4"/>
+<path d="M260 370 V20" stroke="#f3f1e7" stroke-width="3" opacity=".6"/>
+<path d="M90 30 Q260 470 430 30" stroke="#f6df6b" stroke-width="7"/>
+<path d="M60 360 Q260 -60 460 360" stroke="#f3a6b9" stroke-width="6" stroke-dasharray="2 14"/>
+<path d="M130 250 H390" stroke="#96cff2" stroke-width="12" opacity=".85"/>
+<circle cx="130" cy="250" r="10" stroke="#96cff2" stroke-width="5" fill="#1d3a2c"/><circle cx="390" cy="250" r="10" stroke="#96cff2" stroke-width="5" fill="#1d3a2c"/></g>
+<text x="300" y="120" font-family="Caveat,cursive" font-size="46" fill="#f6df6b">&lt; 0 ?</text></svg>
+</div>
+</div>
+</section>
+
+<!-- Правда чи міф -->
+<style>
+.tf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
+.tf .card p.st{font-size:22px;font-weight:700}
+.tf .row{display:flex;gap:10px;flex-wrap:wrap}
+.stamp{font-family:Caveat,cursive;font-size:40px;line-height:1;transform:rotate(-6deg);display:inline-block}
+</style>
+<section class="view" id="v1">
+<div class="sh"><span class="tl">Розминка · 3 хвилини</span><h2>Правда чи міф?</h2><p class="soft">Учитель читає твердження. Правда — підніміть руку, міф — схрестіть руки. Потім відкриваємо.</p></div>
+<div class="tf" id="tf"></div>
+</section>
+
+<!-- Своя гра -->
+<style>
+.teams{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.team{flex:1 1 170px;border:3px solid var(--c);border-radius:14px;padding:10px 14px;display:grid;gap:4px;background:rgba(0,0,0,.15)}
+.team input{border:0;background:transparent;padding:0;min-height:32px;font-weight:700;color:var(--c);font-size:20px}
+.team .sc{font-family:Caveat,cursive;font-size:54px;line-height:1}
+.board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.board .cat{font-weight:800;text-align:center;padding:8px 4px;font-size:16px;line-height:1.2;display:grid;place-items:center;min-height:64px;border-bottom:3px solid var(--chalk)}
+.board .cell{min-height:84px;font-family:Caveat,cursive;font-size:44px;color:var(--yel);border-color:rgba(243,241,231,.6)}
+.board .cell.used{color:transparent;border-style:dashed;opacity:.35}
+@media(max-width:700px){.board{grid-template-columns:repeat(5,minmax(60px,1fr));overflow-x:auto}.board .cat{font-size:12px}.board .cell{font-size:30px}}
+dialog{border:6px solid var(--frame);border-radius:18px;background:var(--board2);color:var(--chalk);width:min(900px,95vw);padding:clamp(18px,3vw,34px)}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+.qbig{font-size:clamp(26px,3.6vw,42px);font-weight:700;line-height:1.25}
+.ans{font-family:Caveat,cursive;font-size:clamp(34px,4.5vw,52px);color:var(--yel);line-height:1.1}
+.timer{height:12px;border-radius:6px;background:rgba(255,255,255,.15);overflow:hidden}.timer i{display:block;height:100%;width:100%;background:var(--yel);transform-origin:left}
+.kit{background:var(--pink);color:#1d3a2c;font-weight:800;padding:8px 14px;border-radius:10px}
+.aw{display:flex;gap:8px;flex-wrap:wrap}
+</style>
+<section class="view" id="v2">
+<div class="sh"><span class="tl">Командна гра · 20 запитань · 5 тем</span><h2>Своя гра</h2><p class="soft">Команда обирає тему й ціну. 60 секунд на обговорення. Правильно — бали команді, неправильно — мінус ці бали. Десь сховався <b style="color:var(--pink)">кіт у мішку</b>: таке питання команда передає суперникам.</p></div>
+<div class="teams" id="teams"></div>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px"><button id="addTeam">+ Команда</button><button id="newGame">Нова гра</button></div>
+<div class="board" id="board"></div>
+<dialog id="qd">
+<div style="display:grid;gap:16px">
+<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center"><b id="qMeta" class="y"></b><button id="qClose">Закрити</button></div>
+<p class="kit" id="qKit" hidden>Кіт у мішку! Команда, що обрала питання, передає його іншій команді.</p>
+<p class="qbig" id="qText"></p>
+<div class="timer"><i id="qBar"></i></div>
+<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="go" id="qStart">Старт 60 с</button><b id="qSec" style="font-size:26px">60</b><button id="qShow">Показати відповідь</button></div>
+<div id="qAnsBox" hidden style="display:grid;gap:12px"><p class="ans" id="qAns"></p><p class="soft" id="qWhy"></p><div class="aw" id="qAw"></div></div>
+</div>
+</dialog>
+</section>
+
+<!-- Квест Сейф -->
+<style>
+.safe{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;border:6px solid #9aa3a0;border-radius:18px;padding:18px;background:linear-gradient(160deg,#3a4442,#262d2c);box-shadow:inset 0 0 0 3px #1a1f1e,0 10px 0 rgba(0,0,0,.25)}
+.digits{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px}
+.dg{aspect-ratio:3/4;display:grid;place-items:center;border-radius:8px;background:#121615;border:2px solid #586260;font-family:'Courier New',monospace;font-size:clamp(18px,3vw,34px);font-weight:800;color:#55605e}
+.dg.r{color:var(--ok);border-color:var(--ok)}.dg.w{color:var(--bad);border-color:var(--bad)}
+@media(max-width:600px){.digits{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.locks{display:grid;gap:18px;margin-top:20px}
+.lock{border:2px dashed rgba(243,241,231,.55);border-radius:14px;padding:18px;display:grid;gap:14px}
+.lock.closed{opacity:.45;pointer-events:none}
+.lock h3{display:flex;gap:10px;align-items:center}
+.task{display:grid;gap:8px;padding:14px;border-radius:12px;background:rgba(0,0,0,.16)}
+.task .q{font-size:21px;font-weight:700}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:8px}.opts button{text-align:left;font-weight:600}
+.opts button.r{border-color:var(--ok);background:rgba(143,224,166,.16)}.opts button.w{border-color:var(--bad);background:rgba(255,157,143,.14);text-decoration:line-through}
+.num{display:flex;gap:10px;flex-wrap:wrap}.num input{width:140px;font-size:22px;font-weight:700;text-align:center}
+.res{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:center}
+.grade{width:150px;height:150px;border-radius:50%;border:5px solid var(--yel);display:grid;place-items:center;font-family:Caveat,cursive;font-size:84px;color:var(--yel);transform:rotate(-8deg)}
+@media(max-width:600px){.res{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}}
+</style>
+<section class="view" id="v3">
+<div class="sh"><span class="tl">Індивідуальний квест · 12 завдань = 12 балів</span><h2>Відкрий сейф</h2><p class="soft">У сейфі 12 цифр коду. Кожна правильна відповідь відкриває одну цифру. Розв’язуй у зошиті, тут — лише відповідь. Одна спроба на завдання. Замки відкриваються по черзі.</p></div>
+<form class="card" id="qStartF" style="max-width:560px"><label style="display:grid;gap:6px;font-weight:700">Прізвище та ім’я<input id="qName" maxlength="40" autocomplete="off"></label><button class="go" type="submit">Почати квест</button><p id="qMsg" role="status"></p></form>
+<div id="quest" hidden>
+<div class="safe"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><b id="qWho"></b><b id="qTime" class="soft"></b></div><div class="digits" id="digits"></div></div>
+<div class="locks" id="locks"></div>
+</div>
+<div class="card" id="qRes" hidden style="margin-top:20px"></div>
+</section>
+
+<!-- Фінал -->
+<style>
+.podium{display:flex;gap:14px;align-items:flex-end;justify-content:center;flex-wrap:wrap;min-height:220px}
+.pod{width:min(200px,30vw);display:grid;gap:6px;text-align:center}
+.pod .bar{border-radius:10px 10px 0 0;background:var(--c);color:#1d3a2c;font-family:Caveat,cursive;font-size:44px;display:grid;place-items:center}
+.mood{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.mood button{min-height:110px;font-size:19px;display:grid;gap:4px;place-items:center;text-align:center}
+.mood button[aria-pressed=true]{background:var(--chalk);color:var(--board)}
+</style>
+<section class="view" id="v4">
+<div class="sh"><span class="tl">Підсумки уроку</span><h2>Переможці «Своєї гри»</h2></div>
+<div class="podium" id="podium"></div>
+<div class="card" style="margin-top:24px"><h3>Рефлексія: який ти сьогодні розв’язувач?</h3>
+<div class="mood" id="mood"><button aria-pressed="false"><b class="y" style="font-family:Caveat;font-size:34px">Детектив</b>знаходжу пастки й помилки</button><button aria-pressed="false"><b style="font-family:Caveat;font-size:34px;color:var(--pink)">Механік</b>розв’язую за алгоритмом, крок за кроком</button><button aria-pressed="false"><b style="font-family:Caveat;font-size:34px;color:var(--blue)">Учень-стажер</b>ще потребую підказок</button></div>
+<p id="moodA" class="soft" aria-live="polite"></p></div>
+</section>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const KEY='kvnerivn-gra-v1';
+let S={view:'v0',teams:[{n:'Команда 1',s:0},{n:'Команда 2',s:0},{n:'Команда 3',s:0}],used:[],kit:null,quest:null};
+try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v)S=Object.assign(S,v)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+/* вкладки */
+function go(v){S.view=v;save();$$('.view').forEach(x=>x.classList.toggle('on',x.id===v));$$('#tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));if(v==='v4')podium();window.scrollTo({top:0})}
+$$('#tabs button').forEach(b=>b.onclick=()=>go(b.dataset.v));$$('[data-goto]').forEach(b=>b.onclick=()=>go(b.dataset.goto));
+
+/* правда чи міф */
+const TF=[['Якщо D &lt; 0, то квадратна нерівність не має розв’язків.',0,'Залежить від знака й гілок: x² + 1 &gt; 0 — розв’язок будь-яке x!'],
+['x² ≥ 0 для будь-якого числа x.',1,'Квадрат числа ніколи не буває від’ємним.'],
+['Розв’язок нерівності x² &lt; 9 — це x &lt; 3.',0,'Загублено ліву межу: правильно (−3; 3).'],
+['Для знаків ≥ і ≤ корені входять у відповідь.',1,'Тому точки зафарбовані, а дужки квадратні.'],
+['Нерівність (x − 1)² &gt; 0 правильна для всіх x.',0,'Крім x = 1: там (x − 1)² = 0.'],
+['Біля −∞ і +∞ дужка завжди кругла.',1,'Нескінченність — не число, її не можна «включити».']];
+$('#tf').innerHTML=TF.map((t,k)=>`<div class="card"><p class="st">${k+1}. ${t[0]}</p><div class="row"><button data-k="${k}" data-v="1">Правда</button><button data-k="${k}" data-v="0">Міф</button></div><p class="out" aria-live="polite"></p></div>`).join('');
+$$('#tf button').forEach(b=>b.onclick=()=>{const t=TF[+b.dataset.k],card=b.closest('.card'),right=+b.dataset.v===t[1];
+  card.querySelector('.out').innerHTML=`<span class="stamp ${t[1]?'ok':'bad'}">${t[1]?'Правда':'Міф'}</span> <span class="${right?'ok':'bad'}">${right?'Вгадали!':'Ой, ні.'}</span> ${t[2]}`});
+
+/* своя гра */
+const COL=['#f6df6b','#f3a6b9','#96cff2','#b9f0c4'];
+const J=[
+{c:'Читаємо графік',q:[['Гілки параболи вгору, корені −1 і 5. Розв’яжіть f(x) &lt; 0.','(−1; 5)','Під віссю — між коренями, точки виколоті.'],
+['Гілки вниз, корені 0 і 4. Розв’яжіть f(x) ≤ 0.','(−∞; 0] ∪ [4; +∞)','Гілки вниз: під віссю — зовні коренів.'],
+['Гілки вгору, вершина в точці (2; 3). Розв’яжіть f(x) &gt; 0.','(−∞; +∞)','Вершина над віссю, гілки вгору — уся парабола над віссю.'],
+['Гілки вниз, парабола дотикається осі x у точці −2. Розв’яжіть f(x) ≥ 0.','x = −2','Над віссю немає жодної точки, на осі — одна.']]},
+{c:'Повні квадрати',q:[['x² + 4x + 4 &gt; 0','(−∞; −2) ∪ (−2; +∞)','(x + 2)² &gt; 0 — усі x, крім −2.'],
+['(x − 7)² ≤ 0','x = 7','Квадрат не буває від’ємним, нулем — лише при x = 7.'],
+['4x² − 4x + 1 &lt; 0','розв’язків немає','(2x − 1)² &lt; 0 — неможливо.'],
+['−x² + 6x − 9 ≥ 0','x = 3','−(x − 3)² ≥ 0 лише при x = 3.']]},
+{c:'Коренів немає',q:[['x² + 1 &lt; 0','розв’язків немає','x² + 1 ≥ 1 завжди.'],
+['−x² − 5 &lt; 0','(−∞; +∞)','−x² − 5 ≤ −5 завжди.'],
+['2x² − x + 3 &gt; 0','(−∞; +∞)','D = 1 − 24 &lt; 0, гілки вгору — уся парабола над віссю.'],
+['−3x² + 2x − 1 ≥ 0','розв’язків немає','D = 4 − 12 &lt; 0, гілки вниз — уся парабола під віссю.']]},
+{c:'Цілі й системи',q:[['Скільки цілих розв’язків має x² ≤ 9?','7','[−3; 3]: −3, −2, −1, 0, 1, 2, 3.'],
+['Найбільший цілий розв’язок x² − 2x − 8 &lt; 0?','3','Корені −2 і 4, розв’язок (−2; 4).'],
+['Система: x² − 4 &gt; 0 і x &lt; 5','(−∞; −2) ∪ (2; 5)','Перша: (−∞; −2) ∪ (2; +∞), обмежуємо x &lt; 5.'],
+['Сума цілих розв’язків x² − x − 6 ≤ 0?','3','[−2; 3]: −2 − 1 + 0 + 1 + 2 + 3 = 3.']]},
+{c:'Пастки',q:[['Учень розв’язав x² &gt; 16 так: x &gt; 4. Що він загубив?','x &lt; −4: (−∞; −4) ∪ (4; +∞)','Корені ±4, гілки вгору — зовні обох коренів.'],
+['x² ≥ 5x. Чи можна поділити на x? Розв’яжіть.','Ні! (−∞; 0] ∪ [5; +∞)','x² − 5x ≥ 0 ⇔ x(x − 5) ≥ 0. Ділити на x не можна — знак x невідомий.'],
+['−x² &lt; −4x','(−∞; 0) ∪ (4; +∞)','Множимо на −1 і змінюємо знак: x² − 4x &gt; 0.'],
+['Область визначення: y = √(5x − x²) + 1/(x − 2)','[0; 2) ∪ (2; 5]','5x − x² ≥ 0 → [0; 5], і ще x ≠ 2.']]}];
+const V=[100,200,300,400];
+if(S.kit==null){S.kit=Math.floor(Math.random()*20);save()}
+function drawTeams(){$('#teams').innerHTML=S.teams.map((t,i)=>`<div class="team" style="--c:${COL[i]}"><input value="${esc(t.n)}" data-i="${i}" aria-label="Назва команди ${i+1}" maxlength="20"><span class="sc">${t.s}</span></div>`).join('');
+  $$('#teams input').forEach(x=>x.oninput=()=>{S.teams[+x.dataset.i].n=x.value;save()});$('#addTeam').disabled=S.teams.length>=4}
+function drawBoard(){$('#board').innerHTML=J.map(c=>`<div class="cat">${c.c}</div>`).join('')+V.map((v,r)=>J.map((c,ci)=>{const id=ci*4+r;return `<button class="cell ${S.used.includes(id)?'used':''}" data-id="${id}" ${S.used.includes(id)?'disabled':''} aria-label="${c.c}, ${v}">${v}</button>`}).join('')).join('');
+  $$('#board .cell').forEach(b=>b.onclick=()=>openQ(+b.dataset.id))}
+$('#addTeam').onclick=()=>{if(S.teams.length<4){S.teams.push({n:'Команда '+(S.teams.length+1),s:0});save();drawTeams()}};
+$('#newGame').onclick=()=>{const b=$('#newGame');if(!b.dataset.s){b.dataset.s=1;b.textContent='Точно? Бали обнуляться — ще раз';return}delete b.dataset.s;b.textContent='Нова гра';S.used=[];S.kit=Math.floor(Math.random()*20);S.teams.forEach(t=>t.s=0);save();drawTeams();drawBoard()};
+let tmr=null,cur=null;
+const qd=$('#qd');
+function openQ(id){cur=id;const ci=Math.floor(id/4),r=id%4,q=J[ci].q[r];
+  $('#qMeta').textContent=J[ci].c+' · '+V[r];$('#qText').innerHTML=q[0];$('#qAns').innerHTML=q[1];$('#qWhy').innerHTML=q[2];
+  $('#qKit').hidden=id!==S.kit;$('#qAnsBox').hidden=true;$('#qSec').textContent='60';$('#qBar').style.transform='scaleX(1)';clearInterval(tmr);$('#qStart').disabled=false;
+  $('#qAw').innerHTML=S.teams.map((t,i)=>`<button data-i="${i}" data-s="1" style="border-color:${COL[i]};color:${COL[i]}">${esc(t.n)} +${V[r]}</button><button data-i="${i}" data-s="-1" style="border-color:${COL[i]}">−${V[r]}</button>`).join('')+'<button data-i="-1">Ніхто не відповів</button>';
+  $$('#qAw button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i>=0)S.teams[i].s+=V[r]*(+b.dataset.s);if(!S.used.includes(cur))S.used.push(cur);save();drawTeams();drawBoard();closeQ()});
+  qd.showModal?qd.showModal():qd.setAttribute('open','')}
+function closeQ(){clearInterval(tmr);qd.close()}
+$('#qClose').onclick=closeQ;
+$('#qStart').onclick=()=>{let t=60;$('#qStart').disabled=true;clearInterval(tmr);tmr=setInterval(()=>{t--;$('#qSec').textContent=t;$('#qBar').style.transform=`scaleX(${t/60})`;if(t<=0){clearInterval(tmr);$('#qSec').textContent='Час!'}},1000)};
+$('#qShow').onclick=()=>{$('#qAnsBox').hidden=false;clearInterval(tmr)};
+drawTeams();drawBoard();
+
+/* квест «Сейф» */
+const CODE=[7,3,9,1,4,8,2,6,5,0,3,7];
+const L=[
+{n:'Замок 1 · Розминка',t:[['x² − 6x &lt; 0 <span class="soft">(№12.7)</span>',['(0; 6)','(−∞; 0) ∪ (6; +∞)','(−6; 0)','[0; 6]']],
+['x² − 36 &gt; 0 <span class="soft">(№12.9)</span>',['(−∞; −6) ∪ (6; +∞)','(−6; 6)','(6; +∞)','[−6; 6]']],
+['9 − x² ≥ 0 <span class="soft">(№12.9)</span>',['[−3; 3]','(−∞; −3] ∪ [3; +∞)','(−3; 3)','[0; 3]']]]},
+{n:'Замок 2 · Два корені',t:[['x² − 3x − 40 ≥ 0 <span class="soft">(№12.10)</span>',['(−∞; −5] ∪ [8; +∞)','[−5; 8]','(−∞; −8] ∪ [5; +∞)','[−8; 5]']],
+['−x² + 6x + 7 ≤ 0 <span class="soft">(№12.10)</span>',['(−∞; −1] ∪ [7; +∞)','[−1; 7]','(−∞; −7] ∪ [1; +∞)','[−7; 1]']],
+['x² − 7x + 12 ≤ 0 <span class="soft">(№12.11)</span>',['[3; 4]','(3; 4)','(−∞; 3] ∪ [4; +∞)','[−4; −3]']]]},
+{n:'Замок 3 · Особливі випадки',t:[['−x² − 2x − 9 ≤ 0 <span class="soft">(№12.26)</span>',['(−∞; +∞)','розв’язків немає','x = −1','[−9; 1]']],
+['x² − 3x + 7 ≤ 0 <span class="soft">(№12.27)</span>',['розв’язків немає','(−∞; +∞)','x = 1,5','[−7; 3]']],
+['9 − 6x + x² ≤ 0 <span class="soft">(№12.21)</span>',['x = 3','розв’язків немає','(−∞; +∞)','[−3; 3]']]]},
+{n:'Замок 4 · Майстер',t:[['Найменший цілий розв’язок −3x² + 11x + 34 ≥ 0 <span class="soft">(№12.29)</span>',-2],
+['Найбільший цілий розв’язок 12x² + 16x − 3 &lt; 0 <span class="soft">(№12.30)</span>',0],
+['Скільки цілих розв’язків має система x² − 6x + 8 &gt; 0, 0 ≤ x &lt; 7? <span class="soft">(№12.37)</span>',4]]}];
+const FLAT=L.flatMap(l=>l.t);
+const today=()=>{const d=new Date();return String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+d.getFullYear()};
+const fmtT=ms=>{const s=Math.round(ms/1000);return Math.floor(s/60)+' хв '+String(s%60).padStart(2,'0')+' с'};
+let clock=null;
+function renderQuest(){const Q=S.quest;$('#qStartF').hidden=true;$('#quest').hidden=false;$('#qWho').textContent='Сейф учня: '+Q.name;
+  $('#digits').innerHTML=CODE.map((d,k)=>{const a=Q.ans[k];return `<div class="dg ${a?a.r?'r':'w':''}" aria-label="Цифра ${k+1}">${a?a.r?d:'✗':'•'}</div>`}).join('');
+  let k0=0;$('#locks').innerHTML=L.map((l,li)=>{const start=k0;k0+=l.t.length;const prevDone=[...Array(start).keys()].every(k=>Q.ans[k]);
+    return `<div class="lock ${prevDone?'':'closed'}"><h3>${l.n}${prevDone?'':' · відкриється після попереднього'}</h3>${l.t.map((t,j)=>{const k=start+j,isNum=!Array.isArray(t[1]),a=Q.ans[k];
+      return `<div class="task" data-k="${k}"><p class="q">${k+1}. ${t[0]}</p>`+(isNum?`<form class="num"><input inputmode="numeric" aria-label="Відповідь ${k+1}" autocomplete="off" ${a?'disabled value="'+esc(a.v)+'"':''}><button ${a?'disabled':''}>Відповісти</button></form>`:
+      `<div class="opts">${Q.ord[k].map(i=>`<button data-i="${i}" ${a?'disabled':''} class="${a?(i===0?'r':(i===a.v?'w':'')):''}">${t[1][i]}</button>`).join('')}</div>`)+
+      `<p aria-live="polite">${a?(a.r?'<span class="ok">Правильно — цифра відкрита!</span>':`<span class="bad">Помилка.</span> Правильно: <b>${isNum?String(t[1]).replace('-','−'):t[1][0]}</b>`):''}</p></div>`}).join('')}</div>`}).join('');
+  $$('.task').forEach(box=>{const k=+box.dataset.k,t=FLAT[k];const answer=(r,v)=>{if(S.quest.ans[k])return;S.quest.ans[k]={r,v};save();renderQuest()};
+    if(Array.isArray(t[1]))box.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>answer(+b.dataset.i===0,+b.dataset.i));
+    else{const f=box.querySelector('form');f.onsubmit=e=>{e.preventDefault();const raw=f.querySelector('input').value.trim().replace('−','-').replace(',','.');if(raw===''||isNaN(Number(raw)))return;answer(Number(raw)===t[1],raw)}}});
+  const n=Object.keys(Q.ans).length;
+  if(n===FLAT.length){if(!Q.end){Q.end=Date.now();save()}clearInterval(clock);showRes()}else{$('#qRes').hidden=true;clearInterval(clock);const tick=()=>$('#qTime').textContent='Час: '+fmtT(Date.now()-Q.start);tick();clock=setInterval(tick,1000)}}
+function showRes(){const Q=S.quest,sc=Object.values(Q.ans).filter(a=>a.r).length,g=Math.max(1,sc);
+  let h=0;for(const ch of Q.name+sc+Q.date)h=(h*31+ch.charCodeAt(0))>>>0;const code='SF-'+h.toString(36).toUpperCase().slice(-5);
+  const marks=FLAT.map((t,k)=>(k+1)+(Q.ans[k].r?'✓':'✗')).join(' ');const time=fmtT(Q.end-Q.start);
+  const line=`${Q.name} — Квадратні нерівності, квест «Сейф» — ${sc}/12, оцінка ${g} — ${Q.date} — час ${time} — код ${code} — ${marks}`;
+  $('#qTime').textContent='Час: '+time;
+  const word=sc===12?'Сейф відкрито повністю! Ти — майстер нерівностей.':g>=10?'Майже весь код — блискуче!':g>=7?'Добрий результат — ще трохи практики.':g>=4?'Половина шляху. Повтори особливі випадки.':'Сейф поки зачинено. Повтори алгоритм і спробуй удома.';
+  $('#qRes').hidden=false;$('#qRes').innerHTML=`<div class="res"><div class="grade" aria-label="Оцінка ${g}">${g}</div><div style="display:grid;gap:8px"><h3>${esc(Q.name)}: ${sc} з 12</h3><p style="font-size:20px;font-weight:700">${word}</p><p class="soft">Дата ${Q.date} · час ${time} · код ${code}</p></div></div>
+  <label for="qCopyTxt" style="font-weight:700">Результат для вчителя</label><textarea id="qCopyTxt" rows="3" readonly style="width:100%;font-size:16px">${esc(line)}</textarea>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="go" id="qCopy">Копіювати результат</button><button id="qAgain">Новий учень</button><span id="qCopyMsg" role="status"></span></div>`;
+  $('#qCopy').onclick=async()=>{try{await navigator.clipboard.writeText(line);$('#qCopyMsg').innerHTML='<span class="ok">Скопійовано — встав у повідомлення вчителю.</span>'}catch(e){const ta=$('#qCopyTxt');ta.focus();ta.select();$('#qCopyMsg').textContent='Текст виділено — натисни Ctrl + C.'}};
+  $('#qAgain').onclick=()=>{const b=$('#qAgain');if(!b.dataset.s){b.dataset.s=1;b.textContent='Точно? Цей результат зникне — ще раз';return}S.quest=null;save();$('#quest').hidden=true;$('#qRes').hidden=true;$('#qStartF').hidden=false;$('#qName').value=''}}
+$('#qStartF').onsubmit=e=>{e.preventDefault();const n=$('#qName').value.trim();if(n.length<3){$('#qMsg').innerHTML='<span class="bad">Впиши прізвище та ім’я.</span>';return}
+  S.quest={name:n,date:today(),start:Date.now(),ans:{},ord:FLAT.map(t=>Array.isArray(t[1])?shuffle(t[1].map((o,i)=>i)):null)};save();renderQuest()};
+if(S.quest)renderQuest();
+
+/* фінал */
+function podium(){const t=S.teams.map((x,i)=>({...x,i})).sort((a,b)=>b.s-a.s),mx=Math.max(1,...t.map(x=>Math.abs(x.s)));
+  $('#podium').innerHTML=t.map((x,k)=>`<div class="pod"><b style="font-size:20px">${k===0&&x.s>0?'Переможець<br>':''}${esc(x.n)}</b><div class="bar" style="--c:${COL[x.i]};height:${60+Math.max(0,x.s)/mx*140}px">${x.s}</div></div>`).join('')}
+$$('#mood button').forEach((b,k)=>b.onclick=()=>{$$('#mood button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#moodA').textContent=['Супер! Наступного разу поясни іншим, як помічати пастки.','Алгоритм — твоя суперсила. Додай ще перевірку особливих випадків.','Чудово, що ти це помічаєш! Повтори шпаргалку «3 випадки» — і все складеться.'][k]});
+
+go(S.view||'v0');
+}
+</script>
+</body>
+</html>
