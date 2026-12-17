@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Місія «Агент даних» — урок 25</title>
+<meta name="claude:search" content="Інтерактивний урок-квест з інформатики для 7 класу про типи даних, інформаційні системи, великі дані, використання даних штучним інтелектом і впорядкування даних. Учні самостійно проходять п’ять рівнів із симуляторами: навчають спам-фільтр, чистять дані, сортують кульки, шукають контакт у списку, а потім перемагають боса-квіз. Наприкінці збирають рюкзак агента, проходять світлофор настрою й отримують сертифікат із бейджами.">
+<style>
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+:root{--bg:#f5f3ff;--ink:#1e1b4b;--mut:#5b5a7a;--pri:#6d28d9;--pri2:#5b21b6;--acc:#f59e0b;--sky:#0ea5e9;--ok:#16a34a;--bad:#dc2626;--card:#fff;--line:#ddd6fe;--soft:#ede9fe}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Segoe UI",Roboto,Arial,sans-serif}
+button,select,input,textarea{font:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:12px;padding:8px 14px;transition:transform .1s,background .15s}
+button:hover{border-color:var(--pri)}button:active{transform:scale(.97)}
+button.pri{background:var(--pri);border-color:var(--pri);color:#fff}button.pri:hover{background:var(--pri2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+input[type=text]{border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:#fff;color:var(--ink);max-width:100%}
+header{position:sticky;top:0;z-index:50;background:linear-gradient(90deg,#312e81,#6d28d9 60%,#a21caf);color:#fff;padding:9px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header .tt{font-weight:800;flex:1;min-width:200px;letter-spacing:.2px}header .tt small{display:block;font-weight:400;opacity:.85;font-size:13px}
+.badge{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:4px 14px;font-weight:700;white-space:nowrap}
+.xpbar{height:7px;background:#ddd6fe}.xpbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#f59e0b,#ec4899);transition:.4s}
+main{max-width:1180px;margin:0 auto;padding:22px 18px 110px}
+.slide{display:none;animation:fade .35s}.slide.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+h1{font-size:40px;line-height:1.1;margin:.2em 0 .35em}h2{font-size:28px;margin:0 0 .4em;line-height:1.2}h3{font-size:19px;margin:0 0 .5em}
+.kicker{display:inline-block;background:var(--acc);color:#3b2600;font-weight:800;font-size:13px;border-radius:999px;padding:3px 12px;margin-bottom:8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 4px 14px rgba(76,29,149,.07)}
+.soft{background:var(--soft);border:1px solid #c4b5fd;border-radius:14px;padding:12px 16px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.small{font-size:14px;color:var(--mut)}.ok{color:var(--ok)}.bad{color:var(--bad)}
+.mono{font-family:Consolas,"Courier New",monospace}
+.nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;z-index:50}
+.dots{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.dots b{width:12px;height:12px;border-radius:50%;background:#d4cdf5;cursor:pointer;display:block}.dots b.on{background:var(--pri);transform:scale(1.3)}
+.step{display:flex;gap:8px;align-items:center;font-weight:800;color:var(--pri);margin:18px 0 8px;font-size:18px}
+.step span{background:var(--pri);color:#fff;border-radius:8px;padding:1px 9px;font-size:14px}
+.read{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.rc{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;font-size:15.5px}
+.rc b{display:block;font-size:16px;margin-bottom:2px}.rc .em{font-size:28px}
+.res{margin-left:8px;font-weight:700}
+.lvbadge{display:inline-flex;align-items:center;gap:6px;background:#fef3c7;border:1px solid #fcd34d;border-radius:999px;padding:3px 12px;font-weight:700;font-size:14px}
+/* opts */
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border-radius:999px;padding:5px 12px;font-size:15px}
+.chip.sel{background:var(--pri);color:#fff;border-color:var(--pri)}
+.chip.r{background:#dcfce7;border-color:var(--ok);color:var(--ink)}.chip.w{background:#fee2e2;border-color:var(--bad);color:var(--ink)}
+.qrow{display:flex;justify-content:space-between;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:6px 0;background:#fff;flex-wrap:wrap}
+.qrow.r{border-color:var(--ok);background:#f0fdf4}.qrow.w{border-color:var(--bad);background:#fef2f2}
+.val{font-family:Consolas,monospace;font-size:18px;font-weight:700;background:#f1f5f9;border-radius:8px;padding:2px 10px}
+select.sl{border:1px solid var(--line);border-radius:10px;padding:6px 8px;background:#fff;max-width:100%}
+/* tuple console */
+.con{background:#0f172a;color:#e2e8f0;border-radius:12px;padding:12px 14px;font-family:Consolas,monospace;font-size:15px;white-space:pre-wrap;min-height:90px}
+.con .er{color:#fca5a5}.con .cm{color:#94a3b8}.con .okc{color:#86efac}
+/* city */
+.city{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.bld{font-size:15px;text-align:center;padding:14px 8px;border-radius:16px;border:2px solid var(--line);background:linear-gradient(180deg,#fff,#f5f3ff)}
+.bld .em{font-size:42px;display:block}
+.bld.seen{border-color:#a78bfa;background:#ede9fe}.bld.cur{border-color:var(--pri);box-shadow:0 0 0 4px #ddd6fe}
+.info{min-height:150px}
+/* day */
+.day{display:flex;gap:8px;flex-wrap:wrap}
+.ev{border-radius:14px;padding:8px 10px;text-align:center;min-width:110px;background:#fff}
+.ev .em{font-size:28px;display:block}.ev.dn{background:#e0f2fe;border-color:#38bdf8}
+.bucket{border:3px dashed #a78bfa;border-radius:18px;padding:12px;min-height:110px;background:#faf5ff}
+.drop{display:inline-block;background:#ddd6fe;border-radius:8px;padding:2px 8px;margin:3px;font-size:13px;animation:pop .4s}
+@keyframes pop{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
+.big{font-size:38px;font-weight:900;color:var(--pri)}
+/* order widget */
+.seq{border:2px dashed #c4b5fd;border-radius:14px;min-height:54px;padding:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:#fff}
+.seq.good{border-color:var(--ok);background:#f0fdf4}.seq.badz{border-color:var(--bad);background:#fef2f2}
+.seq .chip::before{content:attr(data-n)". ";font-weight:800;color:#a78bfa}
+/* spam */
+.msg{display:flex;justify-content:space-between;gap:8px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:7px 10px;margin:5px 0;background:#fff;font-size:15px;flex-wrap:wrap}
+.msg .bs button{padding:3px 10px;font-size:13px}
+.msg .bs button.sp{background:#fee2e2;border-color:#f87171}.msg .bs button.hm{background:#dcfce7;border-color:#4ade80}
+.wd{display:inline-block;border-radius:6px;padding:1px 6px;margin:2px;font-size:13px}
+.wd.p{background:#fee2e2}.wd.n{background:#dcfce7}
+.pred{font-weight:800;border-radius:8px;padding:2px 8px}
+.pred.s{background:#fee2e2;color:#991b1b}.pred.h{background:#dcfce7;color:#14532d}.pred.u{background:#f1f5f9;color:#475569}
+/* dirty table */
+.dt{border-collapse:collapse;width:100%;font-size:15px}
+.dt th{background:#ede9fe;padding:6px;border:1px solid var(--line)}
+.dt td{border:1px solid var(--line);padding:6px 8px;cursor:pointer;text-align:center}
+.dt td.mk{background:#fef3c7;outline:2px solid #f59e0b}
+.dt td.r{background:#dcfce7}.dt td.w{background:#fee2e2}.dt td.miss{outline:2px dashed var(--bad)}
+/* search */
+.ng{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.ng button{font-size:14px;padding:6px;border-radius:8px}
+.ng button.hit{background:#dcfce7;border-color:var(--ok)}
+/* balls */
+.tubes{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;padding:10px}
+.tube{width:62px;height:230px;border:3px solid #a78bfa;border-top:none;border-radius:0 0 30px 30px;display:flex;flex-direction:column-reverse;align-items:center;padding:6px 0;gap:4px;background:#fff;cursor:pointer;position:relative}
+.tube.sel{border-color:var(--acc);box-shadow:0 0 0 4px #fde68a}
+.ball{width:44px;height:44px;border-radius:50%;box-shadow:inset -6px -6px 10px rgba(0,0,0,.25),inset 4px 4px 8px rgba(255,255,255,.5);transition:transform .15s}
+.tube.sel .ball:last-child{transform:translateY(-30px)}
+/* boss */
+.arena{display:grid;grid-template-columns:1fr 1.4fr;gap:16px;align-items:center}
+.boss{text-align:center}.boss .em{font-size:110px;display:inline-block;transition:.2s}
+.boss.hit .em{animation:shake .4s}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-12px) rotate(-8deg)}75%{transform:translateX(12px) rotate(8deg)}}
+.hp{height:16px;background:#fee2e2;border-radius:999px;overflow:hidden;border:1px solid #fca5a5}.hp i{display:block;height:100%;background:linear-gradient(90deg,#ef4444,#f97316);transition:.4s}
+.bq .opts{display:grid;gap:8px;margin-top:10px}.bq .opts button{text-align:left;font-size:16px}
+/* summary */
+.disc{cursor:pointer;min-height:96px;font-size:15px;position:relative}
+.disc.sel{background:#ede9fe;border-color:var(--pri);box-shadow:0 0 0 3px #c4b5fd}
+.disc.sel::after{content:"🎒";position:absolute;right:8px;top:6px;font-size:20px}
+.sk{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:6px 0;background:#fff;flex-wrap:wrap}
+.stars button{border:none;background:none;font-size:26px;padding:0 2px;filter:grayscale(1);opacity:.4}
+.stars button.on{filter:none;opacity:1}
+.road{position:relative;height:170px;border-radius:18px;background:linear-gradient(180deg,#86efac 0 22%,#374151 22% 78%,#86efac 78%);overflow:hidden}
+.road .zebra{position:absolute;left:44%;width:12%;top:22%;bottom:22%;background:repeating-linear-gradient(90deg,#fff 0 12px,transparent 12px 24px)}
+.lego{position:absolute;left:47%;top:2%;font-size:40px;transition:top 1.6s ease-in-out}
+.lights{display:flex;gap:12px;flex-wrap:wrap}
+.lights button{display:flex;align-items:center;gap:10px;font-weight:700}
+.lights button i{width:30px;height:30px;border-radius:50%;display:inline-block}
+.lights button.sel{outline:3px solid var(--pri)}
+.prof{background:linear-gradient(135deg,#312e81,#6d28d9);color:#fff;border-radius:20px;padding:18px}
+.prof .bdg{display:inline-block;background:rgba(255,255,255,.15);border-radius:999px;padding:3px 10px;margin:3px;font-size:14px}
+.hw{cursor:pointer}.hw.sel{border-color:var(--pri);background:#ede9fe;box-shadow:0 0 0 3px #c4b5fd}
+.eyebox{position:relative;height:320px;background:linear-gradient(135deg,#ede9fe,#e0f2fe);border-radius:18px;overflow:hidden;border:1px solid var(--line)}
+.eyedot{position:absolute;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fde68a,#f59e0b);box-shadow:0 0 20px #f59e0b;left:calc(50% - 22px);top:calc(50% - 22px)}
+.eyebox.run .eyedot{animation:eyes 40s linear forwards}
+@keyframes eyes{0%{left:calc(50% - 22px);top:calc(50% - 22px)}10%{left:4%;top:calc(50% - 22px)}20%{left:calc(96% - 44px);top:calc(50% - 22px)}30%{left:calc(50% - 22px);top:4%}40%{left:calc(50% - 22px);top:calc(96% - 44px)}50%{left:4%;top:4%}60%{left:calc(96% - 44px);top:calc(96% - 44px)}70%{left:calc(96% - 44px);top:4%}80%{left:4%;top:calc(96% - 44px)}100%{left:calc(50% - 22px);top:calc(50% - 22px)}}
+.map{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.lv{border-radius:18px;padding:14px;border:2px solid var(--line);background:#fff;cursor:pointer;text-align:left}
+.lv .em{font-size:36px}.lv.dn{border-color:#a78bfa;background:#f5f3ff}
+.toastb{position:fixed;left:50%;top:80px;transform:translateX(-50%);background:#1e1b4b;color:#fff;border-radius:16px;padding:12px 20px;z-index:90;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.3);display:none;animation:pop .4s}
+.cert-wrap canvas{width:100%;height:auto;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.15);background:#fff}
+@media (max-width:900px){.grid2,.arena{grid-template-columns:1fr}.grid3,.city{grid-template-columns:1fr 1fr}.ng{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:560px){h1{font-size:30px}h2{font-size:23px}.grid3{grid-template-columns:1fr}.tube{width:52px;height:200px}.ball{width:38px;height:38px}}
+@media print{header,.nav,.noprint,.xpbar{display:none!important}.slide{display:none!important}#s-cert{display:block!important}main{padding:0}}
+</style>
+</head>
+<body>
+<header>
+  <div class="tt">🕵️ Місія «Агент даних» · 7 клас<small>Типи даних · Інформаційні системи · Великі дані · ШІ · Впорядкування</small></div>
+  <div class="badge" id="who">👤 —</div>
+  <div class="badge" id="bdgs">🏅 0/6</div>
+  <div class="badge" id="pts">⚡ 0 XP</div>
+</header>
+<div class="xpbar"><i id="xpBar"></i></div>
+<div class="toastb" id="toast"></div>
+<main>
+
+<!-- START -->
+<section class="slide" data-t="Старт" id="s-start">
+  <div class="grid2" style="align-items:center">
+    <div>
+      <span class="kicker">ІНФОРМАТИКА · 7 КЛАС · УРОК 25</span>
+      <h1>Місія «Агент даних»</h1>
+      <p style="font-size:19px">Дані сьогодні всюди: у твоєму телефоні, іграх, магазинах і навіть у лікарні. Пройди 5 рівнів, навчи штучний інтелект, наведи лад у хаосі й переможи боса <b>Хаос Даних</b>. За кожне завдання отримуєш <b>XP</b>, а за кожен пройдений рівень — <b>бейдж</b>.</p>
+    </div>
+    <div class="card">
+      <div class="row" style="margin-bottom:8px"><input type="text" id="inName" placeholder="Прізвище та ім’я" maxlength="40" style="flex:1"><input type="text" id="inCls" placeholder="Клас (7-А)" maxlength="8" style="width:110px"></div>
+      <div class="small">Обери аватар агента:</div><div class="chips" id="avs" style="font-size:26px;margin:6px 0 12px"></div>
+      <div class="small">Як настрій на початку уроку?</div><div class="chips" id="moods" style="margin:6px 0 12px"></div>
+      <button class="pri" type="button" id="startBtn" style="width:100%;font-size:19px;padding:12px">🚀 Почати місію</button>
+      <div class="small" id="startMsg" style="margin-top:6px"></div>
+    </div>
+  </div>
+</section>
+
+<!-- MAP -->
+<section class="slide" data-t="Карта місії" id="s-map">
+  <span class="kicker">КАРТА МІСІЇ</span>
+  <h2>Твій маршрут</h2>
+  <p>Проходь рівні по черзі. На кожному рівні є три кроки: 📖 <b>прочитай</b> коротко → 🎮 <b>спробуй</b> у симуляторі → ✅ <b>перевір себе</b>. Бейдж рівня ти отримаєш, коли набереш щонайменше половину його XP.</p>
+  <div class="map" id="mapL"></div>
+  <div class="soft" style="margin-top:14px">💾 Прогрес зберігається в цьому браузері, тож можна зробити перерву й повернутися пізніше.</div>
+</section>
+
+<!-- L1 TYPES -->
+<section class="slide" data-t="Рівень 1" data-lv="t1">
+  <span class="kicker">РІВЕНЬ 1 · 15 XP</span>
+  <h2>🔤 Типи даних: у кожного значення є «паспорт»</h2>
+  <div class="step"><span>📖</span>Прочитай</div>
+  <div class="read">
+    <div class="rc"><span class="em">🔢</span><b>Ціле число</b>без коми: <span class="mono">5, -12, 2026</span></div>
+    <div class="rc"><span class="em">📏</span><b>Дійсне число</b>з дробовою частиною, у програмах пишеться через крапку: <span class="mono">3.14</span></div>
+    <div class="rc"><span class="em">💬</span><b>Рядок</b>текст у лапках: <span class="mono">"Привіт, світ!"</span></div>
+    <div class="rc"><span class="em">⚖️</span><b>Булеве значення</b>лише <span class="mono">True</span> (істина) або <span class="mono">False</span> (хибність)</div>
+    <div class="rc"><span class="em">📋</span><b>Список</b>набір значень у квадратних дужках, його <b>можна</b> змінювати: <span class="mono">[1, 2, 3]</span></div>
+    <div class="rc"><span class="em">🔒</span><b>Кортеж</b>набір у круглих дужках, його <b>не можна</b> змінити: <span class="mono">("Оля", 12)</span></div>
+  </div>
+  <div class="soft" style="margin-top:10px">🖥️ Для різних типів даних потрібні різні пристрої та програми: текст вводимо <b>клавіатурою</b> й обробляємо в текстовому редакторі, звук записуємо <b>мікрофоном</b>, фото знімаємо <b>камерою</b> й редагуємо в графічному редакторі, а місцеположення визначає <b>GPS</b> у телефоні.</div>
+  <div class="step"><span>🎮</span>Спробуй</div>
+  <div class="grid2">
+    <div class="card"><h3>Визнач тип кожного значення (5 XP)</h3><div id="tyL"></div><div class="row"><button class="pri" type="button" id="tyC">Перевірити</button><span class="res" id="tyR"></span></div></div>
+    <div class="card"><h3>True чи False? (4 XP)</h3>
+      <div class="qrow"><span class="val">10 &gt; 5</span><span class="chips" data-b="0"></span></div>
+      <div class="qrow"><span class="val">"ABC" &lt; "ab"</span><span class="chips" data-b="1"></span></div>
+      <div class="row"><button class="pri" type="button" id="boC">Перевірити</button><span class="res" id="boR"></span></div>
+      <p class="small" id="boE" style="display:none">💡 Комп’ютер порівнює літери за їхніми кодами. Великі латинські літери мають менші коди, ніж малі (A = 65, a = 97), тому "ABC" &lt; "ab" — це True.</p></div>
+  </div>
+  <div class="grid2" style="margin-top:16px">
+    <div class="card"><h3>Збери список із трьох <u>різних</u> типів (3 XP)</h3>
+      <div class="chips" id="liP"></div>
+      <div class="con" id="liO" style="margin-top:10px;min-height:50px"></div>
+      <div class="row" style="margin-top:8px"><button class="pri" type="button" id="liC">Перевірити</button><button type="button" id="liX">↺ Очистити</button><span class="res" id="liR"></span></div></div>
+    <div class="card"><h3>Кортеж не змінюється (3 XP)</h3>
+      <div class="row"><input type="text" id="tuN" placeholder="Твоє ім’я" maxlength="14" style="width:140px"><input type="text" id="tuA" placeholder="Вік" maxlength="2" style="width:70px"><button type="button" id="tuMk">Створити кортеж</button></div>
+      <div class="con" id="tuO" style="margin-top:10px"></div>
+      <div class="row" style="margin-top:8px"><button class="pri" type="button" id="tuTry" disabled>✏️ Змінити вік на +1</button></div></div>
+  </div>
+</section>
+
+<!-- L2 IS -->
+<section class="slide" data-t="Рівень 2" data-lv="is">
+  <span class="kicker">РІВЕНЬ 2 · 15 XP</span>
+  <h2>🏙️ Інформаційні системи навколо нас</h2>
+  <p><b>Інформаційна система</b> — це комп’ютери, програми й люди, які разом збирають, зберігають і опрацьовують дані, щоб щось працювало швидше й зручніше.</p>
+  <div class="step"><span>📖🎮</span>Дослідь Місто даних: клацни кожну будівлю (3 XP)</div>
+  <div class="grid2">
+    <div class="city" id="city"></div>
+    <div class="card info" id="cityI"><h3>👈 Обери будівлю</h3><p class="small">Дізнайся, які дані там опрацьовують і для чого.</p></div>
+  </div>
+  <div class="step"><span>✅</span>Перевір себе: яка система працює? (12 XP)</div>
+  <div class="card"><div id="maL"></div><div class="row"><button class="pri" type="button" id="maC">Перевірити</button><span class="res" id="maR"></span></div></div>
+</section>
+
+<!-- L3 BIG DATA -->
+<section class="slide" data-t="Рівень 3" data-lv="bd">
+  <span class="kicker">РІВЕНЬ 3 · 15 XP</span>
+  <h2>🌊 Великі дані: твій цифровий слід</h2>
+  <p><b>Великі дані</b> — це такі величезні обсяги даних, що звичайний комп’ютер їх не «перетравить». Ці дані з’являються щосекунди, коли мільйони людей грають, купують, шукають і гортають стрічку.</p>
+  <div class="step"><span>🎮</span>Один день із життя семикласника: клацни кожну подію (3 XP)</div>
+  <div class="grid2" style="grid-template-columns:1.4fr 1fr">
+    <div class="day" id="dayL"></div>
+    <div class="bucket"><b>🪣 Твій цифровий слід</b> <span class="small">(умовна кількість записів)</span><div class="big" id="dayN">0</div><div id="dayB"></div></div>
+  </div>
+  <div class="soft" style="margin-top:10px">Тепер помнож це на мільйони людей, і ти отримаєш <b>великі дані</b>. Щоб упоратися з ними, використовують потужні сервери, хмарні сховища та спеціальні програми для аналізу.</div>
+  <div class="step"><span>✅</span>Як опрацьовують великі дані? Розстав етапи по порядку (6 XP)</div>
+  <div class="card"><div id="pipe"></div></div>
+  <div class="step"><span>✅</span>Де ТИ залишаєш дані і що з ними роблять компанії? (6 XP)</div>
+  <div class="card"><p class="small">Відміть місця, де ти залишаєш свої дані:</p><div class="chips" id="myP"></div>
+    <div id="myQ" style="margin-top:10px"></div><div class="row"><button class="pri" type="button" id="myC">Перевірити</button><span class="res" id="myR"></span></div></div>
+</section>
+
+<!-- L4 AI -->
+<section class="slide" data-t="Рівень 4" data-lv="ai">
+  <span class="kicker">РІВЕНЬ 4 · 20 XP</span>
+  <h2>🤖 Як штучний інтелект користується даними</h2>
+  <div class="read">
+    <div class="rc"><span class="em">📥</span><b>1. Збір</b>Тексти, фото, відео, дані з датчиків та з інтернету.</div>
+    <div class="rc"><span class="em">🧹</span><b>2. Підготовка</b>Прибирають помилки й зводять усе до одного формату.</div>
+    <div class="rc"><span class="em">🧠</span><b>3. Навчання</b>Модель шукає закономірності в прикладах.</div>
+    <div class="rc"><span class="em">🔮</span><b>4. Прогноз</b>Модель отримує нові дані й ухвалює рішення: «це кіт», «це спам».</div>
+    <div class="rc"><span class="em">📊</span><b>5. Оцінка</b>Модель перевіряють на тестових даних і, якщо треба, донавчають.</div>
+  </div>
+  <div class="step"><span>🎮</span>Підготовка даних: знайди 5 «брудних» клітинок в анкеті класу (6 XP)</div>
+  <div class="card"><table class="dt" id="dtT"></table><div class="row" style="margin-top:8px"><button class="pri" type="button" id="dtC">Перевірити</button><span class="res" id="dtR"></span></div></div>
+  <div class="step"><span>🎮</span>Навчи ШІ-фільтр розпізнавати спам (8 XP)</div>
+  <div class="grid2">
+    <div class="card"><h3>1. Позначи навчальні повідомлення</h3><div id="spT"></div><button class="pri" type="button" id="spTrain" style="margin-top:6px">🧠 Навчити модель</button></div>
+    <div class="card"><h3>2. Чого навчилася модель</h3><div id="spW" class="small">Спочатку позначи всі повідомлення й натисни «Навчити».</div>
+      <h3 style="margin-top:12px">3. Перевірка на нових повідомленнях</h3><div id="spX"></div><div id="spR" class="res" style="margin-left:0"></div>
+      <div class="soft small" style="margin-top:8px">🧪 Експеримент: навмисно познач кілька повідомлень неправильно й навчи модель ще раз. Що станеться з прогнозами?</div></div>
+  </div>
+  <div class="step"><span>✅</span>Розстав етапи роботи ШІ по порядку (6 XP)</div>
+  <div class="card"><div id="cyc"></div></div>
+</section>
+
+<!-- EYES -->
+<section class="slide" data-t="Перерва">
+  <span class="kicker">ПЕРЕРВА</span>
+  <h2>👀 Гімнастика для очей</h2>
+  <p>Голова нерухома, стеж за сонечком лише очима. Після вправи поморгай і подивись у вікно.</p>
+  <div class="row" style="margin-bottom:10px"><button class="pri" type="button" id="eyeGo">▶ Почати (40 с)</button><b id="eyeT" style="font-size:22px">0:40</b></div>
+  <div class="eyebox" id="eyeBox"><div class="eyedot"></div></div>
+</section>
+
+<!-- L5 ORDER -->
+<section class="slide" data-t="Рівень 5" data-lv="ord">
+  <span class="kicker">РІВЕНЬ 5 · 15 XP</span>
+  <h2>🗂️ Впорядкування даних: порядок економить час</h2>
+  <div class="read">
+    <div class="rc"><span class="em">🔎</span><b>Швидкий пошук</b>У впорядкованому списку потрібне знаходиш за секунди.</div>
+    <div class="rc"><span class="em">⏱️</span><b>Економія часу</b>Розклад і список справ допомагають нічого не забути.</div>
+    <div class="rc"><span class="em">📈</span><b>Легше аналізувати</b>У таблиці оцінок одразу видно свій прогрес.</div>
+    <div class="rc"><span class="em">🧭</span><b>У житті</b>Контакти в телефоні, файли в теках, бюджет, плани подорожі.</div>
+  </div>
+  <div class="step"><span>🎮</span>Експеримент: знайди контакт у телефоні (5 XP)</div>
+  <div class="card">
+    <div class="row" style="justify-content:space-between"><b id="seQ">Натисни «Старт» і знайди потрібне ім’я якомога швидше.</b><button class="pri" type="button" id="seGo">▶ Старт: хаотичний список</button></div>
+    <div class="ng" id="seG" style="margin-top:10px"></div>
+    <div id="seR" style="margin-top:8px"></div>
+  </div>
+  <div class="step"><span>🎮</span>Сортування кульок (10 XP)</div>
+  <div class="card">
+    <p class="small">Розклади кульки так, щоб у кожній пробірці були кульки одного кольору. Клацни пробірку, а потім ту, куди треба перекласти верхню кульку. Кульку можна покласти лише в порожню пробірку або на кульку того самого кольору.</p>
+    <div class="tubes" id="tubes"></div>
+    <div class="row" style="justify-content:center"><b id="baM">Ходів: 0</b><button type="button" id="baN">🔀 Нова гра</button></div>
+    <div class="soft small" style="margin-top:8px">🤔 Подумай: де в житті сортують за кольором, розміром чи датою? Що буде, якщо на складі все лежатиме впереміш?</div>
+  </div>
+</section>
+
+<!-- BOSS -->
+<section class="slide" data-t="Бос" id="s-boss">
+  <span class="kicker">ФІНАЛЬНА БИТВА · 15 XP</span>
+  <h2>👾 Переможи Хаос Даних!</h2>
+  <div class="arena">
+    <div class="card boss" id="bossBox"><div class="em" id="bossE">👾</div><div class="hp"><i id="bossHp" style="width:100%"></i></div><p class="small" id="bossT">Здоров’я боса: 8/8</p><div id="hearts" style="font-size:26px">❤️❤️❤️</div></div>
+    <div class="card bq" id="bq"></div>
+  </div>
+</section>
+
+<!-- SUMMARY -->
+<section class="slide" data-t="Рюкзак агента" id="s-sum">
+  <span class="kicker">ПІДСУМОК · 5 XP</span>
+  <h2>🎒 Збери рюкзак агента</h2>
+  <p>Жодних довгих текстів! Чотири коротких кроки, а з них складеться твій <b>профіль агента</b> для сертифіката.</p>
+  <div class="step"><span>1</span>Поклади в рюкзак 3 відкриття, які тебе здивували або знадобляться</div>
+  <div class="grid3" id="discL"></div>
+  <div class="step"><span>2</span>Прокачка навичок: оціни себе чесно</div>
+  <div class="card" id="skL"></div>
+  <div class="step"><span>3</span>Яку пораду ти дав(-ла) б молодшому братові чи сестрі?</div>
+  <div class="chips" id="tipL"></div>
+  <div class="step"><span>4</span>Світлофор настрою: переведи LEGO-цеглинку через дорогу</div>
+  <div class="grid2">
+    <div class="road"><div class="zebra"></div><div class="lego" id="lego">🧱</div></div>
+    <div><div class="lights" id="lights"></div><p class="small" id="lightE"></p></div>
+  </div>
+  <div class="row" style="margin-top:14px"><button class="pri" type="button" id="sumC">✨ Створити профіль агента</button><span class="res" id="sumR"></span></div>
+  <div class="prof" id="prof" style="display:none;margin-top:14px"></div>
+</section>
+
+<!-- HW -->
+<section class="slide" data-t="Домашнє завдання">
+  <span class="kicker">ДОМАШНЄ ЗАВДАННЯ</span>
+  <h2>🏠 Обери одне завдання з інструкційної картки</h2>
+  <p class="small">Клацни на картку з обраним завданням. Твій вибір з’явиться в сертифікаті.</p>
+  <div class="grid3" id="hwL"></div>
+</section>
+
+<!-- CERT -->
+<section class="slide" data-t="Сертифікат" id="s-cert">
+  <span class="kicker noprint">ФІНІШ</span>
+  <h2 class="noprint">🏆 Сертифікат агента даних</h2>
+  <div class="grid2" style="grid-template-columns:1.5fr 1fr">
+    <div class="cert-wrap"><canvas id="cv" width="1600" height="1130"></canvas></div>
+    <div class="noprint">
+      <div class="card"><h3>Підсумок</h3><ul id="chk" style="padding-left:20px;margin:0 0 10px"></ul><b style="font-size:20px" id="cTot"></b></div>
+      <div class="soft" style="margin-top:14px">
+        <h3>Як здати роботу</h3>
+        <ol style="padding-left:20px;margin:0 0 10px"><li>Перевір ім’я та клас.</li><li>Натисни «Завантажити сертифікат (PNG)».</li><li>У Classroom: завдання → «Додати або створити» → «Файл» → «Здати».</li></ol>
+        <div class="row"><button class="pri" type="button" id="dl">Завантажити сертифікат (PNG)</button><button type="button" id="pr">Друк / PDF</button><button type="button" id="cp">Копіювати звіт</button></div>
+        <p class="small" style="margin-top:8px" id="dlHint">Якщо завантаження не спрацювало, зроби знімок екрана сертифіката (Windows: Win+Shift+S).</p>
+      </div>
+      <div class="row" style="margin-top:12px"><button type="button" id="restart">Почати заново (новий учень)</button></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<div class="nav">
+  <button type="button" id="prev">← Назад</button>
+  <div class="dots" id="dots"></div>
+  <button class="pri" type="button" id="next">Далі →</button>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ============ STATE ============ */
+const LV=[
+ {k:'t1',t:'Рівень 1. Типи даних',b:'Знавець типів',e:'🔤',m:15,parts:{cls:5,bool:4,list:3,tup:3}},
+ {k:'is',t:'Рівень 2. Інформаційні системи',b:'Дослідник систем',e:'🏙️',m:15,parts:{city:3,match:12}},
+ {k:'bd',t:'Рівень 3. Великі дані',b:'Слідопит даних',e:'🌊',m:15,parts:{day:3,pipe:6,my:6}},
+ {k:'ai',t:'Рівень 4. Дані для ШІ',b:'Тренер ШІ',e:'🤖',m:20,parts:{dirty:6,spam:8,cycle:6}},
+ {k:'ord',t:'Рівень 5. Впорядкування',b:'Майстер порядку',e:'🗂️',m:15,parts:{search:5,balls:10}},
+ {k:'boss',t:'Бос «Хаос Даних»',b:'Переможець хаосу',e:'👾',m:15,parts:{q:15}},
+ {k:'sum',t:'Рюкзак агента',b:null,e:'🎒',m:5,parts:{done:5}}];
+const KEY='urok25-agent-danyh';
+let S={name:'',cls:'',av:'🕵️',mood:null,p:{},sum:{cards:[],skills:{},tip:null,light:null},hw:null};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.p)S=Object.assign(S,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const lvScore=k=>{const L=LV.find(x=>x.k===k);return Math.round(Object.keys(L.parts).reduce((a,p)=>a+Math.min(L.parts[p],(S.p[k+'.'+p]||0)),0)*10)/10};
+const total=()=>Math.round(LV.reduce((a,L)=>a+lvScore(L.k),0)*10)/10;
+const hasBadge=L=>L.b&&lvScore(L.k)>=L.m/2;
+const grade=p=>Math.max(1,Math.min(12,Math.round(p/100*12)));
+const level=g=>g>=10?'високий':g>=7?'достатній':g>=4?'середній':'початковий';
+function toast(t){const e=$('#toast');e.innerHTML=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2600)}
+function part(k,p,v){const key=k+'.'+p;const L=LV.find(x=>x.k===k);v=Math.max(0,Math.min(L.parts[p],Math.round(v*10)/10));const had=hasBadge(L);
+  if(v>(S.p[key]||0)){S.p[key]=v;save();toast('⚡ +XP! '+esc(L.e)+' '+esc(L.t)+': '+lvScore(k)+'/'+L.m);if(!had&&hasBadge(L))setTimeout(()=>toast('🏅 Новий бейдж: «'+esc(L.b)+'»!'),1400)}updHead()}
+function updHead(){const t=total();$('#pts').textContent='⚡ '+t+' XP';$('#xpBar').style.width=t+'%';$('#who').textContent=S.av+' '+(S.name?S.name+(S.cls?', '+S.cls:''):'—');
+  $('#bdgs').textContent='🏅 '+LV.filter(hasBadge).length+'/6';renderMap()}
+
+/* ============ NAV ============ */
+const slides=$$('.slide');let cur=0;const dots=$('#dots');
+slides.forEach((s,i)=>{const b=document.createElement('b');b.title=s.dataset.t;b.onclick=()=>go(i);dots.appendChild(b)});
+function go(i){if(i>0&&!S.name){cur=0;show();$('#startMsg').innerHTML='<span class="bad">Спершу впиши прізвище та ім’я</span>';return}cur=Math.max(0,Math.min(slides.length-1,i));show()}
+function show(){slides.forEach((s,i)=>s.classList.toggle('on',i===cur));[...dots.children].forEach((d,i)=>d.classList.toggle('on',i===cur));
+  $('#prev').disabled=cur===0;$('#next').style.visibility=cur===slides.length-1?'hidden':'visible';if(slides[cur].id==='s-cert')drawCert();window.scrollTo(0,0)}
+$('#prev').onclick=()=>go(cur-1);$('#next').onclick=()=>go(cur+1);
+document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+
+/* ============ START ============ */
+const AVS=['🕵️','🧑‍💻','🤖','🦊','🐱','🚀','🦄','🐼'];const MOODS=[['😄','супер'],['🙂','добре'],['😐','так собі'],['😴','сонний'],['🤔','цікаво, що буде']];
+function stR(){$('#avs').innerHTML=AVS.map(a=>`<button type="button" class="chip ${S.av===a?'sel':''}" data-a="${a}">${a}</button>`).join('');
+  $('#moods').innerHTML=MOODS.map(m=>`<button type="button" class="chip ${S.mood===m[1]?'sel':''}" data-m="${m[1]}">${m[0]} ${m[1]}</button>`).join('')}
+$('#avs').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;S.av=b.dataset.a;save();stR();updHead()};
+$('#moods').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;S.mood=b.dataset.m;save();stR()};
+$('#inName').value=S.name;$('#inCls').value=S.cls;stR();
+$('#startBtn').onclick=()=>{const n=$('#inName').value.trim();if(n.length<3){$('#startMsg').innerHTML='<span class="bad">Впиши прізвище та ім’я</span>';return}S.name=n;S.cls=$('#inCls').value.trim();save();updHead();go(1)};
+function renderMap(){const m=$('#mapL');if(!m)return;m.innerHTML=LV.map((L,i)=>{const s=lvScore(L.k);return `<button type="button" class="lv ${hasBadge(L)||(L.k==='sum'&&s)?'dn':''}" data-i="${i}"><div class="em">${L.e}</div><b>${esc(L.t)}</b><div class="small">${s} / ${L.m} XP ${hasBadge(L)?'· 🏅 '+esc(L.b):''}</div></button>`}).join('')}
+$('#mapL').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const k=LV[+b.dataset.i].k;const idx=k==='boss'?slides.indexOf($('#s-boss')):k==='sum'?slides.indexOf($('#s-sum')):slides.findIndex(s=>s.dataset.lv===k);go(idx)};
+
+/* ============ L1 TYPES ============ */
+const TYPES=['ціле число','дійсне число','рядок','булеве значення','список'];
+const TY=[['5',0],['"Привіт, світ!"',2],['3.14',1],['True',3],['[1, 2, 3]',4]];
+const tyA=TY.map(()=>null);let tyDone=false;
+function tyR(){$('#tyL').innerHTML=TY.map((t,i)=>`<div class="qrow ${tyDone?(tyA[i]===t[1]?'r':'w'):''}"><span class="val">${esc(t[0])}</span><select class="sl" data-i="${i}" ${tyDone?'disabled':''}><option value="">— тип? —</option>${TYPES.map((x,j)=>`<option value="${j}" ${tyA[i]===j?'selected':''}>${x}</option>`).join('')}</select>${tyDone&&tyA[i]!==t[1]?`<span class="small">→ ${TYPES[t[1]]}</span>`:''}</div>`).join('')}
+$('#tyL').onchange=e=>{const s=e.target.closest('select');if(!s)return;tyA[+s.dataset.i]=s.value===''?null:+s.value};
+$('#tyC').onclick=()=>{if(tyA.includes(null)){$('#tyR').innerHTML='<span class="bad">Обери тип для всіх значень</span>';return}tyDone=true;const r=TY.filter((t,i)=>tyA[i]===t[1]).length;part('t1','cls',r);tyR();$('#tyC').disabled=true;$('#tyR').textContent=`${r} з 5`};tyR();
+const boA=[null,null],boOK=[true,true];let boDone=false;
+function boR(){$$('[data-b]').forEach(el=>{const i=+el.dataset.b;el.innerHTML=['True','False'].map((v,j)=>{let c=boA[i]===(j===0)?'sel':'';if(boDone)c=(j===0)===boOK[i]?'r':(boA[i]===(j===0)?'w':'');return `<button type="button" class="chip ${c}" data-bi="${i}" data-bv="${j}" ${boDone?'disabled':''}>${v}</button>`}).join('')})}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-bi]');if(!b||boDone)return;boA[+b.dataset.bi]=b.dataset.bv==='0';boR()});
+$('#boC').onclick=()=>{if(boA.includes(null)){$('#boR').innerHTML='<span class="bad">Обери обидві відповіді</span>';return}boDone=true;const r=boA.filter((v,i)=>v===boOK[i]).length;part('t1','bool',r*2);boR();$('#boE').style.display='block';$('#boC').disabled=true;$('#boR').textContent=`${r} з 2`};boR();
+const LIV=[['7','int'],['"кіт"','str'],['False','bool'],['2.5','float'],['"7"','str'],['12','int'],['True','bool']];let liS=[];
+function liR(){$('#liP').innerHTML=LIV.map((v,i)=>`<button type="button" class="chip ${liS.includes(i)?'sel':''}" data-l="${i}">${esc(v[0])}</button>`).join('');
+  $('#liO').innerHTML=`<span class="cm"># мій список</span>\nмій_список = [${liS.map(i=>esc(LIV[i][0])).join(', ')}]`}
+$('#liP').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;const i=+b.dataset.l;if(liS.includes(i))liS=liS.filter(x=>x!==i);else if(liS.length<3)liS.push(i);liR()};
+$('#liX').onclick=()=>{liS=[];liR();$('#liR').textContent=''};
+$('#liC').onclick=()=>{if(liS.length!==3){$('#liR').innerHTML='<span class="bad">Обери рівно 3 значення</span>';return}const t=new Set(liS.map(i=>LIV[i][1]));
+  if(t.size===3){part('t1','list',3);$('#liR').innerHTML='<span class="ok">✅ Три різні типи: '+[...t].join(', ')+'</span>'}else $('#liR').innerHTML='<span class="bad">Є однакові типи. Зверни увагу: "7" у лапках — це рядок, а не число!</span>'};liR();
+let tu=null;
+$('#tuMk').onclick=()=>{const n=$('#tuN').value.trim()||'Агент',a=parseInt($('#tuA').value)||12;tu=[n,a];
+  $('#tuO').innerHTML=`я = (${esc(JSON.stringify(n))}, ${a})\n<span class="okc">&gt;&gt;&gt; print(я)\n(${esc("'"+n+"'")}, ${a})</span>`;$('#tuTry').disabled=false};
+$('#tuTry').onclick=()=>{if(!tu)return;$('#tuO').innerHTML+=`\n&gt;&gt;&gt; я[1] = ${tu[1]+1}\n<span class="er">TypeError: 'tuple' object does not support item assignment</span>\n<span class="cm"># Кортеж змінити не можна! Для змінних даних обирають список [ ].</span>`;$('#tuTry').disabled=true;part('t1','tup',3)};
+
+/* ============ L2 CITY ============ */
+const CITY=[['🏦','Фінансовий облік','Компанії ведуть облік грошей: нараховують зарплати, рахують доходи й витрати. Дані: суми, дати, рахунки, працівники.'],
+ ['🏭','Управління виробництвом','Комп’ютери на заводі стежать за запасами деталей і якістю товарів, щоб конвеєр не зупинявся. Дані: залишки на складі, показники датчиків.'],
+ ['🤝','Відносини з клієнтами','Системи пам’ятають клієнтів: що вони купували, які мають бонуси, про що питали. Дані: історія покупок, контакти, відгуки.'],
+ ['🏥','Охорона здоров’я','Лікар за секунду бачить результати твоїх аналізів і записи попередніх лікарів. Дані: медична картка, аналізи, рецепти.'],
+ ['🛒','Електронна комерція','Інтернет-магазин сам підбирає товари, які можуть тобі сподобатися. Дані: перегляди, кошик, оцінки товарів.'],
+ ['🗺️','Геоінформаційні системи','Комп’ютерні карти показують дороги, затори, ліси й річки, а також те, як змінюється природа. Дані: координати, супутникові знімки.']];
+const citySeen=new Set();let cityCur=-1;
+function cityR(){$('#city').innerHTML=CITY.map((c,i)=>`<button type="button" class="bld ${citySeen.has(i)?'seen':''} ${cityCur===i?'cur':''}" data-i="${i}"><span class="em">${c[0]}</span>${esc(c[1])}</button>`).join('')}
+$('#city').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const i=+b.dataset.i;cityCur=i;citySeen.add(i);const c=CITY[i];
+  $('#cityI').innerHTML=`<div style="font-size:46px">${c[0]}</div><h3>${esc(c[1])}</h3><p>${esc(c[2])}</p><p class="small">Переглянуто: ${citySeen.size}/6</p>`;cityR();if(citySeen.size===6)part('is','city',3)};cityR();
+const MA=[['Бухгалтерія нараховує зарплату вчителям школи',0],['Датчики на хлібозаводі повідомляють, що закінчується борошно',1],['Оператор мобільного зв’язку пам’ятає твій тариф і пропонує бонуси',2],['Лікарка відкриває твої аналізи минулого року',3],['Маркетплейс показує: «З цим товаром також купують…»',4],['Науковці на карті бачать, як за 10 років зменшився ліс',5]];
+const maO=shuffle(MA.map((m,i)=>i)),maA={};let maDone=false;
+function maR(){$('#maL').innerHTML=maO.map(i=>{const m=MA[i];return `<div class="qrow ${maDone?(maA[i]===m[1]?'r':'w'):''}"><span>${esc(m[0])}</span><select class="sl" data-i="${i}" ${maDone?'disabled':''}><option value="">— система? —</option>${CITY.map((c,j)=>`<option value="${j}" ${maA[i]===j?'selected':''}>${c[0]} ${c[1]}</option>`).join('')}</select>${maDone&&maA[i]!==m[1]?`<span class="small">→ ${CITY[m[1]][1]}</span>`:''}</div>`}).join('')}
+$('#maL').onchange=e=>{const s=e.target.closest('select');if(s)maA[+s.dataset.i]=s.value===''?undefined:+s.value};
+$('#maC').onclick=()=>{if(MA.some((m,i)=>maA[i]===undefined)){$('#maR').innerHTML='<span class="bad">Обери систему для кожної ситуації</span>';return}maDone=true;const r=MA.filter((m,i)=>maA[i]===m[1]).length;part('is','match',r*2);maR();$('#maC').disabled=true;$('#maR').textContent=`${r} з 6`};maR();
+
+/* ============ L3 BIG DATA ============ */
+const DAY=[['07:00','⏰','Будильник у смартфоні','час пробудження',3],['08:00','🗺️','Карта: шлях до школи','геолокація, маршрут',40],['13:30','🎮','Онлайн-гра на перерві','перемоги, час у грі, чат',120],['15:00','❤️','Лайк у соцмережі','вподобання, коментар',25],['17:00','🛍️','Покупка онлайн','товар, ціна, адреса',15],['19:00','🎧','Музика в застосунку','улюблені пісні',60],['21:00','📸','Фото в хмарі','фото, дата, місце',30]];
+const daySeen=new Set();
+function dayR(){$('#dayL').innerHTML=DAY.map((d,i)=>`<button type="button" class="ev ${daySeen.has(i)?'dn':''}" data-i="${i}"><span class="small">${d[0]}</span><span class="em">${d[1]}</span>${esc(d[2])}</button>`).join('');
+  $('#dayN').textContent=[...daySeen].reduce((a,i)=>a+DAY[i][4],0);$('#dayB').innerHTML=[...daySeen].map(i=>`<span class="drop">${DAY[i][1]} ${esc(DAY[i][3])}</span>`).join('')}
+$('#dayL').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;daySeen.add(+b.dataset.i);dayR();if(daySeen.size>=5)part('bd','day',3)};dayR();
+function orderWidget(el,items,onDone,tip){let pool=shuffle(items.map((t,i)=>i)),seq=[],done=false;
+  const R=()=>{el.innerHTML=`<div class="seq ${done?'good':''}">${seq.length?seq.map((i,n)=>`<button type="button" class="chip" data-n="${n+1}" data-s="${n}">${esc(items[i])}</button>`).join(''):'<span class="small">Клацай етапи в правильному порядку…</span>'}</div>
+   <div class="chips" style="margin-top:8px">${pool.map(i=>`<button type="button" class="chip" data-p="${i}">${esc(items[i])}</button>`).join('')}</div>
+   <div class="row" style="margin-top:8px"><button type="button" class="pri" data-ck>Перевірити</button><button type="button" data-rs>↺ Скинути</button><span class="res" data-m></span></div>`};
+  el.addEventListener('click',e=>{if(done)return;const p=e.target.closest('[data-p]'),s=e.target.closest('[data-s]');
+    if(p){pool=pool.filter(x=>x!==+p.dataset.p);seq.push(+p.dataset.p);R()}
+    else if(s){const i=seq.splice(+s.dataset.s,1)[0];pool.push(i);R()}
+    else if(e.target.closest('[data-rs]')){pool=shuffle(items.map((t,i)=>i));seq=[];R()}
+    else if(e.target.closest('[data-ck]')){if(pool.length){el.querySelector('[data-m]').innerHTML='<span class="bad">Розстав усі етапи</span>';return}
+      const ok=seq.every((v,i)=>v===i);if(ok){done=true;R();el.querySelector('[data-m]').innerHTML='<span class="ok">✅ Правильно!</span>';onDone(true)}
+      else{const right=seq.filter((v,i)=>v===i).length;el.querySelector('.seq').classList.add('badz');el.querySelector('[data-m]').innerHTML=`<span class="bad">На своєму місці: ${right} з ${items.length}. ${tip||''}</span>`;onDone(false,right)}}});R()}
+let pipeTries=0;orderWidget($('#pipe'),['📥 Збір даних','💾 Збереження','🔍 Аналіз','🚀 Використання результатів'],(ok)=>{pipeTries++;if(ok)part('bd','pipe',Math.max(3,6-(pipeTries-1)*1.5))},'Подумай: що спочатку — зберегти чи проаналізувати?');
+const MYP=['🎮 онлайн-ігри','📱 соцмережі','▶️ YouTube','🛍️ покупки онлайн','🗺️ карти','🔍 пошук Google','📚 електронний щоденник','🎧 музичні застосунки'];const mySel=new Set();
+function myR(){$('#myP').innerHTML=MYP.map((p,i)=>`<button type="button" class="chip ${mySel.has(i)?'sel':''}" data-i="${i}">${p}</button>`).join('')}
+$('#myP').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const i=+b.dataset.i;mySel.has(i)?mySel.delete(i):mySel.add(i);myR()};myR();
+const MYQ=[['Навіщо онлайн-грі знати, скільки часу ти граєш на кожному рівні?',['щоб знайти занадто складні рівні й покращити гру','щоб надіслати тобі паперового листа','щоб змінити погоду'],0],
+ ['Що робить YouTube з інформацією про переглянуті відео?',['підбирає рекомендації, схожі на твої вподобання','видаляє всі відео','нічого, дані одразу зникають'],0],
+ ['Як захистити свої дані?',['надійні паролі й мінімум особистої інформації в профілі','публікувати пароль у сторіз','давати всім застосункам усі дозволи'],0]];
+const myA=MYQ.map(()=>null);let myDone=false;const myO=MYQ.map(q=>shuffle(q[1].map((x,j)=>j)));
+function myQR(){$('#myQ').innerHTML=MYQ.map((q,i)=>`<div class="qrow ${myDone?(myA[i]===0?'r':'w'):''}" style="display:block"><b>${esc(q[0])}</b><div class="chips" style="margin-top:6px">${myO[i].map(j=>{let c=myA[i]===j?'sel':'';if(myDone)c=j===0?'r':(myA[i]===j?'w':'');return `<button type="button" class="chip ${c}" data-q="${i}" data-j="${j}" ${myDone?'disabled':''}>${esc(q[1][j])}</button>`}).join('')}</div></div>`).join('')}
+$('#myQ').onclick=e=>{const b=e.target.closest('[data-j]');if(!b||myDone)return;myA[+b.dataset.q]=+b.dataset.j;myQR()};myQR();
+$('#myC').onclick=()=>{if(mySel.size<2){$('#myR').innerHTML='<span class="bad">Відміть хоча б 2 місця</span>';return}if(myA.includes(null)){$('#myR').innerHTML='<span class="bad">Дай відповідь на всі запитання</span>';return}
+  myDone=true;const r=myA.filter(x=>x===0).length;part('bd','my',r*2);myQR();$('#myC').disabled=true;$('#myR').textContent=`${r} з 3 · ти залишаєш дані в ${mySel.size} місцях`};
+
+/* ============ L4 AI ============ */
+const DTH=['Ім’я','Вік','Клас','Улюблений предмет'];
+const DTD=[['Оля','12','7-А','інформатика'],['Максим','250','7-А','фізкультура'],['оЛЕНА','12','7-Б','математика'],['Денис','дванадцять','7-Б','історія'],['Іра','13','','англійська'],['Тарас','12','7-А','інформатіка']];
+const DIRTY=new Set(['1-1','2-0','3-1','4-2','5-3']);const DWHY={'1-1':'вік 250 — неможливе значення','2-0':'ім’я записане в неправильному регістрі','3-1':'вік словами, а не числом: різний формат','4-2':'порожня клітинка — пропущене значення','5-3':'помилка в написанні («інформатіка»): ШІ вважатиме це окремим предметом'};
+const dtM=new Set();let dtDone=false;
+function dtRen(){$('#dtT').innerHTML='<tr>'+DTH.map(h=>`<th>${h}</th>`).join('')+'</tr>'+DTD.map((r,i)=>'<tr>'+r.map((v,j)=>{const k=i+'-'+j;let c=dtM.has(k)?'mk':'';if(dtDone){c=dtM.has(k)?(DIRTY.has(k)?'r':'w'):(DIRTY.has(k)?'miss':'')}
+  return `<td class="${c}" data-k="${k}" title="${dtDone&&DIRTY.has(k)?esc(DWHY[k]):''}">${esc(v)||'&nbsp;'}</td>`}).join('')+'</tr>').join('')}
+$('#dtT').onclick=e=>{const td=e.target.closest('td');if(!td||dtDone)return;const k=td.dataset.k;dtM.has(k)?dtM.delete(k):dtM.add(k);dtRen()};
+$('#dtC').onclick=()=>{if(!dtM.size){$('#dtR').innerHTML='<span class="bad">Клацни клітинки з помилками</span>';return}dtDone=true;let r=0,w=0;dtM.forEach(k=>DIRTY.has(k)?r++:w++);
+  part('ai','dirty',Math.max(0,6*(r-w*0.5)/5));dtRen();$('#dtC').disabled=true;$('#dtR').innerHTML=`Знайдено ${r} з 5${w?`, зайвих позначок: ${w}`:''}<div class="small" style="font-weight:400;margin-top:6px">${[...DIRTY].map(k=>'• '+DWHY[k]).join('<br>')}</div>`};dtRen();
+const TR=[['Ти виграв iPhone! Натисни посилання',1],['Мама: забери хліб після школи',0],['Безкоштовний приз тільки сьогодні',1],['Завтра контрольна з математики',0],['Натисни і отримай безкоштовні гроші',1],['Тренування перенесли на 17:00',0],['Ти виграв приз! Отримай зараз',1],['Не забудь підручник з інформатики',0]];
+const TS=[['Отримай безкоштовний приз',1],['Контрольна з інформатики завтра',0],['Ти виграв гроші, натисни тут',1],['Після тренування забери підручник',0]];
+const spL=TR.map(()=>null);const stem=w=>w.length>5?w.slice(0,5):w;
+const words=t=>t.toLowerCase().replace(/[^a-zа-яіїєґ’'\s]/gi,' ').split(/\s+/).filter(w=>w.length>=2).map(stem);
+function spR(){$('#spT').innerHTML=TR.map((m,i)=>`<div class="msg"><span>✉️ ${esc(m[0])}</span><span class="bs"><button type="button" data-i="${i}" data-v="1" class="${spL[i]===1?'sp':''}">🚫 спам</button><button type="button" data-i="${i}" data-v="0" class="${spL[i]===0?'hm':''}">✅ не спам</button></span></div>`).join('')}
+$('#spT').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;spL[+b.dataset.i]=+b.dataset.v;spR()};spR();
+$('#spTrain').onclick=()=>{if(spL.includes(null)){toast('Познач усі 8 повідомлень');return}const W={};TR.forEach((m,i)=>new Set(words(m[0])).forEach(w=>{W[w]=(W[w]||0)+(spL[i]?1:-1)}));
+  const top=Object.entries(W).filter(x=>x[1]!==0).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,14);
+  $('#spW').innerHTML='Модель запам’ятала слова: '+top.map(([w,v])=>`<span class="wd ${v>0?'p':'n'}">${esc(w)}… ${v>0?'+':''}${v}</span>`).join('')+'<br><span class="small">Червоні слова голосують за «спам», зелені — проти.</span>';
+  let ok=0;$('#spX').innerHTML=TS.map(m=>{const s=words(m[0]).reduce((a,w)=>a+(W[w]||0),0);const p=s>0?1:s<0?0:null;const good=p===m[1];if(good)ok++;
+    return `<div class="msg"><span>✉️ ${esc(m[0])}</span><span>${p===null?'<span class="pred u">🤷 не знаю</span>':p?'<span class="pred s">🚫 спам</span>':'<span class="pred h">✅ не спам</span>'} ${good?'✔️':'❌'}</span></div>`}).join('');
+  $('#spR').innerHTML=`Точність моделі: <b>${ok} з 4</b>. `+(ok===4?'<span class="ok">Чудові навчальні дані — чудовий ШІ!</span>':'<span class="bad">Модель помиляється: ШІ вчиться на тих даних, які дала людина. Помилки в даних = помилки ШІ.</span>');part('ai','spam',ok*2)};
+let cycTries=0;orderWidget($('#cyc'),['📥 Збір даних','🧹 Підготовка даних','🧠 Навчання моделі','🔮 Прогнози й рішення','📊 Оцінка та вдосконалення'],ok=>{cycTries++;if(ok)part('ai','cycle',Math.max(3,6-(cycTries-1)*1.5))},'Спершу дані треба зібрати й підготувати.');
+
+/* ============ EYES ============ */
+let eyeId=null;$('#eyeGo').onclick=()=>{const b=$('#eyeBox');b.classList.remove('run');void b.offsetWidth;b.classList.add('run');clearInterval(eyeId);let t=40;const f=()=>$('#eyeT').textContent=t>0?'0:'+String(t).padStart(2,'0'):'Молодець! 👏';f();eyeId=setInterval(()=>{t--;f();if(t<=0)clearInterval(eyeId)},1000)};
+
+/* ============ L5 SEARCH ============ */
+const NAMES=['Андрій','Богдана','Василь','Галина','Дмитро','Євгенія','Жанна','Захар','Ірина','Йосип','Катерина','Лука','Марія','Назар','Олег','Остап','Поліна','Роман','Софія','Тарас','Уляна','Федір','Христина','Юрій'];
+let se={phase:0,t0:0,tgt:'',times:[]};
+function seRender(list){$('#seG').innerHTML=list.map(n=>`<button type="button" data-n="${n}">📞 ${n}</button>`).join('')}
+$('#seGo').onclick=()=>{if(se.phase===0||se.phase===2){const sorted=se.phase===2;se.tgt=NAMES[Math.floor(Math.random()*NAMES.length)];seRender(sorted?NAMES.slice().sort((a,b)=>a.localeCompare(b,'uk')):shuffle(NAMES));
+  se.t0=performance.now();se.phase=sorted?3:1;$('#seQ').innerHTML=`Знайди: <span style="font-size:24px;color:var(--pri)">${se.tgt}</span> ${sorted?'(список за алфавітом)':'(список хаотичний)'}`;$('#seGo').disabled=true}};
+$('#seG').onclick=e=>{const b=e.target.closest('[data-n]');if(!b||!(se.phase===1||se.phase===3))return;if(b.dataset.n!==se.tgt){b.style.opacity=.4;return}
+  const t=(performance.now()-se.t0)/1000;se.times.push(t);b.classList.add('hit');
+  if(se.phase===1){se.phase=2;$('#seGo').disabled=false;$('#seGo').textContent='▶ Тепер: впорядкований список';$('#seR').innerHTML=`⏱️ Хаотичний список: <b>${t.toFixed(1)} с</b>`}
+  else{se.phase=0;$('#seGo').disabled=false;$('#seGo').textContent='↺ Ще раз';const [a,c]=se.times.slice(-2);$('#seR').innerHTML=`⏱️ Хаотичний список: <b>${a.toFixed(1)} с</b> · За алфавітом: <b>${c.toFixed(1)} с</b><br>${c<a?`🚀 У впорядкованому списку ти знайшов(-ла) контакт у <b>${(a/c).toFixed(1)} раза</b> швидше!`:'Цього разу пощастило в хаосі 🙂 Уяви список на 1000 контактів: без порядку там не обійтися!'}`;part('ord','search',5);se.times=[]}};
+/* ============ L5 BALLS ============ */
+const COLS=['#ef4444','#3b82f6','#22c55e','#f59e0b'];const CAP=4;let tubes=[],selT=-1,moves=0,won=false;
+function baNew(){const balls=shuffle(COLS.flatMap(c=>Array(CAP).fill(c)));tubes=COLS.map((c,i)=>balls.slice(i*CAP,i*CAP+CAP));tubes.push([],[]);selT=-1;moves=0;won=false;
+  if(tubes.slice(0,4).every(t=>t.every(b=>b===t[0])))return baNew();baR()}
+function baR(){$('#tubes').innerHTML=tubes.map((t,i)=>`<div class="tube ${selT===i?'sel':''}" data-t="${i}" role="button" aria-label="Пробірка ${i+1}">${t.map(c=>`<div class="ball" style="background:${c}"></div>`).join('')}</div>`).join('');$('#baM').textContent=won?`🎉 Готово за ${moves} ходів!`:`Ходів: ${moves}`}
+$('#tubes').onclick=e=>{const el=e.target.closest('[data-t]');if(!el||won)return;const i=+el.dataset.t;
+  if(selT<0){if(tubes[i].length)selT=i}else if(selT===i)selT=-1;else{const a=tubes[selT],b=tubes[i],x=a[a.length-1];
+    if(b.length<CAP&&(b.length===0||b[b.length-1]===x)){b.push(a.pop());moves++;selT=-1;
+      if(tubes.every(t=>t.length===0||(t.length===CAP&&t.every(c=>c===t[0])))){won=true;part('ord','balls',moves<=40?10:moves<=60?8:6)}}else{selT=-1;toast('Так не можна: кладемо лише на кульку того самого кольору або в порожню пробірку')}}baR()};
+$('#baN').onclick=baNew;baNew();
+
+/* ============ BOSS ============ */
+const BQ=[['Яке значення має тип «булеве значення»?',['True','"True"','3.14','[1, 2]']],
+ ['Чим кортеж відрізняється від списку?',['кортеж не можна змінити після створення','кортеж може містити лише числа','кортеж записується у квадратних дужках','нічим']],
+ ['Лікар швидко знаходить твої аналізи. Яка інформаційна система тут працює?',['медична (охорона здоров’я)','геоінформаційна','фінансового обліку','управління виробництвом']],
+ ['Що таке великі дані?',['величезні обсяги даних, які потребують спеціальних методів опрацювання','дані, записані великим шрифтом','будь-який файл понад 1 МБ','дані про великих тварин']],
+ ['Правильний порядок опрацювання великих даних:',['збір → збереження → аналіз → використання','аналіз → збір → використання → збереження','використання → збір → аналіз → збереження','збереження → використання → збір → аналіз']],
+ ['Навіщо ШІ підготовка даних?',['щоб прибрати помилки й звести дані до одного формату','щоб дані стали красивішими','щоб видалити всі дані','щоб ШІ працював без електрики']],
+ ['Модель навчили на даних з помилками. Що станеться?',['вона частіше помилятиметься в прогнозах','вона сама все виправить','вона стане розумнішою','нічого не зміниться']],
+ ['Чому в упорядкованому списку контактів шукати швидше?',['ми знаємо, де шукати, і не переглядаємо все підряд','бо список коротший','бо імена стають більшими','це не швидше']]];
+let bq={i:0,hp:8,hearts:3,ok:0,order:[],done:false};
+function bossStart(){bq={i:0,hp:8,hearts:3,ok:0,order:shuffle(BQ.map((q,i)=>i)),done:false};bossR()}
+function bossR(){$('#bossHp').style.width=(bq.hp/8*100)+'%';$('#bossT').textContent=`Здоров’я боса: ${bq.hp}/8`;$('#hearts').textContent='❤️'.repeat(bq.hearts)+'🤍'.repeat(3-bq.hearts);
+  if(bq.i>=BQ.length){bq.done=true;const win=bq.hp<=0;$('#bossE').textContent=win?'💥':'👾';
+    $('#bq').innerHTML=`<h3>${win?'🎉 Бос переможений!':'Бос ледве стоїть на ногах!'}</h3><p>Правильних відповідей: <b>${bq.ok} з 8</b> → ${Math.round(bq.ok/8*150)/10} XP</p><button type="button" class="pri" id="bossAgain">↺ Реванш</button>`;
+    part('boss','q',bq.ok/8*15);$('#bossAgain').onclick=bossStart;return}
+  const q=BQ[bq.order[bq.i]],o=shuffle(q[1].map((x,j)=>j));
+  $('#bq').innerHTML=`<div class="small">Удар ${bq.i+1} з 8</div><h3>${esc(q[0])}</h3><div class="opts">${o.map(j=>`<button type="button" data-j="${j}">${esc(q[1][j])}</button>`).join('')}</div>`}
+$('#bq').addEventListener('click',e=>{const b=e.target.closest('[data-j]');if(!b||bq.done||b.disabled)return;const ok=b.dataset.j==='0';$$('#bq [data-j]').forEach(x=>{x.disabled=true;if(x.dataset.j==='0')x.style.background='#dcfce7'});
+  if(ok){bq.ok++;bq.hp--;const bx=$('#bossBox');bx.classList.remove('hit');void bx.offsetWidth;bx.classList.add('hit')}else{b.style.background='#fee2e2';bq.hearts=Math.max(0,bq.hearts-1)}
+  setTimeout(()=>{bq.i++;bossR()},ok?700:1300)});bossStart();
+
+/* ============ SUMMARY ============ */
+const DISC=['💬 Текст у лапках — це рядок, навіть якщо там цифри: "7"','🔒 Кортеж після створення змінити не можна','🔤 Комп’ютер порівнює літери за кодами: "ABC" < "ab"','🏥 Інформаційні системи працюють у лікарнях, магазинах і на заводах','👣 Щодня я залишаю цифровий слід у грах, соцмережах і на картах','🌊 Великі дані: збір → збереження → аналіз → використання','🧹 Перед навчанням ШІ дані треба «почистити»','🤖 ШІ вчиться на даних від людей: погані дані дають погані рішення','🗂️ У впорядкованих даних шукати в рази швидше'];
+const SKILLS=['Розрізняю типи даних','Бачу інформаційні системи навколо себе','Розумію, що таке великі дані й цифровий слід','Пояснюю, як ШІ вчиться на даних','Впорядковую дані, щоб швидше знаходити потрібне'];
+const TIPS=['Не викладай в інтернет те, що не сказав(-ла) б уголос перед класом','Перевіряй, хто і навіщо просить твої дані','Тримай файли в теках із зрозумілими назвами','Не вір ШІ наосліп: перевіряй відповіді','Склади розклад — і не забудеш про домашку','Використовуй різні надійні паролі'];
+const LIGHTS=[['g','#22c55e','Все було просто!','Зелене світло — цеглинка легко перейшла дорогу! 🟢'],['y','#facc15','Мені довелося докласти зусиль','Жовте світло — перейшли обережно, але впевнено! 🟡'],['r','#ef4444','Мені нічого не вдалося','Червоне світло — цеглинка чекає. Нічого страшного: повернися до рівнів, де було важко, або запитай учителя. 🔴']];
+function sumR(){const s=S.sum;$('#discL').innerHTML=DISC.map((d,i)=>`<div class="card disc ${s.cards.includes(i)?'sel':''}" data-i="${i}">${esc(d)}</div>`).join('');
+  $('#skL').innerHTML=SKILLS.map((k,i)=>`<div class="sk"><span>${esc(k)}</span><span class="stars">${[1,2,3].map(n=>`<button type="button" data-s="${i}" data-n="${n}" class="${(s.skills[i]||0)>=n?'on':''}" aria-label="${n} зірки">⭐</button>`).join('')}<span class="small" style="margin-left:6px">${['','потрібна практика','майже вмію','вмію!'][s.skills[i]||0]}</span></span></div>`).join('');
+  $('#tipL').innerHTML=TIPS.map((t,i)=>`<button type="button" class="chip ${s.tip===i?'sel':''}" data-tp="${i}">${esc(t)}</button>`).join('');
+  $('#lights').innerHTML=LIGHTS.map(l=>`<button type="button" class="${s.light===l[0]?'sel':''}" data-l="${l[0]}"><i style="background:${l[1]}"></i>${esc(l[2])}</button>`).join('');
+  const L=LIGHTS.find(l=>l[0]===s.light);$('#lightE').textContent=L?L[3]:'';$('#lego').style.top=s.light==='g'?'80%':s.light==='y'?'62%':'2%'}
+$('#s-sum').addEventListener('click',e=>{const s=S.sum;let t;
+  if(t=e.target.closest('.disc')){const i=+t.dataset.i;if(s.cards.includes(i))s.cards=s.cards.filter(x=>x!==i);else{if(s.cards.length>=3){toast('У рюкзаку лише 3 місця! Прибери одну картку');return}s.cards.push(i)}}
+  else if(t=e.target.closest('[data-s]'))s.skills[+t.dataset.s]=+t.dataset.n;
+  else if(t=e.target.closest('[data-tp]'))s.tip=+t.dataset.tp;
+  else if(t=e.target.closest('[data-l]'))s.light=t.dataset.l;else return;save();sumR()});
+function profHTML(){const s=S.sum,sk=SKILLS.map((k,i)=>s.skills[i]||0),avg=sk.reduce((a,b)=>a+b,0)/5;
+  const title=avg>=2.6?'Магістр даних':avg>=2?'Досвідчений агент':avg>=1.4?'Агент-стажер':'Новобранець';
+  return `<div class="row"><span style="font-size:54px">${S.av}</span><div><div style="font-size:22px;font-weight:900">${esc(S.name)}</div><div>Звання: <b>${title}</b> · ⚡ ${total()} XP</div></div></div>
+   <div style="margin-top:8px">${LV.filter(hasBadge).map(L=>`<span class="bdg">${L.e} ${esc(L.b)}</span>`).join('')||'<span class="bdg">бейджі попереду!</span>'}</div>
+   <div style="margin-top:8px">🎒 <b>У рюкзаку:</b><br>${s.cards.map(i=>'• '+esc(DISC[i])).join('<br>')}</div>
+   <div style="margin-top:8px">💡 <b>Моя порада:</b> ${esc(TIPS[s.tip])}</div>`}
+$('#sumC').onclick=()=>{const s=S.sum;const miss=[];if(s.cards.length<3)miss.push('3 картки в рюкзак');if(Object.keys(s.skills).length<5)miss.push('оцінку всіх навичок');if(s.tip===null)miss.push('пораду');if(!s.light)miss.push('світлофор');
+  if(miss.length){$('#sumR').innerHTML='<span class="bad">Ще бракує: '+miss.join(', ')+'</span>';return}$('#sumR').textContent='';part('sum','done',5);$('#prof').style.display='block';$('#prof').innerHTML=profHTML();$('#prof').scrollIntoView({behavior:'smooth',block:'center'});toast('🎉 Профіль агента готовий! Далі — домашнє завдання і сертифікат')};
+sumR();if(lvScore('sum')){$('#prof').style.display='block';$('#prof').innerHTML=profHTML()}
+
+/* ============ HW ============ */
+const HW=[['2','🧳','Склади інструкцію до сервісу пошуку даних для подорожі й надішли її на навчальну скриньку.'],
+ ['3','📍','У Google Картах дізнайся, які дані можна отримати про твій населений пункт. Порівняй їх із Вікіпедією.'],
+ ['4','🎤','Створи презентацію на одну з тем (ІС і особисті дані, освіта, реклама, соцмережі, виробництво, медицина) з фактами й посиланнями.'],
+ ['5','🌍','Дослідь карту часових поясів 24timezones.com і поміркуй, де знадобляться такі дані.'],
+ ['6','👣','Склади список місць, де залишаєш дані в інтернеті, і поясни, як компанії можуть їх використати.'],
+ ['7','📈','У Google Трендах дослідь запити про мінну безпеку за 90 днів і з’ясуй, у яких регіонах їх найбільше.'],
+ ['8','🎨','Потренуй ШІ: намалюй кішку, сумку чи взуття й перетвори малюнок на зображення.'],
+ ['9','📖','Прочитай 3 казки від ШІ на kazka.fun, створи власну й поясни, як розпізнати казку, яку написав ШІ.'],
+ ['10','🚗','Зіграй у гру про паркінг на toytheater.com. За якими властивостями автомобілі стають у чергу?'],
+ ['11','🔵','Зіграй у сортування кульок на plays.org. Де в житті використовують сортування?']];
+function hwR(){$('#hwL').innerHTML=HW.map(h=>`<div class="card hw ${S.hw===h[0]?'sel':''}" data-h="${h[0]}"><div style="font-size:30px">${h[1]}</div><b>Завдання ${h[0]}</b><div style="font-size:15px">${esc(h[2])}</div></div>`).join('')}
+$('#hwL').onclick=e=>{const c=e.target.closest('[data-h]');if(!c)return;S.hw=c.dataset.h;save();hwR();toast('📌 Обрано завдання '+S.hw)};hwR();
+
+/* ============ CERT ============ */
+function code(){const s=S.name+'|'+total()+'|'+new Date().toDateString();let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return 'AGD-'+h.toString(36).toUpperCase().slice(0,6)}
+function wrap(c,t,x,y,mw,lh){let line='';for(const w of t.split(' ')){const tt=line?line+' '+w:w;if(c.measureText(tt).width>mw&&line){c.fillText(line,x,y);line=w;y+=lh}else line=tt}c.fillText(line,x,y);return y}
+function drawCert(){const cv=$('#cv'),c=cv.getContext('2d'),W=cv.width,H=cv.height,p=total(),g=grade(p);
+  const bg=c.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#1e1b4b');bg.addColorStop(1,'#6d28d9');c.fillStyle=bg;c.fillRect(0,0,W,H);
+  c.fillStyle='#fff';c.beginPath();c.roundRect?c.roundRect(40,40,W-80,H-80,30):c.rect(40,40,W-80,H-80);c.fill();
+  c.textAlign='center';c.font='110px serif';c.fillText(S.av,190,215);
+  c.fillStyle='#6d28d9';c.font='bold 30px Arial';c.fillText('МІСІЯ «АГЕНТ ДАНИХ» ВИКОНАНА',W/2,120);
+  c.fillStyle='#1e1b4b';c.font='bold 84px Georgia,serif';c.fillText('СЕРТИФІКАТ',W/2,210);
+  c.font='bold 58px Georgia,serif';c.fillText(S.name||'Агент',W/2,295);
+  c.font='26px Arial';c.fillStyle='#5b5a7a';c.fillText((S.cls?S.cls+' клас · ':'')+'Інформатика · Урок 25 · Типи даних, інформаційні системи, великі дані, ШІ, впорядкування',W/2,340);
+  [[W/2-430,'XP',p+' / 100'],[W/2,'Оцінка',g+' / 12'],[W/2+430,'Рівень',level(g)]].forEach(([x,l,v])=>{c.fillStyle='#ede9fe';c.beginPath();c.roundRect?c.roundRect(x-170,380,340,120,20):c.rect(x-170,380,340,120);c.fill();c.fillStyle='#5b5a7a';c.font='24px Arial';c.fillText(l,x,420);c.fillStyle='#6d28d9';c.font='bold 46px Arial';c.fillText(v,x,478)});
+  c.textAlign='left';c.fillStyle='#1e1b4b';c.font='bold 28px Arial';c.fillText('🏅 Бейджі',100,560);
+  c.font='24px Arial';LV.filter(L=>L.b).forEach((L,i)=>{const on=hasBadge(L);c.fillStyle=on?'#16a34a':'#a1a1aa';c.fillText((on?'✔ ':'○ ')+L.e+' '+L.b+' ('+lvScore(L.k)+'/'+L.m+')',100,600+i*38)});
+  c.fillStyle='#1e1b4b';c.font='bold 28px Arial';c.fillText('⭐ Навички',820,560);c.font='22px Arial';
+  SKILLS.forEach((k,i)=>{const n=S.sum.skills[i]||0;c.fillStyle='#1e1b4b';c.fillText(k,820,600+i*38);c.fillStyle='#f59e0b';c.fillText('★'.repeat(n)+'☆'.repeat(3-n),1400,600+i*38)});
+  c.fillStyle='#1e1b4b';c.font='bold 26px Arial';c.fillText('🎒 Мої відкриття',100,860);c.font='21px Arial';c.fillStyle='#374151';
+  let y=895;(S.sum.cards.length?S.sum.cards:[]).forEach(i=>{y=wrap(c,'• '+DISC[i].replace(/^\S+\s/,''),100,y,660,28)+32});if(!S.sum.cards.length)c.fillText('— рюкзак ще порожній —',100,y);
+  c.fillStyle='#1e1b4b';c.font='bold 26px Arial';c.fillText('💡 Моя порада',820,860);c.font='21px Arial';c.fillStyle='#374151';
+  let y2=wrap(c,S.sum.tip!==null?'«'+TIPS[S.sum.tip]+'»':'—',820,895,680,28);
+  const L=LIGHTS.find(l=>l[0]===S.sum.light);c.fillStyle='#1e1b4b';c.font='21px Arial';c.fillText('🚦 Світлофор: '+(L?L[2]:'—')+(S.hw?'   ·   🏠 ДЗ: завдання '+S.hw:''),820,y2+42);
+  c.textAlign='center';c.fillStyle='#5b5a7a';c.font='20px Arial';c.fillText('Дата: '+new Date().toLocaleDateString('uk-UA')+'   ·   Код перевірки: '+code(),W/2,H-62);
+  $('#chk').innerHTML=LV.map(L=>`<li class="${lvScore(L.k)>0?'ok':''}">${L.e} ${esc(L.t)} — <b>${lvScore(L.k)}</b>/${L.m}${hasBadge(L)?' 🏅':''}</li>`).join('');
+  $('#cTot').textContent=`Разом: ${p} XP · Оцінка ${g} (${level(g)})`}
+let DLS=null;try{if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{DLS=d;if(d){const b=$('#pr');if(b)b.style.display='none'}}).catch(()=>{})}catch(e){}
+$('#dl').onclick=async()=>{drawCert();const fn='Сертифікат_агент_даних_'+(S.name||'учень').replace(/[^\p{L}\d]+/gu,'_')+'.png';
+  try{if(DLS){const blob=await new Promise(r=>$('#cv').toBlob(r,'image/png'));await DLS.save({filename:fn,data:blob});return}
+    const a=document.createElement('a');a.download=fn;a.href=$('#cv').toDataURL('image/png');document.body.appendChild(a);a.click();a.remove()}catch(e){if(!e||e.code!=='declined')$('#dlHint').classList.add('bad')}};
+$('#pr').onclick=()=>{drawCert();window.print()};
+function report(){const s=S.sum;return `Урок 25. Місія «Агент даних»\n${S.name}, ${S.cls}\n`+LV.map(L=>`${L.t}: ${lvScore(L.k)}/${L.m}${hasBadge(L)?' (бейдж)':''}`).join('\n')+`\nРазом: ${total()} XP, оцінка ${grade(total())}\nВідкриття: ${s.cards.map(i=>DISC[i]).join('; ')||'—'}\nНавички: ${SKILLS.map((k,i)=>k+' '+(s.skills[i]||0)+'/3').join('; ')}\nПорада: ${s.tip!==null?TIPS[s.tip]:'—'}\nСвітлофор: ${(LIGHTS.find(l=>l[0]===s.light)||[,,'—'])[2]}\nДЗ: ${S.hw?'завдання '+S.hw:'—'}\nКод: ${code()}`}
+$('#cp').onclick=()=>{const t=report(),ok=()=>$('#dlHint').textContent='Звіт скопійовано ✓';if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,fb);else fb();
+  function fb(){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');ok()}catch(e){}ta.remove()}};
+let rsArm=false;$('#restart').onclick=()=>{if(!rsArm){rsArm=true;$('#restart').textContent='Натисни ще раз, щоб стерти результати';setTimeout(()=>{rsArm=false;$('#restart').textContent='Почати заново (новий учень)'},4000);return}try{localStorage.removeItem(KEY)}catch(e){}location.reload()};
+
+updHead();show();
+}
+</script>
+</body>
+</html>
