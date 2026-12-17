@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Морфологічний код: місія «Іменник»</title>
+<meta name="claude:search" content="Навчальна гра з української мови для 6 класу про іменник у формі космічного конструктора. Учень проходить шість місій (частини мови, іменник, рід, число, відмінки, відміни), за кожну отримує деталь зорельота й перетягує її на складальний майданчик. Після фінальної перевірки систем корабель стартує, а гравець отримує іменний сертифікат. Темний космічний інтерфейс із бірюзовим світінням, схожий на аркадну гру-квест.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;600;800&family=Russo+One&display=swap&subset=cyrillic" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#050a18;--pn:rgba(12,24,50,.88);--ln:#1d3a66;--ink:#eaf4ff;--mu:#93a9cc;--cy:#35f2e2;--cy2:#0fb5c9;--ok:#46e08a;--bad:#ff5d73;--gold:#ffd166;--hd:'Russo One','Exo 2',system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 'Exo 2',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--hd);font-weight:400;line-height:1.08;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn{min-height:48px;padding:10px 22px;border-radius:12px;background:linear-gradient(180deg,#3ff7e6,#10b6c8);color:#04202a;font-weight:800;letter-spacing:.02em;box-shadow:0 0 22px rgba(53,242,226,.35)}
+.btn:disabled{filter:grayscale(1) brightness(.6);cursor:not-allowed;box-shadow:none}
+.btn.ghost{background:transparent;color:var(--cy);border:2px solid var(--cy2);box-shadow:none}
+[hidden]{display:none!important}
+#sky{position:fixed;inset:0;z-index:-1;width:100%;height:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+
+<!-- ===== Вступ ===== -->
+<style>
+#intro{min-height:100vh;display:grid;place-items:center;padding:24px 16px}
+.intro{max-width:980px;width:100%;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center}
+.intro h1{font-size:clamp(34px,6vw,54px);color:var(--ink)}
+.intro h1 span{display:block;color:var(--cy);font-size:.62em;margin-top:8px}
+.intro p{color:var(--mu);max-width:60ch}
+.wreck{position:relative;aspect-ratio:1;max-width:420px;width:100%;justify-self:center}
+.wreck img{position:absolute;filter:drop-shadow(0 0 18px rgba(53,242,226,.35));animation:drift 7s ease-in-out infinite}
+.wreck img:nth-child(2n){animation-duration:9s;animation-direction:reverse}
+@keyframes drift{50%{transform:translate(6px,-10px) rotate(6deg)}}
+.form{display:grid;gap:12px;margin-top:18px;max-width:440px}
+.form label{font-size:14px;color:var(--mu)}
+.form input{width:100%;font:inherit;font-size:18px;padding:12px 14px;border-radius:10px;border:2px solid var(--ln);background:#071229;color:var(--ink)}
+.form .row{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px}
+@media(max-width:760px){.intro{grid-template-columns:minmax(0,1fr)}.wreck{max-width:300px;order:-1}}
+</style>
+<section id="intro" hidden>
+  <div class="intro">
+    <div>
+      <h1>Морфологічний код<span>Місія «Іменник»</span></h1>
+      <p>Тривога! Під час міжгалактичної подорожі зореліт потрапив в астероїдний потік і розлетівся на шість деталей. Бортовий комп’ютер видасть кожну деталь лише тому, хто розгадає морфологічний код. Пройди шість місій, збери корабель, перевір системи — і стартуй додому.</p>
+      <div class="form">
+        <div class="row">
+          <div><label for="pilot">Ім’я та прізвище пілота</label><input id="pilot" maxlength="40" autocomplete="off" placeholder="Наприклад, Олена Коваль"></div>
+          <div><label for="klas">Клас</label><input id="klas" maxlength="8" autocomplete="off" placeholder="6-А"></div>
+        </div>
+        <div><button class="btn" id="go" disabled>Розпочати місію</button></div>
+      </div>
+    </div>
+    <div class="wreck" aria-hidden="true">
+      <img src="img/cockpit.png" alt="" style="left:38%;top:2%;width:20%">
+      <img src="img/wing-left.png" alt="" style="left:0;top:26%;width:34%">
+      <img src="img/hull.png" alt="" style="left:36%;top:36%;width:30%">
+      <img src="img/wing-right.png" alt="" style="left:66%;top:18%;width:34%">
+      <img src="img/nav.png" alt="" style="left:6%;top:66%;width:22%">
+      <img src="img/engine.png" alt="" style="left:62%;top:68%;width:30%">
+    </div>
+  </div>
+</section>
+
+<!-- ===== Головний екран ===== -->
+<style>
+#hub{max-width:1240px;margin:0 auto;padding:14px 16px 40px}
+.top{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;padding:6px 0 14px}
+.top h1{font-size:clamp(22px,3.4vw,32px)}
+.top h1 span{color:var(--cy)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{padding:6px 12px;border:1px solid var(--ln);border-radius:99px;background:var(--pn);font-size:15px}
+.chip b{color:var(--gold)}
+.icon{min-width:44px;min-height:44px;border-radius:99px;border:1px solid var(--ln);background:var(--pn);font-size:15px;padding:0 12px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:20px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.bay{order:-1}}
+</style>
+<section id="hub" hidden>
+  <header class="top">
+    <h1>Морфологічний код: <span>місія «Іменник»</span></h1>
+    <div class="chips">
+      <span class="chip" id="who"></span>
+      <span class="chip">Зірки: <b id="stars">0</b> / 18</span>
+      <button class="icon" id="snd" aria-pressed="true">Звук: увімк.</button>
+    </div>
+  </header>
+  <div class="grid">
+
+<style>
+.ml{display:grid;gap:10px}
+.ml h2{font-size:20px;color:var(--mu);margin:2px 0 4px}
+.mc{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;padding:10px 14px 10px 10px;border-radius:14px;border:1px solid var(--ln);background:var(--pn);min-height:76px;transition:transform .15s,border-color .15s}
+.mc:not(:disabled):hover{transform:translateX(4px);border-color:var(--cy2)}
+.mc img{width:56px;height:56px;object-fit:contain}
+.mc .n{font-size:13px;color:var(--mu)}
+.mc .t{font-weight:800;font-size:17px;line-height:1.2}
+.mc .p{font-size:13px;color:var(--cy)}
+.mc .st{font-size:18px;color:var(--gold);letter-spacing:2px;white-space:nowrap}
+.mc.now{border-color:var(--cy);box-shadow:0 0 0 1px var(--cy),0 0 24px rgba(53,242,226,.25)}
+.mc:disabled{opacity:.45;cursor:not-allowed}
+.mc:disabled img{filter:grayscale(1) brightness(.5)}
+.mc.fin{grid-template-columns:minmax(0,1fr) auto;background:linear-gradient(90deg,rgba(53,242,226,.14),var(--pn))}
+.lock{font-size:13px;color:var(--mu)}
+.reset{margin-top:8px;justify-self:start;font-size:14px;color:var(--mu);text-decoration:underline;min-height:44px}
+</style>
+    <nav class="ml" aria-label="Місії">
+      <h2>Бортовий журнал місій</h2>
+      <div id="mlist" class="ml"></div>
+      <button class="reset" id="reset">Почати гру спочатку</button>
+    </nav>
+
+<style>
+.bay{background:var(--pn);border:1px solid var(--ln);border-radius:18px;padding:14px}
+.bay h2{font-size:20px;margin-bottom:4px}
+.bay .hint{color:var(--mu);font-size:15px;margin:0 0 10px;min-height:1.5em}
+.pad{position:relative;width:100%;max-width:560px;margin:0 auto;aspect-ratio:1;border-radius:50%;
+ background:radial-gradient(circle at 50% 55%,rgba(53,242,226,.16),transparent 62%),repeating-radial-gradient(circle at 50% 55%,rgba(53,242,226,.12) 0 1px,transparent 1px 38px),radial-gradient(circle at 50% 55%,#0b1c3d,#060d20 70%);
+ box-shadow:inset 0 0 0 2px rgba(53,242,226,.25),inset 0 0 60px rgba(0,0,0,.6)}
+.ship{position:absolute;inset:0}
+.slot{position:absolute}
+.slot img{width:100%;display:block;pointer-events:none;user-select:none}
+.slot .gh{opacity:.16;filter:grayscale(1) brightness(1.8)}
+.slot .real{position:absolute;inset:0;opacity:0;transform:scale(1.25);transition:opacity .35s,transform .35s cubic-bezier(.3,1.6,.5,1)}
+.slot.on .real{opacity:1;transform:none;filter:drop-shadow(0 0 10px rgba(53,242,226,.35))}
+.slot.on .gh{opacity:0}
+.slot.tgt .gh{opacity:.5;filter:grayscale(1) brightness(2) drop-shadow(0 0 8px var(--cy));animation:pulse 1.2s ease-in-out infinite}
+.slot.hot .gh{opacity:.9}
+@keyframes pulse{50%{opacity:.25}}
+#s-wing-left{left:6%;top:37%;width:34%;z-index:1}
+#s-wing-right{left:60%;top:37%;width:34%;z-index:1}
+#s-engine{left:35%;top:62%;width:30%;z-index:2}
+#s-hull{left:35%;top:40%;width:30%;z-index:3}
+#s-nav{left:39%;top:21%;width:22%;z-index:4}
+#s-cockpit{left:41%;top:6%;width:18%;z-index:5}
+.flame{position:absolute;left:39%;top:83%;width:22%;height:0;z-index:1;background:radial-gradient(ellipse at 50% 0,#fff 0,var(--cy) 25%,rgba(53,242,226,0) 70%);border-radius:50%;filter:blur(2px)}
+.launch .ship{animation:lift 3.2s cubic-bezier(.6,0,.9,.4) forwards}
+.launch .flame{animation:flame 3.2s forwards}
+@keyframes lift{0%,15%{transform:translateY(0)}20%{transform:translate(2px,-1%)}25%{transform:translate(-2px,0)}100%{transform:translateY(-190%)}}
+@keyframes flame{0%{height:0}15%{height:18%}100%{height:40%}}
+.launch .flame{animation-name:flame}
+.launch .ship .flame{display:block}
+.tray{margin-top:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;min-height:96px;padding:10px;border:2px dashed var(--ln);border-radius:14px}
+.tray .lb{font-size:14px;color:var(--mu);flex:1 1 160px}
+.part{width:88px;height:88px;border-radius:14px;background:#081631;border:2px solid var(--cy);touch-action:none;cursor:grab;display:grid;place-items:center;padding:6px;animation:pulse2 1.4s ease-in-out infinite}
+.part img{max-width:100%;max-height:100%;pointer-events:none}
+@keyframes pulse2{50%{box-shadow:0 0 22px rgba(53,242,226,.6)}}
+.drag{position:fixed;z-index:50;pointer-events:none;filter:drop-shadow(0 8px 18px rgba(0,0,0,.6)) drop-shadow(0 0 12px rgba(53,242,226,.5))}
+</style>
+    <section class="bay" aria-labelledby="bayh">
+      <h2 id="bayh">Складальний майданчик</h2>
+      <p class="hint" id="hint"></p>
+      <div class="pad" id="pad"><div class="ship" id="ship"><div class="flame"></div></div></div>
+      <div class="tray" id="tray"></div>
+    </section>
+  </div>
+</section>
+
+<!-- ===== Місія ===== -->
+<style>
+.ov{position:fixed;inset:0;z-index:20;background:rgba(3,7,18,.82);backdrop-filter:blur(4px);overflow:auto;padding:16px;display:grid;place-items:start center}
+.box{width:100%;max-width:860px;margin:2vh auto;background:linear-gradient(180deg,#0d1d40,#091530);border:1px solid var(--ln);border-radius:20px;padding:18px clamp(14px,3vw,30px) 24px;box-shadow:0 0 0 1px rgba(53,242,226,.15),0 30px 80px rgba(0,0,0,.6)}
+.mh{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.mh .k{font-size:14px;color:var(--cy)}
+.mh h2{font-size:clamp(24px,4vw,34px)}
+.bar{height:10px;border-radius:99px;background:#06102a;border:1px solid var(--ln);margin:14px 0 6px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cy2),var(--cy));transition:width .4s}
+.meta{display:flex;justify-content:space-between;font-size:14px;color:var(--mu)}
+details.th{margin:12px 0;border:1px solid var(--ln);border-radius:12px;background:rgba(5,12,30,.6)}
+details.th summary{cursor:pointer;padding:10px 14px;color:var(--cy);font-weight:600;min-height:44px;display:flex;align-items:center}
+details.th div{padding:0 16px 12px;font-size:16px}
+details.th ul{margin:6px 0;padding-left:20px}
+details.th table{border-collapse:collapse;width:100%;font-size:15px}
+details.th td{border-top:1px solid var(--ln);padding:5px 6px}
+.q{margin-top:10px}
+.q .pr{color:var(--mu);font-size:16px;margin-bottom:6px}
+.q .w{font-family:var(--hd);font-size:clamp(34px,7vw,56px);text-align:center;color:var(--ink);padding:14px 0 18px;text-shadow:0 0 24px rgba(53,242,226,.45)}
+.q .s{font-size:clamp(19px,2.8vw,24px);text-align:center;padding:14px 0 18px}
+.q .s b{color:var(--cy);border-bottom:3px solid var(--cy)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.opt{min-height:56px;padding:10px 12px;border-radius:12px;border:2px solid var(--ln);background:#0a1834;font-weight:600;font-size:17px;transition:border-color .15s,transform .1s}
+.opt small{display:block;font-weight:400;color:var(--mu);font-size:13px}
+.opt:not(:disabled):hover{border-color:var(--cy);transform:translateY(-2px)}
+.opt.ok{border-color:var(--ok);background:rgba(70,224,138,.16)}
+.opt.no{border-color:var(--bad);background:rgba(255,93,115,.16);animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.toks{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:10px 0 16px}
+.tok{min-height:48px;padding:8px 14px;border-radius:10px;border:2px solid var(--ln);background:#0a1834;font-size:19px}
+.tok.sel{border-color:var(--cy);background:rgba(53,242,226,.18)}
+.tok.ok{border-color:var(--ok);background:rgba(70,224,138,.18)}
+.tok.no{border-color:var(--bad);background:rgba(255,93,115,.18)}
+.tok.miss{border-color:var(--gold);border-style:dashed}
+.fb{margin-top:14px;padding:12px 16px;border-radius:12px;font-size:16px}
+.fb.ok{background:rgba(70,224,138,.12);border:1px solid var(--ok)}
+.fb.no{background:rgba(255,93,115,.1);border:1px solid var(--bad)}
+.fb strong{display:block;font-size:18px}
+.acts{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px}
+</style>
+<div class="ov" id="mission" hidden role="dialog" aria-modal="true" aria-labelledby="mt">
+  <div class="box">
+    <div class="mh">
+      <div><div class="k" id="mk"></div><h2 id="mt"></h2></div>
+      <button class="btn ghost" id="mclose">На майданчик</button>
+    </div>
+    <div class="bar"><i id="mbar"></i></div>
+    <div class="meta"><span id="mprog"></span><span id="mok"></span></div>
+    <details class="th" id="mth"><summary>Підказка бортового комп’ютера</summary><div id="mtheory"></div></details>
+    <div class="q" id="qbox" aria-live="polite"></div>
+  </div>
+</div>
+
+<!-- ===== Нагорода ===== -->
+<style>
+.rw{text-align:center}
+.rw h2{font-size:clamp(26px,4.5vw,38px);margin:6px 0}
+.rw .k{color:var(--cy)}
+.rw img{width:min(240px,60vw);margin:12px auto;display:block;filter:drop-shadow(0 0 24px rgba(53,242,226,.55));animation:pop .7s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(.2) rotate(-30deg);opacity:0}}
+.big{font-size:40px;color:var(--gold);letter-spacing:6px}
+.rw p{color:var(--mu)}
+</style>
+<div class="ov" id="reward" hidden role="dialog" aria-modal="true" aria-labelledby="rt">
+  <div class="box rw">
+    <div class="k">Місію виконано</div>
+    <h2 id="rt"></h2>
+    <img id="rimg" alt="">
+    <div class="big" id="rstars"></div>
+    <p id="rtxt"></p>
+    <button class="btn" id="rgo">До складального майданчика</button>
+  </div>
+</div>
+
+<!-- ===== Фінальна перевірка ===== -->
+<style>
+.sys{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:14px 0}
+.sys div{text-align:center;font-size:12px;color:var(--mu);padding:8px 4px;border-radius:10px;border:1px solid var(--ln);background:#071229}
+.sys img{width:100%;max-width:56px;aspect-ratio:1;object-fit:contain;display:block;margin:0 auto 4px;filter:grayscale(1) brightness(.5);transition:filter .4s}
+.sys .on{border-color:var(--ok);color:var(--ink)}
+.sys .on img{filter:drop-shadow(0 0 8px var(--cy))}
+.sys .err{border-color:var(--bad);animation:shake .35s}
+@media(max-width:560px){.sys{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+<div class="ov" id="final" hidden role="dialog" aria-modal="true" aria-labelledby="ft">
+  <div class="box">
+    <div class="mh">
+      <div><div class="k">Перед стартом</div><h2 id="ft">Фінальна перевірка систем</h2></div>
+      <button class="btn ghost" id="fclose">На майданчик</button>
+    </div>
+    <div class="sys" id="sys"></div>
+    <div class="q" id="fbox" aria-live="polite"></div>
+  </div>
+</div>
+
+<!-- ===== Відлік ===== -->
+<style>
+#count{position:fixed;inset:0;z-index:40;display:grid;place-items:center;pointer-events:none}
+#count span{font-family:var(--hd);font-size:clamp(90px,22vw,220px);color:var(--cy);text-shadow:0 0 40px rgba(53,242,226,.8);animation:cd 1s ease-out}
+@keyframes cd{from{transform:scale(2);opacity:0}}
+</style>
+<div id="count" hidden><span></span></div>
+
+<!-- ===== Сертифікат ===== -->
+<style>
+#cert{max-width:1100px;margin:0 auto;padding:20px 16px 40px;text-align:center}
+#cert h2{font-size:clamp(26px,4.5vw,40px)}
+#cert p{color:var(--mu)}
+#cimg{width:100%;border-radius:12px;margin:14px 0;box-shadow:0 0 40px rgba(53,242,226,.25)}
+#cert .acts{justify-content:center}
+#copied{color:var(--ok);font-size:15px;min-height:1.5em}
+</style>
+<section id="cert" hidden>
+  <h2>Старт успішний! Курс — додому</h2>
+  <p>Збережи сертифікат: клацни на ньому правою кнопкою миші й обери «Зберегти зображення як…» (на телефоні — натисни й утримуй).</p>
+  <img id="cimg" alt="Іменний сертифікат про виконання місії «Іменник»">
+  <div class="acts">
+    <button class="btn ghost" id="cback">Повернутися до корабля</button>
+    <button class="btn" id="again">Нова місія для іншого пілота</button>
+  </div>
+</section>
+
+<!-- ===== Тост ===== -->
+<style>
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:60;background:#0b1c3d;border:1px solid var(--cy2);padding:10px 18px;border-radius:12px;max-width:min(92vw,520px);text-align:center;font-size:15px;transition:opacity .3s;opacity:0;pointer-events:none}
+#toast.on{opacity:1}
+</style>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+const PARTS=[
+ {id:'cockpit',name:'Кабіна пілота'},
+ {id:'hull',name:'Корпус'},
+ {id:'wing-left',name:'Ліве крило'},
+ {id:'wing-right',name:'Праве крило'},
+ {id:'nav',name:'Навігаційний модуль'},
+ {id:'engine',name:'Двигун'}
+];
+const img=i=>'img/'+PARTS[i].id+'.png';
+
+const CASES=['називний','родовий','давальний','знахідний','орудний','місцевий','кличний'];
+const CASEQ={називний:'хто? що?',родовий:'кого? чого?',давальний:'кому? чому?',знахідний:'кого? що?',орудний:'ким? чим?',місцевий:'на кому? на чому?',кличний:'звертання'};
+
+const M=[
+{title:'Частини мови',
+ theory:`<p><b>Самостійні</b> частини мови мають лексичне значення й відповідають на питання: іменник (хто? що?), прикметник (який? чий?), числівник (скільки? котрий?), займенник, дієслово (що робити? що зробити?), прислівник (як? де? коли?).</p><p><b>Службові</b> не відповідають на питання, а зв’язують слова: прийменник, сполучник, частка. Окремо стоїть <b>вигук</b> — виражає почуття: ой, ура, ох.</p>`,
+ ask:'До якої частини мови належить слово?',
+ qs:[
+  {w:'зоряний',o:['прикметник','іменник','дієслово','прислівник'],a:'прикметник',e:'Називає ознаку предмета й відповідає на питання який?'},
+  {w:'летіти',o:['дієслово','іменник','прикметник','прислівник'],a:'дієслово',e:'Означає дію, відповідає на питання що робити?'},
+  {w:'семеро',o:['числівник','іменник','прислівник','займенник'],a:'числівник',e:'Означає кількість (скільки?). Це збірний числівник.'},
+  {w:'високо',o:['прислівник','прикметник','іменник','дієслово'],a:'прислівник',e:'Означає ознаку дії й відповідає на питання як?'},
+  {w:'ми',o:['займенник','іменник','частка','сполучник'],a:'займенник',e:'Вказує на осіб, не називаючи їх. Це особовий займенник.'},
+  {w:'над',o:['прийменник','сполучник','частка','вигук'],a:'прийменник',e:'Службове слово, що поєднує слова в словосполученні: над планетою.'},
+  {w:'ой',o:['вигук','частка','сполучник','прийменник'],a:'вигук',e:'Виражає почуття, але не називає їх.'},
+  {w:'політ',o:['іменник','дієслово','прикметник','прислівник'],a:'іменник',e:'Називає дію як предмет і відповідає на питання що? (немає політ — чого? польоту).'},
+  {p:'Яка з частин мови — службова?',o:['сполучник','займенник','прислівник','числівник'],a:'сполучник',e:'Сполучник лише зв’язує слова й речення (і, а, але, що).'}
+ ]},
+{title:'Іменник як частина мови',
+ theory:`<p><b>Іменник</b> — самостійна частина мови, що означає предмет і відповідає на питання <b>хто? що?</b></p><ul><li>має рід, число, відмінок; належить до певної відміни;</li><li>буває назвою істот (хто?) і неістот (що?), власною (Земля, Марс) і загальною (зоря);</li><li>у реченні найчастіше буває підметом або додатком.</li></ul><p>Іменником може бути й назва дії чи ознаки: біг, політ, синява, сміливість.</p>`,
+ qs:[
+  {t:'p',p:'Познач усі іменники в реченні й натисни «Перевірити».',s:'Відважний пілот уважно стежив за яскравими зорями.',a:['пілот','зорями'],e:'Пілот (хто?), за зорями (за чим?) — іменники. Відважний, яскравими — прикметники; стежив — дієслово; уважно — прислівник.'},
+  {t:'p',p:'Познач усі іменники в реченні й натисни «Перевірити».',s:'Швидкий біг ракети вразив юних глядачів.',a:['біг','ракети','глядачів'],e:'Біг (що?) — назва дії, але це іменник. Ракети (чого?), глядачів (кого?) — теж іменники.'},
+  {t:'p',p:'Познач усі іменники в реченні й натисни «Перевірити».',s:'Над Землею повільно пропливала блакитна станція.',a:['Землею','станція'],e:'Над Землею (над чим?), станція (що?) — іменники. Земля тут — власна назва планети.'},
+  {p:'На які питання відповідає іменник?',o:['хто? що?','який? чий?','що робити?','де? коли?'],a:'хто? що?',e:'Іменник означає предмет, тому відповідає на питання хто? що?'},
+  {p:'Яке слово є іменником?',o:['синява','синій','синіти','синьо'],a:'синява',e:'Синява (що?) — назва ознаки як предмета. Синій — прикметник, синіти — дієслово, синьо — прислівник.'},
+  {p:'Яке слово називає істоту?',o:['космонавт','комета','супутник','телескоп'],a:'космонавт',e:'Космонавт відповідає на питання хто? — це назва істоти.'},
+  {p:'Який іменник — власна назва?',o:['Чумацький Шлях','галактика','сузір’я','планета'],a:'Чумацький Шлях',e:'Власні назви іменують окремий, єдиний предмет і пишуться з великої літери.'},
+  {p:'Яким членом речення найчастіше буває іменник?',o:['підметом або додатком','лише присудком','лише означенням','він не буває членом речення'],a:'підметом або додатком',e:'Наприклад: Ракета (підмет) везе вантаж (додаток).'}
+ ]},
+{title:'Рід іменників',
+ theory:`<p>Рід визначаємо в однині, підставляючи слова: <b>він, мій</b> — чоловічий; <b>вона, моя</b> — жіночий; <b>воно, моє</b> — середній.</p><p><b>Спільний рід</b> мають іменники на -а (-я), що називають людину за рисою характеру або дією і можуть бути то чоловічого, то жіночого роду: сирота, нероба, задавака.</p><p>Пам’ятай: <b>біль, промінь, путь</b> — чоловічого роду; невідмінювані назви неістот (шосе, кафе) — середнього; назви тварин (кенгуру) — чоловічого.</p>`,
+ ask:'Визнач рід іменника.',opts:['чоловічий','жіночий','середній','спільний'],
+ qs:[
+  {w:'космос',a:'чоловічий',e:'Він, мій космос.'},
+  {w:'планета',a:'жіночий',e:'Вона, моя планета.'},
+  {w:'сузір’я',a:'середній',e:'Воно, моє сузір’я.'},
+  {w:'промінь',a:'чоловічий',e:'Він, мій промінь. Не помиляйся: в українській мові промінь — чоловічого роду.'},
+  {w:'тінь',a:'жіночий',e:'Вона, моя тінь.'},
+  {w:'ім’я',a:'середній',e:'Воно, моє ім’я.'},
+  {w:'шосе',a:'середній',e:'Невідмінюваний іменник — назва неістоти, тому середнього роду: широке шосе.'},
+  {w:'кенгуру',a:'чоловічий',e:'Назви тварин, що не змінюються, зазвичай чоловічого роду: прудкий кенгуру.'},
+  {w:'біль',a:'чоловічий',e:'Він, мій біль — сильний біль.'},
+  {w:'сирота',a:'спільний',e:'Цей сирота / ця сирота — рід залежить від того, про кого мова.'},
+  {w:'задавака',a:'спільний',e:'Такий задавака / така задавака — це іменник спільного роду.'}
+ ]},
+{title:'Число іменників',
+ theory:`<p>Більшість іменників мають <b>однину і множину</b>: зоря — зорі.</p><p><b>Лише однину</b> мають: збірні (листя, студентство), речовинні (молоко, золото), абстрактні (сміливість), багато власних назв (Дніпро).</p><p><b>Лише множину</b> мають: назви парних і складених предметів (окуляри, ножиці, двері), деяких речовин (вершки), часових проміжків та ігор (канікули, жмурки), деякі власні назви (Карпати).</p>`,
+ ask:'Які форми числа має іменник?',opts:['однина і множина','лише однина','лише множина'],
+ qs:[
+  {w:'астероїд',a:'однина і множина',e:'Астероїд — астероїди.'},
+  {w:'окуляри',a:'лише множина',e:'Назва складеного предмета, форми однини немає.'},
+  {w:'молоко',a:'лише однина',e:'Речовинний іменник.'},
+  {w:'ножиці',a:'лише множина',e:'Назва предмета з двох частин.'},
+  {w:'сміливість',a:'лише однина',e:'Абстрактний іменник — назва якості.'},
+  {w:'ракета',a:'однина і множина',e:'Ракета — ракети.'},
+  {w:'листя',a:'лише однина',e:'Збірний іменник: означає сукупність листків.'},
+  {w:'канікули',a:'лише множина',e:'Назва часового проміжку.'},
+  {w:'Карпати',a:'лише множина',e:'Власна назва гір, уживається тільки в множині.'},
+  {w:'студентство',a:'лише однина',e:'Збірний іменник.'},
+  {w:'двері',a:'лише множина',e:'Двері — лише множина, навіть коли мова про одні двері.'},
+  {w:'супутник',a:'однина і множина',e:'Супутник — супутники.'}
+ ]},
+{title:'Відмінки іменників',
+ theory:`<table>${CASES.map(c=>`<tr><td><b>${c[0].toUpperCase()+c.slice(1)}</b></td><td>${CASEQ[c]}</td></tr>`).join('')}</table><p>Ставлячи питання, звертай увагу на прийменник: <b>про що?</b> — знахідний, <b>біля чого? до чого?</b> — родовий, <b>на чому? у чому?</b> — місцевий.</p>`,
+ ask:'У якому відмінку стоїть виділений іменник?',opts:CASES,
+ qs:[
+  {s:'Яскрава <b>комета</b> промайнула небом.',a:'називний',e:'Що промайнуло? Комета — це підмет.'},
+  {s:'Ракета летить до <b>Місяця</b>.',a:'родовий',e:'Летить (до чого?) до Місяця.'},
+  {s:'Штурман передав координати <b>капітанові</b>.',a:'давальний',e:'Передав (кому?) капітанові.'},
+  {s:'Екіпаж помітив невідому <b>планету</b>.',a:'знахідний',e:'Помітив (що?) планету.'},
+  {s:'Корабель керується <b>автопілотом</b>.',a:'орудний',e:'Керується (чим?) автопілотом.'},
+  {s:'На <b>орбіті</b> панує тиша.',a:'місцевий',e:'На (чому?) на орбіті. Місцевий відмінок завжди вживається з прийменником.'},
+  {s:'<b>Пілоте</b>, перевір двигуни!',a:'кличний',e:'Пілоте — звертання, тому кличний відмінок.'},
+  {s:'Ми довго говорили про <b>зорі</b>.',a:'знахідний',e:'Говорили (про що?) про зорі. Прийменник про вимагає знахідного відмінка.'},
+  {s:'Біля <b>станції</b> кружляли супутники.',a:'родовий',e:'Кружляли (біля чого?) біля станції.'},
+  {s:'Командир пишається своїм <b>екіпажем</b>.',a:'орудний',e:'Пишається (ким? чим?) екіпажем.'}
+ ]},
+{title:'Відміни іменників',
+ theory:`<ul><li><b>I відміна</b> — іменники жіночого, чоловічого і спільного роду із закінченням -а (-я): зоря, суддя, сирота.</li><li><b>II відміна</b> — чоловічого роду з нульовим закінченням або -о: космос, батько; середнього роду із закінченням -о, -е, -я (крім IV відміни): сонце, знання.</li><li><b>III відміна</b> — жіночого роду з нульовим закінченням, а також слово <b>мати</b>: ніч, радість.</li><li><b>IV відміна</b> — середнього роду на -а (-я), що при відмінюванні набувають суфіксів -ат-, -ят-, -ен-: кошеня — кошеняти, ім’я — імені.</li></ul>`,
+ ask:'До якої відміни належить іменник?',opts:['I відміна','II відміна','III відміна','IV відміна'],
+ qs:[
+  {w:'зоря',a:'I відміна',e:'Жіночий рід, закінчення -я.'},
+  {w:'суддя',a:'I відміна',e:'Закінчення -я; І відміна включає й іменники чоловічого та спільного роду на -а (-я).'},
+  {w:'батько',a:'II відміна',e:'Чоловічий рід із закінченням -о.'},
+  {w:'космос',a:'II відміна',e:'Чоловічий рід, нульове закінчення.'},
+  {w:'сонце',a:'II відміна',e:'Середній рід, закінчення -е.'},
+  {w:'знання',a:'II відміна',e:'Середній рід на -я, але суфікса -ят- не набуває (знання — знання), тому II відміна.'},
+  {w:'ніч',a:'III відміна',e:'Жіночий рід, нульове закінчення.'},
+  {w:'радість',a:'III відміна',e:'Жіночий рід, нульове закінчення.'},
+  {w:'мати',a:'III відміна',e:'Слово мати — особливе, належить до III відміни.'},
+  {w:'ім’я',a:'IV відміна',e:'Ім’я — імені: з’являється суфікс -ен-.'},
+  {w:'кошеня',a:'IV відміна',e:'Кошеня — кошеняти: з’являється суфікс -ят-.'},
+  {w:'Земля',a:'I відміна',e:'Жіночий рід, закінчення -я.'}
+ ]}
+];
+
+const FINAL=[
+ {p:'Кабіна пілота. До якої частини мови належить слово «але»?',o:['сполучник','прийменник','частка','вигук'],a:'сполучник',e:'Але зв’язує частини речення — це сполучник.'},
+ {p:'Корпус. Яке слово НЕ є іменником?',o:['зоряний','зоря','зорепад','сузір’я'],a:'зоряний',e:'Зоряний (який?) — прикметник.'},
+ {p:'Ліве крило. Укажи іменник жіночого роду.',o:['сіль','біль','промінь','ступінь'],a:'сіль',e:'Вона, моя сіль. Біль, промінь, ступінь — чоловічого роду.'},
+ {p:'Праве крило. Який іменник має лише форму множини?',o:['штани','костюм','сорочка','куртка'],a:'штани',e:'Штани — назва предмета з двох частин, однини немає.'},
+ {p:'Навігаційний модуль. У реченні «Ми милувалися зорепадом» слово «зорепадом» стоїть у…',o:['орудному','давальному','місцевому','знахідному'],a:'орудному',e:'Милувалися (чим?) зорепадом — орудний відмінок.'},
+ {p:'Двигун. До якої відміни належить іменник «плем’я»?',o:['IV','III','II','I'],a:'IV',e:'Плем’я — племені: суфікс -ен-, тому IV відміна.'}
+];
+
+/* ---------- стан ---------- */
+const KEY='morfcode-imennyk-v1';
+const blank=()=>({name:'',cls:'',m:M.map(()=>({done:0,stars:0,ok:0,total:0})),placed:M.map(()=>0),fin:0});
+let S=blank();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+/* ---------- звук ---------- */
+let AC=null,sound=true;
+function sfx(k){
+ if(!sound)return;
+ try{
+  AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+  const seq={ok:[[660,.08],[990,.12]],no:[[220,.18],[180,.2]],snap:[[520,.05],[780,.05],[1040,.12]],win:[[523,.1],[659,.1],[784,.1],[1047,.25]],go:[[110,1.2]]}[k]||[];
+  let t=AC.currentTime;
+  for(const [f,d] of seq){
+   const o=AC.createOscillator(),g=AC.createGain();
+   o.type=k==='go'?'sawtooth':'triangle';o.frequency.setValueAtTime(f,t);
+   if(k==='go')o.frequency.exponentialRampToValueAtTime(40,t+d);
+   g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+d);
+   o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02);t+=d*.9;
+  }
+ }catch(e){}
+}
+let tt;
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
+
+/* ---------- екрани ---------- */
+function screen(id){for(const s of['intro','hub','cert'])$('#'+s).hidden=s!==id;window.scrollTo(0,0)}
+const totalStars=()=>S.m.reduce((a,b)=>a+b.stars,0);
+const unlocked=k=>k===0||(S.m[k-1].done&&S.placed[k-1]);
+
+/* ---------- майданчик ---------- */
+$('#ship').insertAdjacentHTML('beforeend',PARTS.map((p,i)=>`<div class="slot" id="s-${p.id}" data-i="${i}"><img class="gh" src="${img(i)}" alt=""><img class="real" src="${img(i)}" alt="${p.name}"></div>`).join(''));
+
+function renderHub(){
+ $('#who').textContent='Пілот: '+S.name+(S.cls?' · '+S.cls:'');
+ $('#stars').textContent=totalStars();
+ const allPlaced=S.placed.every(Boolean);
+ let cur=M.findIndex((m,k)=>unlocked(k)&&!S.m[k].done);
+ $('#mlist').innerHTML=M.map((m,k)=>{
+  const r=S.m[k],ok=unlocked(k);
+  return `<button class="mc${k===cur?' now':''}" data-k="${k}" ${ok?'':'disabled'}>
+   <img src="${img(k)}" alt="">
+   <span><span class="n">Місія ${k+1}</span><br><span class="t">${m.title}</span><br><span class="p">Деталь: ${PARTS[k].name}</span></span>
+   <span class="st" aria-label="${r.stars} з 3 зірок">${r.done?'★'.repeat(r.stars)+'☆'.repeat(3-r.stars):ok?'':'<span class="lock">закрито</span>'}</span></button>`;
+ }).join('')+`<button class="mc fin${allPlaced&&!S.fin?' now':''}" id="tofinal" ${allPlaced?'':'disabled'}><span><span class="t">Фінальна перевірка і запуск</span><br><span class="p">${allPlaced?(S.fin?'Корабель уже стартував — переглянь сертифікат':'Усі деталі на місці. Час перевірити системи!'):'Відкриється, коли корабель буде зібрано'}</span></span><span class="st">${S.fin?'✓':'➜'}</span></button>`;
+ PARTS.forEach((p,i)=>{const s=$('#s-'+p.id);s.classList.toggle('on',!!S.placed[i]);s.classList.toggle('tgt',!!(S.m[i].done&&!S.placed[i]))});
+ const pend=PARTS.map((p,i)=>i).filter(i=>S.m[i].done&&!S.placed[i]);
+ $('#tray').innerHTML=pend.length?pend.map(i=>`<button class="part" data-i="${i}" aria-label="Деталь «${PARTS[i].name}». Перетягни на майданчик або натисни Enter"><img src="${img(i)}" alt=""></button>`).join('')+'<span class="lb">Перетягни деталь на підсвічене місце корабля.</span>'
+  :`<span class="lb">${allPlaced?'Корабель зібрано повністю!':'Тут з’являтимуться деталі, отримані за місії.'}</span>`;
+ $('#hint').textContent=pend.length?'Нова деталь чекає на встановлення!':allPlaced?(S.fin?'Місію завершено. Чудова робота, пілоте!':'Усі деталі на місці. Пройди фінальну перевірку систем.'):cur>=0?`Наступна: місія ${cur+1} «${M[cur].title}».`:'';
+}
+
+$('#mlist').addEventListener('click',e=>{
+ const b=e.target.closest('.mc');if(!b||b.disabled)return;
+ if(b.id==='tofinal'){S.fin?showCert():openFinal();return}
+ openMission(+b.dataset.k);
+});
+
+/* перетягування */
+function place(i){
+ S.placed[i]=1;save();sfx('snap');renderHub();
+ const s=$('#s-'+PARTS[i].id);
+ toast(S.placed.every(Boolean)?'Корабель зібрано! Тепер — фінальна перевірка систем.':`«${PARTS[i].name}» встановлено!`);
+ s.querySelector('.real').animate([{transform:'scale(1.3)'},{transform:'scale(1)'}],{duration:350,easing:'ease-out'});
+}
+$('#tray').addEventListener('keydown',e=>{const b=e.target.closest('.part');if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();place(+b.dataset.i)}});
+$('#tray').addEventListener('pointerdown',e=>{
+ const b=e.target.closest('.part');if(!b)return;
+ e.preventDefault();
+ const i=+b.dataset.i,slot=$('#s-'+PARTS[i].id),from=b.getBoundingClientRect();
+ const g=new Image();g.src=img(i);g.className='drag';
+ g.style.width=Math.max(70,slot.getBoundingClientRect().width)+'px';
+ document.body.append(g);b.style.visibility='hidden';
+ const inside=ev=>{const r=slot.getBoundingClientRect(),px=r.width*.3,py=r.height*.3;return ev.clientX>r.left-px&&ev.clientX<r.right+px&&ev.clientY>r.top-py&&ev.clientY<r.bottom+py};
+ const mv=ev=>{g.style.left=ev.clientX-g.offsetWidth/2+'px';g.style.top=ev.clientY-g.offsetHeight/2+'px';slot.classList.toggle('hot',inside(ev))};
+ const up=ev=>{
+  removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);
+  slot.classList.remove('hot');
+  if(ev.type==='pointerup'&&inside(ev)){g.remove();place(i)}
+  else{g.style.transition='left .3s,top .3s,opacity .3s';g.style.left=from.left+'px';g.style.top=from.top+'px';g.style.opacity='0';
+   setTimeout(()=>{g.remove();b.style.visibility=''},320);
+   if(ev.type==='pointerup')toast('Не туди! Шукай підсвічений контур цієї деталі.')}
+ };
+ mv(e);addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up);
+});
+
+/* ---------- місія ---------- */
+let R=null;
+function openMission(k){
+ const m=M[k];
+ R={k,queue:shuffle(m.qs.map((_,i)=>i)),wrong:new Set(),ok:0,solved:0,cur:-1};
+ $('#mk').textContent=`Місія ${k+1} з 6 · нагорода: ${PARTS[k].name}`;
+ $('#mt').textContent=m.title;
+ $('#mtheory').innerHTML=m.theory;
+ $('#mth').open=k===0||!S.m[k].done;
+ $('#mission').hidden=false;
+ nextQ();
+}
+function prog(){
+ const n=M[R.k].qs.length;
+ $('#mbar').style.width=R.solved/n*100+'%';
+ $('#mprog').textContent=`Розв’язано: ${R.solved} з ${n}`;
+ $('#mok').textContent=`З першої спроби: ${R.ok}`;
+}
+function nextQ(){
+ prog();
+ if(!R.queue.length)return finishMission();
+ R.cur=R.queue.shift();
+ const m=M[R.k],q=m.qs[R.cur],box=$('#qbox');
+ if(q.t==='p'){
+  const toks=q.s.split(' ');
+  box.innerHTML=`<div class="pr">${q.p}</div><div class="toks">${toks.map((w,i)=>`<button class="tok" data-i="${i}" aria-pressed="false">${w}</button>`).join('')}</div><div class="acts"><button class="btn" id="chk">Перевірити</button></div>`;
+  box.querySelectorAll('.tok').forEach(t=>t.onclick=()=>{if(t.disabled)return;t.classList.toggle('sel');t.setAttribute('aria-pressed',t.classList.contains('sel'))});
+  $('#chk').onclick=()=>{
+   const clean=w=>w.replace(/[.,!?:;«»]/g,'');
+   let good=true;
+   box.querySelectorAll('.tok').forEach(t=>{
+    const isN=q.a.includes(clean(t.textContent)),sel=t.classList.contains('sel');
+    t.disabled=true;
+    if(isN&&sel)t.classList.add('ok');else if(isN){t.classList.add('miss');good=false}else if(sel){t.classList.add('no');good=false}
+   });
+   $('#chk').remove();
+   verdict(good,good?'':'Іменники: '+q.a.join(', '),q.e);
+  };
+ }else{
+  const opts=q.o?shuffle(q.o):m.opts;
+  const isCase=m.opts===CASES;
+  box.innerHTML=`<div class="pr">${q.p||m.ask}</div>${q.w?`<div class="w">${q.w}</div>`:''}${q.s?`<div class="s">${q.s}</div>`:''}<div class="opts">${opts.map(o=>`<button class="opt" data-v="${esc(o)}">${o}${isCase?`<small>${CASEQ[o]}</small>`:''}</button>`).join('')}</div>`;
+  box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+   const good=b.dataset.v===q.a;
+   box.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.dataset.v===q.a)x.classList.add('ok')});
+   if(!good)b.classList.add('no');
+   verdict(good,good?'':'Правильна відповідь: '+q.a,q.e);
+  });
+ }
+}
+const PRAISE=['Код прийнято!','Точно в ціль!','Системи підтверджують!','Блискуче, пілоте!','Сигнал чистий!'];
+function verdict(good,corr,expl){
+ if(good){if(!R.wrong.has(R.cur))R.ok++;R.solved++;sfx('ok')}
+ else{R.wrong.add(R.cur);R.queue.push(R.cur);sfx('no')}
+ prog();
+ const box=$('#qbox');
+ box.insertAdjacentHTML('beforeend',`<div class="fb ${good?'ok':'no'}"><strong>${good?PRAISE[Math.floor(Math.random()*PRAISE.length)]:'Помилка в коді'}</strong>${corr?corr+'. ':''}${expl}${good?'':'<br><small>Це завдання повернеться наприкінці місії.</small>'}</div><div class="acts"><button class="btn" id="nx">${R.queue.length?'Далі':'Завершити місію'}</button></div>`);
+ $('#nx').focus();$('#nx').onclick=nextQ;
+}
+function finishMission(){
+ const k=R.k,n=M[k].qs.length,pct=R.ok/n,st=pct>=.9?3:pct>=.7?2:1,prev=S.m[k],first=!prev.done;
+ if(first||R.ok>prev.ok)S.m[k]={done:1,stars:Math.max(st,prev.stars),ok:R.ok,total:n};
+ save();sfx('win');
+ $('#mission').hidden=true;
+ $('#rt').textContent=first?'Отримано деталь: '+PARTS[k].name:M[k].title;
+ $('#rimg').src=img(k);$('#rimg').alt=PARTS[k].name;
+ $('#rstars').textContent='★'.repeat(st)+'☆'.repeat(3-st);
+ $('#rtxt').textContent=`З першої спроби правильно: ${R.ok} з ${n}. `+(first||!S.placed[k]?'Перетягни деталь на складальний майданчик, щоб відкрити наступну місію.':'Результат збережено.');
+ $('#reward').hidden=false;$('#rgo').focus();
+ renderHub();
+}
+$('#rgo').onclick=()=>{$('#reward').hidden=true;$('#pad').scrollIntoView({behavior:'smooth',block:'center'})};
+$('#mclose').onclick=()=>{$('#mission').hidden=true;R=null;renderHub()};
+
+/* ---------- фінальна перевірка ---------- */
+let F=null;
+function openFinal(){
+ F={i:0};
+ $('#sys').innerHTML=PARTS.map((p,i)=>`<div id="y${i}"><img src="${img(i)}" alt="">${p.name}</div>`).join('');
+ $('#final').hidden=false;drawF();
+}
+function drawF(){
+ const box=$('#fbox');
+ if(F.i>=FINAL.length){
+  box.innerHTML=`<div class="fb ok"><strong>Усі системи в нормі!</strong>Пальне заправлено, курс прокладено. Готовий до старту?</div><div class="acts"><button class="btn" id="launch">Запуск!</button></div>`;
+  $('#launch').focus();$('#launch').onclick=launch;return;
+ }
+ const q=FINAL[F.i];
+ box.innerHTML=`<div class="pr">Перевірка ${F.i+1} з 6</div><div class="s">${q.p}</div><div class="opts">${shuffle(q.o).map(o=>`<button class="opt" data-v="${esc(o)}">${o}</button>`).join('')}</div><div id="ffb"></div>`;
+ box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+  const y=$('#y'+F.i);
+  if(b.dataset.v===q.a){
+   sfx('ok');b.classList.add('ok');box.querySelectorAll('.opt').forEach(x=>x.disabled=true);
+   y.classList.remove('err');y.classList.add('on');
+   $('#ffb').innerHTML=`<div class="fb ok"><strong>Система «${PARTS[F.i].name}» працює</strong>${q.e}</div>`;
+   F.i++;setTimeout(drawF,1400);
+  }else{
+   sfx('no');b.classList.add('no');b.disabled=true;
+   y.classList.remove('err');void y.offsetWidth;y.classList.add('err');
+   $('#ffb').innerHTML=`<div class="fb no"><strong>Збій системи!</strong>Спробуй ще раз — згадай правило з місії ${F.i+1}.</div>`;
+  }
+ });
+}
+$('#fclose').onclick=()=>{$('#final').hidden=true};
+
+function launch(){
+ $('#final').hidden=true;screen('hub');
+ const pad=$('#pad');pad.scrollIntoView({block:'center'});
+ const c=$('#count'),sp=c.querySelector('span');c.hidden=false;
+ const steps=['3','2','1','Пуск!'];let n=0;
+ const tick=()=>{
+  if(n<steps.length){sp.textContent=steps[n];sp.style.animation='none';void sp.offsetWidth;sp.style.animation='';sfx(n<3?'ok':'go');n++;setTimeout(tick,900);return}
+  c.hidden=true;pad.classList.add('launch');
+  setTimeout(()=>{S.fin=1;save();showCert();pad.classList.remove('launch')},3300);
+ };
+ tick();
+}
+
+/* ---------- сертифікат ---------- */
+const load=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
+async function showCert(){
+ screen('cert');
+ try{await document.fonts.ready}catch(e){}
+ const W=1600,H=1130,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+ const g=x.createRadialGradient(W*.7,H*.45,50,W*.6,H*.5,W*.8);g.addColorStop(0,'#10285a');g.addColorStop(1,'#040916');
+ x.fillStyle=g;x.fillRect(0,0,W,H);
+ for(let i=0;i<260;i++){x.fillStyle=`rgba(255,255,255,${Math.random()*.7})`;x.beginPath();x.arc(Math.random()*W,Math.random()*H,Math.random()*1.8,0,7);x.fill()}
+ x.strokeStyle='#35f2e2';x.lineWidth=6;x.shadowColor='#35f2e2';x.shadowBlur=24;x.strokeRect(40,40,W-80,H-80);
+ x.shadowBlur=0;x.lineWidth=2;x.strokeStyle='rgba(53,242,226,.45)';x.strokeRect(62,62,W-124,H-124);
+ const L=120;x.textAlign='left';
+ x.fillStyle='#35f2e2';x.font='34px "Russo One", sans-serif';x.fillText('МОРФОЛОГІЧНИЙ КОД · МІСІЯ «ІМЕННИК»',L,170);
+ x.fillStyle='#ffffff';x.font='104px "Russo One", sans-serif';x.fillText('СЕРТИФІКАТ',L,290);
+ x.fillStyle='#93a9cc';x.font='600 34px "Exo 2", sans-serif';x.fillText('Цей сертифікат засвідчує, що пілот',L,375);
+ let fs=86;x.font=`${fs}px "Russo One", sans-serif`;
+ while(x.measureText(S.name).width>820&&fs>40){fs-=4;x.font=`${fs}px "Russo One", sans-serif`}
+ x.fillStyle='#ffd166';x.shadowColor='rgba(255,209,102,.5)';x.shadowBlur=20;x.fillText(S.name,L,480);x.shadowBlur=0;
+ x.fillStyle='#eaf4ff';x.font='34px "Exo 2", sans-serif';
+ const lines=[(S.cls?'учень / учениця '+S.cls+' класу, ':'')+'успішно виконує місію «Іменник»:','відновлено космічний корабель, перевірено всі системи,','здійснено запуск.'];
+ lines.forEach((t,i)=>x.fillText(t,L,560+i*50));
+ const tot=S.m.reduce((a,b)=>a+b.total,0)||1,ok=S.m.reduce((a,b)=>a+b.ok,0),pct=Math.round(ok/tot*100),st=totalStars();
+ const rank=pct>=90?'Командир зорельота':pct>=75?'Старший пілот':'Пілот-дослідник';
+ const box=(lx,lab,val)=>{x.fillStyle='rgba(53,242,226,.08)';x.strokeStyle='rgba(53,242,226,.5)';x.lineWidth=2;x.beginPath();x.roundRect(lx,760,260,140,16);x.fill();x.stroke();
+  x.fillStyle='#93a9cc';x.font='26px "Exo 2", sans-serif';x.fillText(lab,lx+24,805);x.fillStyle='#ffffff';x.font='44px "Russo One", sans-serif';x.fillText(val,lx+24,870)};
+ box(L,'Зірки',st+' / 18');box(L+290,'Точність',pct+'%');
+ x.fillStyle='rgba(53,242,226,.08)';x.beginPath();x.roundRect(L+580,760,300,140,16);x.fill();x.stroke();
+ x.fillStyle='#93a9cc';x.font='26px "Exo 2", sans-serif';x.fillText('Звання',L+604,805);x.fillStyle='#35f2e2';x.font='32px "Russo One", sans-serif';
+ const rw=rank.split(' ');x.fillText(rw[0],L+604,850);if(rw[1])x.fillText(rw[1],L+604,888);
+ x.fillStyle='#93a9cc';x.font='28px "Exo 2", sans-serif';x.fillText('Дата: '+new Date().toLocaleDateString('uk-UA',{day:'numeric',month:'long',year:'numeric'}),L,990);
+ x.fillText('Бортовий комп’ютер: ____________',L+520,990);
+ // корабель
+ const ims=await Promise.all(PARTS.map((p,i)=>load(img(i))));
+ const SX=1060,SY=250,SW=460;
+ const pos=[[41,6,18],[35,40,30],[6,37,34],[60,37,34],[39,21,22],[35,62,30]];
+ const glow=x.createRadialGradient(SX+SW/2,SY+SW*.55,10,SX+SW/2,SY+SW*.55,SW*.6);glow.addColorStop(0,'rgba(53,242,226,.25)');glow.addColorStop(1,'rgba(53,242,226,0)');x.fillStyle=glow;x.fillRect(SX-60,SY-40,SW+120,SW+120);
+ [2,3,5,1,4,0].forEach(i=>{const im=ims[i];if(!im)return;const [l,t,w]=pos[i],ww=SW*w/100,hh=ww*im.height/im.width;x.drawImage(im,SX+SW*l/100,SY+SW*t/100,ww,hh)});
+ const fl=x.createRadialGradient(SX+SW/2,SY+SW*.9,4,SX+SW/2,SY+SW*.95,90);fl.addColorStop(0,'rgba(255,255,255,.9)');fl.addColorStop(.3,'rgba(53,242,226,.7)');fl.addColorStop(1,'rgba(53,242,226,0)');
+ x.fillStyle=fl;x.beginPath();x.ellipse(SX+SW/2,SY+SW*.95,60,110,0,0,7);x.fill();
+ $('#cimg').src=cv.toDataURL('image/png');
+}
+$('#cback').onclick=()=>{screen('hub');renderHub()};
+
+/* ---------- старт, скидання ---------- */
+const nm=$('#pilot'),go=$('#go');
+nm.addEventListener('input',()=>go.disabled=nm.value.trim().length<2);
+nm.addEventListener('keydown',e=>{if(e.key==='Enter'&&!go.disabled)go.click()});
+go.onclick=()=>{S.name=nm.value.trim();S.cls=$('#klas').value.trim();save();screen('hub');renderHub();setTimeout(()=>toast('Починай з місії 1 — «Частини мови».'),400)};
+let armed=0;
+function wipe(){try{localStorage.removeItem(KEY)}catch(e){}S=blank();nm.value='';$('#klas').value='';go.disabled=true;screen('intro')}
+$('#reset').onclick=e=>{if(!armed){armed=1;e.target.textContent='Точно? Прогрес зникне. Натисни ще раз';setTimeout(()=>{armed=0;e.target.textContent='Почати гру спочатку'},4000);return}armed=0;e.target.textContent='Почати гру спочатку';wipe()};
+$('#again').onclick=wipe;
+$('#snd').onclick=e=>{sound=!sound;e.target.textContent='Звук: '+(sound?'увімк.':'вимк.');e.target.setAttribute('aria-pressed',sound)};
+addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#mission').hidden)$('#mclose').click();else if(!$('#final').hidden)$('#fclose').click();else if(!$('#reward').hidden)$('#rgo').click()}});
+
+/* ---------- зоряне небо ---------- */
+const sky=$('#sky'),sx=sky.getContext('2d'),still=matchMedia('(prefers-reduced-motion: reduce)').matches;let stars=[];
+function size(){sky.width=innerWidth;sky.height=innerHeight;stars=Array.from({length:Math.round(innerWidth*innerHeight/5000)},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,z:Math.random()*.8+.2}))}
+function draw(){
+ sx.fillStyle='#050a18';sx.fillRect(0,0,sky.width,sky.height);
+ const neb=sx.createRadialGradient(sky.width*.8,sky.height*.2,0,sky.width*.8,sky.height*.2,sky.width*.6);neb.addColorStop(0,'rgba(30,80,160,.25)');neb.addColorStop(1,'rgba(0,0,0,0)');sx.fillStyle=neb;sx.fillRect(0,0,sky.width,sky.height);
+ for(const s of stars){s.y+=still?0:s.z*.25;if(s.y>sky.height)s.y=0;sx.fillStyle=`rgba(220,240,255,${s.z})`;sx.fillRect(s.x,s.y,s.z*1.8,s.z*1.8)}
+ if(!still)requestAnimationFrame(draw);
+}
+addEventListener('resize',()=>{size();if(still)draw()});size();draw();
+
+/* ---------- запуск ---------- */
+function start(d){
+ let x=d&&d.m?d:null;
+ if(!x){try{x=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}}
+ if(x&&Array.isArray(x.m)&&x.m.length===M.length)S=Object.assign(blank(),x);
+ window.claude?.hot?.snapshot?.(()=>S);
+ if(S.name){screen('hub');renderHub()}else screen('intro');
+}
+const h=window.claude?.hot;
+if(h?.ready)h.ready(start);else start(h?.data??{});
+}
+</script>
+</body>
+</html>
