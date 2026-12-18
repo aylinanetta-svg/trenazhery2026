@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Діагностувальна робота «Іменник», 6 клас</title>
+<meta name="claude:search" content="Інтерактивна діагностувальна робота з української мови для 6 класу на тему «Іменник»: частини мови, іменник, рід, число, відмінки й відміни. Учень виконує тестові завдання з чотирма варіантами, завдання на встановлення відповідності та заповнення пропусків зі списку й довідкових слів із зайвими. Після завершення сторінка рахує бали, виставляє оцінку за 12-бальною шкалою й показує правильні відповіді. Схоже на онлайн-тест чи робочий аркуш у космічному стилі.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;600;800&family=Russo+One&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#060c1d;--pn:#0c1a38;--pn2:#0a1530;--ln:#1f3c68;--ink:#eaf4ff;--mu:#9ab0d2;--cy:#35f2e2;--cy2:#12b7c9;--ok:#46e08a;--bad:#ff5d73;--gold:#ffd166;--hd:'Russo One','Exo 2',system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(1200px 600px at 85% -10%,#12305f 0,transparent 60%),var(--bg);background-attachment:fixed;color:var(--ink);font:17px/1.55 'Exo 2',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--hd);font-weight:400;line-height:1.1;margin:0}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:900px;margin:0 auto;padding:0 16px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{padding:34px 0 18px}
+.hero .k{color:var(--cy);font-size:15px;font-weight:600}
+.hero h1{font-size:clamp(30px,5.5vw,46px);margin:6px 0 10px}
+.hero p{color:var(--mu);margin:0 0 16px;max-width:68ch}
+.who{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px;background:var(--pn);border:1px solid var(--ln);border-radius:16px;padding:14px}
+.who label{display:block;font-size:14px;color:var(--mu);margin-bottom:4px}
+.who input{width:100%;font-size:17px;padding:11px 13px;border-radius:10px;border:2px solid var(--ln);background:#071229}
+.who input:disabled{opacity:.75}
+.scale{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;font-size:14px;color:var(--mu)}
+.scale span{padding:4px 10px;border:1px solid var(--ln);border-radius:99px}
+.scale b{color:var(--ink)}
+</style>
+<header class="wrap hero">
+  <div class="k">Українська мова · 6 клас · Морфологічний код</div>
+  <h1>Діагностувальна робота «Іменник»</h1>
+  <p>Тема: частини мови; іменник як частина мови; рід, число, відмінки та відміни іменників. Виконай усі завдання й натисни «Завершити роботу» внизу сторінки. Оцінку буде виставлено автоматично.</p>
+  <div class="who">
+    <div><label for="nm">Прізвище та ім’я</label><input id="nm" maxlength="50" autocomplete="off" placeholder="Коваль Олена"></div>
+    <div><label for="kl">Клас</label><input id="kl" maxlength="8" autocomplete="off" placeholder="6-А"></div>
+  </div>
+  <div class="scale">
+    <span>Частина 1 — <b>8 балів</b></span><span>Частина 2 — <b>8 балів</b></span><span>Частина 3 — <b>4 бали</b></span><span>Частина 4 — <b>4 бали</b></span><span>Разом — <b>24 бали</b> = 12</span>
+  </div>
+</header>
+
+<style>
+.bar{position:sticky;top:0;z-index:10;background:rgba(6,12,29,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--ln)}
+.bar .wrap{display:flex;align-items:center;gap:14px;min-height:52px}
+.bar .tr{flex:1;height:8px;border-radius:99px;background:#0b1834;overflow:hidden;border:1px solid var(--ln)}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cy2),var(--cy));transition:width .3s}
+.bar span{font-size:14px;color:var(--mu);white-space:nowrap}
+</style>
+<div class="bar"><div class="wrap"><div class="tr"><i id="pb"></i></div><span id="pt">Відповіді: 0 з 24</span></div></div>
+
+<style>
+#res{margin-top:22px;border-radius:18px;padding:20px;background:linear-gradient(135deg,#103a5a,#0c1a38);border:1px solid var(--cy2);display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center}
+.grade{width:120px;height:120px;border-radius:50%;display:grid;place-items:center;border:4px solid var(--cy);box-shadow:0 0 30px rgba(53,242,226,.35);text-align:center}
+.grade b{font-family:var(--hd);font-size:52px;line-height:1;font-weight:400}
+.grade small{display:block;font-size:12px;color:var(--mu)}
+#res h2{font-size:26px;margin-bottom:6px}
+#res p{margin:4px 0;color:var(--mu)}
+#res p b{color:var(--ink)}
+.parts{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.parts span{font-size:14px;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.06)}
+.racts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px}
+#cpd{font-size:14px;color:var(--ok)}
+@media(max-width:560px){#res{grid-template-columns:minmax(0,1fr);justify-items:start}}
+</style>
+<div class="wrap"><section id="res" hidden aria-live="polite">
+  <div class="grade"><div><b id="rg"></b><small>балів із 12</small></div></div>
+  <div>
+    <h2 id="rh"></h2>
+    <p id="rw"></p>
+    <p>Набрано <b id="rp"></b> з 24 тестових балів.</p>
+    <div class="parts" id="rparts"></div>
+    <p>Нижче позначено правильні й неправильні відповіді.</p>
+    <div class="racts"><button class="btn" id="copy">Скопіювати результат для вчителя</button><span id="cpd"></span></div>
+  </div>
+</section></div>
+
+<style>
+main{padding-bottom:30px}
+.part{margin-top:30px}
+.part>h2{font-size:clamp(22px,3.6vw,28px);color:var(--cy)}
+.part>.ins{color:var(--mu);margin:6px 0 14px}
+.task{background:var(--pn);border:1px solid var(--ln);border-radius:16px;padding:16px 18px;margin-bottom:14px;position:relative}
+.task .n{font-weight:800;color:var(--cy);margin-right:6px}
+.task .q{font-weight:600;margin-bottom:10px}
+.task .q b{color:var(--cy);border-bottom:2px solid var(--cy);font-weight:600}
+.task.ok{border-color:var(--ok)}
+.task.no{border-color:var(--bad)}
+.mark{position:absolute;top:12px;right:14px;font-size:13px;font-weight:800;padding:2px 10px;border-radius:99px}
+.task.ok .mark{background:rgba(70,224,138,.18);color:var(--ok)}
+.task.no .mark{background:rgba(255,93,115,.16);color:var(--bad)}
+.key{margin-top:10px;font-size:15px;color:var(--gold)}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(max-width:600px){.opts{grid-template-columns:minmax(0,1fr)}}
+.opt{display:flex;gap:10px;align-items:center;min-height:48px;padding:8px 12px;border:2px solid var(--ln);border-radius:12px;background:var(--pn2);cursor:pointer}
+.opt input{width:20px;height:20px;accent-color:var(--cy);flex:none}
+.opt .l{font-weight:800;color:var(--mu);flex:none}
+.opt:has(input:checked){border-color:var(--cy);background:rgba(53,242,226,.1)}
+.opt.right{border-color:var(--ok)!important;background:rgba(70,224,138,.12)!important}
+.opt.wrong{border-color:var(--bad)!important;background:rgba(255,93,115,.12)!important}
+.btn{min-height:48px;padding:10px 22px;border-radius:12px;border:0;background:linear-gradient(180deg,#3ff7e6,#10b6c8);color:#04202a;font-weight:800;box-shadow:0 0 20px rgba(53,242,226,.3)}
+.btn.gh{background:transparent;color:var(--cy);border:2px solid var(--cy2);box-shadow:none}
+</style>
+<main class="wrap">
+  <section class="part">
+    <h2>Частина 1. Тестові завдання</h2>
+    <p class="ins">Обери одну правильну відповідь із чотирьох. Кожне завдання — 1 бал.</p>
+    <div id="p1"></div>
+  </section>
+
+<style>
+.mt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-bottom:12px}
+.mt ol{margin:0;padding-left:0;list-style:none;display:grid;gap:6px}
+.mt li{padding:8px 12px;border-radius:10px;background:var(--pn2);border:1px solid var(--ln)}
+.mt li .l{font-weight:800;color:var(--cy);margin-right:6px}
+@media(max-width:600px){.mt{grid-template-columns:minmax(0,1fr)}}
+.grid{overflow-x:auto}
+.grid table{border-collapse:separate;border-spacing:6px;margin:0 auto}
+.grid th{font-weight:800;color:var(--mu);font-size:15px;min-width:44px}
+.grid td{text-align:center}
+.grid td:first-child{font-weight:800;color:var(--cy);padding-right:6px}
+.cell{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:10px;border:2px solid var(--ln);background:var(--pn2);cursor:pointer}
+.cell input{width:20px;height:20px;accent-color:var(--cy);margin:0;cursor:pointer}
+.cell:has(input:checked){border-color:var(--cy)}
+.cell.right{border-color:var(--ok)!important;background:rgba(70,224,138,.18)}
+.cell.wrong{border-color:var(--bad)!important;background:rgba(255,93,115,.16)}
+</style>
+  <section class="part">
+    <h2>Частина 2. Встановлення відповідності</h2>
+    <p class="ins">До кожного рядка, позначеного цифрою, добери один варіант, позначений буквою. Один варіант зайвий. Кожна правильна відповідність — 1 бал.</p>
+    <div id="p2"></div>
+  </section>
+
+<style>
+.txt{font-size:18px;line-height:2.3}
+.txt select{font-size:17px;padding:4px 30px 4px 10px;min-height:40px;border-radius:9px;border:2px solid var(--cy2);background:#071229;color:var(--ink);max-width:100%}
+.txt select.right{border-color:var(--ok);background:rgba(70,224,138,.14)}
+.txt select.wrong{border-color:var(--bad);background:rgba(255,93,115,.14)}
+</style>
+  <section class="part">
+    <h2>Частина 3. Пропуски з випадного списку</h2>
+    <p class="ins">Обери з кожного списку слово, яке правильно завершує речення. Кожен пропуск — 1 бал.</p>
+    <div id="p3"></div>
+  </section>
+
+<style>
+.bank{display:flex;flex-wrap:wrap;gap:8px;padding:12px;border:2px dashed var(--ln);border-radius:12px;margin-bottom:14px;min-height:64px}
+.bank .lb{width:100%;font-size:14px;color:var(--mu)}
+.w{min-height:44px;padding:6px 14px;border-radius:10px;border:2px solid var(--cy2);background:#0b2040;font-weight:600;cursor:grab}
+.w.sel{background:var(--cy);color:#04202a}
+.gap{display:inline-flex;align-items:center;justify-content:center;min-width:110px;min-height:42px;padding:2px 12px;margin:0 2px;border-radius:10px;border:2px dashed var(--mu);background:#071229;vertical-align:middle;line-height:1.3;cursor:pointer;font-weight:600}
+.gap.act{border-color:var(--gold);box-shadow:0 0 0 3px rgba(255,209,102,.25)}
+.gap.full{border-style:solid;border-color:var(--cy)}
+.gap.right{border-color:var(--ok);background:rgba(70,224,138,.14)}
+.gap.wrong{border-color:var(--bad);background:rgba(255,93,115,.14)}
+</style>
+  <section class="part">
+    <h2>Частина 4. Пропуски з довідкових слів</h2>
+    <p class="ins">Натисни на слово з довідки, а потім на пропуск, або перетягни слово мишею. Щоб прибрати слово, натисни на заповнений пропуск. Серед довідкових слів є зайві. Кожен пропуск — 1 бал.</p>
+    <div id="p4"></div>
+  </section>
+
+<style>
+.fin{margin-top:28px;text-align:center}
+.fin p{color:var(--mu);font-size:15px}
+.dlg{position:fixed;inset:0;z-index:30;background:rgba(3,7,18,.8);display:grid;place-items:center;padding:16px}
+.dlg div{max-width:440px;background:var(--pn);border:1px solid var(--cy2);border-radius:16px;padding:20px;text-align:center}
+.dlg p{margin:0 0 16px}
+.dlg .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+</style>
+  <div class="fin" id="fin">
+    <button class="btn" id="done">Завершити роботу</button>
+    <p id="fmsg">Після завершення змінити відповіді вже не можна.</p>
+  </div>
+  <p class="fin" style="color:var(--mu);font-size:13px">Шкала: бали за тест ÷ 2 = оцінка (24 бали = 12).</p>
+</main>
+<div class="dlg" id="dlg" hidden role="dialog" aria-modal="true"><div><p id="dmsg"></p><div class="row"><button class="btn gh" id="dno">Повернутися</button><button class="btn" id="dyes">Завершити</button></div></div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s),L='АБВГД';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const P1=[
+ {q:'Яка частина мови означає предмет і відповідає на питання хто? що?',o:['прикметник','іменник','дієслово','прислівник'],a:1},
+ {q:'У якому рядку всі слова — іменники?',o:['зоряний, політ, летіти, зоря','високо, космос, ракета, сяяти','політ, сміливість, зоря, біг','синява, синій, небо, ми'],a:2},
+ {q:'Укажіть іменник спільного роду.',o:['сестра','учитель','дівчина','нероба'],a:3},
+ {q:'Укажіть іменник, який уживається лише у формі множини.',o:['ножиці','зошит','олівець','ручка'],a:0},
+ {q:'Укажіть іменник чоловічого роду.',o:['сіль','біль','ніч','тінь'],a:1},
+ {q:'У реченні «Учні говорили про <b>подорож</b>» виділений іменник ужито в…',o:['родовому відмінку','місцевому відмінку','орудному відмінку','знахідному відмінку'],a:3},
+ {q:'До IV відміни належить іменник…',o:['поле','земля','теля','знання'],a:2},
+ {q:'Укажіть іменник у формі кличного відмінка.',o:['друже','друг','другові','другом'],a:0}
+];
+const P2=[
+ {q:'Установіть відповідність між іменником і відміною, до якої він належить.',l:['зоря','радість','сонце','курча'],r:['I відміна','II відміна','III відміна','IV відміна','невідмінюваний іменник'],a:[0,2,1,3]},
+ {q:'Установіть відповідність між виділеним іменником і його відмінком.',l:['Пілот подякував <b>штурманові</b>.','Ракета наблизилася до <b>планети</b>.','Екіпаж милувався <b>сузір’ям</b>.','На <b>станції</b> світилися вогні.'],r:['родовий','давальний','знахідний','орудний','місцевий'],a:[1,0,3,4]}
+];
+const P3=[
+ ['Іменник — це ',{o:['службова','самостійна','особлива'],a:1},' частина мови, що означає ',{o:['ознаку предмета','дію','предмет','кількість'],a:2},' і відповідає на питання ',{o:['який? чий?','хто? що?','що робити?','як? де?'],a:1},'. Рід іменника визначаємо у формі ',{o:['множини','кличного відмінка','однини'],a:2},'.']
+];
+const P4={t:['До I відміни належать іменники жіночого, чоловічого і спільного роду із закінченням ',0,' у називному відмінку однини. До III відміни належать іменники ',1,' роду з нульовим закінченням, а також слово ',2,'. Іменники IV відміни під час відмінювання набувають суфіксів ',3,'.'],
+ a:['-а (-я)','жіночого','мати','-ат-, -ят-, -ен-'],
+ bank:['чоловічого','-а (-я)','батько','-о, -е','мати','середнього','-ат-, -ят-, -ен-','-енк-','жіночого']};
+
+/* ---------- стан ---------- */
+const KEY='diag-imennyk-6-v1';
+const fresh=()=>({nm:'',kl:'',p1:Array(8).fill(-1),p2:P2.map(()=>[-1,-1,-1,-1]),p3:[-1,-1,-1,-1],p4:[null,null,null,null],done:0});
+let S=fresh(),act=0,pick=null;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+/* ---------- побудова ---------- */
+let num=0;
+$('#p1').innerHTML=P1.map((t,i)=>`<div class="task" id="t1_${i}"><span class="mark"></span><div class="q"><span class="n">${++num}.</span>${t.q}</div><div class="opts">${t.o.map((o,j)=>`<label class="opt"><input type="radio" name="r1_${i}" value="${j}"><span class="l">${L[j]}</span><span>${o}</span></label>`).join('')}</div><div class="key" hidden></div></div>`).join('');
+$('#p2').innerHTML=P2.map((t,i)=>`<div class="task" id="t2_${i}"><span class="mark"></span><div class="q"><span class="n">${++num}.</span>${t.q}</div>
+ <div class="mt"><ol>${t.l.map((x,j)=>`<li><span class="l">${j+1}</span>${x}</li>`).join('')}</ol><ol>${t.r.map((x,j)=>`<li><span class="l">${L[j]}</span>${x}</li>`).join('')}</ol></div>
+ <div class="grid"><table><tr><th></th>${t.r.map((_,j)=>`<th>${L[j]}</th>`).join('')}</tr>${t.l.map((_,r)=>`<tr><td>${r+1}</td>${t.r.map((_,c)=>`<td><label class="cell" id="c${i}_${r}_${c}"><input type="radio" name="m${i}_${r}" value="${c}" aria-label="${r+1} — ${L[c]}"></label></td>`).join('')}</tr>`).join('')}</table></div><div class="key" hidden></div></div>`).join('');
+let gi=0;
+$('#p3').innerHTML=P3.map((parts,i)=>`<div class="task" id="t3_${i}"><span class="mark"></span><div class="q"><span class="n">${++num}.</span>Заповни пропуски в тексті.</div><div class="txt">${parts.map(p=>typeof p==='string'?p:`<select id="s${gi++}" aria-label="Пропуск ${gi}"><option value="-1">— обери —</option>${p.o.map((o,j)=>`<option value="${j}">${o}</option>`).join('')}</select>`).join('')}</div><div class="key" hidden></div></div>`).join('');
+$('#p4').innerHTML=`<div class="task" id="t4"><span class="mark"></span><div class="q"><span class="n">${++num}.</span>Встав у пропуски слова з довідки.</div><div class="bank" id="bank"></div><div class="txt">${P4.t.map(p=>typeof p==='string'?p:`<span class="gap" id="g${p}" data-g="${p}" tabindex="0" role="button" aria-label="Пропуск ${p+1}"></span>`).join('')}</div><div class="key" hidden></div></div>`;
+
+/* ---------- відображення стану ---------- */
+function paint(){
+ $('#nm').value=S.nm;$('#kl').value=S.kl;
+ S.p1.forEach((v,i)=>document.querySelectorAll(`[name=r1_${i}]`).forEach(r=>r.checked=+r.value===v));
+ S.p2.forEach((row,i)=>row.forEach((v,r)=>document.querySelectorAll(`[name=m${i}_${r}]`).forEach(x=>x.checked=+x.value===v)));
+ S.p3.forEach((v,i)=>$('#s'+i).value=String(v));
+ drawBank();count();
+}
+function drawBank(){
+ const used=S.p4.filter(Boolean);
+ $('#bank').innerHTML='<span class="lb">Довідка:</span>'+P4.bank.filter(w=>!used.includes(w)).map(w=>`<button class="w${pick===w?' sel':''}" draggable="true" data-w="${esc(w)}">${esc(w)}</button>`).join('');
+ S.p4.forEach((w,i)=>{const g=$('#g'+i);g.textContent=w||'';g.classList.toggle('full',!!w);g.classList.toggle('act',!S.done&&i===act)});
+}
+function count(){
+ const n=S.p1.filter(v=>v>=0).length+S.p2.flat().filter(v=>v>=0).length+S.p3.filter(v=>v>=0).length+S.p4.filter(Boolean).length;
+ $('#pb').style.width=n/24*100+'%';$('#pt').textContent=`Відповіді: ${n} з 24`;return n;
+}
+
+/* ---------- введення ---------- */
+document.addEventListener('change',e=>{
+ if(S.done)return;const t=e.target;let m;
+ if(m=t.name&&t.name.match(/^r1_(\d+)$/))S.p1[+m[1]]=+t.value;
+ else if(m=t.name&&t.name.match(/^m(\d+)_(\d+)$/))S.p2[+m[1]][+m[2]]=+t.value;
+ else if(m=t.id.match(/^s(\d+)$/))S.p3[+m[1]]=+t.value;
+ else return;
+ save();count();
+});
+for(const id of['nm','kl'])$('#'+id).addEventListener('input',e=>{S[id]=e.target.value;save()});
+
+function putWord(w,g){
+ if(S.done)return;
+ if(g==null){g=S.p4.findIndex(x=>!x);if(act>=0&&!S.p4[act])g=act;if(g<0)g=act}
+ S.p4[g]=w;pick=null;
+ const nx=S.p4.findIndex(x=>!x);act=nx<0?g:nx;
+ save();drawBank();count();
+}
+$('#bank').addEventListener('click',e=>{const b=e.target.closest('.w');if(!b||S.done)return;putWord(b.dataset.w,null)});
+$('#bank').addEventListener('dragstart',e=>{const b=e.target.closest('.w');if(b)e.dataTransfer.setData('text/plain',b.dataset.w)});
+document.querySelectorAll('.gap').forEach(g=>{
+ const i=+g.dataset.g;
+ const hit=()=>{if(S.done)return;if(S.p4[i]){S.p4[i]=null;save()}act=i;drawBank();count()};
+ g.addEventListener('click',hit);
+ g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();hit()}});
+ g.addEventListener('dragover',e=>{if(!S.done)e.preventDefault()});
+ g.addEventListener('drop',e=>{e.preventDefault();const w=e.dataTransfer.getData('text/plain');if(w&&P4.bank.includes(w)){const k=S.p4.indexOf(w);if(k>=0)S.p4[k]=null;putWord(w,i)}});
+});
+
+/* ---------- перевірка ---------- */
+function grade(){
+ const r={p1:0,p2:0,p3:0,p4:0};
+ S.p1.forEach((v,i)=>{if(v===P1[i].a)r.p1++});
+ S.p2.forEach((row,i)=>row.forEach((v,j)=>{if(v===P2[i].a[j])r.p2++}));
+ let k=0;P3[0].forEach(p=>{if(typeof p!=='string'){if(S.p3[k]===p.a)r.p3++;k++}});
+ S.p4.forEach((w,i)=>{if(w===P4.a[i])r.p4++});
+ r.sum=r.p1+r.p2+r.p3+r.p4;r.mark=Math.max(1,Math.round(r.sum/2));return r;
+}
+const level=m=>m>=10?'Високий рівень':m>=7?'Достатній рівень':m>=4?'Середній рівень':'Початковий рівень';
+const word=m=>m>=10?'Чудова робота! Ти впевнено орієнтуєшся в темі «Іменник».':m>=7?'Добрий результат. Переглянь помилки нижче — і все вийде на відмінно.':m>=4?'Основне ти знаєш. Повтори правила про рід, відмінки й відміни.':'Варто ще раз повторити тему «Іменник». Пройди гру «Морфологічний код» і спробуй знову.';
+function mark(el,ok,txt){el.classList.add(ok?'ok':'no');el.querySelector('.mark').textContent=ok?'✓':'✗';if(!ok&&txt){const k=el.querySelector('.key');k.hidden=false;k.textContent=txt}}
+function showResults(){
+ const r=grade();
+ document.querySelectorAll('input,select').forEach(x=>x.disabled=true);
+ P1.forEach((t,i)=>{
+  document.querySelectorAll(`#t1_${i} .opt`).forEach((o,j)=>{if(j===t.a)o.classList.add('right');else if(j===S.p1[i])o.classList.add('wrong')});
+  mark($('#t1_'+i),S.p1[i]===t.a,'Правильна відповідь: '+L[t.a]+' — '+t.o[t.a]);
+ });
+ P2.forEach((t,i)=>{
+  let ok=0;t.a.forEach((a,r)=>{$(`#c${i}_${r}_${a}`).classList.add('right');const v=S.p2[i][r];if(v===a)ok++;else if(v>=0)$(`#c${i}_${r}_${v}`).classList.add('wrong')});
+  mark($('#t2_'+i),ok===4,`Правильно: ${t.a.map((a,r)=>(r+1)+'–'+L[a]).join(', ')} (зараховано ${ok} з 4)`);
+ });
+ let k=0,ok3=0;const ans=[];P3[0].forEach(p=>{if(typeof p!=='string'){const s=$('#s'+k),good=S.p3[k]===p.a;s.classList.add(good?'right':'wrong');if(good)ok3++;ans.push(p.o[p.a]);k++}});
+ mark($('#t3_0'),ok3===4,`Правильно: ${ans.join('; ')} (зараховано ${ok3} з 4)`);
+ let ok4=0;S.p4.forEach((w,i)=>{const good=w===P4.a[i];$('#g'+i).classList.add(good?'right':'wrong');$('#g'+i).classList.remove('act');if(good)ok4++});
+ mark($('#t4'),ok4===4,`Правильно: ${P4.a.join('; ')} (зараховано ${ok4} з 4)`);
+ $('#bank').querySelectorAll('.w').forEach(b=>b.disabled=true);
+ $('#rg').textContent=r.mark;
+ $('#rh').textContent=level(r.mark);
+ $('#rw').textContent=(S.nm?S.nm+(S.kl?', '+S.kl:'')+'. ':'')+word(r.mark);
+ $('#rp').textContent=r.sum;
+ $('#rparts').innerHTML=[['Частина 1',r.p1,8],['Частина 2',r.p2,8],['Частина 3',r.p3,4],['Частина 4',r.p4,4]].map(([a,b,c])=>`<span>${a}: ${b} / ${c}</span>`).join('');
+ $('#res').hidden=false;$('#fin').hidden=true;
+ S.at=S.at||new Date().toLocaleString('uk-UA',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
+ return r;
+}
+function finish(){S.done=1;save();showResults();$('#res').scrollIntoView({behavior:'smooth',block:'center'})}
+$('#done').onclick=()=>{
+ if(!S.nm.trim()){$('#fmsg').textContent='Спершу впиши прізвище та ім’я на початку сторінки.';$('#nm').focus();$('#nm').scrollIntoView({block:'center'});return}
+ const left=24-count();
+ if(left>0){$('#dmsg').textContent=`Без відповіді залишилося ${left} з 24. Завершити роботу?`;$('#dlg').hidden=false;$('#dno').focus()}else finish();
+};
+$('#dno').onclick=()=>$('#dlg').hidden=true;
+$('#dyes').onclick=()=>{$('#dlg').hidden=true;finish()};
+$('#copy').onclick=async()=>{
+ const r=grade(),t=`Діагностувальна робота «Іменник», 6 клас\nУчень/учениця: ${S.nm}${S.kl?', '+S.kl:''}\nБали: ${r.sum} з 24 (ч.1 — ${r.p1}/8, ч.2 — ${r.p2}/8, ч.3 — ${r.p3}/4, ч.4 — ${r.p4}/4)\nОцінка: ${r.mark} (${level(r.mark).toLowerCase()})\nДата: ${S.at||''}`;
+ try{await navigator.clipboard.writeText(t);$('#cpd').textContent='Скопійовано — встав у повідомлення вчителеві.'}
+ catch(e){$('#cpd').textContent=t}
+};
+
+/* ---------- запуск ---------- */
+function start(d){
+ let x=d&&d.p1?d:null;
+ if(!x){try{x=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}}
+ if(x&&Array.isArray(x.p1))S=Object.assign(fresh(),x);
+ window.claude?.hot?.snapshot?.(()=>S);
+ const nx=S.p4.findIndex(v=>!v);act=nx<0?0:nx;
+ paint();
+ if(S.done){showResults();$('#nm').disabled=$('#kl').disabled=true}
+}
+const h=window.claude?.hot;
+if(h?.ready)h.ready(start);else start(h?.data??{});
+}
+</script>
+</body>
+</html>
