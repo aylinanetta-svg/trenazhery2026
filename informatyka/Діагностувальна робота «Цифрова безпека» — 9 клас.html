@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Діагностувальна робота «Цифрова безпека» — 9 клас</title>
+<meta name="claude:search" content="Інтерактивний аркуш діагностувальної (контрольної) роботи з інформатики для 9 класу з теми «Цифрова безпека». Учень відповідає на тест з однією правильною відповіддю, встановлює відповідності з одним зайвим варіантом і заповнює пропуски в тексті. Бали автоматично переводяться в 12-бальну шкалу, результат можна завантажити як зображення.">
+<style>
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+:root{--bg:#f4f6fa;--ink:#152033;--mut:#5b6678;--pri:#1d4ed8;--pri2:#1e40af;--acc:#f59e0b;--ok:#15803d;--bad:#b91c1c;--card:#fff;--line:#d9e0ea;--soft:#eaf0fb}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Segoe UI",Roboto,Arial,sans-serif}
+button,select,input{font:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:9px 16px;min-height:44px}
+button:hover{border-color:var(--pri)}
+button.pri{background:var(--pri);border-color:var(--pri);color:#fff;font-weight:600}button.pri:hover{background:var(--pri2)}
+button:disabled{opacity:.55;cursor:not-allowed}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #93c5fd;outline-offset:2px}
+input[type=text]{border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:16px;background:#fff;color:var(--ink);width:100%}
+select{border:1px solid #b8c4d6;border-radius:8px;padding:6px 8px;font-size:16px;background:#fff;color:var(--ink);max-width:100%}
+header{position:sticky;top:0;z-index:20;background:#152033;color:#fff;padding:10px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header .tt{flex:1;min-width:220px;font-weight:700}header .tt small{display:block;font-weight:400;opacity:.8;font-size:13px}
+.pill{border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);border-radius:999px;padding:4px 12px;font-weight:600;white-space:nowrap;font-size:15px}
+.pbar{height:5px;background:#cbd5e1}.pbar i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
+main{max-width:980px;margin:0 auto;padding:22px 16px 60px}
+h1{font-size:32px;line-height:1.15;margin:.2em 0 .3em}h2{font-size:24px;margin:0 0 .3em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+.small{font-size:14px;color:var(--mut)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px}
+.part{margin-top:28px;scroll-margin-top:80px}
+.phead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;border-bottom:3px solid var(--pri);padding-bottom:6px;margin-bottom:12px}
+.phead .small{font-weight:600}
+.jump{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}
+.jump a{color:var(--pri);text-decoration:none;font-weight:600;font-size:15px;border:1px solid var(--line);border-radius:999px;padding:4px 12px;background:#fff}
+.q{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.q .qt{font-weight:600;margin-bottom:8px}
+.q .qn{display:inline-block;min-width:30px;color:var(--pri);font-weight:800}
+.opts{display:grid;gap:6px}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;border-radius:10px;padding:9px 12px;width:100%}
+.opt b{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid #94a3b8;display:grid;place-items:center;font-size:13px;color:var(--mut)}
+.opt.sel{border-color:var(--pri);background:var(--soft)}.opt.sel b{background:var(--pri);border-color:var(--pri);color:#fff}
+.q.ans{border-left:5px solid #93c5fd}
+.q.r{border-left:5px solid var(--ok)}.q.w{border-left:5px solid var(--bad)}
+.mark{float:right;font-weight:800;font-size:14px}
+.mark.r{color:var(--ok)}.mark.w{color:var(--bad)}
+.mt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.ml .it{display:flex;gap:8px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0;background:#f8fafc}
+.ml .it.r{background:#f0fdf4;border-color:#86efac}.ml .it.w{background:#fef2f2;border-color:#fca5a5}
+.ml .it select{flex:none;width:76px;font-weight:700}
+.mr div{border:1px dashed #b8c4d6;border-radius:10px;padding:8px 10px;margin:6px 0;background:#fff}
+.mr b{color:var(--pri);margin-right:6px}
+.txt{line-height:2.3;font-size:17px}
+.txt select{margin:0 2px;font-weight:600}
+.txt select.r{background:#dcfce7;border-color:var(--ok)}.txt select.w{background:#fee2e2;border-color:var(--bad)}
+.bank{background:var(--soft);border-radius:10px;padding:8px 12px;margin-bottom:8px;font-size:15px}
+.bank span{display:inline-block;background:#fff;border:1px solid #c7d2fe;border-radius:6px;padding:1px 8px;margin:2px}
+.res{background:#152033;color:#fff;border-radius:16px;padding:20px}
+.res .big{font-size:56px;font-weight:800;line-height:1}
+.res .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:14px}
+.res .box{background:rgba(255,255,255,.08);border-radius:12px;padding:10px 12px}
+.bar{height:10px;background:rgba(255,255,255,.15);border-radius:999px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--acc)}
+.warn{background:#fff7e6;border:1px solid #f5d08a;border-radius:12px;padding:10px 14px}
+canvas{width:100%;height:auto;border-radius:12px;background:#fff;border:1px solid var(--line)}
+.locked .opt,.locked select{pointer-events:none}
+@media (max-width:700px){.mt,.grid2{grid-template-columns:1fr}h1{font-size:26px}}
+@media print{header,.noprint,.pbar{display:none!important}.q{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header>
+  <div class="tt">Інформатика · 9 клас<small>Контрольна (діагностувальна) робота з теми «Цифрова безпека» (ГР1)</small></div>
+  <div class="pill" id="hWho">👤 —</div>
+  <div class="pill" id="hCnt">0 / 44</div>
+  <div class="pill" id="hTime">⏱ 0:00</div>
+</header>
+<div class="pbar"><i id="pBar"></i></div>
+<main>
+
+<section id="intro">
+  <h1>Діагностувальна робота «Цифрова безпека»</h1>
+  <div class="grid2">
+    <div class="card">
+      <b>Що перевіряємо:</b> діпфейки та їх розпізнавання; пошукові системи зі штучним інтелектом; аналіз медіатекстів і виявлення редагування; запити (промпти) до ШІ-агентів і голосових помічників; маніпуляції та пропаганду в медіа; налагодження мережевих підключень; безпеку та синхронізацію пристроїв.
+      <div class="jump"><a href="#p1">Частина 1 · тест</a><a href="#p2">Частина 2 · відповідності</a><a href="#p3">Частина 3 · пропуски</a></div>
+    </div>
+    <div class="card">
+      <table style="width:100%;font-size:15px;border-collapse:collapse">
+        <tr><td>Частина 1</td><td style="text-align:right">12 × 1 б.</td></tr>
+        <tr><td>Частина 2</td><td style="text-align:right">5 × 4 б.</td></tr>
+        <tr><td>Частина 3</td><td style="text-align:right">3 × 4 б.</td></tr>
+        <tr style="border-top:1px solid var(--line);font-weight:700"><td>Разом</td><td style="text-align:right">44 б. → 12 балів</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="card noprint" id="who">
+    <div class="row">
+      <div style="flex:2;min-width:220px"><label for="inName" class="small">Прізвище та ім’я</label><input type="text" id="inName" maxlength="40" autocomplete="off"></div>
+      <div style="flex:1;min-width:110px"><label for="inCls" class="small">Клас</label><input type="text" id="inCls" maxlength="8" placeholder="9-А" autocomplete="off"></div>
+      <div style="align-self:flex-end"><button class="pri" type="button" id="go">Почати роботу</button></div>
+    </div>
+    <p class="small" id="whoMsg" style="margin:8px 0 0">Відповіді зберігаються автоматично. Після натискання «Завершити роботу» змінити їх буде неможливо.</p>
+  </div>
+</section>
+
+<div id="work" style="display:none">
+  <section class="part" id="p1">
+    <div class="phead"><h2>Частина 1. Оберіть одну правильну відповідь</h2><span class="small">12 завдань · по 1 балу</span></div>
+    <div id="mcq"></div>
+  </section>
+  <section class="part" id="p2">
+    <div class="phead"><h2>Частина 2. Встановіть відповідність</h2><span class="small">5 завдань · по 4 бали (1 бал за пару)</span></div>
+    <p class="small" style="margin-top:0">До кожного пункту ліворуч оберіть букву з правого стовпця. Увага: <b>один варіант праворуч зайвий</b>, кожну букву можна використати лише один раз.</p>
+    <div id="mat"></div>
+  </section>
+  <section class="part" id="p3">
+    <div class="phead"><h2>Частина 3. Заповніть пропуски</h2><span class="small">3 тексти · по 4 бали (1 бал за пропуск)</span></div>
+    <p class="small" style="margin-top:0">Для кожного пропуску оберіть слово зі списку. У кожному списку є <b>два зайві</b> слова.</p>
+    <div id="gap"></div>
+  </section>
+  <div class="card noprint" id="finBox" style="margin-top:24px">
+    <div class="row" style="justify-content:space-between"><div><b id="finTxt"></b><div class="small" id="finHint"></div></div><button class="pri" type="button" id="fin">Завершити роботу</button></div>
+  </div>
+  <section id="result" style="display:none;margin-top:24px">
+    <div class="res" id="resBox"></div>
+    <div class="card noprint" style="margin-top:14px">
+      <canvas id="cv" width="1400" height="900"></canvas>
+      <div class="row" style="margin-top:10px"><button class="pri" type="button" id="dl">Завантажити результат (PNG)</button><button type="button" id="cp">Копіювати результат</button><button type="button" id="pr">Друк / PDF</button><span class="small" id="dlMsg"></span></div>
+      <p class="small">Здай роботу так, як скаже вчитель: прикріпи PNG у Classroom або встав скопійований текст у коментар до завдання.</p>
+      <div class="row"><button type="button" id="reset" class="small">Новий учень (стерти результат на цьому пристрої)</button></div>
+    </div>
+  </section>
+</div>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const L='АБВГДЕ';
+
+/* ================= ЗАВДАННЯ (правильна відповідь — перша) ================= */
+const MCQ=[
+ ['Що таке діпфейк (deepfake)?',['Фото, відео чи аудіо, створене або змінене штучним інтелектом так, ніби людина говорить чи робить те, чого насправді не було','Будь-яке фото, оброблене фільтром у соцмережі','Шкідлива програма, що шифрує файли на комп’ютері','Сторінка в соцмережі без фото профілю']],
+ ['Яка ознака найімовірніше вказує на те, що відео є діпфейком?',['Неприродне кліпання очей, розмиті контури обличчя, рухи губ не збігаються зі звуком','Відео має високу роздільну здатність','Тривалість відео перевищує 5 хвилин','У відео є субтитри']],
+ ['Який головний недолік пошукових систем, керованих штучним інтелектом?',['Вони можуть «галюцинувати»: упевнено подавати неправдиві факти або неіснуючі джерела','Вони не розуміють запитів українською мовою','Вони показують лише рекламу','Вони не вміють відповідати на запитання']],
+ ['Яка перевага ШІ-пошуку порівняно з класичним пошуковиком?',['Він дає стислу відповідь-узагальнення з кількох джерел мовою запиту','Його відповіді завжди на 100 % точні','Він працює без підключення до інтернету','Він не збирає жодних даних про користувача']],
+ ['Як дізнатися, де і коли фото вперше з’явилося в мережі?',['Скористатися зворотним пошуком зображень (Google Lens, TinEye)','Заархівувати фото й порівняти розмір архіву','Перевірити фото антивірусом','Відкрити фото в текстовому редакторі']],
+ ['Який запит (промпт) до ШІ-агента сформульовано найкраще?',['«Ти — вчитель історії. Поясни учню 9 класу причини Першої світової війни у 5 пунктах і вкажи джерела»','«Війна»','«Розкажи все про все»','«Напиши щось цікаве про історію»']],
+ ['Голосовий помічник неправильно зрозумів команду. Що варто зробити?',['Переформулювати коротко й чітко, з ключовими словами: «Постав будильник на сьому ранку»','Повторити ту саму довгу фразу голосніше','Вимкнути інтернет на телефоні','Видалити голосового помічника']],
+ ['Прийом маніпуляції «ефект натовпу» — це…',['переконування тим, що «всі так думають і роблять»','навішування образливих ярликів на опонентів','посилання на офіційну статистику з джерелом','подання кількох різних точок зору']],
+ ['Яка ознака вказує на маніпулятивний заголовок?',['Емоційні слова, ВЕЛИКІ ЛІТЕРИ, знаки оклику й заклик «терміново поширити» без джерела','Указано автора й дату публікації','Є посилання на першоджерело','Нейтральний тон викладу']],
+ ['Ноутбук показує підключення до Wi-Fi, але сайти не відкриваються. Який крок діагностики логічний першим?',['Перевірити, чи є інтернет на інших пристроях, і перезавантажити роутер','Перевстановити операційну систему','Купити новий ноутбук','Назавжди вимкнути антивірус']],
+ ['Для чого в Windows використовують команду ipconfig?',['Щоб переглянути IP-адресу, маску підмережі та основний шлюз мережевого адаптера','Щоб перевірити швидкість процесора','Щоб очистити кошик','Щоб змінити пароль від Wi-Fi']],
+ ['Ви видалили файл у синхронізованій хмарній папці на телефоні. Що станеться?',['Файл зникне й на інших синхронізованих пристроях, але його часто можна відновити з кошика хмари','Файл назавжди залишиться на ноутбуці','Хмара автоматично створить дві нові копії файлу','Нічого: видалення не синхронізується']]];
+const MAT=[
+ {t:'Інструмент перевірки медіа → для чого він потрібен',l:['Зворотний пошук зображень (Google Lens, TinEye)','Перегляд метаданих EXIF','Аналіз рівня помилок ELA (FotoForensics)','Покадровий розбір відео (InVID)'],
+  r:['Знайти, де і коли зображення публікувалося раніше','Дізнатися дату зйомки, модель камери, іноді координати','Виявити ділянки фото, які могли редагувати','Розкласти відео на ключові кадри для подальшої перевірки'],x:'Перевірити орфографію в тексті статті'},
+ {t:'Прийом маніпуляції → приклад',l:['Навішування ярликів','Ефект натовпу','Хибний авторитет','Залякування'],
+  r:['«Цей закон можуть підтримувати лише зрадники!»','«Мільйони людей уже купили — не відставай!»','«Відомий співак радить лікувати застуду содою»','«Якщо не поширите це повідомлення, станеться біда!»'],x:'«За даними Держстату за 2025 рік, кількість…» (з посиланням на джерело)'},
+ {t:'Проблема з мережею → що зробити',l:['Треба перевірити, чи «відповідає» сайт або сервер','Треба дізнатися IP-адресу свого комп’ютера','Ноутбук не бачить жодної мережі Wi-Fi','Сайти відкриваються за IP-адресою, але не за назвою'],
+  r:['Виконати команду ping','Виконати команду ipconfig','Перевірити, чи не ввімкнено режим польоту і чи працює адаптер Wi-Fi','Змінити DNS-сервер у налаштуваннях підключення'],x:'Дефрагментувати жорсткий диск'},
+ {t:'Частина промпту → приклад',l:['Роль','Завдання','Контекст (для кого)','Формат відповіді'],
+  r:['«Ти — досвідчений учитель фізики»','«Поясни закон Ома»','«…для учня 9 класу, який пропустив урок»','«…у вигляді таблиці з трьома стовпцями»'],x:'«Привіт! Як справи?»'},
+ {t:'Загроза → спосіб захисту',l:['Загублено телефон із синхронізованими паролями','Зловмисник дізнався пароль від акаунта','Робота на шкільному комп’ютері','Випадково видалено файл у синхронізованій папці'],
+  r:['Віддалено заблокувати пристрій і вийти з акаунта через «Знайти пристрій»','Двоетапна перевірка (2FA)','Вийти з акаунта й не зберігати пароль у браузері','Відновити з кошика хмари або з історії версій'],x:'Вимкнути монітор після уроку'}];
+const GAP=[
+ {t:'Діпфейки та ШІ-пошук',s:['Відео, у якому обличчя чи голос людини підробили за допомогою ШІ, називають ',0,'. Відповіді ШІ-пошуковиків треба перевіряти, бо модель може ',1,', тобто вигадувати факти. Перевіряючи інформацію, варто знайти ',2,' і порівняти дані з ',3,' джерелами.'],
+  b:['діпфейком','галюцинувати','першоджерело','кількома незалежними','мемом','архівувати']},
+ {t:'Промпти та маніпуляції',s:['Запит до ШІ-агента називають ',0,'. Щоб отримати потрібний результат, у запиті вказують роль, завдання, ',1,' і формат відповіді. Якщо відповідь не влаштовує, запит ',2,'. Пропаганда часто впливає не на розум, а на ',3,' людини.'],
+  b:['промптом','контекст','уточнюють','емоції','драйвером','пароль']},
+ {t:'Мережа та синхронізація',s:['Команда ',0,' перевіряє, чи доступний вузол мережі. Синхронізація між пристроями можлива, якщо на них виконано вхід в один ',1,' і є інтернет. Синхронізація — це не ',2,': видалений файл зникне всюди. ',3,' захищає акаунт, навіть якщо пароль украдено.'],
+  b:['ping','обліковий запис','резервна копія','Двоетапна перевірка','фішинг','браузер']}];
+const TOTAL=MCQ.length+MAT.length*4+GAP.length*4;
+
+/* ================= СТАН ================= */
+const KEY='diagn9-cyfrova-bezpeka';
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const idx=n=>[...Array(n).keys()];
+function fresh(){return{name:'',cls:'',t0:0,t1:0,done:false,
+  ord:{mq:shuf(idx(MCQ.length)),mo:MCQ.map(q=>shuf(idx(q[1].length))),mr:MAT.map(m=>shuf(idx(5))),gb:GAP.map(g=>shuf(idx(g.b.length)))},
+  a:{mq:{},mt:MAT.map(()=>({})),gp:GAP.map(()=>({}))}}}
+let S=fresh();
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.ord&&s.a&&s.ord.mq.length===MCQ.length)S=s}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+/* ================= РЕНДЕР ================= */
+function rMCQ(){$('#mcq').innerHTML=S.ord.mq.map((qi,n)=>{const q=MCQ[qi],a=S.a.mq[qi];let cls=a!=null?'ans':'',mk='';
+  if(S.done){const ok=a===0;cls=ok?'r':'w';mk=`<span class="mark ${ok?'r':'w'}">${ok?'✓ 1 б.':'✗ 0 б.'}</span>`}
+  return `<div class="q ${cls}" id="mq${qi}">${mk}<div class="qt"><span class="qn">${n+1}.</span>${esc(q[0])}</div><div class="opts">${S.ord.mo[qi].map((oi,k)=>`<button type="button" class="opt ${a===oi?'sel':''}" data-q="${qi}" data-o="${oi}"><b>${L[k]}</b><span>${esc(q[1][oi])}</span></button>`).join('')}</div></div>`}).join('')}
+function rMAT(){$('#mat').innerHTML=MAT.map((m,mi)=>{const right=m.r.concat([m.x]),ord=S.ord.mr[mi],a=S.a.mt[mi];
+  const letterOf=ri=>L[ord.indexOf(ri)];let got=0;
+  const left=m.l.map((t,li)=>{const v=a[li];let c='';if(S.done){const ok=v===li;if(ok)got++;c=ok?'r':'w'}
+    return `<div class="it ${c}"><span><b>${li+1}.</b> ${esc(t)}</span><select data-m="${mi}" data-l="${li}" aria-label="Відповідь до пункту ${li+1}"><option value="">—</option>${ord.map((ri,k)=>`<option value="${ri}" ${v===ri?'selected':''}>${L[k]}</option>`).join('')}</select></div>`}).join('');
+  const rt=ord.map((ri,k)=>`<div><b>${L[k]}</b>${esc(right[ri])}</div>`).join('');
+  return `<div class="q ${S.done?(got===4?'r':'w'):''}"><span class="mark ${S.done?(got===4?'r':'w'):''}">${S.done?got+' / 4 б.':''}</span><div class="qt"><span class="qn">${MCQ.length+mi+1}.</span>${esc(m.t)}</div><div class="mt"><div class="ml">${left}</div><div class="mr">${rt}</div></div></div>`}).join('')}
+function rGAP(){$('#gap').innerHTML=GAP.map((g,gi)=>{const a=S.a.gp[gi],ord=S.ord.gb[gi];let got=0;
+  const txt=g.s.map(p=>{if(typeof p==='string')return esc(p);const v=a[p];let c='';if(S.done){const ok=v===p;if(ok)got++;c=ok?'r':'w'}
+    return `<select class="${c}" data-g="${gi}" data-p="${p}" aria-label="Пропуск ${p+1}"><option value="">(${p+1}) ……</option>${ord.map(bi=>`<option value="${bi}" ${v===bi?'selected':''}>${esc(g.b[bi])}</option>`).join('')}</select>`}).join('');
+  return `<div class="q ${S.done?(got===4?'r':'w'):''}"><span class="mark ${S.done?(got===4?'r':'w'):''}">${S.done?got+' / 4 б.':''}</span><div class="qt"><span class="qn">${MCQ.length+MAT.length+gi+1}.</span>${esc(g.t)}</div><div class="bank">Слова: ${ord.map(bi=>`<span>${esc(g.b[bi])}</span>`).join('')}</div><div class="txt">${txt}</div></div>`}).join('')}
+function answered(){let n=Object.keys(S.a.mq).length;S.a.mt.forEach(m=>n+=Object.keys(m).length);S.a.gp.forEach(g=>n+=Object.keys(g).length);return n}
+function upd(){const n=answered();$('#hCnt').textContent=`${n} / ${TOTAL}`;$('#pBar').style.width=(n/TOTAL*100)+'%';
+  $('#hWho').textContent='👤 '+(S.name?S.name+(S.cls?', '+S.cls:''):'—');
+  if(!S.done){$('#finTxt').textContent=n<TOTAL?`Відповідей: ${n} з ${TOTAL}`:'Усі відповіді заповнено ✓';$('#finHint').textContent=n<TOTAL?'Перевір пропущені завдання: незаповнені відповіді оцінюються в 0 балів.':'Перевір себе ще раз і натисни «Завершити роботу».'}}
+function renderAll(){rMCQ();rMAT();rGAP();upd();$('#work').classList.toggle('locked',S.done)}
+
+/* ================= ПОДІЇ ================= */
+$('#mcq').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b||S.done)return;S.a.mq[+b.dataset.q]=+b.dataset.o;save();
+  const qi=+b.dataset.q;$$(`#mq${qi} .opt`).forEach(x=>x.classList.toggle('sel',x===b));$('#mq'+qi).classList.add('ans');upd()});
+$('#mat').addEventListener('change',e=>{const s=e.target.closest('select');if(!s||S.done)return;const m=S.a.mt[+s.dataset.m],li=+s.dataset.l;
+  if(s.value===''){delete m[li]}else{const v=+s.value;for(const k in m)if(m[k]===v&&+k!==li){delete m[k]}m[li]=v}save();rMAT();upd()});
+$('#gap').addEventListener('change',e=>{const s=e.target.closest('select');if(!s||S.done)return;const g=S.a.gp[+s.dataset.g],p=+s.dataset.p;
+  if(s.value===''){delete g[p]}else{const v=+s.value;for(const k in g)if(g[k]===v&&+k!==p){delete g[k]}g[p]=v}save();rGAP();upd()});
+
+/* ================= СТАРТ / ТАЙМЕР ================= */
+$('#inName').value=S.name;$('#inCls').value=S.cls;
+function begin(){$('#who').style.display='none';$('#work').style.display='block';renderAll();if(S.done)showResult()}
+$('#go').onclick=()=>{const n=$('#inName').value.trim(),c=$('#inCls').value.trim();if(n.length<3){$('#whoMsg').innerHTML='<b style="color:var(--bad)">Впиши прізвище та ім’я.</b>';return}
+  S.name=n;S.cls=c;if(!S.t0)S.t0=Date.now();save();begin();$('#p1').scrollIntoView({behavior:'smooth'})};
+const fmtT=ms=>{const s=Math.max(0,Math.round(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+setInterval(()=>{if(S.t0)$('#hTime').textContent='⏱ '+fmtT((S.done?S.t1:Date.now())-S.t0)},1000);
+
+/* ================= ОЦІНЮВАННЯ ================= */
+function score(){const p1=MCQ.reduce((a,q,i)=>a+(S.a.mq[i]===0?1:0),0);
+  const p2=MAT.reduce((a,m,mi)=>a+m.l.reduce((b,t,li)=>b+(S.a.mt[mi][li]===li?1:0),0),0);
+  const p3=GAP.reduce((a,g,gi)=>a+[0,1,2,3].reduce((b,p)=>b+(S.a.gp[gi][p]===p?1:0),0),0);
+  const raw=p1+p2+p3,g=Math.max(1,Math.round(raw/TOTAL*12));return{p1,p2,p3,raw,g}}
+const lvl=g=>g>=10?'високий':g>=7?'достатній':g>=4?'середній':'початковий';
+let finArm=false;
+$('#fin').onclick=()=>{if(S.done)return;const n=answered();
+  if(!finArm){finArm=true;$('#fin').textContent=n<TOTAL?`Без відповіді: ${TOTAL-n}. Точно завершити?`:'Натисни ще раз для підтвердження';setTimeout(()=>{finArm=false;if(!S.done)$('#fin').textContent='Завершити роботу'},5000);return}
+  S.done=true;S.t1=Date.now();save();renderAll();showResult();$('#result').scrollIntoView({behavior:'smooth'})};
+function showResult(){$('#finBox').style.display='none';$('#result').style.display='block';const r=score();
+  const bx=(t,v,m)=>`<div class="box"><div class="small" style="color:#cbd5e1">${t}</div><b style="font-size:22px">${v} / ${m}</b><div class="bar"><i style="width:${v/m*100}%"></i></div></div>`;
+  $('#resBox').innerHTML=`<div class="row" style="justify-content:space-between;align-items:flex-end"><div><div class="small" style="color:#cbd5e1">${esc(S.name)}${S.cls?', '+esc(S.cls):''}</div><div class="big">${r.g} <span style="font-size:24px">/ 12</span></div><div>Рівень: <b>${lvl(r.g)}</b> · ${r.raw} з ${TOTAL} балів · ${Math.round(r.raw/TOTAL*100)} %</div></div><div class="small" style="color:#cbd5e1">Час виконання: ${fmtT(S.t1-S.t0)}<br>${new Date(S.t1).toLocaleString('uk-UA')}</div></div>
+   <div class="grid">${bx('Частина 1. Тест',r.p1,12)}${bx('Частина 2. Відповідності',r.p2,20)}${bx('Частина 3. Пропуски',r.p3,12)}</div>
+   <p class="small" style="color:#cbd5e1;margin-bottom:0">Біля кожного завдання вище позначено ✓ або ✗ і кількість балів.</p>`;drawCard(r)}
+function code(r){const s=S.name+'|'+r.raw+'|'+S.t1;let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return 'CB9-'+h.toString(36).toUpperCase().slice(0,6)}
+function drawCard(r){const c=$('#cv').getContext('2d'),W=1400,H=900;c.fillStyle='#fff';c.fillRect(0,0,W,H);
+  c.fillStyle='#152033';c.fillRect(0,0,W,150);c.fillStyle='#fff';c.font='bold 44px Arial';c.textAlign='left';c.fillText('Діагностувальна робота «Цифрова безпека»',60,80);
+  c.font='26px Arial';c.fillStyle='#cbd5e1';c.fillText('Інформатика · 9 клас · ГР1',60,122);
+  c.fillStyle='#152033';c.font='bold 46px Arial';c.fillText(S.name,60,240);c.font='28px Arial';c.fillStyle='#5b6678';c.fillText((S.cls?'Клас '+S.cls+' · ':'')+new Date(S.t1).toLocaleString('uk-UA')+' · час: '+fmtT(S.t1-S.t0),60,285);
+  c.fillStyle='#eaf0fb';c.beginPath();c.roundRect?c.roundRect(60,330,380,260,20):c.rect(60,330,380,260);c.fill();
+  c.fillStyle='#1d4ed8';c.textAlign='center';c.font='bold 150px Arial';c.fillText(r.g,250,490);c.font='28px Arial';c.fillStyle='#152033';c.fillText('з 12 · рівень '+lvl(r.g),250,555);
+  c.textAlign='left';[['Частина 1. Тест (вибір відповіді)',r.p1,12],['Частина 2. Встановлення відповідностей',r.p2,20],['Частина 3. Заповнення пропусків',r.p3,12]].forEach(([t,v,m],i)=>{const y=360+i*85;
+    c.fillStyle='#152033';c.font='26px Arial';c.fillText(t,500,y+20);c.font='bold 26px Arial';c.textAlign='right';c.fillText(v+' / '+m,1340,y+20);c.textAlign='left';
+    c.fillStyle='#e2e8f0';c.fillRect(500,y+36,840,16);c.fillStyle='#f59e0b';c.fillRect(500,y+36,840*v/m,16)});
+  c.fillStyle='#152033';c.font='bold 30px Arial';c.fillText('Разом: '+r.raw+' з '+TOTAL+' балів ('+Math.round(r.raw/TOTAL*100)+' %)',500,640);
+  c.font='20px Arial';c.fillStyle='#5b6678';
+  const wrong=[];S.ord.mq.forEach((qi,n)=>{if(S.a.mq[qi]!==0)wrong.push(n+1)});MAT.forEach((m,mi)=>{if(m.l.some((t,li)=>S.a.mt[mi][li]!==li))wrong.push(MCQ.length+mi+1)});GAP.forEach((g,gi)=>{if([0,1,2,3].some(p=>S.a.gp[gi][p]!==p))wrong.push(MCQ.length+MAT.length+gi+1)});
+  c.fillText('Завдання з помилками: '+(wrong.length?wrong.join(', '):'немає 🎉'),60,700);
+  c.fillText('Код перевірки: '+code(r),60,H-50);}
+let DLS=null;try{if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{DLS=d;if(d)$('#pr').style.display='none'}).catch(()=>{})}catch(e){}
+$('#dl').onclick=async()=>{const fn='Діагностувальна_Цифрова_безпека_'+S.name.replace(/[^\p{L}\d]+/gu,'_')+'.png';
+  try{if(DLS){const blob=await new Promise(r=>$('#cv').toBlob(r,'image/png'));await DLS.save({filename:fn,data:blob});return}
+    const a=document.createElement('a');a.download=fn;a.href=$('#cv').toDataURL('image/png');document.body.appendChild(a);a.click();a.remove()}catch(e){if(!e||e.code!=='declined')$('#dlMsg').textContent='Не вдалося завантажити. Зроби знімок екрана результату.'}};
+$('#cp').onclick=()=>{const r=score();const t=`Діагностувальна робота «Цифрова безпека», 9 клас\n${S.name}${S.cls?', '+S.cls:''}\nЧастина 1: ${r.p1}/12; Частина 2: ${r.p2}/20; Частина 3: ${r.p3}/12\nРазом: ${r.raw}/${TOTAL} → оцінка ${r.g} (${lvl(r.g)})\nЧас: ${fmtT(S.t1-S.t0)} · ${new Date(S.t1).toLocaleString('uk-UA')}\nКод: ${code(r)}`;
+  const ok=()=>$('#dlMsg').textContent='Скопійовано ✓';if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,fb);else fb();
+  function fb(){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');ok()}catch(e){}ta.remove()}};
+$('#pr').onclick=()=>window.print();
+let rsArm=false;$('#reset').onclick=()=>{if(!rsArm){rsArm=true;$('#reset').textContent='Натисни ще раз: результат буде стерто';setTimeout(()=>{rsArm=false;$('#reset').textContent='Новий учень (стерти результат на цьому пристрої)'},4000);return}
+  try{localStorage.removeItem(KEY)}catch(e){}location.reload()};
+if(S.name)begin();
+}
+</script>
+</body>
+</html>
