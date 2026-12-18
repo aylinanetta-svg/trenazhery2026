@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Діагностувальна робота: Чуття гармонії у слові</title>
+<meta name="claude:search" content="Інтерактивний аркуш для діагностувальної роботи з української літератури у 6 класі: учень обирає одну з двох тем і збирає есе з речень із пропусками, випадних списків і власних дописів. Сторінка фіксує переходи в інші вкладки, не дає копіювати завдання, робить попередню самооцінку за 12-бальною шкалою і формує мініаркуш із готовим твором для надсилання в Google Клас.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat+Alternates:wght@600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1a1f);--ink:light-dark(#14262c,#e9f1f2);--mut:light-dark(#5a6d72,#9fb3b7);--sea:#0f4c5c;--sea2:light-dark(#e6f1f3,#123843);--pop:#d94f3d;--line:light-dark(#d5e2e5,#24444d);--card:light-dark(#f6fafb,#10262d);--ok:#2f8f5b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Montserrat Alternates",Nunito,sans-serif;line-height:1.1;margin:0}
+button{font:inherit;cursor:pointer}
+.wrap{max-width:980px;margin:0 auto;padding:0 18px}
+.nosel{-webkit-user-select:none;user-select:none}
+input,textarea,select{font:inherit;font-size:16px;color:var(--ink)}
+input,textarea{-webkit-user-select:text;user-select:text}
+:focus-visible{outline:3px solid var(--pop);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media print{body>*{display:none!important}body::after{content:"Друк завдання вимкнено.";display:block;padding:40px}}
+</style>
+</head>
+<body class="nosel">
+
+<style>
+header{background:var(--sea);color:#fff;position:relative;overflow:hidden}
+header .wrap{padding-top:34px;padding-bottom:58px;position:relative;z-index:1}
+.kicker{font-weight:700;opacity:.85;margin:0 0 10px}
+header h1{font-size:clamp(28px,5vw,46px);max-width:16ch}
+header p.sub{margin:14px 0 0;max-width:60ch;opacity:.92}
+header svg.waves{position:absolute;left:0;right:0;bottom:-2px;width:100%;height:60px}
+#swbadge{position:fixed;top:10px;right:10px;z-index:30;background:var(--pop);color:#fff;font-weight:800;border-radius:999px;padding:6px 14px;font-size:14px;display:none;box-shadow:0 4px 14px #0003}
+</style>
+<div id="swbadge" role="status"></div>
+<header>
+  <div class="wrap">
+    <p class="kicker">Українська література · 6 клас · Діагностувальна робота</p>
+    <h1>«Чуття гармонії у слові»: збери своє есе</h1>
+    <p class="sub">Обери тему, заповни пропуски, вибери правильні варіанти й допиши власні думки. Наприкінці отримаєш мініаркуш із готовим есе — надішли його в Google Клас.</p>
+  </div>
+  <svg class="waves" viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30 Q150 0 300 30 T600 30 T900 30 T1200 30 V60 H0Z" fill="var(--bg)"/><path d="M0 40 Q150 15 300 40 T600 40 T900 40 T1200 40" fill="none" stroke="#ffffff55" stroke-width="2"/></svg>
+</header>
+
+<style>
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin:26px 0 8px;padding:0;list-style:none}
+.rules li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:15px}
+.rules b{display:block;font-size:16px;margin-bottom:2px}
+</style>
+<main class="wrap">
+<ul class="rules">
+  <li><b>Пиши сам(а)</b>Вставлення тексту й копіювання завдань вимкнено.</li>
+  <li><b>Не виходь зі сторінки</b>Кожен перехід в іншу вкладку чи вікно фіксується й буде видно вчителеві.</li>
+  <li><b>Чернетка зберігається</b>Якщо сторінка перезавантажиться, твої відповіді залишаться.</li>
+</ul>
+
+<style>
+#start{margin:26px 0}
+.who{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;margin:12px 0 22px}
+.who label{display:block;font-weight:700;font-size:15px;margin-bottom:4px}
+.who input{width:100%;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--bg)}
+.topics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.topic{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:20px;color:var(--ink);display:grid;grid-template-columns:64px 1fr;gap:14px;align-items:start;min-height:150px}
+.topic[aria-pressed=true]{border-color:var(--pop);box-shadow:0 0 0 3px #d94f3d33}
+.topic h3{font-size:19px;margin-bottom:6px}
+.topic span{font-size:15px;color:var(--mut)}
+.btn{background:var(--pop);color:#fff;border:0;border-radius:12px;padding:13px 22px;font-weight:800;min-height:48px}
+.btn.alt{background:var(--sea)}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.err{color:var(--pop);font-weight:700;min-height:1.6em;margin:8px 0}
+</style>
+<section id="start">
+  <h2 style="font-size:26px">1. Хто ти і яку тему обираєш?</h2>
+  <div class="who">
+    <div><label for="pName">Прізвище та ім’я</label><input id="pName" autocomplete="off" placeholder="Наприклад: Коваленко Оксана"></div>
+    <div><label for="pClass">Клас</label><input id="pClass" autocomplete="off" placeholder="6-А"></div>
+  </div>
+  <div class="topics" id="topics"></div>
+  <p class="err" id="startErr"></p>
+  <button class="btn" id="go">Почати роботу</button>
+</section>
+
+<style>
+#work{display:none;margin:10px 0 40px}
+.bar{position:sticky;top:0;z-index:20;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line);display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.bar .track{flex:1 1 200px;height:12px;background:var(--sea2);border-radius:99px;overflow:hidden}
+.bar .fill{height:100%;width:0;background:var(--sea);transition:width .3s}
+.bar small{font-weight:700;color:var(--mut)}
+.chosen{margin:20px 0 8px;font-size:15px;color:var(--mut)}
+.chosen b{color:var(--ink);font-size:18px;display:block}
+.bank{background:var(--sea2);border-radius:14px;padding:12px 14px;margin:14px 0}
+.bank p{margin:0 0 8px;font-size:14px;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:7px 12px;font-size:14px;color:var(--ink);min-height:36px}
+.para{border:1px solid var(--line);border-radius:18px;padding:18px 20px;margin:18px 0;background:var(--card)}
+.para h3{font-size:20px;color:var(--sea);margin-bottom:4px}
+:root[data-theme=dark] .para h3{color:#7cc4d4}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .para h3{color:#7cc4d4}}
+.para .hint{font-size:14px;color:var(--mut);margin:0 0 10px}
+.flow{line-height:2.4}
+.flow select,.flow input{border:0;border-bottom:2px dashed var(--sea);background:var(--sea2);border-radius:8px 8px 0 0;padding:4px 8px;margin:0 2px;max-width:100%;min-height:40px}
+.flow select{cursor:pointer;font-weight:700}
+.flow .filled{border-bottom-style:solid}
+.area{display:block;margin:6px 0 4px;line-height:1.55}
+.area textarea{width:100%;min-height:92px;resize:vertical;border:2px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg)}
+.area textarea:focus{border-color:var(--sea)}
+.cnt{display:block;font-size:13px;color:var(--mut);text-align:right;line-height:1.4}
+.cnt.ok{color:var(--ok);font-weight:700}
+.miss{outline:3px solid var(--pop)!important;outline-offset:2px}
+.locked .flow select,.locked .flow input,.locked textarea{pointer-events:none;opacity:.8}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+</style>
+<section id="work" aria-live="polite">
+  <div class="bar"><div class="track"><div class="fill" id="fill"></div></div><small id="prog">0%</small><small id="timer">⏱ 00:00</small></div>
+  <div class="chosen" id="chosen"></div>
+  <div class="bank" id="bank"></div>
+  <div id="paras"></div>
+  <p class="err" id="workErr"></p>
+  <div class="actions"><button class="btn" id="finish">Зібрати есе та перевірити</button><button class="btn ghost" id="change">Змінити тему</button></div>
+</section>
+
+<style>
+#result{display:none;margin:10px 0 60px}
+.score{display:grid;grid-template-columns:minmax(0,180px) 1fr;gap:22px;align-items:center;background:var(--sea);color:#fff;border-radius:20px;padding:22px}
+.score .big{font-family:"Montserrat Alternates",sans-serif;font-size:64px;line-height:1;text-align:center}
+.score .big small{display:block;font-size:15px;font-family:Nunito,sans-serif;opacity:.85;margin-top:6px}
+.crit{list-style:none;margin:0;padding:0;font-size:15px}
+.crit li{display:grid;grid-template-columns:1fr 70px;gap:10px;padding:4px 0;border-bottom:1px solid #ffffff2a}
+.crit .r{text-align:right;font-weight:800}
+.note{background:#fff3f1;color:#6b1f15;border-left:6px solid var(--pop);border-radius:12px;padding:14px 16px;margin:18px 0;font-weight:600}
+:root[data-theme=dark] .note{background:#3a1814;color:#ffd9d2}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .note{background:#3a1814;color:#ffd9d2}}
+#sheetImg{width:100%;max-width:760px;display:block;margin:16px auto;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 30px #0002;-webkit-user-select:auto;user-select:auto}
+.send{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 20px}
+.send ol{margin:6px 0 0;padding-left:22px}
+@media(max-width:560px){.score{grid-template-columns:1fr}}
+</style>
+<section id="result">
+  <h2 style="font-size:26px;margin:26px 0 14px">Твій результат</h2>
+  <div class="score"><div class="big" id="sc">0<small>з 12 · попередня</small></div><ul class="crit" id="crit"></ul></div>
+  <div class="note">Це лише попередня самооцінка, яку виставив аркуш автоматично. Остаточну оцінку поставить учитель після перевірки твого есе в Google Класі (грамотність, логічність, самостійність і глибину думки оцінює тільки вчитель).</div>
+  <h2 style="font-size:22px;margin:24px 0 4px">Мініаркуш із готовим есе</h2>
+  <img id="sheetImg" alt="Мініаркуш із готовим есе">
+  <div class="actions" style="justify-content:center"><button class="btn alt" id="dlPng">Завантажити мініаркуш (PNG)</button><button class="btn ghost" id="cpTxt">Копіювати текст есе</button></div>
+  <p class="err" id="resMsg" style="text-align:center;color:var(--ok)"></p>
+  <div class="send"><b>Як надіслати в Google Клас</b>
+    <ol>
+      <li>Натисни «Завантажити мініаркуш». Якщо кнопка не спрацювала — натисни правою кнопкою миші (або затисни пальцем) на мініаркуші й обери «Зберегти зображення», або зроби знімок екрана.</li>
+      <li>Відкрий завдання в Google Класі → «Додати або створити» → «Файл» і прикріпи зображення.</li>
+      <li>За бажанням встав текст есе в коментар до завдання (кнопка «Копіювати текст есе»).</li>
+      <li>Натисни «Здати».</li>
+    </ol>
+  </div>
+</section>
+</main>
+
+<style>
+.modal{position:fixed;inset:0;background:#0009;display:none;place-items:center;z-index:50;padding:16px}
+.modal>div{background:var(--bg);color:var(--ink);border-radius:18px;padding:22px;max-width:460px;width:100%}
+.modal h3{font-size:20px;margin-bottom:8px}
+</style>
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div><h3 id="mT"></h3><p id="mB"></p><div class="actions" id="mA"></div></div></div>
+
+<script>
+{
+const TOPICS=[
+{id:1,short:'Леся Українка',title:'Образ мужньої, сильної духом дівчинки, її життєрадісний погляд на світ, вільнолюбство в поезіях Лесі Українки',
+ works:'«Як дитиною, бувало…», «Мрії», «Тиша морська», «Співець»',
+ icon:'<svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="#0f4c5c"/><path d="M14 44 Q23 38 32 44 T50 44" stroke="#fff" stroke-width="3" fill="none"/><path d="M32 14 V40 M32 16 L46 36 H32Z" fill="#d94f3d" stroke="#fff" stroke-width="2"/></svg>',
+ kw:[/мужн/i,/сил[аьиоу]\s*дух|сильн/i,/дух/i,/життєрадісн/i,/вільн|воля|свобод/i,/мрі[яїй]/i,/сміял|сміх/i,/горд/i,/терпі|терпл/i,/незламн|не здава/i,/відваж|смілив/i,/оптиміз/i,/красу|краса|гармоні/i],
+ bank:['мужня','сильна духом','життєрадісна','незламна','горда','терпляча','мрійлива','вільнолюбна','не скаржилася','сміялася крізь біль','любила життя','гармонія людини і природи'],
+ paras:[
+  {h:'Назва есе',hint:'Придумай коротку виразну назву.',title:true,p:[{i:'t0',ph:'наприклад: «Сміятися, щоб не плакати»',w:34}]},
+  {h:'Вступ',hint:'Познайом читача з поетесою та сформулюй головну думку.',p:['Леся Українка — ',{s:'a1',o:['відома українська художниця','видатна українська поетеса','сучасна дитяча письменниця'],c:1},'. Її справжнє ім’я — ',{i:'a2',ph:'ім’я та прізвище',ck:/лари?с.*косач|косач.*лари?с/i,w:22},'. Велику роль у вихованні майбутньої поетеси відіграла родина, а особливо мати — письменниця ',{i:'a3',ph:'псевдонім мами',ck:/пчілк/i,w:18},'. Ще в дитинстві Леся ',{s:'a4',o:['ніколи не знала труднощів','тяжко захворіла, але не впала духом','покинула навчання і перестала писати'],c:1},'. Тому в її поезіях постає образ дівчинки — ',{i:'a5',ph:'яка вона? 2–3 риси',w:30},'. ',{a:'a6',ph:'Допиши своє речення: чому, на твою думку, цей образ важливий і сьогодні? (почни з великої літери)',m:10}]},
+  {h:'Основна частина. Аргумент 1',hint:'Доведи свою думку прикладом із вірша.',p:['Найяскравіше сила духу маленької Лесі розкривається у вірші «',{s:'b1',o:['Тиша морська','Як дитиною, бувало…','Співець'],c:1},'». Коли дівчинка падала і їй було боляче, вона ',{s:'b2',o:['голосно плакала й кликала маму','не признавалася, що їй болить','ображалася на всіх довкола'],c:1},'. Про це свідчать рядки: «',{i:'b3',ph:'випиши з пам’яті рядки з вірша',ck:/сміял/i,w:42},'». Ці рядки доводять, що Леся ',{a:'b4',ph:'допиши: якою вона була, чого навчилася змалку…',m:12}]},
+  {h:'Основна частина. Аргумент 2',hint:'Обери ще одну поезію і розкажи, як у ній виявляється життєрадісний погляд на світ.',p:['Життєрадісний погляд на світ, мрії та любов до краси відчуваємо й у поезії «',{s:'c1',o:['Мрії','Тиша морська','Співець'],c:-1},'». У ній ',{a:'c2',ph:'Що відчуває ліричний герой? Які картини, образи, мрії ти пам’ятаєш? Що тебе вразило? (3–4 речення)',m:25}]},
+  {h:'Основна частина. Вільнолюбство',hint:'Поясни поняття своїми словами.',p:['Леся Українка змалку була вільнолюбною людиною. Для мене вільнолюбство — це ',{a:'d1',ph:'допиши, що означає для тебе це слово',m:8},' Цю рису я бачу в поезіях Лесі, бо ',{a:'d2',ph:'поясни своїми словами',m:10}]},
+  {h:'Висновок',hint:'Підсумуй і скажи, що відкрив(ла) для себе.',p:[{s:'e1',o:['Отже,','Підсумовуючи,','Таким чином,'],c:-1},' образ мужньої дівчинки з поезій Лесі Українки вчить мене ',{a:'e2',ph:'чого саме? (не здаватися, …)',m:10},' Мене особисто найбільше вразило ',{a:'e3',ph:'що саме і чому',m:8}]}
+ ]},
+{id:2,short:'Станіслав Чернілевський',title:'Образ рідної людини та важливість родинних цінностей у творах Станіслава Чернілевського',
+ works:'«Теплота родинного інтиму…», «Забула внучка в баби черевички…»',
+ icon:'<svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="#0f4c5c"/><path d="M16 32 L32 18 L48 32 V48 H16Z" fill="#fff"/><path d="M32 44 C22 37 25 29 32 34 C39 29 42 37 32 44Z" fill="#d94f3d"/></svg>',
+ kw:[/родин|сім.?[яї]/i,/любов|люб[лия]/i,/добр/i,/бабус|баб[иуі]/i,/онук|внучк/i,/духовн/i,/тепл/i,/турбот/i,/рідн/i,/пам.?ят/i,/ніжн/i,/повага|поважа/i,/традиці/i,/вдячн/i],
+ bank:['любов','доброта','турбота','ніжність','повага до старших','родинне тепло','рідна домівка','бабуся','онука','пам’ять','висока духовність','вдячність'],
+ paras:[
+  {h:'Назва есе',hint:'Придумай коротку виразну назву.',title:true,p:[{i:'t0',ph:'наприклад: «Тепло, що гріє все життя»',w:34}]},
+  {h:'Вступ',hint:'Познайом читача з поетом і сформулюй головну думку.',p:['Станіслав Чернілевський — ',{s:'a1',o:['давньогрецький байкар','сучасний український поет','автор пригодницьких романів'],c:1},'. У своїх віршах він часто пише про ',{s:'a2',o:['далекі космічні подорожі','родину, любов і доброту','війни та битви давнини'],c:1},'. Для кожної людини родина — це ',{a:'a3',ph:'допиши, що для тебе означає родина',m:10}]},
+  {h:'Основна частина. Аргумент 1',hint:'Розкажи про почуття, які оспівує поет.',p:['У поезії «Теплота родинного інтиму…» автор оспівує ',{s:'b1',o:['багатство й славу','любов, доброту та високу духовність','суперечки й образи'],c:1},'. Найбільше мені запам’ятався образ ',{i:'b2',ph:'кого? чого? (мами, дому…)',w:24},', тому що ',{a:'b3',ph:'поясни, чим він тебе зворушив',m:15}]},
+  {h:'Основна частина. Аргумент 2',hint:'Розкрий образ рідної людини.',p:['У вірші «Забула внучка в баби черевички…» постає образ ',{s:'c1',o:['суворого вчителя','люблячої бабусі','казкової чарівниці'],c:1},'. Забуті онукою черевички для бабусі — це ',{s:'c2',o:['непотрібна річ','дорога пам’ять про онуку','іграшка для котика'],c:1},'. ',{a:'c3',ph:'Як бабуся ставиться до онуки? Які почуття викликає в тебе цей вірш? (2–3 речення)',m:18},' Цей вірш нагадує нам, що ',{a:'c4',ph:'чому важливо пам’ятати про рідних, провідувати їх…',m:12}]},
+  {h:'Основна частина. Мій досвід',hint:'Поєднай твори зі своїм життям.',p:['У моїй родині теж є ',{s:'d1',o:['свої традиції','щасливі спогади','люди, якими я пишаюся'],c:-1},': ',{a:'d2',ph:'розкажи коротко (3–4 речення)',m:20}]},
+  {h:'Висновок',hint:'Підсумуй і скажи, що відкрив(ла) для себе.',p:[{s:'e1',o:['Отже,','Підсумовуючи,','Таким чином,'],c:-1},' поезії Станіслава Чернілевського вчать ',{a:'e2',ph:'чого саме?',m:10},' Я хочу, щоб у моїй родині завжди ',{a:'e3',ph:'допиши своє побажання',m:6}]}
+ ]}
+];
+
+const LS='ukrlit6_ese_v1';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const words=s=>(s||'').split(/\s+/).filter(w=>/[a-zа-яіїєґ]/i.test(w));
+let S;
+const fresh=()=>({v:1,name:'',cls:'',topic:0,started:0,vals:{},sw:[],done:false,res:null});
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
+const topic=()=>TOPICS.find(t=>t.id===S.topic);
+const K=k=>S.topic+'_'+k;
+
+/* ---------- start screen ---------- */
+function drawTopics(){
+  $('topics').innerHTML=TOPICS.map(t=>`<button class="topic" data-t="${t.id}" aria-pressed="${S.topic===t.id}">${t.icon}<div><h3>Тема ${t.id}. ${esc(t.short)}</h3><span>${esc(t.title)}. Твори: ${esc(t.works)}</span></div></button>`).join('');
+}
+$('topics').addEventListener('click',e=>{const b=e.target.closest('.topic');if(!b||S.done)return;S.topic=+b.dataset.t;drawTopics();save();});
+$('pName').addEventListener('input',e=>{S.name=e.target.value;save()});
+$('pClass').addEventListener('input',e=>{S.cls=e.target.value;save()});
+$('go').addEventListener('click',()=>{
+  if(words(S.name).length<2){$('startErr').textContent='Впиши прізвище та ім’я.';$('pName').focus();return}
+  if(!S.cls.trim()){$('startErr').textContent='Впиши свій клас.';$('pClass').focus();return}
+  if(!S.topic){$('startErr').textContent='Обери одну з двох тем.';return}
+  $('startErr').textContent='';
+  if(!S.started)S.started=Date.now();
+  save();showWork();
+});
+
+/* ---------- worksheet ---------- */
+let lastArea=null;
+function showWork(){
+  const t=topic();
+  $('start').style.display='none';$('work').style.display='block';
+  $('chosen').innerHTML=`<b>Тема ${t.id}: ${esc(t.title)}</b>${esc(S.name)}, ${esc(S.cls)}`;
+  $('bank').innerHTML='<p>Банк слів — натисни, щоб додати слово в останнє поле для письма:</p><div class="chips">'+t.bank.map(w=>`<button type="button">${esc(w)}</button>`).join('')+'</div>';
+  $('paras').innerHTML=t.paras.map(P=>`<div class="para"><h3>${esc(P.h)}</h3><p class="hint">${esc(P.hint)}</p><div class="flow">${P.p.map(piece).join('')}</div></div>`).join('');
+  document.querySelectorAll('#paras [data-k]').forEach(el=>{
+    const v=S.vals[K(el.dataset.k)];
+    if(v!==undefined)el.value=v;
+    if(el.tagName==='INPUT')sizeInp(el);
+    if(el.tagName==='TEXTAREA')cnt(el);
+    mark(el);
+  });
+  $('work').classList.toggle('locked',S.done);
+  $('finish').style.display=S.done?'none':'';$('change').style.display=S.done?'none':'';
+  $('bank').style.display=S.done?'none':'';
+  prog();
+}
+function piece(x){
+  if(typeof x==='string')return esc(x);
+  if(x.s)return `<select data-k="${x.s}" aria-label="Обери варіант"><option value="">— обери —</option>${x.o.map((o,i)=>`<option value="${i}">${esc(o)}</option>`).join('')}</select>`;
+  if(x.i)return `<input data-k="${x.i}" placeholder="${esc(x.ph)}" size="${x.w||20}" autocomplete="off" spellcheck="true" aria-label="${esc(x.ph)}">`;
+  if(x.a)return `<span class="area"><textarea data-k="${x.a}" data-m="${x.m}" placeholder="${esc(x.ph)}" spellcheck="true" aria-label="${esc(x.ph)}"></textarea><span class="cnt"></span></span>`;
+  return '';
+}
+function sizeInp(el){el.size=Math.max(+(el.getAttribute('placeholder')||'').length,el.value.length+2,8)}
+function cnt(el){const n=words(el.value).length,m=+el.dataset.m;const c=el.nextElementSibling;c.textContent=`слів: ${n} / мінімум ${m}`;c.classList.toggle('ok',n>=m)}
+function mark(el){el.classList.toggle('filled',!!el.value.trim());el.classList.remove('miss')}
+$('paras').addEventListener('input',e=>{
+  const el=e.target;if(!el.dataset.k||S.done)return;
+  S.vals[K(el.dataset.k)]=el.value;
+  if(el.tagName==='INPUT')sizeInp(el);
+  if(el.tagName==='TEXTAREA')cnt(el);
+  mark(el);prog();save();
+});
+$('paras').addEventListener('change',e=>{if(e.target.tagName==='SELECT'){S.vals[K(e.target.dataset.k)]=e.target.value;mark(e.target);prog();save()}});
+$('paras').addEventListener('focusin',e=>{if(e.target.tagName==='TEXTAREA')lastArea=e.target});
+$('bank').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||S.done)return;
+  const ta=lastArea||document.querySelector('#paras textarea');if(!ta)return;
+  const w=b.textContent,p=ta.selectionStart??ta.value.length,v=ta.value;
+  const pre=v.slice(0,p),ins=(pre&&!/\s$/.test(pre)?' ':'')+w+' ';
+  ta.value=pre+ins+v.slice(p);ta.focus();ta.selectionStart=ta.selectionEnd=p+ins.length;
+  ta.dispatchEvent(new Event('input',{bubbles:true}));
+});
+$('change').addEventListener('click',()=>ask('Змінити тему?','Уже введені відповіді для цієї теми збережуться, але ти повернешся до вибору теми.',[['Так, змінити',()=>{$('work').style.display='none';$('start').style.display='block';drawTopics()}],['Скасувати',null]]));
+
+function fields(){const out=[];topic().paras.forEach(P=>P.p.forEach(x=>{if(typeof x!=='string')out.push(x)}));return out}
+const keyOf=x=>x.s||x.i||x.a;
+function prog(){
+  const f=fields();let done=0;
+  f.forEach(x=>{const v=(S.vals[K(keyOf(x))]||'').trim();if(x.a?words(v).length>=x.m:v)done++});
+  const p=Math.round(done/f.length*100);$('fill').style.width=p+'%';$('prog').textContent=`Виконано ${p}%`;
+}
+
+/* ---------- anti-copy / anti-paste ---------- */
+const isField=t=>t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA');
+['copy','cut'].forEach(ev=>document.addEventListener(ev,e=>{if(!isField(e.target)){e.preventDefault()}}));
+document.addEventListener('paste',e=>{if(!S.done){e.preventDefault();flash('Вставлення тексту вимкнено — пиши самостійно.')}});
+document.addEventListener('drop',e=>e.preventDefault());
+document.addEventListener('dragstart',e=>{if(e.target.id!=='sheetImg')e.preventDefault()});
+document.addEventListener('contextmenu',e=>{if(e.target.id!=='sheetImg'&&!isField(e.target))e.preventDefault()});
+document.addEventListener('selectstart',e=>{if(!isField(e.target)&&e.target.id!=='sheetImg')e.preventDefault()});
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&/^[psu]$/i.test(e.key))e.preventDefault()});
+
+/* ---------- leaving the page ---------- */
+let away=false;
+function leave(){if(away||!S.started||S.done)return;away=true;S.sw.push(Date.now());save();}
+function back(){if(!away)return;away=false;badge();flash(`Увага! Ти виходив(-ла) зі сторінки. Переходів зафіксовано: ${S.sw.length}.`)}
+document.addEventListener('visibilitychange',()=>document.hidden?leave():back());
+addEventListener('blur',()=>setTimeout(()=>{if(!document.hasFocus())leave()},700));
+addEventListener('focus',back);
+function badge(){const b=$('swbadge');b.style.display=S.sw.length?'block':'none';b.textContent=`Переходів з вкладки: ${S.sw.length}`}
+
+/* ---------- timer ---------- */
+const mmss=ms=>{const s=Math.max(0,Math.floor(ms/1000));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+setInterval(()=>{if(S.started&&!S.done)$('timer').textContent='⏱ '+mmss(Date.now()-S.started)},1000);
+
+/* ---------- finish ---------- */
+$('finish').addEventListener('click',()=>{
+  const miss=[];
+  document.querySelectorAll('#paras [data-k]').forEach(el=>{
+    const v=el.value.trim();const bad=el.tagName==='TEXTAREA'?words(v).length<+el.dataset.m:!v;
+    el.classList.toggle('miss',bad);if(bad)miss.push(el);
+  });
+  if(miss.length){
+    $('workErr').textContent=`Не все заповнено: ${miss.length} пол. (виділено червоним). Текстові поля мають містити не менше слів, ніж указано.`;
+    miss[0].scrollIntoView({behavior:'smooth',block:'center'});
+    ask('Не все заповнено','Можеш доповнити роботу або все одно зібрати есе — тоді незаповнені частини знизять самооцінку.',[['Доповнити',()=>miss[0].focus()],['Все одно зібрати',confirmFinish]]);
+    return;
+  }
+  $('workErr').textContent='';confirmFinish();
+});
+function confirmFinish(){ask('Зібрати есе?','Після цього змінити відповіді вже не можна.',[['Так, зібрати',finish],['Ще перевірю',null]])}
+
+function essay(){
+  const t=topic();let title='';const ps=[];
+  t.paras.forEach(P=>{
+    if(P.title){title=(S.vals[K('t0')]||'').trim().replace(/^[«"“]+|[»"”]+$/g,'');return}
+    let s='';
+    P.p.forEach((x,i)=>{
+      if(typeof x==='string'){
+        if(/[.!?…]$/.test(s.trim())&&/^\./.test(x))x=x.slice(1);
+        else if(/^\s+[А-ЯІЇЄҐ]/.test(x)&&s.trim()&&!/[.!?…:]$/.test(s.trim()))s=s.trimEnd()+'.';
+        s+=x;return;
+      }
+      const v=(S.vals[K(keyOf(x))]||'').trim();
+      if(x.s){s+=v===''?'____':x.o[+v];return}
+      let w=v||'____';
+      if(x.a&&i===P.p.length-1&&!/[.!?…]$/.test(w))w+='.';
+      if(x.i)w=w.replace(/[.,;]+$/,'');
+      s+=w;
+    });
+    ps.push(s.replace(/\s+/g,' ').replace(/\s+([.,!?:;»])/g,'$1').replace(/([.!?])\.+/g,'$1').trim());
+  });
+  return{title,ps};
+}
+
+function score(){
+  const t=topic(),f=fields();
+  let filled=0,kn=0,knT=0,argOk=0,argT=0,own='';
+  f.forEach(x=>{
+    const v=(S.vals[K(keyOf(x))]||'').trim();
+    if(x.a){argT++;const w=words(v);if(w.length)filled++;own+=' '+v;
+      const uniq=new Set(w.map(z=>z.toLowerCase())).size;
+      if(w.length>=x.m&&uniq>=w.length*0.6)argOk++;}
+    else{if(v)filled++;if(x.i)own+=' '+v}
+    if(x.s&&x.c>=0){knT++;if(+v===x.c&&v!=='')kn++}
+    if(x.i&&x.ck){knT++;if(x.ck.test(v))kn++}
+  });
+  const nW=words(own).length;
+  const kwHit=t.kw.filter(r=>r.test(own)).length;
+  const c=[
+    ['Повнота (усі частини заповнені)',2*filled/f.length,2],
+    ['Знання творів і фактів',3*kn/knT,3],
+    [`Обсяг власного тексту (${nW} сл.)`,nW>=150?3:nW>=110?2.5:nW>=80?2:nW>=50?1:0,3],
+    ['Розгорнутість думок у кожній частині',2*argOk/argT,2],
+    [`Ключові поняття теми (${kwHit})`,kwHit>=7?2:kwHit>=5?1.5:kwHit>=3?1:kwHit>=1?.5:0,2]
+  ];
+  const tot=c.reduce((a,b)=>a+b[1],0);
+  return{crit:c.map(([n,v,m])=>[n,Math.round(v*10)/10,m]),total:Math.max(1,Math.round(tot)),nW};
+}
+
+function finish(){
+  S.res=score();S.done=true;S.end=Date.now();save();
+  showWork();showResult();
+  $('result').scrollIntoView({behavior:'smooth'});
+}
+
+function showResult(){
+  $('result').style.display='block';
+  $('sc').innerHTML=`${S.res.total}<small>з 12 · попередня</small>`;
+  $('crit').innerHTML=S.res.crit.map(([n,v,m])=>`<li><span>${esc(n)}</span><span class="r">${v} / ${m}</span></li>`).join('');
+  drawSheet();badge();
+}
+
+/* ---------- mini-sheet image ---------- */
+let pngBlob=null;
+function wrap(ctx,text,maxW){const out=[];let line='';for(const w of text.split(' ')){const tr=line?line+' '+w:w;if(ctx.measureText(tr).width>maxW&&line){out.push(line);line=w}else line=tr}if(line)out.push(line);return out}
+function drawSheet(){
+  const t=topic(),E=essay(),W=1100,P=64,cw=W-2*P;
+  const cv=document.createElement('canvas'),ctx=cv.getContext('2d');
+  const F=(w,s)=>`${w} ${s}px Nunito, Arial, sans-serif`;
+  const lines=[];
+  ctx.font=F(800,30);wrap(ctx,E.title?`«${E.title}»`:'Есе',cw).forEach(l=>lines.push([l,F(800,30),44,'c']));
+  lines.push(['',F(400,10),14]);
+  ctx.font=F(400,22);
+  E.ps.forEach(p=>{wrap(ctx,'\u2003'+p,cw).forEach(l=>lines.push([l,F(400,22),34]));lines.push(['',F(400,8),10])});
+  const headH=190,footH=150;
+  ctx.font=F(700,19);const tl=wrap(ctx,'Тема: '+t.title,cw);
+  const H=headH+tl.length*28+20+lines.reduce((a,l)=>a+l[2],0)+footH;
+  cv.width=W;cv.height=H;
+  ctx.fillStyle='#ffffff';ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#0f4c5c';ctx.fillRect(0,0,W,150);
+  ctx.fillStyle='#d94f3d';ctx.fillRect(0,150,W,8);
+  ctx.fillStyle='#ffffff';ctx.font=F(700,18);ctx.fillText('Українська література · 6 клас · Діагностувальна робота «Чуття гармонії у слові» (есе)',P,46);
+  ctx.font=F(800,32);ctx.fillText(S.name,P,96);
+  ctx.font=F(600,20);const d=new Date(S.end||Date.now());
+  ctx.fillText(`Клас: ${S.cls}   ·   Дата: ${d.toLocaleDateString('uk-UA')}   ·   Час роботи: ${mmss((S.end||Date.now())-S.started)}`,P,130);
+  let y=headH;ctx.fillStyle='#0f4c5c';ctx.font=F(700,19);tl.forEach(l=>{ctx.fillText(l,P,y);y+=28});
+  y+=20;ctx.fillStyle='#14262c';
+  lines.forEach(([l,f,h,al])=>{ctx.font=f;if(al==='c'){ctx.textAlign='center';ctx.fillText(l,W/2,y+h-12);ctx.textAlign='left'}else ctx.fillText(l,P,y+h-10);y+=h});
+  y+=16;ctx.strokeStyle='#d5e2e5';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(P,y);ctx.lineTo(W-P,y);ctx.stroke();
+  y+=36;ctx.font=F(800,22);ctx.fillStyle='#0f4c5c';
+  ctx.fillText(`Попередня самооцінка: ${S.res.total} / 12   ·   Обсяг власного тексту: ${S.res.nW} сл.`,P,y);
+  y+=32;ctx.font=F(700,20);ctx.fillStyle=S.sw.length?'#d94f3d':'#2f8f5b';
+  ctx.fillText(S.sw.length?`Переходів в інші вкладки/вікна: ${S.sw.length} (${S.sw.slice(0,6).map(x=>new Date(x).toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit'})).join(', ')}${S.sw.length>6?'…':''})`:'Переходів в інші вкладки/вікна: 0',P,y);
+  y+=32;ctx.font=F(600,18);ctx.fillStyle='#5a6d72';ctx.fillText('Остаточну оцінку виставляє вчитель.   Оцінка вчителя: ________',P,y);
+  const url=cv.toDataURL('image/png');$('sheetImg').src=url;
+  cv.toBlob(b=>{pngBlob=b},'image/png');
+}
+function plainText(){const E=essay();return `${S.name}, ${S.cls}\nТема: ${topic().title}\n\n${E.title?'«'+E.title+'»\n\n':''}${E.ps.join('\n\n')}\n\nПопередня самооцінка: ${S.res.total}/12. Переходів з вкладки: ${S.sw.length}.`}
+const fname=()=>('Есе '+S.name+' '+S.cls).replace(/[^\p{L}\p{N} ._-]/gu,'').trim()+'.png';
+$('dlPng').addEventListener('click',async()=>{
+  const m=$('resMsg');m.style.color='var(--ok)';
+  try{
+    const dl=window.claude?.use?await window.claude.use('downloads'):null;
+    if(!dl||!pngBlob)throw 0;
+    await dl.save({filename:fname(),data:pngBlob});m.textContent='Мініаркуш збережено. Тепер прикріпи його в Google Класі.';
+  }catch(e){m.style.color='var(--pop)';m.textContent='Завантаження недоступне. Натисни правою кнопкою (або затисни пальцем) на мініаркуші → «Зберегти зображення», або зроби знімок екрана.'}
+});
+$('cpTxt').addEventListener('click',async()=>{
+  const m=$('resMsg');
+  try{await navigator.clipboard.writeText(plainText());m.style.color='var(--ok)';m.textContent='Текст есе скопійовано.'}
+  catch(e){m.style.color='var(--pop)';m.textContent='Не вдалося скопіювати. Збережи мініаркуш як зображення.'}
+});
+
+/* ---------- helpers ---------- */
+function ask(title,body,btns){
+  $('mT').textContent=title;$('mB').textContent=body;
+  $('mA').innerHTML=btns.map((b,i)=>`<button class="btn ${i?'ghost':''}" data-i="${i}">${esc(b[0])}</button>`).join('');
+  $('modal').style.display='grid';
+  $('mA').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('modal').style.display='none';const f=btns[+b.dataset.i][1];f&&f()};
+  $('mA').querySelector('button').focus();
+}
+let ft;function flash(msg){const b=$('swbadge');b.style.display='block';b.textContent=msg;clearTimeout(ft);ft=setTimeout(badge,4000)}
+
+/* ---------- boot ---------- */
+function boot(d){
+  let ls=null;try{ls=JSON.parse(localStorage.getItem(LS)||'null')}catch(e){}
+  S=(d&&d.v)?d:(ls&&ls.v?ls:fresh());
+  $('pName').value=S.name;$('pClass').value=S.cls;drawTopics();badge();
+  if(S.started&&S.topic){showWork();if(S.done)showResult()}
+  window.claude?.hot?.snapshot?.(()=>S);
+}
+const hot=window.claude?.hot;
+if(hot?.ready)hot.ready(boot);else boot(hot?.data??null);
+}
+</script>
+</body>
+</html>
