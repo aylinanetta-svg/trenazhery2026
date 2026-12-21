@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ліхтар у тумані — читацька експедиція</title>
+<meta name="claude:search" content="Інтерактивний аркуш з української мови для 6 класу: читання й аналіз розповідного тексту. Учень читає оповідання «Ліхтар у тумані», виконує 12 завдань (правда/неправда, послідовність подій, будова тексту, мовні засоби, тема й основна думка) і прокачує п’ять читацьких умінь. Наприкінці — оцінка за 12-бальною шкалою та іменний сертифікат. Вечірня річкова палітра з бурштиновим світлом ліхтаря, схоже на гру-квест.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0d1b26;--bg2:#132835;--pn:#16303f;--ln:#2a4b5c;--ink:#f3f0e8;--mu:#a9bcc4;--am:#ffb648;--am2:#ff8f3c;--ok:#5fe09a;--bad:#ff6b6b;--hd:'Unbounded','Nunito',system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background-color:#0d1b26;background:linear-gradient(180deg,#0a1620,#12303c 60%,#0d1b26);background-attachment:fixed;color:var(--ink);font:17px/1.6 'Nunito',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--hd);font-weight:700;line-height:1.1;margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--am);outline-offset:2px}
+.btn{min-height:48px;padding:10px 22px;border-radius:14px;background:linear-gradient(180deg,#ffc76b,#ff9a3c);color:#2a1300;font-weight:800;box-shadow:0 0 24px rgba(255,182,72,.35)}
+.btn:disabled{filter:grayscale(1) brightness(.6);box-shadow:none;cursor:not-allowed}
+.btn.gh{background:transparent;color:var(--am);border:2px solid var(--am2);box-shadow:none}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ===== Вступ ===== -->
+<style>
+#intro{min-height:100vh;display:grid;place-items:center;padding:24px 16px}
+.in{max-width:1040px;width:100%;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:30px;align-items:center}
+.in .k{color:var(--am);font-weight:800;font-size:15px}
+.in h1{font-size:clamp(30px,5.4vw,50px);margin:8px 0 14px}
+.in p{color:var(--mu);max-width:58ch;margin:0 0 12px}
+.skl{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 18px}
+.skl span{font-size:14px;padding:5px 12px;border-radius:99px;background:rgba(255,182,72,.1);border:1px solid rgba(255,182,72,.35)}
+.fm{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px;max-width:460px;margin-bottom:14px}
+.fm label{display:block;font-size:14px;color:var(--mu);margin-bottom:4px}
+.fm input{width:100%;font-size:17px;padding:11px 13px;border-radius:12px;border:2px solid var(--ln);background:#0b1a24}
+.art{width:100%;max-width:440px;justify-self:center}
+.glow{animation:gl 3s ease-in-out infinite}
+@keyframes gl{50%{opacity:.6}}
+.fog{animation:fg 14s ease-in-out infinite alternate}
+@keyframes fg{to{transform:translateX(-30px)}}
+@media(max-width:820px){.in{grid-template-columns:minmax(0,1fr)}.art{max-width:300px;order:-1}}
+</style>
+<section id="intro" hidden>
+  <div class="in">
+    <div>
+      <div class="k">Українська мова · 6 клас · Читання розповідного тексту</div>
+      <h1>Ліхтар у тумані</h1>
+      <p>Читацька експедиція. Прочитай оповідання, а потім пройди 12 випробувань. За кожне правильне рішення отримуєш досвід (XP) і прокачуєш одне з п’яти умінь читача. Наприкінці — оцінка й іменний сертифікат.</p>
+      <div class="skl" id="sklist"></div>
+      <div class="fm">
+        <div><label for="nm">Прізвище та ім’я</label><input id="nm" maxlength="50" autocomplete="off" placeholder="Коваль Олена"></div>
+        <div><label for="kl">Клас</label><input id="kl" maxlength="8" autocomplete="off" placeholder="6-А"></div>
+      </div>
+      <button class="btn" id="go" disabled>Почати читання</button>
+    </div>
+    <svg class="art" viewBox="0 0 400 420" aria-hidden="true">
+      <defs><radialGradient id="lg" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd27a" stop-opacity=".9"/><stop offset=".4" stop-color="#ff9a3c" stop-opacity=".35"/><stop offset="1" stop-color="#ff9a3c" stop-opacity="0"/></radialGradient></defs>
+      <circle class="glow" cx="200" cy="170" r="170" fill="url(#lg)"/>
+      <rect x="0" y="300" width="400" height="120" fill="#0f2633"/>
+      <g fill="#3b2a1d"><rect x="40" y="292" width="320" height="16" rx="3"/><rect x="70" y="308" width="12" height="90"/><rect x="190" y="308" width="12" height="90"/><rect x="310" y="308" width="12" height="90"/></g>
+      <g stroke="#ffd27a" stroke-opacity=".25" stroke-width="3" fill="none"><path d="M60 340h70M230 352h90M120 375h110"/></g>
+      <path d="M200 60a26 26 0 0 1 0 52" stroke="#c9a46a" stroke-width="6" fill="none"/>
+      <path d="M200 60a26 26 0 0 0 0 52" stroke="#c9a46a" stroke-width="6" fill="none"/>
+      <rect x="168" y="106" width="64" height="14" rx="4" fill="#7a5a34"/>
+      <path d="M172 120h56l10 110h-76z" fill="#ffcf73" opacity=".92"/>
+      <path d="M186 140c14 16 14 40 0 56M214 140c-14 16-14 40 0 56" stroke="#ff8f3c" stroke-width="3" fill="none"/>
+      <ellipse cx="200" cy="182" rx="10" ry="20" fill="#fff4d6"/>
+      <rect x="156" y="228" width="88" height="16" rx="5" fill="#7a5a34"/>
+      <path d="M172 120h56l10 110h-76z" fill="none" stroke="#7a5a34" stroke-width="5"/>
+      <g class="fog" fill="#c9dbe2" opacity=".14"><ellipse cx="90" cy="290" rx="150" ry="26"/><ellipse cx="330" cy="270" rx="160" ry="24"/><ellipse cx="220" cy="320" rx="200" ry="22"/></g>
+    </svg>
+  </div>
+</section>
+
+<!-- ===== Читання ===== -->
+<style>
+#read{max-width:780px;margin:0 auto;padding:22px 16px 50px}
+.rh{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.rh .k{color:var(--am);font-weight:800;font-size:14px}
+.tm{font-family:var(--hd);font-size:18px;color:var(--am);padding:6px 14px;border:1px solid rgba(255,182,72,.4);border-radius:99px}
+.paper{background:#f5efe2;color:#22303a;border-radius:18px;padding:clamp(18px,4vw,40px);box-shadow:0 20px 60px rgba(0,0,0,.45),0 0 0 6px rgba(255,182,72,.12)}
+.paper h2{font-size:clamp(24px,4vw,32px);text-align:center;margin-bottom:4px;color:#1d2a33}
+.paper .au{text-align:center;color:#6b7680;font-size:14px;margin-bottom:18px}
+.paper p{margin:0 0 12px;font-size:18px;line-height:1.7;text-indent:1.4em}
+.paper p .pn{display:inline-block;text-indent:0;margin-left:-1.4em;width:1.4em;font-size:12px;color:#a7712a;font-weight:800;vertical-align:top}
+.rd{text-align:center;margin-top:20px}
+.rd p{color:var(--mu);font-size:15px}
+</style>
+<section id="read" hidden>
+  <div class="rh"><div><div class="k">Етап 1 · Уважне читання</div><h2 style="font-size:22px">Прочитай текст повільно й уважно</h2></div><div class="tm" id="tm">00:00</div></div>
+  <article class="paper" id="story1"></article>
+  <div class="rd"><button class="btn" id="toTasks">Я прочитав(-ла). До випробувань!</button><p>Під час виконання завдань текст буде поруч — до нього можна повертатися.</p></div>
+</section>
+
+<!-- ===== Завдання ===== -->
+<style>
+#tasks{max-width:1240px;margin:0 auto;padding:14px 16px 40px}
+.tg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:22px;align-items:start}
+.side{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;border-radius:18px}
+.side .paper{padding:22px}
+.side .paper p{font-size:16px}
+.tbtn{display:none}
+@media(max-width:900px){.tg{grid-template-columns:minmax(0,1fr)}.side{position:static;max-height:none;display:none}.side.open{display:block}.tbtn{display:inline-flex;align-items:center}}
+.hud{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.sk{background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:8px 10px}
+.sk b{display:block;font-size:12px;line-height:1.25;min-height:2.5em}
+.sk .tr{height:8px;border-radius:99px;background:#0b1a24;overflow:hidden;margin-top:6px}
+.sk i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--am2),var(--am));transition:width .6s}
+.sk small{font-size:12px;color:var(--mu)}
+.sk.up{animation:up .7s}
+@keyframes up{40%{transform:scale(1.07);border-color:var(--am)}}
+@media(max-width:560px){.hud{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.tt{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.tt .k{color:var(--am);font-weight:800;font-size:14px}
+.prog{display:flex;gap:4px;margin-bottom:14px}
+.prog i{flex:1;height:6px;border-radius:99px;background:#22404f}
+.prog i.d{background:var(--am)}
+.prog i.c{background:#ffe2ad}
+.card{background:var(--pn);border:1px solid var(--ln);border-radius:18px;padding:18px clamp(14px,3vw,26px) 22px}
+.card h3{font-size:clamp(18px,2.6vw,22px);margin-bottom:6px}
+.card .skn{font-size:13px;color:var(--am);margin-bottom:8px}
+.card .q{font-size:17px;margin-bottom:14px}
+.card .q i{color:var(--am)}
+.ch{display:grid;gap:8px}
+.op{display:flex;gap:10px;align-items:center;text-align:left;min-height:52px;padding:10px 14px;border-radius:12px;border:2px solid var(--ln);background:#102733;transition:border-color .15s,transform .1s}
+.op:not(:disabled):hover{border-color:var(--am);transform:translateX(3px)}
+.op .l{font-weight:800;color:var(--am);flex:none}
+.op.on{border-color:var(--am);background:rgba(255,182,72,.12)}
+.op.ok{border-color:var(--ok);background:rgba(95,224,154,.14)}
+.op.no{border-color:var(--bad);background:rgba(255,107,107,.13)}
+.tf{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--ln)}
+.tf .bt{display:flex;gap:6px}
+.tf button{min-height:44px;padding:6px 12px;border-radius:10px;border:2px solid var(--ln);background:#102733;font-weight:700;font-size:15px}
+.tf button.on{border-color:var(--am);background:rgba(255,182,72,.15)}
+.tf button.ok{border-color:var(--ok);background:rgba(95,224,154,.16)}
+.tf button.no{border-color:var(--bad);background:rgba(255,107,107,.14)}
+@media(max-width:520px){.tf{grid-template-columns:minmax(0,1fr)}}
+.ord{display:grid;gap:8px}
+.ord div{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;border:2px solid var(--ln);background:#102733}
+.ord .n{font-family:var(--hd);color:var(--am);text-align:center}
+.ord .mv{display:flex;gap:4px}
+.ord .mv button{width:44px;height:44px;border-radius:10px;border:1px solid var(--ln);background:#0b1a24;font-size:18px}
+.ord .mv button:disabled{opacity:.3}
+.ord div.ok{border-color:var(--ok)}.ord div.no{border-color:var(--bad)}
+.mt{display:grid;gap:10px}
+.mt div{padding:10px 12px;border-radius:12px;border:2px solid var(--ln);background:#102733}
+.mt p{margin:0 0 8px;font-style:italic;color:#e4dccb}
+.mt select{width:100%;min-height:44px;font-size:16px;padding:6px 10px;border-radius:10px;border:2px solid var(--am2);background:#0b1a24}
+.mt div.ok{border-color:var(--ok)}.mt div.no{border-color:var(--bad)}
+.ws{font-size:19px;line-height:2.4;padding:8px 4px}
+.ws button{padding:2px 6px;border-radius:8px;border:2px solid transparent;min-height:40px}
+.ws button:not(:disabled):hover{border-color:var(--ln)}
+.ws button.on{border-color:var(--am);background:rgba(255,182,72,.18)}
+.ws button.ok{border-color:var(--ok);background:rgba(95,224,154,.18)}
+.ws button.no{border-color:var(--bad);background:rgba(255,107,107,.16)}
+.ws button.miss{border-color:var(--am);border-style:dashed}
+.ml{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px}
+textarea{width:100%;min-height:130px;font-size:17px;padding:12px;border-radius:12px;border:2px solid var(--ln);background:#0b1a24;resize:vertical}
+.fb{margin-top:14px;padding:12px 16px;border-radius:12px;font-size:16px}
+.fb.ok{background:rgba(95,224,154,.1);border:1px solid var(--ok)}
+.fb.mid{background:rgba(255,182,72,.1);border:1px solid var(--am)}
+.fb.no{background:rgba(255,107,107,.08);border:1px solid var(--bad)}
+.fb strong{display:block;font-size:17px}
+.acts{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px}
+.xp{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);font-family:var(--hd);font-size:34px;color:var(--am);text-shadow:0 0 20px rgba(255,182,72,.7);pointer-events:none;z-index:50;animation:xp 1.2s forwards}
+@keyframes xp{to{transform:translate(-50%,-180%);opacity:0}}
+</style>
+<section id="tasks" hidden>
+  <div class="tg">
+    <aside class="side" id="side"><article class="paper" id="story2"></article></aside>
+    <div>
+      <div class="hud" id="hud"></div>
+      <div class="tt"><div class="k" id="tk"></div><button class="btn gh tbtn" id="tbtn">Показати текст</button></div>
+      <div class="prog" id="prog"></div>
+      <div class="card" id="card" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Результат ===== -->
+<style>
+#done{max-width:1100px;margin:0 auto;padding:24px 16px 50px}
+.rs{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:center;background:var(--pn);border:1px solid var(--am2);border-radius:20px;padding:22px}
+.gr{width:140px;height:140px;border-radius:50%;display:grid;place-items:center;text-align:center;background:radial-gradient(circle,#ffd27a33,transparent 70%);border:4px solid var(--am)}
+.gr b{font-family:var(--hd);font-size:58px;line-height:1}
+.gr small{display:block;color:var(--mu);font-size:12px}
+.rs h2{font-size:clamp(22px,3.6vw,30px);margin-bottom:6px}
+.rs p{margin:4px 0;color:var(--mu)}
+.rs p b{color:var(--ink)}
+.bars{display:grid;gap:8px;margin-top:12px}
+.bars div{display:grid;grid-template-columns:150px minmax(0,1fr) 54px;gap:10px;align-items:center;font-size:15px}
+.bars .tr{height:12px;border-radius:99px;background:#0b1a24;overflow:hidden}
+.bars i{display:block;height:100%;background:linear-gradient(90deg,var(--am2),var(--am))}
+@media(max-width:600px){.rs{grid-template-columns:minmax(0,1fr)}.bars div{grid-template-columns:110px minmax(0,1fr) 46px}}
+.cw{text-align:center;margin-top:26px}
+.cw p{color:var(--mu)}
+#cimg{width:100%;border-radius:12px;margin:10px 0;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.cw .acts{justify-content:center}
+#cpd{color:var(--ok);font-size:15px;min-height:1.4em;white-space:pre-line}
+</style>
+<section id="done" hidden>
+  <div class="rs">
+    <div class="gr"><div><b id="rg"></b><small>балів із 12</small></div></div>
+    <div>
+      <h2 id="rh"></h2>
+      <p id="rw"></p>
+      <p>Набрано <b id="rx"></b> XP із 24. Час читання: <b id="rt"></b>.</p>
+      <div class="bars" id="rbars"></div>
+    </div>
+  </div>
+  <div class="cw">
+    <h2 style="font-size:24px">Твій сертифікат</h2>
+    <p>Щоб зберегти, клацни на ньому правою кнопкою миші → «Зберегти зображення як…» (на телефоні натисни й утримуй).</p>
+    <img id="cimg" alt="Іменний сертифікат читацької експедиції">
+    <div class="acts"><button class="btn gh" id="restart">Новий учень</button><button class="btn" id="copy">Скопіювати результат для вчителя</button></div>
+    <p id="cpd"></p>
+  </div>
+</section>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const L='АБВГД';
+
+const TITLE='Ліхтар у тумані';
+const TEXT=[
+ 'Того літа Марко гостював у дідуся Степана в селі над Десною. Щоранку дідусь вирушав човном на риболовлю, а повертався до обіду, засмаглий і веселий. Марко чекав на нього на дерев’яному причалі й лічив чайок.',
+ 'Одного дня дідусь затримався. Сонце вже сховалося за вербами, а над рікою поповзла густа сива мла. Спочатку туман лише лизав береги, потім заховав очерет, а згодом і протилежний берег зник, наче його стерли гумкою.',
+ 'Марко стояв на причалі й прислухався. Десь далеко глухо стукнуло весло, і знову стало тихо. «Дідусь не бачить, куди пливти», — раптом здогадався хлопець. Серце в нього закалатало.',
+ 'Він кинувся до сараю. Там, на старій полиці, стояв гасовий ліхтар, який дідусь колись показував онукові. Марко пригадав, як треба підкрутити ґнотик, тремтячими руками запалив сірника — і ліхтар засвітився теплим жовтим вогником.',
+ 'Хлопець вибіг на самий край причалу й підняв ліхтар над головою. Він махав ним праворуч і ліворуч, а потім щосили гукнув: «Ді-ду-сю! Я ту-ут!» Руки боліли, плечі нили, але Марко не опускав світла.',
+ 'Минуло, може, десять хвилин, а може, й ціла година. Нарешті з туману почувся плюскіт, і до причалу виринув знайомий човен. Дідусь Степан ступив на дошки, обійняв онука й довго мовчав.',
+ '— Я вже думав, що до ранку кружлятиму рікою, — сказав він нарешті. — Аж бачу: світиться! Ти сьогодні був моїм маяком, Марку.',
+ 'Відтоді старий ліхтар перебрався із сараю на полицю в хаті. А Марко зрозумів: щоб допомогти близькій людині, не обов’язково бути дорослим — треба лише не розгубитися й не опускати рук.'
+];
+const storyHTML=`<h2>${TITLE}</h2><div class="au">Оповідання для читання · 8 абзаців</div>`+TEXT.map((p,i)=>`<p><span class="pn">${i+1}</span>${esc(p)}</p>`).join('');
+$('#story1').innerHTML=storyHTML;$('#story2').innerHTML=storyHTML;
+
+const SK=[
+ {n:'Уважний читач',max:4},
+ {n:'Відновлювач подій',max:4},
+ {n:'Знавець будови',max:5},
+ {n:'Майстер слова',max:5},
+ {n:'Аналітик',max:6}
+];
+$('#sklist').innerHTML=SK.map(s=>`<span>${s.n}</span>`).join('');
+
+const T=[
+ {t:'tf',s:0,h:'Перевір факти',q:'Познач, що з поданого є правдою, а що — ні.',it:[
+   ['Дідусь Степан щоранку повертався з риболовлі пізно ввечері.',0],
+   ['Ліхтар Марко знайшов у сараї на старій полиці.',1],
+   ['Хлопець махав ліхтарем і щосили гукав дідуся.',1],
+   ['Дідусь повернувся додому лише наступного ранку.',0]],
+  e:'Дідусь зазвичай повертався до обіду (абзац 1), а того вечора приплив, щойно побачив світло ліхтаря (абзаци 6–7).'},
+ {t:'ord',s:1,h:'Віднови послідовність подій',q:'Розташуй події в тому порядку, у якому вони відбувалися. Користуйся стрілками ▲▼.',it:[
+   'Дідусь затримався, а над рікою поповз густий туман.',
+   'Марко здогадався, що дідусь не бачить дороги.',
+   'Хлопець знайшов у сараї ліхтар і запалив його.',
+   'Марко махав ліхтарем і гукав дідуся.'],
+  e:'Розповідь завжди побудована на послідовних подіях: одна подія спричиняє іншу.'},
+ {t:'ch',s:2,h:'Визнач тип мовлення',q:'Який тип мовлення переважає в тексті?',o:['розповідь','опис','роздум','опис і роздум порівну'],a:0,
+  e:'У тексті йдеться про дії, що відбуваються одна за одною: затримався → здогадався → знайшов ліхтар → гукав → повернувся. Опис туману лише доповнює розповідь.'},
+ {t:'mt',s:2,h:'Розглянь будову розповіді',q:'Установи, якій частині розповіді відповідає кожен уривок. Один варіант зайвий.',
+  it:['Одного дня дідусь затримався. Сонце вже сховалося за вербами…','Він кинувся до сараю. Там, на старій полиці, стояв гасовий ліхтар…','Хлопець вибіг на самий край причалу й підняв ліхтар над головою… Марко не опускав світла.','Нарешті з туману почувся плюскіт, і до причалу виринув знайомий човен.'],
+  o:['зав’язка','розвиток дії','кульмінація','розв’язка','вступ, де описано природу'],a:[0,1,2,3],
+  e:'Зав’язка — подія, з якої все починається (дідусь затримався). Розвиток дії — пошуки виходу (ліхтар). Кульмінація — найнапруженіший момент (Марко щосили кличе дідуся). Розв’язка — чим усе закінчилося (дідусь повернувся).'},
+ {t:'ws',s:3,h:'Знайди слова-сигнали',q:'Познач слова, які показують, <i>як поступово змінювалася картина</i> (послідовність подій).',w:'Спочатку туман лише лизав береги, потім заховав очерет, а згодом і протилежний берег зник, наче його стерли гумкою.',a:['Спочатку','потім','згодом'],max:3,
+  e:'Слова «спочатку», «потім», «згодом» допомагають у розповіді показати, у якій послідовності відбуваються події.'},
+ {t:'ch',s:3,h:'Значення вислову',q:'Що означає вислів «Серце в нього <i>закалатало</i>»?',o:['серце сильно забилося від хвилювання','хлопець захворів','серце зупинилося від радості','хлопець заспокоївся'],a:0,
+  e:'Калатати — сильно й часто битися. Марко дуже схвилювався, коли зрозумів, що дідусь заблукав.'},
+ {t:'ch',s:3,h:'Художній засіб',q:'Який художній засіб ужито у вислові «берег зник, <i>наче його стерли гумкою</i>»?',o:['порівняння','епітет','гіпербола','звертання'],a:0,
+  e:'Слово «наче» — підказка: явище порівнюють з іншим. Це порівняння.'},
+ {t:'ch',s:4,h:'Тема тексту',q:'Про що цей текст? Визнач тему.',o:['Як Марко допоміг дідусеві повернутися додому в тумані','Як дідусь навчив Марка ловити рибу','Як Марко провів літо в селі','Як дідусь полагодив старий ліхтар'],a:0,
+  e:'Тема — це те, про що розповідається в тексті. Головна подія — порятунок дідуся за допомогою ліхтаря.'},
+ {t:'ch',s:4,h:'Основна думка',q:'Яка основна думка тексту?',o:['Щоб допомогти близькій людині, треба не розгубитися й діяти','Рибалити в тумані цікаво','Старі речі треба викидати','Діти не можуть допомогти дорослим'],a:0,
+  e:'Основну думку автор прямо висловив в останньому абзаці: треба не розгубитися й не опускати рук.'},
+ {t:'ml',s:4,h:'Характер героя',q:'Які риси характеру виявив Марко? Обери <i>три</i>.',o:['кмітливий','сміливий','наполегливий','боязкий','лінивий','байдужий'],a:[0,1,2],max:3,
+  e:'Кмітливий — здогадався, що дідусь не бачить дороги, і згадав про ліхтар. Сміливий — вийшов сам на край причалу в туман. Наполегливий — руки боліли, але він не опускав світла.'},
+ {t:'ch',s:4,h:'Інший заголовок',q:'Який заголовок найкраще передає основну думку тексту?',o:['Маяк для дідуся','Риболовля на Десні','Літо в селі','Старий сарай'],a:0,
+  e:'Саме дідусь назвав Марка маяком: хлопець своїм світлом указав йому дорогу додому.'},
+ {t:'op',s:-1,h:'Твоя думка',q:'Чи доводилося тобі, як Маркові, не розгубитися й допомогти комусь? Напиши 2–3 речення. Це завдання не оцінюється, але твою відповідь побачить учитель.'}
+];
+T.forEach(t=>{if(!t.max)t.max=t.t==='tf'||t.t==='ord'||t.t==='mt'?4:t.t==='op'?0:1});
+
+/* ---------- стан ---------- */
+const KEY='lihtar-6-v1';
+const fresh=()=>({st:'intro',nm:'',kl:'',i:0,sc:T.map(()=>null),ans:T.map(()=>null),rs:0,t0:0,op:''});
+let S=fresh(),tmr=null,cur=null;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const xp=()=>S.sc.reduce((a,b)=>a+(b||0),0);
+const skv=k=>T.reduce((a,t,i)=>a+(t.s===k?S.sc[i]||0:0),0);
+
+function show(id){for(const s of['intro','read','tasks','done'])$('#'+s).hidden=s!==id;S.st=id;save();scrollTo(0,0)}
+const mmss=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+
+/* ---------- вступ ---------- */
+const nm=$('#nm'),kl=$('#kl');
+nm.addEventListener('input',()=>{$('#go').disabled=nm.value.trim().length<2});
+$('#go').onclick=()=>{S.nm=nm.value.trim();S.kl=kl.value.trim();S.t0=Date.now();startRead()};
+
+/* ---------- читання ---------- */
+function startRead(){show('read');clearInterval(tmr);const t=()=>$('#tm').textContent=mmss(Math.floor((Date.now()-S.t0)/1000));t();tmr=setInterval(t,1000)}
+$('#toTasks').onclick=()=>{clearInterval(tmr);S.rs=Math.floor((Date.now()-S.t0)/1000);S.i=0;show('tasks');draw()};
+$('#tbtn').onclick=e=>{const s=$('#side');s.classList.toggle('open');e.target.textContent=s.classList.contains('open')?'Сховати текст':'Показати текст'};
+
+/* ---------- HUD ---------- */
+function hud(up){
+ $('#hud').innerHTML=SK.map((s,k)=>`<div class="sk${up===k?' up':''}"><b>${s.n}</b><div class="tr"><i style="width:${skv(k)/s.max*100}%"></i></div><small>${skv(k)} / ${s.max} XP</small></div>`).join('');
+ $('#prog').innerHTML=T.map((_,i)=>`<i class="${S.sc[i]!=null||(T[i].t==='op'&&S.ans[i]!=null)?'d':i===S.i?'c':''}"></i>`).join('');
+}
+
+/* ---------- завдання ---------- */
+function draw(){
+ if(S.i>=T.length)return finish();
+ const t=T[S.i],i=S.i,c=$('#card');
+ hud();
+ $('#tk').textContent=`Випробування ${i+1} з ${T.length}`;
+ cur={sel:null};
+ let body='';
+ if(t.t==='ch'){cur.ord=shuffle(t.o.map((_,j)=>j));body=`<div class="ch">${cur.ord.map((j,n)=>`<button class="op" data-j="${j}"><span class="l">${L[n]}</span><span>${t.o[j]}</span></button>`).join('')}</div>`}
+ else if(t.t==='tf'){cur.sel=t.it.map(()=>-1);body=t.it.map((x,j)=>`<div class="tf"><span>${x[0]}</span><span class="bt"><button data-r="${j}" data-v="1">Правда</button><button data-r="${j}" data-v="0">Неправда</button></span></div>`).join('')+chk()}
+ else if(t.t==='ord'){let o;do o=shuffle(t.it.map((_,j)=>j));while(o.every((v,j)=>v===j));cur.sel=o;body=`<div class="ord" id="ord"></div>`+chk()}
+ else if(t.t==='mt'){cur.sel=t.it.map(()=>-1);body=`<div class="mt">${t.it.map((x,j)=>`<div id="m${j}"><p>«${x}»</p><select data-r="${j}" aria-label="Уривок ${j+1}"><option value="-1">— обери частину розповіді —</option>${t.o.map((o,k)=>`<option value="${k}">${o}</option>`).join('')}</select></div>`).join('')}</div>`+chk()}
+ else if(t.t==='ws'){cur.sel=new Set();body=`<div class="ws">${t.w.split(' ').map((w,j)=>`<button data-j="${j}" aria-pressed="false">${w}</button>`).join(' ')}</div>`+chk()}
+ else if(t.t==='ml'){cur.ord=shuffle(t.o.map((_,j)=>j));cur.sel=new Set();body=`<div class="ml">${cur.ord.map(j=>`<button class="op" data-j="${j}" aria-pressed="false"><span>${t.o[j]}</span></button>`).join('')}</div>`+chk()}
+ else if(t.t==='op'){body=`<textarea id="opt" maxlength="600" placeholder="Напиши тут…">${esc(S.op)}</textarea><div class="acts"><button class="btn gh" id="skip">Пропустити</button><button class="btn" id="opok">Зберегти й завершити</button></div>`}
+ c.innerHTML=`<div class="skn">${t.s>=0?'Уміння: '+SK[t.s].n+' · до '+t.max+' XP':'Без оцінювання'}</div><h3>${t.h}</h3><div class="q">${t.q}</div>${body}`;
+ bind(t);
+}
+const chk=()=>`<div class="acts"><button class="btn" id="chk">Перевірити</button></div>`;
+
+function bind(t){
+ const c=$('#card');
+ if(t.t==='ch')c.querySelectorAll('.op').forEach(b=>b.onclick=()=>{
+  const j=+b.dataset.j,ok=j===t.a;
+  c.querySelectorAll('.op').forEach(x=>{x.disabled=true;if(+x.dataset.j===t.a)x.classList.add('ok')});
+  if(!ok)b.classList.add('no');
+  done(ok?1:0,j,ok?'':'Правильна відповідь: '+t.o[t.a]+'.');
+ });
+ if(t.t==='tf'){c.querySelectorAll('.tf button').forEach(b=>b.onclick=()=>{const r=+b.dataset.r;cur.sel[r]=+b.dataset.v;b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))});
+  $('#chk').onclick=()=>{
+   if(cur.sel.includes(-1))return need('Познач кожне твердження.');
+   let p=0;t.it.forEach((x,r)=>{const g=cur.sel[r]===x[1];if(g)p++;c.querySelectorAll(`.tf button[data-r="${r}"]`).forEach(b=>{b.disabled=true;if(+b.dataset.v===x[1])b.classList.add('ok');else if(b.classList.contains('on'))b.classList.add('no')})});
+   done(p,cur.sel.slice());
+  }}
+ if(t.t==='ord'){
+  const rd=()=>{$('#ord').innerHTML=cur.sel.map((j,n)=>`<div data-p="${n}"><span class="n">${n+1}</span><span>${t.it[j]}</span><span class="mv"><button data-u="${n}" aria-label="Вище" ${n?'':'disabled'}>▲</button><button data-d="${n}" aria-label="Нижче" ${n<cur.sel.length-1?'':'disabled'}>▼</button></span></div>`).join('')};
+  rd();
+  $('#ord').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const n=+(b.dataset.u??b.dataset.d),m=b.dataset.u!=null?n-1:n+1;[cur.sel[n],cur.sel[m]]=[cur.sel[m],cur.sel[n]];rd();const f=$('#ord').querySelector(`[data-${b.dataset.u!=null?'u':'d'}="${m}"]`);(f&&!f.disabled?f:$('#ord button:not(:disabled)'))?.focus()};
+  $('#chk').onclick=()=>{
+   let p=0;$('#ord').onclick=null;
+   $('#ord').querySelectorAll(':scope>div').forEach((d,n)=>{const g=cur.sel[n]===n;if(g)p++;d.classList.add(g?'ok':'no');d.querySelectorAll('button').forEach(b=>b.disabled=true)});
+   done(p,cur.sel.slice(),p<4?'Правильний порядок: '+t.it.map((x,n)=>(n+1)+') '+x).join(' '):'');
+  }}
+ if(t.t==='mt'){c.querySelectorAll('select').forEach(s=>s.onchange=()=>cur.sel[+s.dataset.r]=+s.value);
+  $('#chk').onclick=()=>{
+   if(cur.sel.includes(-1))return need('Обери частину розповіді для кожного уривка.');
+   let p=0;t.a.forEach((a,r)=>{const g=cur.sel[r]===a;if(g)p++;$('#m'+r).classList.add(g?'ok':'no');c.querySelector(`select[data-r="${r}"]`).disabled=true});
+   done(p,cur.sel.slice(),p<4?'Правильно: '+t.it.map((x,r)=>'уривок '+(r+1)+' — '+t.o[t.a[r]]).join('; ')+'.':'');
+  }}
+ if(t.t==='ws'||t.t==='ml'){
+  const words=t.t==='ws'?t.w.split(' '):null;
+  c.querySelectorAll(t.t==='ws'?'.ws button':'.ml button').forEach(b=>b.onclick=()=>{const j=+b.dataset.j;cur.sel.has(j)?cur.sel.delete(j):cur.sel.add(j);b.classList.toggle('on');b.setAttribute('aria-pressed',cur.sel.has(j))});
+  $('#chk').onclick=()=>{
+   if(!cur.sel.size)return need('Обери хоча б один варіант.');
+   const right=j=>t.t==='ws'?t.a.includes(words[j].replace(/[.,!?]/g,'')):t.a.includes(j);
+   let g=0,w=0;
+   c.querySelectorAll(t.t==='ws'?'.ws button':'.ml button').forEach(b=>{const j=+b.dataset.j,s=cur.sel.has(j),r=right(j);b.disabled=true;b.classList.remove('on');if(s&&r){g++;b.classList.add('ok')}else if(s){w++;b.classList.add('no')}else if(r)b.classList.add(t.t==='ws'?'miss':'ok')});
+   done(Math.max(0,g-w),[...cur.sel],w?'За кожен зайвий вибір знімається 1 XP.':'');
+  }}
+ if(t.t==='op'){
+  const fin=v=>{S.op=v;S.ans[S.i]=v;S.i++;save();draw()};
+  $('#opok').onclick=()=>fin($('#opt').value.trim());
+  $('#skip').onclick=()=>fin('');
+ }
+}
+function need(m){let n=$('#card .fb');if(!n){$('#card').insertAdjacentHTML('beforeend','<div class="fb mid"></div>');n=$('#card .fb')}n.innerHTML='<strong>Зачекай!</strong>'+m}
+const PR=['Чудово!','Влучно!','Так тримати!','Справжній читач!','Бездоганно!'];
+function done(p,a,extra){
+ const t=T[S.i];S.sc[S.i]=p;S.ans[S.i]=a;save();
+ $('#card .fb')?.remove();$('#chk')?.remove();
+ const cls=p===t.max?'ok':p>0?'mid':'no';
+ const head=p===t.max?PR[Math.floor(Math.random()*PR.length)]:p>0?'Частково правильно':'Цього разу не вийшло';
+ $('#card').insertAdjacentHTML('beforeend',`<div class="fb ${cls}"><strong>${head} +${p} XP</strong>${extra?extra+' ':''}${t.e}</div><div class="acts"><button class="btn" id="nx">${S.i<T.length-1?'Далі':'До результатів'}</button></div>`);
+ hud(t.s);
+ if(p>0){const x=document.createElement('div');x.className='xp';x.textContent='+'+p+' XP';document.body.append(x);setTimeout(()=>x.remove(),1300)}
+ $('#nx').focus();$('#nx').onclick=()=>{S.i++;save();draw()};
+}
+
+/* ---------- результат ---------- */
+const rank=m=>m>=10?'Майстер читання':m>=7?'Вдумливий читач':m>=4?'Читач-дослідник':'Читач-початківець';
+const say=m=>m>=10?'Ти чудово розумієш прочитане: бачиш деталі, будову тексту й головну думку.':m>=7?'Добрий результат! Ще трохи уваги до деталей — і ти майстер.':m>=4?'Основне ти зрозумів(-ла). Перечитай текст і переглянь пояснення до помилок.':'Не засмучуйся! Перечитай текст ще раз повільно й спробуй знову.';
+function finish(){
+ S.st='done';save();show('done');
+ const x=xp(),m=Math.max(1,Math.round(x/2));
+ $('#rg').textContent=m;$('#rh').textContent=rank(m);
+ $('#rw').textContent=S.nm+(S.kl?', '+S.kl:'')+'. '+say(m);
+ $('#rx').textContent=x;$('#rt').textContent=mmss(S.rs||0);
+ $('#rbars').innerHTML=SK.map((s,k)=>`<div><span>${s.n}</span><span class="tr"><i style="width:${skv(k)/s.max*100}%"></i></span><span>${skv(k)}/${s.max}</span></div>`).join('');
+ cert(m,x);
+}
+async function cert(m,x){
+ try{await document.fonts.ready}catch(e){}
+ const W=1600,H=1130,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
+ const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0a1620');g.addColorStop(1,'#163947');c.fillStyle=g;c.fillRect(0,0,W,H);
+ const gl=c.createRadialGradient(1340,330,10,1340,330,380);gl.addColorStop(0,'rgba(255,210,122,.75)');gl.addColorStop(.35,'rgba(255,154,60,.25)');gl.addColorStop(1,'rgba(255,154,60,0)');c.fillStyle=gl;c.fillRect(0,0,W,H);
+ c.fillStyle='rgba(201,219,226,.07)';for(let i=0;i<6;i++){c.beginPath();c.ellipse(200+i*260,900+(i%2)*60,320,50,0,0,7);c.fill()}
+ // ліхтар
+ c.save();c.translate(1340,330);c.scale(.8,.8);c.strokeStyle='#c9a46a';c.lineWidth=10;c.beginPath();c.arc(0,-150,40,Math.PI,0);c.stroke();
+ c.fillStyle='#7a5a34';c.fillRect(-55,-150,110,22);c.fillRect(-75,150,150,26);
+ c.fillStyle='#ffcf73';c.beginPath();c.moveTo(-48,-128);c.lineTo(48,-128);c.lineTo(65,150);c.lineTo(-65,150);c.closePath();c.fill();
+ c.strokeStyle='#7a5a34';c.lineWidth=8;c.stroke();
+ c.fillStyle='#fff4d6';c.beginPath();c.ellipse(0,20,18,36,0,0,7);c.fill();c.restore();
+ c.strokeStyle='#ffb648';c.lineWidth=6;c.strokeRect(40,40,W-80,H-80);c.lineWidth=2;c.strokeStyle='rgba(255,182,72,.45)';c.strokeRect(62,62,W-124,H-124);
+ const X=120;c.textAlign='left';
+ c.fillStyle='#ffb648';c.font='800 32px Nunito, sans-serif';c.fillText('ЧИТАЦЬКА ЕКСПЕДИЦІЯ «ЛІХТАР У ТУМАНІ» · 6 КЛАС',X,170);
+ c.fillStyle='#f3f0e8';c.font='700 92px Unbounded, sans-serif';c.fillText('СЕРТИФІКАТ',X,285);
+ c.fillStyle='#a9bcc4';c.font='600 34px Nunito, sans-serif';c.fillText('засвідчує, що',X,360);
+ let fs=78;c.font=`700 ${fs}px Unbounded, sans-serif`;while(c.measureText(S.nm).width>900&&fs>36){fs-=4;c.font=`700 ${fs}px Unbounded, sans-serif`}
+ c.fillStyle='#ffc76b';c.shadowColor='rgba(255,182,72,.6)';c.shadowBlur=24;c.fillText(S.nm,X,460);c.shadowBlur=0;
+ c.fillStyle='#f3f0e8';c.font='34px Nunito, sans-serif';
+ [S.kl?'учень / учениця '+S.kl+' класу,':'','успішно пройшов(-ла) читацьку експедицію:','прочитав(-ла) й проаналізував(-ла) розповідний текст.'].filter(Boolean).forEach((t,i)=>c.fillText(t,X,520+i*44));
+ c.fillStyle='#ffb648';c.font='700 40px Unbounded, sans-serif';c.fillText('Звання: '+rank(m),X,672);
+ SK.forEach((s,k)=>{const y=720+k*52;c.fillStyle='#a9bcc4';c.font='600 28px Nunito, sans-serif';c.fillText(s.n,X,y+22);
+  c.fillStyle='rgba(255,255,255,.1)';c.beginPath();c.roundRect(X+290,y,420,22,11);c.fill();
+  c.fillStyle='#ffb648';c.beginPath();c.roundRect(X+290,y,Math.max(22,420*skv(k)/s.max),22,11);c.fill();
+  c.fillStyle='#f3f0e8';c.fillText(skv(k)+' / '+s.max,X+730,y+22)});
+ c.fillStyle='rgba(255,182,72,.12)';c.strokeStyle='#ffb648';c.lineWidth=3;c.beginPath();c.roundRect(1120,700,320,220,20);c.fill();c.stroke();
+ c.textAlign='center';c.fillStyle='#a9bcc4';c.font='600 28px Nunito, sans-serif';c.fillText('Оцінка',1280,750);
+ c.fillStyle='#f3f0e8';c.font='700 110px Unbounded, sans-serif';c.fillText(m,1280,870);
+ c.fillStyle='#a9bcc4';c.font='26px Nunito, sans-serif';c.fillText(x+' XP із 24',1280,905);
+ c.textAlign='left';c.font='28px Nunito, sans-serif';c.fillText('Дата: '+new Date().toLocaleDateString('uk-UA',{day:'numeric',month:'long',year:'numeric'}),X,1030);
+ c.fillText('Учитель: ____________________',X+560,1030);
+ $('#cimg').src=cv.toDataURL('image/png');
+}
+$('#copy').onclick=async()=>{
+ const x=xp(),m=Math.max(1,Math.round(x/2));
+ const t=`Читацька експедиція «Ліхтар у тумані», 6 клас\nУчень/учениця: ${S.nm}${S.kl?', '+S.kl:''}\nОцінка: ${m} (${x} XP із 24)\n${SK.map((s,k)=>s.n+': '+skv(k)+'/'+s.max).join('; ')}\nЧас читання: ${mmss(S.rs||0)}\nМоя думка: ${S.op||'—'}`;
+ try{await navigator.clipboard.writeText(t);$('#cpd').textContent='Скопійовано! Встав у повідомлення вчителеві.'}catch(e){$('#cpd').textContent=t}
+};
+let armed=0;
+$('#restart').onclick=e=>{
+ if(!armed){armed=1;e.target.textContent='Точно? Натисни ще раз';setTimeout(()=>{armed=0;e.target.textContent='Новий учень'},4000);return}
+ try{localStorage.removeItem(KEY)}catch(er){}S=fresh();nm.value='';kl.value='';$('#go').disabled=true;e.target.textContent='Новий учень';armed=0;show('intro');
+};
+
+/* ---------- запуск ---------- */
+function start(d){
+ let x=d&&d.sc?d:null;
+ if(!x){try{x=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}}
+ if(x&&Array.isArray(x.sc)&&x.sc.length===T.length)S=Object.assign(fresh(),x);
+ window.claude?.hot?.snapshot?.(()=>S);
+ nm.value=S.nm;kl.value=S.kl;$('#go').disabled=S.nm.length<2;
+ if(S.st==='read')startRead();
+ else if(S.st==='tasks'){show('tasks');if(S.sc[S.i]!=null)S.i++;draw()}
+ else if(S.st==='done')finish();
+ else show('intro');
+}
+const h=window.claude?.hot;
+if(h?.ready)h.ready(start);else start(h?.data??{});
+}
+</script>
+</body>
+</html>
