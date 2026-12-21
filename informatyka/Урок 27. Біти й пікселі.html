@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Урок 27. Біти й пікселі</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@600;800&family=Golos+Text:wght@400;600;700&display=swap">
+<style>
+/* VOICE everyday, урок для 7 класу, працює на проєкторі й на телефоні
+   IDEA плата з лампочками-бітами та екран з пікселів: від одного біта до кольорової картинки
+   PICTURE у кожному кроці — живий інструмент на всю ширину: байт-лампи, сходинки одиниць, плитки символів, лупа над растром і вектором, RGB-міксер, екран глибини кольору
+   COLOUR білий екран, чорне чорнило, три робочі кольори R G B — червоний, зелений, синій
+   TYPE Rubik 800 + Golos Text
+   LAYOUT чорна панель кроків угорі; крок = заголовок, інструмент, правило; на телефоні все в одну колонку */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1117);--ink:light-dark(#14161f,#f2f3f7);--mut:light-dark(#555b6e,#a9aec0);--pan:light-dark(#f6f6f2,#1a1d27);--ln:light-dark(#14161f,#5b6072);--r:#e5322d;--g:#12a150;--b:#2b59e0;--y:#ffcc1a;--okc:light-dark(#0b7a3b,#5fe39a);--noc:light-dark(#c01a14,#ff8a84)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Rubik,"Golos Text",sans-serif;line-height:1.08;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h2{font-size:clamp(28px,4.6vw,46px);font-weight:800}h3{font-size:21px;font-weight:600;margin-bottom:10px}
+.w{max-width:1180px;margin:0 auto;padding-inline:max(16px,4vw)}
+button,input,select,textarea{font:inherit;color:inherit}:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+.btn{min-height:46px;padding:8px 20px;border:2px solid var(--ln);border-radius:10px;background:var(--ink);color:var(--bg);font-weight:700;cursor:pointer}.btn.l{background:transparent;color:var(--ink)}.btn:hover{filter:brightness(1.15)}
+input[type=text],input[type=number],select,textarea{min-height:48px;padding:8px 12px;border:2px solid var(--ln);border-radius:10px;background:var(--bg);font-size:18px}
+.pan{background:var(--pan);border-radius:14px;padding:18px}.rule{border-left:6px solid var(--k,var(--b));padding:6px 0 6px 16px;margin:18px 0 0;font-size:19px}
+.big{font-family:Rubik,sans-serif;font-weight:800;font-size:clamp(26px,4vw,40px);line-height:1.1;font-variant-numeric:tabular-nums}
+.ok{color:var(--okc);font-weight:700}.no{color:var(--noc);font-weight:700}.mut{color:var(--mut)}
+.nw{white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+#bar{position:sticky;top:0;z-index:9;background:#14161f;color:#fff}
+#bar .w{display:flex;align-items:center;gap:14px;padding-block:10px}
+#bar b{font-family:Rubik,sans-serif;font-size:17px;white-space:nowrap}
+#steps{display:flex;gap:6px;overflow-x:auto;flex:1;scrollbar-width:thin}
+#steps a{flex:none;display:flex;align-items:center;gap:6px;min-height:44px;padding:4px 12px;border-radius:9px;color:#fff;text-decoration:none;border:2px solid #3a3e4d;font-size:15px}
+#steps a i{font-style:normal;font-family:Rubik,sans-serif;font-weight:800}
+#steps a[aria-current]{background:#fff;color:#14161f;border-color:#fff}
+.hd{padding-block:28px 18px}.hd p{margin:10px 0 0;max-width:68ch;font-size:19px}
+.tm{display:inline-block;margin-bottom:10px;padding:2px 10px;border-radius:20px;background:var(--k);color:#fff;font-weight:700;font-size:14px}
+.nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-block:30px 56px}
+@media(max-width:700px){#bar b{display:none}#steps a span{display:none}}
+</style>
+<header id="bar"><div class="w"><b>Урок 27</b><nav id="steps" aria-label="Кроки уроку"></nav></div></header>
+
+<style>
+#lamps{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:clamp(6px,1.4vw,14px);margin:6px 0 10px}
+.lp{aspect-ratio:3/4;border:3px solid var(--ln);border-radius:14px 14px 10px 10px;background:light-dark(#e9e9e4,#262a36);cursor:pointer;display:grid;place-items:center;font:800 clamp(22px,4.5vw,44px) Rubik,sans-serif;color:var(--mut);transition:background .15s}
+.lp[aria-pressed=true]{background:var(--y);color:#14161f;box-shadow:0 0 0 6px color-mix(in srgb,var(--y) 35%,transparent)}
+.wt{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:clamp(6px,1.4vw,14px);text-align:center;font-size:14px;color:var(--mut)}
+.row{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:baseline;margin-top:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+</style>
+<main>
+<section id="k1" data-k="#e5322d" data-n="Біт і байт"><div class="w">
+<div class="hd"><span class="tm" style="--k:var(--r)">Крок 1 · 3 хв</span><h2>Біт — одна лампочка. Байт — вісім</h2><p>Комп’ютер усе зберігає за допомогою 0 та 1. Один такий знак називається <b>біт</b>. Натискайте на лампочки й дивіться, яке число вони записують.</p></div>
+<div id="lamps"></div><div class="wt" aria-hidden="true"></div>
+<div class="row"><div><span class="mut">Двійковий код</span><div class="big" id="bin">00000000</div></div><div><span class="mut">Число</span><div class="big" id="dec">0</div></div><div><span class="mut">Увімкнено бітів</span><div class="big" id="on">0 з 8</div></div></div>
+<div class="chips"><span class="mut" style="align-self:center">Завдання для класу:</span><button class="btn l" data-goal="5">Отримай 5</button><button class="btn l" data-goal="100">Отримай 100</button><button class="btn l" data-goal="255">Отримай найбільше число</button></div>
+<p id="gl" role="status" style="min-height:1.6em;margin:10px 0 0"></p>
+<p class="rule" style="--k:var(--r)"><b>1 байт = 8 бітів.</b> Один байт може записати 256 різних чисел, від 0 до 255. Запам’ятайте число 255: воно знадобиться в кроці 5.</p>
+</div></section>
+
+<style>
+#lad{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:end;gap:8px;height:260px;margin-top:6px}
+.st{position:relative;background:var(--c);color:#fff;border-radius:10px 10px 0 0;display:flex;flex-direction:column;justify-content:flex-start;padding:10px 8px;text-align:center}
+.st b{font:800 clamp(18px,3vw,30px) Rubik,sans-serif}.st small{font-size:13px;opacity:.9}
+.ar{display:grid;grid-template-columns:.5fr repeat(5,minmax(0,1fr)) .5fr;gap:8px;text-align:center;font-weight:700;margin-top:8px;font-size:15px}
+.ar span:first-child,.ar span:last-child{visibility:hidden}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:22px}
+.frm{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.frm input{width:9em}
+#chain{margin:12px 0 0;padding:0;list-style:none;font-size:18px}#chain li{padding:4px 0;font-variant-numeric:tabular-nums}
+@media(max-width:760px){.two{grid-template-columns:1fr}#lad{height:200px}}
+</style>
+<section id="k2" data-n="Одиниці" hidden><div class="w">
+<div class="hd"><span class="tm" style="--k:var(--g)">Крок 2 · 6 хв</span><h2>Сходинки одиниць вимірювання</h2><p>Довжина двійкового коду — це кількість бітів або байтів у коді повідомлення. Великі числа записують у більших одиницях. Кожна наступна сходинка більша за попередню в 1024 рази, а байт більший за біт у 8 разів.</p></div>
+<div id="lad"></div><div class="ar" aria-hidden="true"><span></span><span>×8</span><span>×1024</span><span>×1024</span><span>×1024</span><span>×1024</span><span></span></div>
+<p class="rule" style="--k:var(--g)"><b>Вгору сходинками — ділимо</b> (на 8, потім на 1024). <b>Вниз — множимо.</b><br><span class="mut" style="font-size:16px">У системі СІ «кіло» означає 1000, тому іноді пишуть 1 кБ = 1000 Б. На уроці рахуємо, як у підручнику: 1 кБ = 1024 Б.</span></p>
+<div class="two">
+<div class="pan"><h3>Перекладач одиниць</h3><div class="frm"><input type="text" inputmode="decimal" id="cn" value="16384" aria-label="Число"><select id="cf" aria-label="З одиниці"></select><span>→</span><select id="ct" aria-label="В одиницю"></select></div><ol id="chain"></ol></div>
+<div class="pan"><h3>Тренажер</h3><p id="tq" class="big" style="font-size:clamp(22px,3vw,30px);margin:0 0 12px"></p><div class="frm"><input type="text" inputmode="decimal" id="ta" aria-label="Відповідь" placeholder="Відповідь"><button class="btn" id="tc">Перевірити</button><button class="btn l" id="tn">Інше завдання</button></div><p id="tr" role="status" style="min-height:1.6em;margin:12px 0 0"></p><p class="mut" style="margin:0">Правильних поспіль: <b id="ts">0</b></p></div>
+</div>
+</div></section>
+
+<style>
+#tiles{display:flex;flex-wrap:wrap;gap:22px 6px;margin:14px 0 30px}
+#tiles span{min-width:40px;height:48px;padding:0 6px;display:grid;place-items:center;border:2px solid var(--ln);border-radius:8px;font:600 22px Rubik,sans-serif;background:var(--bg);position:relative}
+#tiles span.sp{background:var(--y);color:#14161f}
+#tiles span::after{content:attr(data-i);position:absolute;bottom:-17px;font:12px "Golos Text";color:var(--mut)}
+#txt{width:100%;resize:vertical;min-height:60px}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.seg label{display:flex;align-items:center;gap:8px;min-height:46px;padding:6px 14px;border:2px solid var(--ln);border-radius:10px;cursor:pointer}
+.seg label:has(:checked){background:var(--ink);color:var(--bg)}.seg input{accent-color:var(--b);width:18px;height:18px}
+.fm{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 14px;margin-top:22px}
+.fm .big{font-size:clamp(24px,3.6vw,36px)}
+</style>
+<section id="k3" data-n="Код тексту" hidden><div class="w">
+<div class="hd"><span class="tm" style="--k:var(--b)">Крок 3 · 5 хв</span><h2>Скільки місця займає текст?</h2><p>Кожен символ тексту кодується однаковою кількістю бітів. Тому рахуємо символи й множимо на кількість бітів для одного символу. <b>Пропуск теж символ!</b> Він має свій код, а на плитках нижче позначений жовтим.</p></div>
+<div class="pan">
+<label for="txt"><b>Напишіть будь-яке речення</b></label>
+<textarea id="txt" maxlength="80">Я люблю інформатику!</textarea>
+<div class="chips" style="margin-top:8px"><span class="mut" style="align-self:center">Приклади:</span><button class="btn l" data-t="01010111">01010111</button><button class="btn l" data-t="Привіт, світ!">Привіт, світ!</button><button class="btn l" data-t="7-А клас">7-А клас</button></div>
+<div id="tiles" aria-hidden="true"></div>
+<div class="seg" role="radiogroup" aria-label="Кодування"><label><input type="radio" name="enc" value="8" checked>8 бітів на символ (ASCII, Windows-1251)</label><label><input type="radio" name="enc" value="16">16 бітів на символ (Unicode)</label></div>
+<div class="fm" id="fm" aria-live="polite"></div>
+</div>
+<p class="rule" style="--k:var(--b)"><b>Довжина коду = кількість символів × кількість бітів на один символ.</b> Число 01010111 займає 8 бітів. Записане як текст, воно має 8 символів, тобто 64 біти в ASCII або 128 бітів у Unicode.</p>
+</div></section>
+
+<style>
+.vs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.zw{aspect-ratio:1;overflow:hidden;border:3px solid var(--ln);border-radius:12px;background:light-dark(#fff,#fff)}
+.zw svg{width:100%;height:100%;display:block;transform-origin:22% 30%;transition:transform .2s}
+.vs h3{display:flex;justify-content:space-between;gap:8px}
+.zm{display:flex;align-items:center;gap:14px;margin:18px 0;flex-wrap:wrap}.zm input{flex:1;min-width:180px;accent-color:var(--b);height:30px}
+.code{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:var(--pan);font-size:15px;line-height:1.5}
+table{border-collapse:collapse;width:100%;margin-top:18px}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--ln);vertical-align:top}th{font-weight:700}
+@media(max-width:600px){.vs{gap:10px}.vs h3{font-size:17px;flex-direction:column}table{font-size:15px}th,td{padding:8px 6px}}
+</style>
+<section id="k4" data-n="Растр і вектор" hidden><div class="w">
+<div class="hd"><span class="tm" style="--k:var(--r)">Крок 4 · 4 хв</span><h2>Растр чи вектор? Перевіримо лупою</h2><p>Один і той самий смайлик записано двома способами. Збільшуйте обидва й дивіться, котрий «розсипається» на квадратики.</p></div>
+<div class="zm"><label for="zoom"><b>Збільшення</b></label><input type="range" id="zoom" min="1" max="8" step="0.5" value="1"><span class="big" id="zv" style="font-size:28px">×1</span></div>
+<div class="vs">
+<div><h3><span>Растровий</span><span class="mut" style="font-size:15px">16 × 16 пікселів</span></h3><div class="zw"><svg id="ras" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-label="Растровий смайлик"></svg></div><p class="code">Кожен піксель має свій колір: (0;0) білий, (1;0) білий… (8;1) жовтий… Разом 256 записів.</p></div>
+<div><h3><span>Векторний</span><span class="mut" style="font-size:15px">4 об’єкти</span></h3><div class="zw"><svg id="vec" viewBox="0 0 16 16" aria-label="Векторний смайлик"><circle cx="8" cy="8" r="7" fill="#ffcc1a"/><circle cx="5.5" cy="6" r="1.2" fill="#14161f"/><circle cx="10.5" cy="6" r="1.2" fill="#14161f"/><path d="M11.95 9.44A4.2 4.2 0 0 1 4.05 9.44" fill="none" stroke="#14161f" stroke-width="1.2" stroke-linecap="round"/></svg></div><p class="code">коло: центр (8; 8), радіус 7, жовтий<br>коло: центр (5,5; 6), радіус 1,2, чорний<br>коло: центр (10,5; 6), радіус 1,2, чорний<br>дуга: радіус 4,2, товщина 1,2, чорна</p></div>
+</div>
+<div class="scroll"><table><thead><tr><th></th><th>Растрове</th><th>Векторне</th></tr></thead><tbody>
+<tr><th>Складається з</th><td>пікселів: точок, у кожної є координата й колір</td><td>об’єктів (ліній, кіл, прямокутників) з їхніми властивостями</td></tr>
+<tr><th>Під час збільшення</th><td>видно квадратики, якість гіршає</td><td>лінії залишаються чіткими</td></tr>
+<tr><th>Підходить для</th><td>фото, малюнків з плавними переходами кольорів</td><td>логотипів, схем, креслень, іконок</td></tr>
+<tr><th>Формати</th><td class="nw">BMP, PNG, JPEG, GIF</td><td class="nw">SVG, CDR, AI</td></tr>
+</tbody></table></div>
+</div></section>
+
+<style>
+.mix{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;align-items:stretch}
+#sw{border-radius:16px;border:3px solid var(--ln);min-height:300px;display:flex;align-items:flex-end;padding:16px}
+#sw span{background:#fff;color:#14161f;padding:6px 12px;border-radius:8px;font:800 clamp(20px,3vw,28px) Rubik,sans-serif;font-variant-numeric:tabular-nums}
+.ch{margin-bottom:16px}.ch label{display:flex;justify-content:space-between;gap:8px;font-weight:700}
+.ch input{width:100%;height:34px;accent-color:var(--c)}
+.ch code{font-size:15px;color:var(--mut);letter-spacing:.05em}
+@media(max-width:760px){.mix{grid-template-columns:1fr}#sw{min-height:160px}}
+</style>
+<section id="k5" data-n="RGB" hidden><div class="w">
+<div class="hd"><span class="tm" style="--k:var(--g)">Крок 5 · 4 хв</span><h2>RGB: три прожектори створюють будь-який колір</h2><p>На екрані кожен піксель світиться трьома кольорами: <b style="color:var(--r)">червоним</b>, <b style="color:var(--g)">зеленим</b> і <b style="color:var(--b)">синім</b>. Яскравість кожного від 0 до 255, тобто це один байт.</p></div>
+<div class="mix"><div id="sw"><span id="rgbt">RGB(255, 120, 0)</span></div>
+<div><div id="chs"></div>
+<p style="margin:0"><b>Глибина кольору:</b> 8 + 8 + 8 = <b>24 біти</b> на піксель. Це 256 × 256 × 256 = <span class="nw">16 777 216</span> кольорів.</p></div></div>
+<div class="chips" style="margin-top:22px"><span class="mut" style="align-self:center">Змішайте колір:</span><button class="btn l" data-mix="255,255,0">жовтий</button><button class="btn l" data-mix="255,255,255">білий</button><button class="btn l" data-mix="0,0,0">чорний</button><button class="btn l" data-mix="128,0,128">фіолетовий</button><button class="btn l" data-mix="0,255,255">блакитний</button></div>
+<p id="mr" role="status" style="min-height:1.6em;margin:10px 0 0"></p>
+<p class="rule" style="--k:var(--g)"><b>RGB(255, 0, 0)</b> — червоний: червоний на повну, решта вимкнені. <b>RGB(0, 0, 0)</b> — чорний, усе вимкнено. <b>RGB(255, 255, 255)</b> — білий, усе на повну.</p>
+</div></section>
+
+<style>
+.vol{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:22px}
+#cv{width:100%;aspect-ratio:8/5;image-rendering:pixelated;border:3px solid var(--ln);border-radius:12px;display:block}
+.dp{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:6px;margin:12px 0}
+.dp label{display:grid;place-items:center;min-height:56px;border:2px solid var(--ln);border-radius:10px;cursor:pointer;text-align:center;line-height:1.15;padding:4px}
+.dp label:has(:checked){background:var(--ink);color:var(--bg)}.dp input{position:absolute;opacity:0}.dp small{font-size:13px}
+.wh{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.wh input{width:7em}
+#vc{list-style:none;padding:0;margin:14px 0 0;font-size:18px;font-variant-numeric:tabular-nums}#vc li{padding:3px 0}
+@media(max-width:760px){.vol{grid-template-columns:1fr}.dp label{font-size:14px}}
+</style>
+<section id="k6" data-n="Обсяг зображення" hidden><div class="w">
+<div class="hd"><span class="tm" style="--k:var(--b)">Крок 6 · 5 хв</span><h2>Скільки важить растрова картинка?</h2><p><b>Глибина кольору</b> — це кількість бітів на один піксель. Що більше бітів, то більше кольорів і то більший файл. Перемикайте глибину й стежте за картинкою.</p></div>
+<div class="vol">
+<div><canvas id="cv" width="64" height="40" aria-label="Пейзаж із вибраною глибиною кольору"></canvas><div class="dp" role="radiogroup" aria-label="Глибина кольору"></div></div>
+<div class="pan"><h3>Калькулятор обсягу</h3><div class="wh"><label>Ширина <input type="number" id="vw" min="1" value="1024"></label><span>×</span><label>Висота <input type="number" id="vh" min="1" value="768"></label></div>
+<div class="chips"><button class="btn l" data-p="100,100,1">ЧБ 100×100</button><button class="btn l" data-p="32,32,8">Іконка 32×32</button><button class="btn l" data-p="1024,768,24">Фото 1024×768</button></div>
+<ol id="vc" aria-live="polite"></ol></div>
+</div>
+<p class="rule" style="--k:var(--b)"><b>Обсяг = ширина × висота × глибина кольору</b> (у бітах). Далі ділимо на 8, отримуємо байти, потім на 1024, отримуємо кілобайти. Кількість кольорів N = 2<sup>i</sup>, де i — глибина кольору.</p>
+</div></section>
+
+<style>
+.qz{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.q{border:2px solid var(--ln);border-radius:14px;padding:16px}.q.good{border-color:var(--okc)}.q.bad{border-color:var(--noc)}
+.q p{margin:0 0 12px;font-weight:600}.q .frm input{width:8em}
+.op{display:flex;flex-wrap:wrap;gap:8px}.op button{min-height:46px;padding:6px 14px;border:2px solid var(--ln);border-radius:10px;background:var(--bg);cursor:pointer}.op button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.q .ex{margin:10px 0 0;font-size:16px}
+#score{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:22px 0 0}
+.sheet{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:22px}
+.sheet div{border-top:6px solid var(--c);background:var(--pan);border-radius:0 0 12px 12px;padding:12px 14px;font-size:16px}
+@media(max-width:760px){.qz{grid-template-columns:1fr}.sheet{grid-template-columns:1fr 1fr}}
+@media(max-width:440px){.sheet{grid-template-columns:1fr}}
+</style>
+<section id="k7" data-n="Перевір себе" hidden><div class="w">
+<div class="hd"><span class="tm" style="--k:var(--r)">Крок 7 · 5 хв</span><h2>Перевір себе</h2><p>8 завдань з усього уроку. Можна користуватися інструментами з попередніх кроків!</p></div>
+<div class="qz" id="qz"></div>
+<div id="score"><button class="btn" id="qall">Перевірити все</button><button class="btn l" id="qre">Почати знову</button><span class="big" id="qs" role="status"></span></div>
+<h3 style="margin-top:34px">Шпаргалка уроку</h3>
+<div class="sheet"><div style="--c:var(--r)"><b>1 байт = 8 бітів</b><br>1 кБ = 1024 Б<br>1 МБ = 1024 кБ<br>1 ГБ = 1024 МБ</div><div style="--c:var(--g)"><b>Текст</b><br>символи × біти на символ<br>Пропуск теж символ</div><div style="--c:var(--b)"><b>Картинка</b><br>ширина × висота × глибина<br>N = 2<sup>i</sup> кольорів</div><div style="--c:var(--y)"><b>RGB</b><br>кожен канал від 0 до 255<br>24 біти на піксель</div></div>
+</div></section>
+</main>
+<div class="w nav"><button class="btn l" id="prev">← Назад</button><button class="btn" id="next">Далі →</button></div>
+
+<script>{
+const $=id=>document.getElementById(id),S=[...document.querySelectorAll('main>section')];
+const fmt=n=>Number.isInteger(n)?n.toLocaleString('uk-UA'):(+n.toFixed(6)).toLocaleString('uk-UA',{maximumFractionDigits:6});
+const num=v=>{v=String(v).trim().replace(/\s/g,'').replace(',','.');return v===''||isNaN(v)?NaN:+v};
+/* навігація */
+let cur=0;
+$('steps').innerHTML=S.map((s,i)=>`<a href="#${s.id}"><i>${i+1}</i><span>${s.dataset.n}</span></a>`).join('');
+function go(i,push){cur=Math.max(0,Math.min(S.length-1,i));S.forEach((s,j)=>s.hidden=j!=cur);
+document.querySelectorAll('#steps a').forEach((a,j)=>j==cur?a.setAttribute('aria-current','step'):a.removeAttribute('aria-current'));
+document.querySelector('#steps a[aria-current]').scrollIntoView({block:'nearest',inline:'nearest'});
+$('prev').disabled=cur==0;$('next').textContent=cur==S.length-1?'На початок ↺':'Далі →';
+if(push&&location.hash!='#'+S[cur].id)location.hash=S[cur].id;scrollTo(0,0);if(cur==5)paint()}
+const fromHash=()=>{const i=S.findIndex(s=>'#'+s.id==location.hash);go(i<0?0:i)};
+addEventListener('hashchange',fromHash);
+$('prev').onclick=()=>go(cur-1,1);$('next').onclick=()=>go(cur==S.length-1?0:cur+1,1);
+addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;if(e.key=='ArrowRight'||e.key=='PageDown'){go(cur+1,1)}if(e.key=='ArrowLeft'||e.key=='PageUp'){go(cur-1,1)}});
+
+/* крок 1 */
+const W=[128,64,32,16,8,4,2,1];let bits=[0,0,0,0,0,1,0,1],goal=0;
+$('lamps').innerHTML=W.map((w,i)=>`<button class="lp" data-b="${i}" aria-label="Біт ${i+1}, вага ${w}"></button>`).join('');
+document.querySelector('.wt').innerHTML=W.map(w=>`<span>${w}</span>`).join('');
+function lamps(){document.querySelectorAll('.lp').forEach((b,i)=>{b.setAttribute('aria-pressed',!!bits[i]);b.textContent=bits[i]});
+const d=bits.reduce((s,b,i)=>s+b*W[i],0);$('bin').textContent=bits.join('');$('dec').textContent=d;$('on').textContent=bits.filter(Boolean).length+' з 8';
+if(goal!==0)$('gl').innerHTML=d==goal?`<span class="ok">Так! ${goal} = ${bits.join('')}.</span>${goal==255?' Усі лампочки горять: більшого числа в одному байті не буває.':''}`:`Шукаємо ${goal}. Підказка: додавайте ваги лампочок (числа під ними).`}
+$('lamps').onclick=e=>{const b=e.target.closest('.lp');if(b){bits[b.dataset.b]^=1;lamps()}};
+document.querySelectorAll('[data-goal]').forEach(b=>b.onclick=()=>{goal=+b.dataset.goal;bits=bits.map(()=>0);lamps()});
+lamps();
+
+/* крок 2 */
+const U=['біт','Б','кБ','МБ','ГБ','ТБ'],UN=['біт','байт','кілобайт','мегабайт','гігабайт','терабайт'],F=[1,8,8192,8388608,8589934592,8796093022208];
+const C=['#e5322d','#e0761b','#c9a400','#12a150','#2b59e0','#6a3fd1'];
+$('lad').innerHTML=U.map((u,i)=>`<div class="st" style="--c:${C[i]};height:${24+i*15}%"><b>${u}</b><small>${UN[i]}</small></div>`).join('');
+const opts=U.map((u,i)=>`<option value="${i}">${u}</option>`).join('');$('cf').innerHTML=opts;$('ct').innerHTML=opts;$('cf').value=1;$('ct').value=3;
+function conv(){const v=num($('cn').value),a=+$('cf').value,b=+$('ct').value;if(isNaN(v)){$('chain').innerHTML='<li class="mut">Введіть число</li>';return}
+let x=v,out=[],i=a;const dir=b>a?1:-1;
+while(i!=b){const k=dir>0?(i==0?8:1024):(i==1?8:1024),y=dir>0?x/k:x*k;out.push(`<li>${fmt(x)} ${U[i]} ${dir>0?'÷':'×'} ${k} = <b>${fmt(y)} ${U[i+dir]}</b></li>`);x=y;i+=dir}
+$('chain').innerHTML=out.length?out.join('')+`<li class="ok">Відповідь: ${fmt(v)} ${U[a]} = ${fmt(x)} ${U[b]}</li>`:'<li class="mut">Виберіть різні одиниці</li>'}
+['cn','cf','ct'].forEach(id=>$(id).addEventListener('input',conv));conv();
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));let T=null,streak=0;
+const gens=[()=>{const k=R(2,40);return[8*k+' бітів = ? байтів',k,`${8*k} ÷ 8 = ${k}`]},()=>{const k=R(2,30);return[k+' байтів = ? бітів',8*k,`${k} × 8 = ${8*k}`]},()=>{const k=R(2,9);return[k+' кБ = ? байтів',1024*k,`${k} × 1024 = ${1024*k}`]},()=>{const k=R(2,8);return[fmt(1024*k)+' байтів = ? кБ',k,`${fmt(1024*k)} ÷ 1024 = ${k}`]},()=>{const k=R(2,6);return[k+' МБ = ? кБ',1024*k,`${k} × 1024 = ${fmt(1024*k)}`]},()=>{const k=R(1,4);return[k+' кБ = ? бітів',8192*k,`${k} × 1024 × 8 = ${fmt(8192*k)}`]}];
+function newT(){T=gens[R(0,gens.length-1)]();$('tq').textContent=T[0];$('ta').value='';$('tr').textContent=''}
+function chk(){const v=num($('ta').value);if(isNaN(v)){$('tr').innerHTML='<span class="mut">Спочатку впишіть відповідь.</span>';return}
+if(v==T[1]){streak++;$('tr').innerHTML=`<span class="ok">Правильно!</span> ${T[2]}`;setTimeout(newT,1600)}else{streak=0;$('tr').innerHTML=`<span class="no">Ще раз.</span> Ви йдете вгору сходинками чи вниз? Вгору — ділимо, вниз — множимо.`}$('ts').textContent=streak}
+$('tc').onclick=chk;$('tn').onclick=()=>{newT();$('ta').focus()};$('ta').addEventListener('keydown',e=>{if(e.key=='Enter')chk()});newT();
+
+/* крок 3 */
+const esc=s=>s.replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+function txt(){const t=Array.from($('txt').value.replace(/\n/g,' ')),i=+document.querySelector('[name=enc]:checked').value,n=t.length,b=n*i;
+$('tiles').innerHTML=t.map((c,k)=>`<span class="${c==' '?'sp':''}" data-i="${k+1}">${c==' '?'␣':esc(c)}</span>`).join('');
+const sp=t.filter(c=>c==' ').length;
+$('fm').innerHTML=`<span class="big">${n}</span><span>символів${sp?` (з них пропусків: ${sp})`:''} ×</span><span class="big">${i}</span><span>бітів =</span><span class="big">${fmt(b)}</span><span>бітів =</span><span class="big">${fmt(b/8)}</span><span>байтів</span>`}
+$('txt').addEventListener('input',txt);document.querySelectorAll('[name=enc]').forEach(r=>r.addEventListener('change',txt));
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{$('txt').value=b.dataset.t;txt()});txt();
+
+/* крок 4 */
+let px='';for(let y=0;y<16;y++)for(let x=0;x<16;x++){const cx=x+.5,cy=y+.5,d=Math.hypot(cx-8,cy-8),e1=Math.hypot(cx-5.5,cy-6),e2=Math.hypot(cx-10.5,cy-6);
+let c=null;if(d<7.2)c='#ffcc1a';if(e1<1.3||e2<1.3||(d>3.5&&d<4.9&&cy>9.3))c='#14161f';if(c)px+=`<rect x="${x}" y="${y}" width="1" height="1" fill="${c}"/>`}
+$('ras').innerHTML=px;
+$('zoom').addEventListener('input',e=>{const z=e.target.value;$('zv').textContent='×'+z;$('ras').style.transform=$('vec').style.transform=`scale(${z})`});
+
+/* крок 5 */
+const CH=[['Червоний','R','#e5322d'],['Зелений','G','#12a150'],['Синій','B','#2b59e0']];let rgb=[255,120,0],target=null;
+$('chs').innerHTML=CH.map((c,i)=>`<div class="ch" style="--c:${c[2]}"><label for="c${i}"><span>${c[0]} (${c[1]})</span><span id="v${i}"></span></label><input type="range" id="c${i}" min="0" max="255" value="${rgb[i]}"><code id="b${i}"></code></div>`).join('');
+const NM={'255,255,0':'жовтий','255,255,255':'білий','0,0,0':'чорний','128,0,128':'фіолетовий','0,255,255':'блакитний'};
+function mix(){rgb=[0,1,2].map(i=>+$('c'+i).value);rgb.forEach((v,i)=>{$('v'+i).textContent=v;$('b'+i).textContent='у двійковому коді: '+v.toString(2).padStart(8,'0')});
+$('sw').style.background=`rgb(${rgb})`;$('rgbt').textContent=`RGB(${rgb.join(', ')})`;
+if(target){const t=target.split(',').map(Number),ok=t.every((v,i)=>Math.abs(v-rgb[i])<=30);$('mr').innerHTML=ok?`<span class="ok">Вийшов ${NM[target]}!</span> Точний код: RGB(${t.join(', ')}).`:`Змішуємо <b>${NM[target]}</b>. Рухайте повзунки.`}}
+[0,1,2].forEach(i=>$('c'+i).addEventListener('input',mix));
+document.querySelectorAll('[data-mix]').forEach(b=>b.onclick=()=>{target=b.dataset.mix;[0,1,2].forEach(i=>$('c'+i).value=128);mix()});mix();
+
+/* крок 6 */
+const D=[[1,'2 кольори'],[2,'4 кольори'],[4,'16 кольорів'],[8,'256 кольорів'],[24,'16,7 млн']];let depth=24;
+document.querySelector('.dp').innerHTML=D.map(d=>`<label><input type="radio" name="dp" value="${d[0]}"${d[0]==24?' checked':''}><span><b>${d[0]} біт${d[0]==1?'':d[0]<5?'и':'ів'}</b><br><small>${d[1]}</small></span></label>`).join('');
+const q=(c,l)=>Math.round(c/255*(l-1))*255/(l-1);
+function scene(x,y){const u=x/64,v=y/40;let c=[40+215*v/.62,90+80*v/.62,200-110*v/.62];
+if(((u-.72)*1.6)**2+(v-.38)**2<.018)c=[255,215,60];
+const h1=.62+.07*Math.sin(u*7+1),h2=.74+.05*Math.sin(u*11);if(v>h1)c=[50+90*(v-h1),150-60*(v-h1),70];if(v>h2)c=[20,110-40*(v-h2),50];return c}
+function paint(){const cv=$('cv'),x=cv.getContext('2d'),im=x.createImageData(64,40);
+for(let y=0;y<40;y++)for(let i=0;i<64;i++){let [r,g,b]=scene(i,y).map(n=>Math.max(0,Math.min(255,n)));
+if(depth<=2){const L=.3*r+.59*g+.11*b,l=q(L,depth==1?2:4);r=g=b=l}else if(depth==4){r=q(r,2);g=q(g,4);b=q(b,2)}else if(depth==8){r=q(r,8);g=q(g,8);b=q(b,4)}
+const k=(y*64+i)*4;im.data[k]=r;im.data[k+1]=g;im.data[k+2]=b;im.data[k+3]=255}x.putImageData(im,0,0)}
+function vol(){const w=num($('vw').value),h=num($('vh').value);if(!(w>0&&h>0)){$('vc').innerHTML='<li class="mut">Введіть ширину й висоту</li>';return}
+const b=w*h*depth;$('vc').innerHTML=`<li>${fmt(w)} × ${fmt(h)} × ${depth} = <b>${fmt(b)} бітів</b></li><li>${fmt(b)} ÷ 8 = <b>${fmt(b/8)} Б</b></li><li>${fmt(b/8)} ÷ 1024 = <b>${fmt(b/8192)} кБ</b></li>${b/8192>=100?`<li>${fmt(b/8192)} ÷ 1024 = <b>${fmt(b/8388608)} МБ</b></li>`:''}<li class="mut">Кольорів: 2<sup>${depth}</sup> = ${fmt(2**depth)}</li>`}
+document.querySelector('.dp').addEventListener('change',e=>{depth=+e.target.value;paint();vol()});
+['vw','vh'].forEach(id=>$(id).addEventListener('input',vol));
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const[w,h,d]=b.dataset.p.split(',');$('vw').value=w;$('vh').value=h;depth=+d;document.querySelector(`[name=dp][value="${d}"]`).checked=true;paint();vol()});
+vol();
+
+/* крок 7 */
+const Q=[
+{q:'64 біти — це скільки байтів?',a:8,e:'64 ÷ 8 = 8 байтів.'},
+{q:'3 кБ — це скільки байтів?',a:3072,e:'3 × 1024 = 3072 байти.'},
+{q:'Текст «Привіт, світ!» записали в Unicode (16 бітів на символ). Скільки це бітів?',a:208,e:'13 символів (кома, пропуск і знак оклику теж!) × 16 = 208 бітів.'},
+{q:'Яке зображення не втрачає якості під час збільшення?',o:['Растрове','Векторне','Обидва','Жодне'],a:1,e:'Векторне: воно складається з об’єктів, які перемальовуються в будь-якому розмірі.'},
+{q:'Який колір задає RGB(255, 255, 0)?',o:['Білий','Синій','Жовтий','Чорний'],a:2,e:'Червоний + зелений на повну дають жовтий.'},
+{q:'Скільки кольорів може мати зображення з глибиною кольору 8 бітів?',o:['8','16','256','1024'],a:2,e:'N = 2⁸ = 256 кольорів.'},
+{q:'Чорно-біле зображення 100 × 100 пікселів, 1 біт на піксель. Скільки це байтів?',a:1250,e:'100 × 100 × 1 = 10 000 бітів; 10 000 ÷ 8 = 1250 байтів.'},
+{q:'Зображення 640 × 480, глибина кольору 24 біти. Скільки це кілобайтів?',a:900,e:'640 × 480 × 24 = 7 372 800 бітів ÷ 8 = 921 600 Б ÷ 1024 = 900 кБ.'}];
+let A={};
+function quiz(){$('qz').innerHTML=Q.map((x,i)=>`<div class="q" id="q${i}"><p>${i+1}. ${x.q}</p>${x.o?`<div class="op">${x.o.map((o,j)=>`<button data-q="${i}" data-o="${j}" aria-pressed="false">${o}</button>`).join('')}</div>`:`<div class="frm"><input type="text" inputmode="decimal" id="qa${i}" aria-label="Відповідь на завдання ${i+1}"><button class="btn l" data-qc="${i}">Перевірити</button></div>`}<p class="ex" id="qe${i}" role="status"></p></div>`).join('');$('qs').textContent=''}
+function mark(i){const x=Q[i],box=$('q'+i),v=x.o?A[i]:num($('qa'+i).value);if(v===undefined||isNaN(v)){box.className='q';$('qe'+i).textContent='';return null}
+const ok=v==x.a;box.className='q '+(ok?'good':'bad');$('qe'+i).innerHTML=ok?`<span class="ok">Правильно.</span> ${x.e}`:`<span class="no">Неправильно.</span> ${x.e}`;return ok}
+$('qz').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+if(b.dataset.o){const i=+b.dataset.q;A[i]=+b.dataset.o;b.parentNode.querySelectorAll('button').forEach(z=>z.setAttribute('aria-pressed',z==b));mark(i)}
+if(b.dataset.qc)mark(+b.dataset.qc)});
+$('qz').addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.id.startsWith('qa'))mark(+e.target.id.slice(2))});
+$('qall').onclick=()=>{const r=Q.map((_,i)=>mark(i)),ok=r.filter(x=>x===true).length,un=r.filter(x=>x===null).length;
+$('qs').textContent=`${ok} з ${Q.length}`+(un?` · без відповіді: ${un}`:ok==Q.length?' · Чудово!':'')};
+$('qre').onclick=()=>{A={};quiz()};quiz();
+
+fromHash();
+}</script></body></html>
