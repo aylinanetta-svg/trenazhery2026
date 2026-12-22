@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Читаємо діаграми — урок на 30 хвилин</title>
+<meta name="claude:search" content="Інтерактивна презентація з інформатики для 8 класу: як читати діаграми, обирати тип діаграми і змінювати властивості її складових. Урок розраховано на 30 хвилин: є таймер із планом, підказки для вчителя, живі діаграми, які можна клацати й перемикати, гра «Знайди елемент», вибір типу діаграми, редактор діаграми, міні-перевірка і сертифікат.">
+<style>
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+:root{--bg:#f3f6fb;--ink:#13203a;--mut:#5a6880;--pri:#2563eb;--pri2:#1d4ed8;--acc:#f97316;--ok:#16a34a;--bad:#dc2626;--card:#fff;--line:#d6deea;--soft:#e8f0fe}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Segoe UI",Roboto,Arial,sans-serif}
+button,select,input{font:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:8px 14px;min-height:40px}
+button:hover{border-color:var(--pri)}button.pri{background:var(--pri);border-color:var(--pri);color:#fff;font-weight:600}button.pri:hover{background:var(--pri2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #93c5fd;outline-offset:2px}
+input[type=text]{border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:16px;background:#fff;color:var(--ink);width:100%}
+select{border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:16px;background:#fff}
+header{position:sticky;top:0;z-index:40;background:#13203a;color:#fff;padding:8px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header .tt{flex:1;min-width:200px;font-weight:700}header .tt small{display:block;font-weight:400;opacity:.8;font-size:13px}
+.pill{border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);border-radius:999px;padding:4px 12px;font-weight:600;white-space:nowrap;font-size:15px;color:#fff;min-height:0}
+.pill.late{background:#b91c1c;border-color:#fca5a5}
+button.pill{cursor:pointer}button.pill.on{background:#f97316;border-color:#f97316}
+.pbar{height:5px;background:#cbd5e1}.pbar i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
+main{max-width:1180px;margin:0 auto;padding:18px 16px 100px}
+.slide{display:none;animation:fade .3s}.slide.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h1{font-size:40px;line-height:1.1;margin:.15em 0 .3em}h2{font-size:28px;margin:0 0 .35em;line-height:1.2}h3{font-size:19px;margin:0 0 .4em}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px}
+.kicker{display:inline-block;background:#dbeafe;color:#1e3a8a;font-weight:800;font-size:13px;border-radius:999px;padding:3px 12px}
+.tm{font-weight:700;font-size:14px;color:var(--mut)}
+.tn{display:none;background:#fff7ed;border:1px dashed #fb923c;border-radius:12px;padding:8px 12px;margin:6px 0 12px;font-size:15.5px}
+body.teach .tn{display:block}
+.tn b{color:#c2410c}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.soft{background:var(--soft);border-radius:14px;padding:12px 16px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:16px;align-items:start}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.small{font-size:14px;color:var(--mut)}.ok{color:var(--ok)}.bad{color:var(--bad)}
+.chip{border-radius:999px;padding:5px 12px;font-size:15px;min-height:36px}
+.chip.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.chip.r{background:#dcfce7;border-color:var(--ok);color:var(--ink)}.chip.w{background:#fee2e2;border-color:var(--bad);color:var(--ink)}
+.nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px;z-index:40}
+.dots{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.dots b{width:12px;height:12px;border-radius:50%;background:#cbd5e1;cursor:pointer;display:block}.dots b.on{background:var(--pri);transform:scale(1.3)}
+/* chart */
+.chbox{background:#fff;border:1px solid var(--line);border-radius:16px;padding:8px}
+svg.ch{width:100%;height:auto;display:block;font-family:"Segoe UI",Roboto,Arial,sans-serif}
+svg.ch [data-el]{cursor:pointer}
+svg.ch .hl{filter:drop-shadow(0 0 5px #f97316) drop-shadow(0 0 2px #f97316)}
+svg.ch rect.hl,svg.ch g.hl rect,svg.ch g.hl path,svg.ch g.hl circle{stroke:#f97316;stroke-width:3}
+svg.ch .flashok{animation:fok .8s 2}
+@keyframes fok{50%{opacity:.35}}
+.tag{display:inline-block;background:#fef3c7;border-radius:8px;padding:2px 10px;font-weight:700}
+.big{font-size:30px;font-weight:800;color:var(--pri)}
+.qq{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;background:#fff}
+.qq.r{border-color:#86efac;background:#f0fdf4}.qq.w{border-color:#fca5a5;background:#fef2f2}
+.qq .ex{display:none;font-size:14px;color:#1e3a8a;margin-top:4px}.qq.r .ex,.qq.w .ex{display:block}
+.types{display:flex;gap:6px;flex-wrap:wrap}
+.types button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;padding:6px 10px;min-width:92px}
+.types button i{font-style:normal;font-size:22px}
+.types button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.when{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:15px}
+.when b{white-space:nowrap}
+.sit{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:#fff}
+.sit.r{border-color:#86efac;background:#f0fdf4}.sit.w{border-color:#fca5a5;background:#fef2f2}
+.sit .tb{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.sit .tb button{font-size:13px;padding:4px 8px;min-height:32px}
+.sit .tb button.r{background:#dcfce7;border-color:var(--ok)}.sit .tb button.w{background:#fee2e2;border-color:var(--bad)}
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px}
+.panel h3{display:flex;justify-content:space-between}
+.sw{display:flex;gap:6px;flex-wrap:wrap}.sw button{width:34px;height:34px;min-height:34px;border-radius:50%;padding:0;border:3px solid #fff;box-shadow:0 0 0 1px #cbd5e1}
+.sw button.on{box-shadow:0 0 0 3px #13203a}
+.mis{list-style:none;padding:0;margin:8px 0}.mis li{padding:5px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.mis li::before{content:"○ ";color:#94a3b8;font-weight:800}.mis li.dn{color:var(--ok)}.mis li.dn::before{content:"✓ ";color:var(--ok)}
+.ctx{position:fixed;display:none;background:#fff;border:1px solid #cbd5e1;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18);z-index:60;padding:4px 0;min-width:220px}
+.ctx button{display:block;width:100%;text-align:left;border:none;border-radius:0;padding:7px 14px;min-height:0}
+.ctx button:hover{background:var(--soft)}
+.toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:#13203a;color:#fff;border-radius:14px;padding:10px 18px;z-index:70;font-weight:700;display:none}
+.lights{display:flex;gap:10px;flex-wrap:wrap}.lights button{display:flex;gap:8px;align-items:center;font-weight:600}
+.lights button i{width:24px;height:24px;border-radius:50%;display:inline-block}.lights button.on{outline:3px solid var(--pri)}
+canvas{width:100%;height:auto;border-radius:12px;background:#fff;border:1px solid var(--line)}
+.step3{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.step3 div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;font-size:15px}
+.step3 b{display:block;font-size:22px;color:var(--pri)}
+@media (max-width:900px){.grid2{grid-template-columns:1fr}.grid3,.step3{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.grid3,.step3{grid-template-columns:1fr}h1{font-size:30px}h2{font-size:23px}}
+@media print{header,.nav,.noprint,.pbar{display:none!important}.slide{display:none!important}#s-end{display:block!important}}
+</style>
+</head>
+<body class="teach">
+<header>
+  <div class="tt">Інформатика · 8 клас · Урок 27<small>Вчимося «читати» діаграми. Типи діаграм. Властивості складових</small></div>
+  <button type="button" class="pill on" id="tBtn" title="Показати або сховати підказки для вчителя">🎤 Підказки</button>
+  <div class="pill" id="hClock" title="Скільки часу минуло / до якої хвилини треба завершити цей етап">⏱ 0:00 · план до 1 хв</div>
+  <div class="pill" id="hWho">👤 —</div>
+  <div class="pill" id="hPts">⭐ 0 / 100</div>
+</header>
+<div class="pbar"><i id="pBar"></i></div>
+<div class="toast" id="toast"></div>
+<div class="ctx" id="ctx"></div>
+<main>
+
+<!-- 0 START · 1 min -->
+<section class="slide" data-min="1" data-t="Старт">
+  <div class="top"><span class="kicker">УРОК 27 · 30 ХВИЛИН</span><span class="tm">⏱ 1 хв</span></div>
+  <div class="tn">🎤 <b>Скажіть:</b> «Відкрийте презентацію, впишіть ім’я та клас і натисніть "Почати". Далі працюємо разом: я кажу, що натиснути, і ви робите це одночасно зі мною».</div>
+  <div class="grid2" style="align-items:center">
+    <div>
+      <h1>Вчимося «читати» діаграми</h1>
+      <p style="font-size:19px">Діаграма — це таблиця, яка «заговорила» картинкою. Сьогодні з’ясуємо, з яких частин вона складається, як за 4 кроки зробити висновок, який тип діаграми обрати і як налаштувати її складові.</p>
+      <div class="row" style="max-width:520px"><div style="flex:2"><input type="text" id="inName" placeholder="Прізвище та ім’я" maxlength="40"></div><div style="flex:1"><input type="text" id="inCls" placeholder="8-А" maxlength="8"></div></div>
+      <div class="row" style="margin-top:10px"><button class="pri" type="button" id="startBtn">▶ Почати урок</button><span class="small" id="startMsg"></span></div>
+    </div>
+    <div class="chbox" id="ch0"></div>
+  </div>
+</section>
+
+<!-- 1 WARMUP · 2 min -->
+<section class="slide" data-min="2" data-t="Що не так?">
+  <div class="top"><span class="kicker">РОЗМИНКА</span><span class="tm">⏱ 2 хв</span></div>
+  <h2>🤔 Що не так із цією діаграмою?</h2>
+  <div class="tn">🎤 <b>Запитайте:</b> «Про що ця діаграма? Що означають кольори? Скільки чого?» Діти не зможуть відповісти. Потім <b>скажіть:</b> «Натискайте кнопки праворуч по черзі й додавайте складові, поки діаграму не стане можливо прочитати». Висновок: без назви, легенди й підписів діаграма «німа».</div>
+  <div class="grid2">
+    <div class="chbox" id="ch1"></div>
+    <div>
+      <div class="card"><h3>Додай складові:</h3>
+        <div class="row" id="wuB"></div>
+        <p id="wuM" style="margin-bottom:0"></p></div>
+      <div class="soft" style="margin-top:12px">Щоб діаграму можна було «прочитати», в ній мають бути: <b>назва</b>, <b>підписи осей</b>, <b>легенда</b> і <b>підписи даних</b>.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 ANATOMY · 4 min -->
+<section class="slide" data-min="4" data-t="Анатомія діаграми">
+  <div class="top"><span class="kicker">ТЕОРІЯ · 20 БАЛІВ</span><span class="tm">⏱ 4 хв</span></div>
+  <h2>🔬 Анатомія діаграми</h2>
+  <div class="tn">🎤 <b>Крок 1 (1,5 хв):</b> «Клацайте будь-яку частину діаграми й читайте, як вона називається». <b>Крок 2 (2,5 хв):</b> «Натисніть "Гра: знайди!" і клацайте те, що просить завдання». Можна називати вголос: «Шукаємо легенду… Хто знайшов, підніміть руку!»</div>
+  <div class="grid2">
+    <div class="chbox" id="ch2"></div>
+    <div>
+      <div class="card" id="anI"><h3>👈 Клацни будь-яку частину діаграми</h3><p class="small">Тут з’явиться назва цієї частини і пояснення, для чого вона потрібна.</p></div>
+      <div class="card" style="margin-top:12px">
+        <div class="row" style="justify-content:space-between"><b>🎯 Гра «Знайди!»</b><button class="pri" type="button" id="anGo">▶ Гра: знайди!</button></div>
+        <div id="anG" style="margin-top:8px" class="small">7 завдань. Бали дає лише перша спроба.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 READ · 4 min -->
+<section class="slide" data-min="4" data-t="Читаємо за 4 кроки">
+  <div class="top"><span class="kicker">ЯК ЧИТАТИ · 16 БАЛІВ</span><span class="tm">⏱ 4 хв</span></div>
+  <h2>📖 Читаємо діаграму за 4 кроки</h2>
+  <div class="tn">🎤 <b>Читайте кроки вголос разом із класом.</b> Потім: «Вимкніть ряди "Червень" і "Серпень", залиште тільки "Липень". Яке місто найпопулярніше? Відповідайте в завданні 1». Далі ще 3 питання, перемикаючи ряди.</div>
+  <div class="step3"><div><b>1</b>📌 <u>Назва</u>: про що діаграма?</div><div><b>2</b>🧭 <u>Осі й легенда</u>: що по горизонталі й вертикалі? Що означає кожен колір?</div><div><b>3</b>🔎 <u>Порівняй</u>: найбільше, найменше, зростає чи спадає?</div><div><b>4</b>💡 <u>Висновок</u>: одне речення «Отже, …»</div></div>
+  <div class="grid2" style="margin-top:12px">
+    <div><div class="row" id="rdT" style="margin-bottom:6px"></div><div class="chbox" id="ch3"></div><p class="small">Дані умовні, приклад для навчання.</p></div>
+    <div id="rdQ"></div>
+  </div>
+</section>
+
+<!-- 4 TYPES · 6 min -->
+<section class="slide" data-min="5" data-t="Типи діаграм">
+  <div class="top"><span class="kicker">ТЕОРІЯ</span><span class="tm">⏱ 5 хв</span></div>
+  <h2>📊 Одні дані — різні діаграми</h2>
+  <div class="tn">🎤 <b>Скажіть:</b> «Перемикайте типи разом зі мною: стовпчаста → з накопиченням → лінійчата → графік → кругова → пелюсткова». На кожному типі запитуйте: «Що тут видно краще?». На круговій покажіть, що вона працює лише з <b>одним</b> рядом даних.</div>
+  <div class="types" id="tyB"></div>
+  <div class="grid2" style="margin-top:10px">
+    <div><div class="chbox" id="ch4"></div><div class="row" id="pieSel" style="margin-top:6px"></div></div>
+    <div class="card" id="tyI"></div>
+  </div>
+</section>
+
+<!-- 5 CHOOSE · 4 min -->
+<section class="slide" data-min="4" data-t="Обери тип">
+  <div class="top"><span class="kicker">ГРА · 24 БАЛИ</span><span class="tm">⏱ 4 хв</span></div>
+  <h2>🎯 Яку діаграму обрати?</h2>
+  <div class="tn">🎤 <b>Читайте ситуацію вголос</b> → 10 секунд подумати → «Обирайте!» → обговоріть. Підказка-шпаргалка: <b>порівняти</b> → стовпчаста/лінійчата; <b>частина цілого</b> → кругова; <b>зміна в часі</b> → графік; <b>внесок у суму</b> → з накопиченням; <b>багато характеристик</b> → пелюсткова.</div>
+  <div class="grid3" id="chL"></div>
+  <p class="small" id="chR"></p>
+</section>
+
+<!-- 6 EDITOR · 5 min -->
+<section class="slide" data-min="5" data-t="Редактор діаграми">
+  <div class="top"><span class="kicker">ПРАКТИКА · 20 БАЛІВ</span><span class="tm">⏱ 5 хв</span></div>
+  <h2>🛠️ Змінюємо властивості складових</h2>
+  <div class="tn">🎤 <b>Показуйте разом:</b> «Двічі клацніть по назві діаграми — праворуч відкрилися її властивості. Тепер клацніть правою кнопкою по вільному місці діаграми — це контекстне меню». Потім: «Виконайте 5 місій. Хто закінчив — допоможіть сусідові».</div>
+  <div class="grid2">
+    <div>
+      <div class="chbox" id="ch6"></div>
+      <p class="small">🖱️ <b>Двічі клацни</b> будь-яку складову, щоб змінити її властивості. <b>Права кнопка</b> миші відкриває контекстне меню. Так само це працює в Таблицях Google та Excel.</p>
+    </div>
+    <div>
+      <div class="panel" id="edP"></div>
+      <div class="card" style="margin-top:12px"><b>Місії (по 4 бали)</b><ul class="mis" id="edM"></ul><div id="edQ"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 CHECK · 3 min -->
+<section class="slide" data-min="3" data-t="Міні-перевірка">
+  <div class="top"><span class="kicker">МІНІ-ПЕРЕВІРКА · 20 БАЛІВ</span><span class="tm">⏱ 3 хв</span></div>
+  <h2>✅ Прочитай нову діаграму самостійно</h2>
+  <div class="tn">🎤 <b>Скажіть:</b> «Тепер самостійно, мовчки, 3 хвилини. Пам’ятайте про 4 кроки: назва → осі й легенда → порівняй → висновок».</div>
+  <div class="grid2">
+    <div><div class="chbox" id="ch7"></div><p class="small">Дані умовні.</p></div>
+    <div><div id="tsQ"></div><div class="row"><button class="pri" type="button" id="tsC">Перевірити</button><span id="tsR" style="font-weight:700"></span></div></div>
+  </div>
+</section>
+
+<!-- 8 END · 2 min -->
+<section class="slide" data-min="2" data-t="Підсумок" id="s-end">
+  <div class="top"><span class="kicker noprint">ПІДСУМОК</span><span class="tm noprint">⏱ 2 хв</span></div>
+  <div class="tn">🎤 <b>Запитайте 2–3 учнів:</b> «Назвіть 4 кроки читання діаграми». «Коли обираємо кругову діаграму?» Потім: «Оберіть колір світлофора і завантажте сертифікат». Домашнє завдання на екрані.</div>
+  <div class="grid2">
+    <div><canvas id="cv" width="1400" height="900"></canvas></div>
+    <div class="noprint">
+      <div class="card"><b>🚦 Світлофор настрою: як пройшов урок?</b><div class="lights" id="lights" style="margin-top:8px"></div></div>
+      <div class="soft" style="margin-top:12px">🏠 <b>Домашнє завдання:</b> опрацювати підручник, с. 87–98; виконати завдання 15 на с. 98.</div>
+      <div class="row" style="margin-top:12px"><button class="pri" type="button" id="dl">Завантажити сертифікат (PNG)</button><button type="button" id="cp">Копіювати результат</button><button type="button" id="pr">Друк</button></div>
+      <p class="small" id="dlMsg">Якщо завантаження не спрацювало, зроби знімок екрана (Win+Shift+S).</p>
+      <button type="button" id="restart" class="small">Почати заново (новий учень)</button>
+    </div>
+  </div>
+</section>
+</main>
+<div class="nav"><button type="button" id="prev">← Назад</button><div class="dots" id="dots"></div><button class="pri" type="button" id="next">Далі →</button></div>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function toast(t){const e=$('#toast');e.innerHTML=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2200)}
+
+/* ================= STATE ================= */
+const TASKS=[{k:'an',t:'Анатомія діаграми',m:20},{k:'rd',t:'Читання діаграми',m:16},{k:'ch',t:'Вибір типу діаграми',m:24},{k:'ed',t:'Редактор діаграми',m:20},{k:'ts',t:'Міні-перевірка',m:20}];
+const KEY='urok27-diagramy';
+let S={name:'',cls:'',t0:0,sc:{},light:null,teach:true};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.sc)S=Object.assign(S,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const total=()=>TASKS.reduce((a,t)=>a+Math.min(t.m,S.sc[t.k]||0),0);
+const grade=p=>Math.max(1,Math.min(12,Math.round(p/100*12)));
+const level=g=>g>=10?'високий':g>=7?'достатній':g>=4?'середній':'початковий';
+function setScore(k,v){const t=TASKS.find(x=>x.k===k);v=Math.max(0,Math.min(t.m,Math.round(v)));if(v>(S.sc[k]||0)){S.sc[k]=v;save()}head()}
+function head(){$('#hPts').textContent='⭐ '+total()+' / 100';$('#hWho').textContent='👤 '+(S.name?S.name+(S.cls?', '+S.cls:''):'—')}
+document.body.classList.toggle('teach',S.teach);$('#tBtn').classList.toggle('on',S.teach);
+$('#tBtn').onclick=()=>{S.teach=!S.teach;save();document.body.classList.toggle('teach',S.teach);$('#tBtn').classList.toggle('on',S.teach)};
+
+/* ================= CHART ENGINE ================= */
+const PAL=['#2563eb','#f97316','#16a34a','#a855f7','#e11d48','#0891b2','#ca8a04'];
+function niceMax(v){if(v<=0)return 10;const p=10**Math.floor(Math.log10(v));return [1,2,2.5,5,10].find(k=>k*p>=v)*p}
+const fmt=v=>String(Math.round(v*10)/10).replace('.',',');
+function chart(c){const W=640,H=400,fs=c.font||13,ser=c.series.map((s,i)=>({...s,i})).filter(s=>!s.hidden);
+  const pie=c.type==='pie',rad=c.type==='radar',hor=c.type==='bar',stk=c.type==='stack';
+  const legItems=pie?c.cats.map((k,i)=>[k,PAL[i%PAL.length]]):ser.map(s=>[s.name,s.color]);
+  const legOn=c.legend&&c.legend!=='none';
+  let top=c.title?48:16,right=legOn&&c.legend==='right'?140:20,bottom=legOn&&c.legend==='bottom'?(c.axt?94:72):(c.axt?56:46),left=c.axt?70:56;
+  if(pie||rad){left=20;bottom=legOn&&c.legend==='bottom'?48:16}
+  if(hor)left=c.axt?110:94;
+  const pw=W-left-right,ph=H-top-bottom;let o='';
+  o+=`<svg class="ch" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(c.title||'Діаграма')}">`;
+  o+=`<rect data-el="area" x="1" y="1" width="${W-2}" height="${H-2}" rx="12" fill="${c.bg||'#fff'}" stroke="#cbd5e1"/>`;
+  if(c.title)o+=`<g data-el="title"><rect x="${W/2-200}" y="8" width="400" height="34" fill="transparent"/><text x="${W/2}" y="32" text-anchor="middle" font-size="${fs+7}" font-weight="700" fill="#13203a">${esc(c.title)}</text></g>`;
+  const lbl=[];
+  if(pie){const s=ser.find(x=>x.i===(c.pie||0))||ser[0];if(s){const sum=s.vals.reduce((a,b)=>a+b,0),cx=left+pw/2,cy=top+ph/2,r=Math.min(pw,ph)/2-8;let a0=-Math.PI/2;
+      o+=`<g data-el="ser${s.i}">`;s.vals.forEach((v,k)=>{const a1=a0+v/sum*2*Math.PI,lg=a1-a0>Math.PI?1:0;
+        o+=`<path d="M${cx},${cy} L${cx+r*Math.cos(a0)},${cy+r*Math.sin(a0)} A${r},${r} 0 ${lg} 1 ${cx+r*Math.cos(a1)},${cy+r*Math.sin(a1)} Z" fill="${PAL[k%PAL.length]}" stroke="#fff" stroke-width="2"/>`;
+        const am=(a0+a1)/2;lbl.push([cx+r*.62*Math.cos(am),cy+r*.62*Math.sin(am)+5,Math.round(v/sum*100)+'%','#fff']);a0=a1});o+='</g>'}}
+  else if(rad){const n=c.cats.length,cx=left+pw/2,cy=top+ph/2+6,r=Math.min(pw,ph)/2-26,mx=niceMax(Math.max(...ser.flatMap(s=>s.vals)));
+    const pt=(k,v)=>{const a=-Math.PI/2+k*2*Math.PI/n;return[cx+r*v/mx*Math.cos(a),cy+r*v/mx*Math.sin(a)]};
+    o+='<g data-el="plot">';for(let g=1;g<=4;g++)o+=`<polygon points="${c.cats.map((x,k)=>pt(k,mx*g/4).join(',')).join(' ')}" fill="none" stroke="#e2e8f0"/>`;
+    c.cats.forEach((x,k)=>{const p=pt(k,mx);o+=`<line x1="${cx}" y1="${cy}" x2="${p[0]}" y2="${p[1]}" stroke="#e2e8f0"/>`});o+='</g><g data-el="axx">';
+    c.cats.forEach((x,k)=>{const p=pt(k,mx*1.13);o+=`<text x="${p[0]}" y="${p[1]+4}" text-anchor="middle" font-size="${fs}" fill="#334155">${esc(x)}</text>`});o+='</g>';
+    ser.forEach(s=>{o+=`<g data-el="ser${s.i}"><polygon points="${s.vals.map((v,k)=>pt(k,v).join(',')).join(' ')}" fill="${s.color}" fill-opacity=".18" stroke="${s.color}" stroke-width="3"/>${s.vals.map((v,k)=>{const p=pt(k,v);lbl.push([p[0],p[1]-8,fmt(v),s.color]);return `<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="${s.color}"/>`}).join('')}</g>`})}
+  else{const mx=niceMax(stk?Math.max(...c.cats.map((x,k)=>ser.reduce((a,s)=>a+s.vals[k],0))):Math.max(...ser.flatMap(s=>s.vals)));
+    o+=`<g data-el="plot"><rect x="${left}" y="${top}" width="${pw}" height="${ph}" fill="${c.pbg||'#fbfdff'}"/>`;
+    for(let g=0;g<=5;g++){const v=mx*g/5;if(hor){const x=left+pw*g/5;o+=`<line x1="${x}" y1="${top}" x2="${x}" y2="${top+ph}" stroke="#e2e8f0"/>`}else{const y=top+ph-ph*g/5;o+=`<line x1="${left}" y1="${y}" x2="${left+pw}" y2="${y}" stroke="#e2e8f0"/>`}}o+='</g>';
+    o+='<g data-el="axy">'+(hor?`<rect x="${left}" y="${top+ph}" width="${pw}" height="${c.axt?44:26}" fill="transparent"/>`:`<rect x="2" y="${top}" width="${left-4}" height="${ph}" fill="transparent"/>`);for(let g=0;g<=5;g++){const v=mx*g/5;if(hor)o+=`<text x="${left+pw*g/5}" y="${top+ph+18}" text-anchor="middle" font-size="${fs-1}" fill="#475569">${fmt(v)}</text>`;else o+=`<text x="${left-8}" y="${top+ph-ph*g/5+4}" text-anchor="end" font-size="${fs-1}" fill="#475569">${fmt(v)}</text>`}
+    if(c.axt){if(hor)o+=`<text x="${left+pw/2}" y="${top+ph+38}" text-anchor="middle" font-size="${fs}" font-weight="600" fill="#334155">${esc(c.axt[1])}</text>`;else o+=`<text transform="translate(16 ${top+ph/2}) rotate(-90)" text-anchor="middle" font-size="${fs}" font-weight="600" fill="#334155">${esc(c.axt[1])}</text>`}o+='</g>';
+    const n=c.cats.length,band=(hor?ph:pw)/n;
+    o+='<g data-el="axx">'+(hor?`<rect x="2" y="${top}" width="${left-4}" height="${ph}" fill="transparent"/>`:`<rect x="${left}" y="${top+ph+2}" width="${pw}" height="${c.axt?42:24}" fill="transparent"/>`);c.cats.forEach((x,k)=>{if(hor)o+=`<text x="${left-8}" y="${top+band*k+band/2+4}" text-anchor="end" font-size="${fs}" fill="#334155">${esc(x)}</text>`;else o+=`<text x="${left+band*k+band/2}" y="${top+ph+18}" text-anchor="middle" font-size="${fs}" fill="#334155">${esc(x)}</text>`});
+    if(c.axt){if(hor)o+=`<text transform="translate(16 ${top+ph/2}) rotate(-90)" text-anchor="middle" font-size="${fs}" font-weight="600" fill="#334155">${esc(c.axt[0])}</text>`;else o+=`<text x="${left+pw/2}" y="${top+ph+38}" text-anchor="middle" font-size="${fs}" font-weight="600" fill="#334155">${esc(c.axt[0])}</text>`}o+='</g>';
+    if(c.type==='line'){ser.forEach(s=>{const P=s.vals.map((v,k)=>[left+band*k+band/2,top+ph-ph*v/mx]);o+=`<g data-el="ser${s.i}"><polyline points="${P.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${s.color}" stroke-width="4" stroke-linejoin="round"/>${P.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="#fff" stroke="${s.color}" stroke-width="3"/>`).join('')}</g>`;P.forEach((p,k)=>lbl.push([p[0],p[1]-11,fmt(s.vals[k]),s.color]))})}
+    else{const acc=c.cats.map(()=>0);ser.forEach((s,si)=>{o+=`<g data-el="ser${s.i}">`;s.vals.forEach((v,k)=>{const L=v/mx*(hor?pw:ph);
+        if(stk){const st=acc[k]/mx*(hor?pw:ph);acc[k]+=v;const bw=band*.6;
+          if(hor){const x=left+st,y=top+band*k+band*.2;o+=`<rect x="${x}" y="${y}" width="${L}" height="${bw}" fill="${s.color}"/>`;lbl.push([x+L/2,y+bw/2+4,fmt(v),'#fff'])}
+          else{const x=left+band*k+band*.2,y=top+ph-st-L;o+=`<rect x="${x}" y="${y}" width="${bw}" height="${L}" fill="${s.color}"/>`;lbl.push([x+bw/2,y+L/2+4,fmt(v),'#fff'])}}
+        else{const bw=band*.72/ser.length,off=band*.14+bw*si;
+          if(hor){const y=top+band*k+off;o+=`<rect x="${left}" y="${y}" width="${L}" height="${bw-2}" fill="${s.color}" rx="2"/>`;lbl.push([left+L+16,y+bw/2+3,fmt(v),'#334155'])}
+          else{const x=left+band*k+off;o+=`<rect x="${x}" y="${top+ph-L}" width="${bw-2}" height="${L}" fill="${s.color}" rx="2"/>`;lbl.push([x+bw/2-1,top+ph-L-5,fmt(v),'#334155'])}}});o+='</g>'})}}
+  if(c.labels&&lbl.length)o+=`<g data-el="lbl">${lbl.map(l=>`<text x="${l[0]}" y="${l[1]}" text-anchor="middle" font-size="${fs-1}" font-weight="700" fill="${l[3]}" paint-order="stroke" stroke="${l[3]==='#fff'?'none':'#fff'}" stroke-width="3">${l[2]}</text>`).join('')}</g>`;
+  if(legOn){o+='<g data-el="legend">';if(c.legend==='right'){const x0=W-right+14;o+=`<rect x="${x0-8}" y="${top}" width="${right-14}" height="${legItems.length*24+12}" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>`;legItems.forEach((it,k)=>{o+=`<rect x="${x0}" y="${top+12+k*24}" width="14" height="14" rx="3" fill="${it[1]}"/><text x="${x0+20}" y="${top+24+k*24}" font-size="${fs}" fill="#13203a">${esc(it[0])}</text>`})}
+    else{const wd=legItems.map(it=>26+it[0].length*fs*.6);const tot=wd.reduce((a,b)=>a+b,0);let x=W/2-tot/2;const y=H-24;o+=`<rect x="${x-10}" y="${y-16}" width="${tot+14}" height="26" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>`;legItems.forEach((it,k)=>{o+=`<rect x="${x}" y="${y-10}" width="14" height="14" rx="3" fill="${it[1]}"/><text x="${x+19}" y="${y+2}" font-size="${fs}" fill="#13203a">${esc(it[0])}</text>`;x+=wd[k]})}o+='</g>'}
+  return o+'</svg>'}
+function hlSet(id,k){const el=$(id);el.querySelectorAll('.hl').forEach(x=>x.classList.remove('hl'));if(k)el.querySelectorAll(`[data-el="${k}"]`).forEach(x=>x.classList.add('hl'))}
+function draw(id,c,hl){const el=$(id);el.innerHTML=chart(c);if(hl)el.querySelectorAll(`[data-el="${hl}"]`).forEach(x=>x.classList.add('hl'))}
+
+/* ================= DATA ================= */
+const CITIES=['Львів','Одеса','Київ','Карпати'],MON=['Червень','Липень','Серпень'];
+const VALS=[[45,30,40,55],[60,85,38,70],[52,78,44,65]];
+const tours=()=>MON.map((m,i)=>({name:m,vals:VALS[i].slice(),color:PAL[i]}));
+const BASE=()=>({type:'col',title:'Продаж путівок за літо',cats:CITIES,series:tours(),labels:true,legend:'right',axt:['Напрямок','Кількість путівок']});
+
+/* ================= NAV + TIMER ================= */
+const slides=$$('.slide');let cur=0;const dots=$('#dots');const PLAN=slides.map(s=>+s.dataset.min);const CUM=PLAN.map((m,i)=>PLAN.slice(0,i+1).reduce((a,b)=>a+b,0));
+slides.forEach((s,i)=>{const b=document.createElement('b');b.title=s.dataset.t+' · до '+CUM[i]+' хв';b.onclick=()=>go(i);dots.appendChild(b)});
+function go(i){if(i>0&&!S.name){cur=0;show();$('#startMsg').innerHTML='<b class="bad">Впиши ім’я</b>';return}cur=Math.max(0,Math.min(slides.length-1,i));show()}
+function show(){slides.forEach((s,i)=>s.classList.toggle('on',i===cur));[...dots.children].forEach((d,i)=>d.classList.toggle('on',i===cur));
+  $('#pBar').style.width=(cur/(slides.length-1)*100)+'%';$('#prev').disabled=cur===0;$('#next').style.visibility=cur===slides.length-1?'hidden':'visible';tick();if(cur===slides.length-1)drawCert();window.scrollTo(0,0)}
+$('#prev').onclick=()=>go(cur-1);$('#next').onclick=()=>go(cur+1);
+document.addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='ArrowRight'||e.key==='PageDown')go(cur+1);if(e.key==='ArrowLeft'||e.key==='PageUp')go(cur-1)});
+function tick(){const el=$('#hClock');if(!S.t0){el.textContent='⏱ 0:00 · план до '+CUM[cur]+' хв';return}const s=Math.floor((Date.now()-S.t0)/1000);
+  el.textContent=`⏱ ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')} · план до ${CUM[cur]} хв`;el.classList.toggle('late',s/60>CUM[cur])}
+setInterval(tick,1000);
+$('#inName').value=S.name;$('#inCls').value=S.cls;
+$('#startBtn').onclick=()=>{const n=$('#inName').value.trim();if(n.length<3){$('#startMsg').innerHTML='<b class="bad">Впиши прізвище та ім’я</b>';return}S.name=n;S.cls=$('#inCls').value.trim();if(!S.t0)S.t0=Date.now();save();head();go(1)};
+draw('#ch0',{...BASE(),labels:false,axt:null});
+
+/* ================= 1 WARMUP ================= */
+const WU=[['title','📌 Назва'],['axt','🧭 Підписи осей'],['legend','🎨 Легенда'],['labels','🔢 Підписи даних']];const wu={};
+function wuR(){const c={type:'col',cats:CITIES,series:tours(),title:wu.title?'Продаж путівок за літо':'',axt:wu.axt?['Напрямок','Кількість путівок']:null,legend:wu.legend?'right':'none',labels:!!wu.labels};draw('#ch1',c);
+  $('#wuB').innerHTML=WU.map(w=>`<button type="button" class="chip ${wu[w[0]]?'on':''}" data-w="${w[0]}">${wu[w[0]]?'✓ ':'+ '}${w[1]}</button>`).join('');
+  const n=Object.keys(wu).length;$('#wuM').innerHTML=n===4?'<b class="ok">✅ Тепер діаграма «заговорила»! Ми знаємо, про що вона, що означають кольори і скільки путівок продано.</b>':n?`Додано ${n} з 4. Чи вже можна відповісти, що означає помаранчевий колір?`:'Про що ця діаграма? Що означають кольори? Скільки чого? 🤷'}
+$('#wuB').onclick=e=>{const b=e.target.closest('[data-w]');if(!b)return;wu[b.dataset.w]=!wu[b.dataset.w];if(!wu[b.dataset.w])delete wu[b.dataset.w];wuR()};wuR();
+
+/* ================= 2 ANATOMY ================= */
+const AN={area:['Область діаграми','Уся «рамка» діаграми разом з усіма складовими. Клацни по ній, щоб виділити діаграму, перемістити її чи змінити розмір.'],
+ plot:['Область побудови','Частина всередині осей, де розташовані стовпчики й лінії сітки.'],
+ title:['Назва діаграми','Пояснює, про що діаграма. Її читаємо першою!'],
+ legend:['Легенда','Пояснює, що означає кожен колір, тобто який ряд даних він позначає.'],
+ axx:['Вісь категорій (горизонтальна)','Підписи категорій даних: тут це міста. Під віссю — її назва.'],
+ axy:['Вісь значень (вертикальна)','Шкала чисел. За нею визначаємо, наскільки високий стовпчик.'],
+ ser0:['Ряд даних «Червень»','Усі стовпчики одного кольору — це один ряд даних (один рядок або стовпець таблиці).'],
+ ser1:['Ряд даних «Липень»','Усі стовпчики одного кольору — це один ряд даних.'],
+ ser2:['Ряд даних «Серпень»','Усі стовпчики одного кольору — це один ряд даних.'],
+ lbl:['Підписи даних','Точні числа над стовпчиками. З ними не треба вгадувати значення за шкалою.']};
+const AN_T=['title','legend','axx','axy','ser1','lbl','plot'];let an={on:false,q:[],i:0,ok:0,miss:false,hl:null};
+draw('#ch2',BASE());
+$('#ch2').addEventListener('click',e=>{const el=e.target.closest('[data-el]');if(!el)return;const k=el.dataset.el;
+  if(!an.on){hlSet('#ch2',k);const a=AN[k];$('#anI').innerHTML=`<span class="tag">${esc(a[0])}</span><p>${esc(a[1])}</p>`;return}
+  const t=an.q[an.i];if(k===t){if(!an.miss)an.ok++;draw('#ch2',BASE(),k);toast('✅ '+AN[k][0]);an.i++;an.miss=false;setTimeout(anR,600)}
+  else{an.miss=true;draw('#ch2',BASE(),k);$('#anG').innerHTML=`<div class="bad">Це «${esc(AN[k][0])}». Шукай далі!</div>`+anTask()}});
+const anTask=()=>`<div style="font-size:20px;margin-top:6px">Знайди: <span class="tag">${esc(AN[an.q[an.i]][0])}</span></div><div class="small">Завдання ${an.i+1} з ${an.q.length} · з першої спроби: ${an.ok}</div>`;
+function anR(){if(an.i>=an.q.length){an.on=false;const p=an.ok/an.q.length*20;setScore('an',p);$('#anG').innerHTML=`<b class="ok">🎉 Готово! З першої спроби: ${an.ok} з ${an.q.length} → ${Math.round(p)} балів</b>`;$('#anGo').textContent='↺ Ще раз';$('#anGo').disabled=false;return}$('#anG').innerHTML=anTask()}
+$('#anGo').onclick=()=>{an={on:true,q:shuffle(AN_T),i:0,ok:0,miss:false};$('#anGo').disabled=true;draw('#ch2',BASE());anR()};
+
+/* ================= 3 READ ================= */
+const rdHide=new Set();
+function rdChart(){const c=BASE();c.series.forEach((s,i)=>s.hidden=rdHide.has(i));draw('#ch3',c);
+  $('#rdT').innerHTML='<span class="small">Ряди:</span>'+MON.map((m,i)=>`<button type="button" class="chip ${rdHide.has(i)?'':'on'}" data-s="${i}" style="${rdHide.has(i)?'':'background:'+PAL[i]+';border-color:'+PAL[i]}">${rdHide.has(i)?'○':'●'} ${m}</button>`).join('')}
+$('#rdT').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const i=+b.dataset.s;rdHide.has(i)?rdHide.delete(i):rdHide.add(i);if(rdHide.size===3)rdHide.delete(i);rdChart()};rdChart();
+const RQ=[['1. Яке місто найпопулярніше в липні?',['Одеса','Карпати','Львів','Київ'],'Залиш лише ряд «Липень»: найвищий стовпчик — Одеса (85).'],
+ ['2. У якому місяці до Львова продали найбільше путівок?',['Липень','Червень','Серпень'],'Червень — 45, липень — 60, серпень — 52.'],
+ ['3. Скільки путівок до Києва продали в серпні?',['44','38','40','52'],'Дивимося на зелений стовпчик над «Київ».'],
+ ['4. Обери правильний висновок.',['Попит на Київ майже не змінювався, а на Одесу різко виріс у липні','Найменше путівок продали до Одеси за все літо','У серпні всі напрямки стали менш популярними, ніж у червні','Карпати — найпопулярніший напрямок у кожному місяці'],'Київ: 40 → 38 → 44, тобто майже рівно. Одеса: 30 → 85.']];
+const rqA=RQ.map(()=>null),rqO=RQ.map(q=>shuffle(q[1].map((x,j)=>j)));
+function rqR(){$('#rdQ').innerHTML=RQ.map((q,i)=>`<div class="qq ${rqA[i]===null?'':rqA[i]===0?'r':'w'}"><b>${esc(q[0])}</b><div class="row" style="margin-top:6px">${rqO[i].map(j=>{let c='';if(rqA[i]!==null){if(j===0)c='r';else if(rqA[i]===j)c='w'}return `<button type="button" class="chip ${c}" data-q="${i}" data-j="${j}" ${rqA[i]!==null?'disabled':''}>${esc(q[1][j])}</button>`}).join('')}</div><div class="ex">💡 ${esc(q[2])}</div></div>`).join('')}
+$('#rdQ').onclick=e=>{const b=e.target.closest('[data-j]');if(!b)return;const i=+b.dataset.q;if(rqA[i]!==null)return;rqA[i]=+b.dataset.j;rqR();setScore('rd',rqA.filter(x=>x===0).length*4)};rqR();
+
+/* ================= 4 TYPES ================= */
+const TY=[['col','📊','Стовпчаста','Порівнює значення за категоріями або показує зміни в часі. Категорії розташовані по горизонталі, значення — по вертикалі.','Порівняти попит на напрямки в кожному місяці.'],
+ ['stack','🧱','З накопиченням','Показує внесок кожної частини в загальну суму: висота стовпчика дорівнює сумі.','Яке місто лідирує за все літо (сума трьох місяців)?'],
+ ['bar','📶','Лінійчата','Горизонтальні смуги. Зручна, коли назви категорій довгі або категорій багато.','Рейтинг напрямків, порівняння довжин.'],
+ ['line','📈','Графік (лінія)','Показує тенденцію, тобто зміну даних за однакові проміжки часу: зростає чи спадає.','Як змінювався попит від місяця до місяця.'],
+ ['pie','🥧','Кругова','Показує частку кожного елемента в цілому (100 %). Будується лише для ОДНОГО ряду даних!','Яку частку липневих путівок продали до кожного міста?'],
+ ['radar','🕸️','Пелюсткова','Кожна категорія має власну вісь. Порівнює набори даних за багатьма характеристиками: більша площа — більше загалом.','Порівняти смартфони за камерою, батареєю, екраном…']];
+let tyCur='col',pieS=1;
+function tyR(){$('#tyB').innerHTML=TY.map(t=>`<button type="button" class="${tyCur===t[0]?'on':''}" data-t="${t[0]}"><i>${t[1]}</i>${t[2]}</button>`).join('');
+  const t=TY.find(x=>x[0]===tyCur);let c=BASE();c.type=tyCur;
+  if(tyCur==='line'){c.cats=MON;c.series=CITIES.map((m,k)=>({name:m,vals:VALS.map(v=>v[k]),color:PAL[k]}));c.axt=['Місяць','Кількість путівок']}
+  if(tyCur==='pie'){c.pie=pieS;c.title='Липень: частка кожного напрямку'.replace('Липень',MON[pieS]);c.axt=null}
+  if(tyCur==='radar'){c.axt=null;c.labels=false}
+  draw('#ch4',c);
+  $('#pieSel').innerHTML=tyCur==='pie'?'<span class="small">Кругова бере лише один ряд:</span>'+MON.map((m,i)=>`<button type="button" class="chip ${pieS===i?'on':''}" data-p="${i}">${m}</button>`).join(''):(tyCur==='line'?'<span class="small">Для графіка по горизонталі розміщено місяці, тобто час.</span>':'');
+  $('#tyI').innerHTML=`<div style="font-size:40px">${t[1]}</div><h3>${t[2]}</h3><p>${esc(t[3])}</p><div class="soft"><b>Приклад запитання:</b> ${esc(t[4])}</div>
+   <h3 style="margin-top:12px">Шпаргалка «питання → тип»</h3><div class="when"><b>порівняти</b><span>стовпчаста, лінійчата</span><b>частина цілого</b><span>кругова</span><b>зміна в часі</b><span>графік</span><b>внесок у суму</b><span>з накопиченням</span><b>багато ознак</b><span>пелюсткова</span><b>на карті</b><span>нестандартні (позначки на карті)</span></div>`}
+$('#tyB').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;tyCur=b.dataset.t;tyR()};
+$('#pieSel').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;pieS=+b.dataset.p;tyR()};tyR();
+
+/* ================= 5 CHOOSE ================= */
+const CH=[['🌡️ Як змінювалася температура повітря щодня протягом тижня?','line','Зміна в часі — графік.'],
+ ['💰 Яку частку бюджету родини витрачено на їжу, житло і транспорт?','pie','Частини одного цілого — кругова.'],
+ ['🏫 Порівняти кількість учнів у 8-А, 8-Б і 8-В.','col','Просте порівняння категорій — стовпчаста.'],
+ ['🥇 Скільки золотих, срібних і бронзових медалей команда здобула на кожній Олімпіаді та яка загальна сума?','stack','Внесок частин у суму — з накопиченням.'],
+ ['📱 Порівняти три смартфони за 5 характеристиками: камера, батарея, екран, пам’ять, ціна.','radar','Багато ознак для кількох об’єктів — пелюсткова.'],
+ ['🌊 Порівняти довжину 10 найдовших річок Європи, назви яких довгі.','bar','Багато категорій із довгими назвами — лінійчата.']];
+const chA=CH.map(()=>null);
+function chR(){$('#chL').innerHTML=CH.map((c,i)=>`<div class="sit ${chA[i]===null?'':chA[i]===c[1]?'r':'w'}"><b>${esc(c[0])}</b><div class="tb">${TY.map(t=>{let cl='';if(chA[i]!==null){if(t[0]===c[1])cl='r';else if(chA[i]===t[0])cl='w'}return `<button type="button" class="${cl}" data-i="${i}" data-t="${t[0]}" ${chA[i]!==null?'disabled':''}>${t[1]} ${t[2]}</button>`}).join('')}</div>${chA[i]!==null?`<div class="small" style="margin-top:4px">💡 ${esc(c[2])}</div>`:''}</div>`).join('');
+  const n=chA.filter(x=>x!==null).length;$('#chR').textContent=n?`Правильно: ${CH.filter((c,i)=>chA[i]===c[1]).length} з ${n}`:''}
+$('#chL').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;const i=+b.dataset.i;if(chA[i]!==null)return;chA[i]=b.dataset.t;chR();setScore('ch',CH.filter((c,k)=>chA[k]===c[1]).length*4)};chR();
+
+/* ================= 6 EDITOR ================= */
+const ED=BASE();ED.title='Діаграма 1';ED.labels=false;let edSel='area',edAns=null;
+const COLORS=['#2563eb','#f97316','#16a34a','#a855f7','#e11d48','#64748b'];
+const MIS=[['m1','Назва діаграми: «Продаж путівок за літо»',()=>/путів/i.test(ED.title)],['m2','Увімкни підписи даних',()=>ED.labels],['m3','Зроби ряд «Червень» зеленим',()=>ED.series[0].color==='#16a34a'],
+ ['m4','Перемісти легенду вниз',()=>ED.legend==='bottom'],['m5','Зміни тип на «з накопиченням» і дай відповідь: яке місто лідер за все літо?',()=>ED.type==='stack'&&edAns==='Одеса']];
+function edR(){draw('#ch6',ED,edSel);const nm=edSel.startsWith('ser')?'ser':edSel;let h=`<h3><span>⚙️ ${esc((AN[edSel]||['Діаграма'])[0])}</span><button type="button" class="chip" data-x="area" style="font-size:13px">вся діаграма</button></h3>`;
+  if(nm==='area'||nm==='plot')h+=`<label class="small">Тип діаграми</label><div class="types" style="margin:4px 0 10px">${TY.map(t=>`<button type="button" class="${ED.type===t[0]?'on':''}" data-et="${t[0]}"><i>${t[1]}</i>${t[2]}</button>`).join('')}</div>
+    <label class="small">Фон області діаграми</label><div class="sw">${['#ffffff','#f1f5f9','#eff6ff','#fefce8'].map(c=>`<button type="button" class="${(ED.bg||'#ffffff')===c?'on':''}" data-bg="${c}" style="background:${c}" aria-label="Фон ${c}"></button>`).join('')}</div>`;
+  if(nm==='title')h+=`<label class="small" for="edTi">Текст назви</label><input type="text" id="edTi" value="${esc(ED.title)}" maxlength="40"><label class="small" style="display:block;margin-top:8px">Розмір шрифту: <b>${ED.font||13}</b></label><input type="range" id="edFs" min="11" max="18" value="${ED.font||13}" style="width:100%">`;
+  if(nm==='ser'){const s=ED.series[+edSel.slice(3)];h+=`<p>Ряд «<b>${esc(s.name)}</b>» — колір заливки:</p><div class="sw">${COLORS.map(c=>`<button type="button" class="${s.color===c?'on':''}" data-co="${c}" style="background:${c}" aria-label="Колір"></button>`).join('')}</div>`}
+  if(nm==='legend')h+=`<p>Розташування легенди:</p><div class="row">${[['right','праворуч'],['bottom','знизу'],['none','немає']].map(l=>`<button type="button" class="chip ${ED.legend===l[0]?'on':''}" data-lg="${l[0]}">${l[1]}</button>`).join('')}</div>`;
+  if(nm==='lbl'||nm==='axx'||nm==='axy')h+=`<label class="row"><input type="checkbox" id="edLb" ${ED.labels?'checked':''}> Підписи даних</label><label class="row"><input type="checkbox" id="edAx" ${ED.axt?'checked':''}> Назви осей</label>`;
+  h+=`<hr style="border:none;border-top:1px solid var(--line)"><label class="row"><input type="checkbox" id="edLb2" ${ED.labels?'checked':''}> Підписи даних (для всіх рядів)</label>`;
+  $('#edP').innerHTML=h;
+  $('#edM').innerHTML=MIS.map(m=>`<li class="${m[2]()?'dn':''}">${esc(m[1])}</li>`).join('');
+  $('#edQ').innerHTML=ED.type==='stack'?`<div class="row" style="margin-top:6px"><span class="small">Лідер за все літо:</span>${CITIES.map(c=>`<button type="button" class="chip ${edAns===c?(c==='Одеса'?'r':'w'):''}" data-an="${c}">${c}</button>`).join('')}</div>`:'';
+  setScore('ed',MIS.filter(m=>m[2]()).length*4)}
+$('#ch6').addEventListener('dblclick',e=>{const el=e.target.closest('[data-el]');if(!el)return;edSel=el.dataset.el;edR()});
+$('#ch6').addEventListener('click',e=>{const el=e.target.closest('[data-el]');if(el)hlSet('#ch6',el.dataset.el)});
+$('#ch6').addEventListener('contextmenu',e=>{e.preventDefault();const m=$('#ctx');m.innerHTML=[['area','📊 Змінити тип діаграми…'],['title','📌 Назва діаграми…'],['legend','🎨 Легенда…'],['lbl','🔢 Підписи даних…'],['ser0','🖌️ Ряд «Червень»…']].map(x=>`<button type="button" data-cx="${x[0]}">${x[1]}</button>`).join('');
+  m.style.left=Math.min(e.clientX,innerWidth-240)+'px';m.style.top=Math.min(e.clientY,innerHeight-220)+'px';m.style.display='block'});
+$('#ctx').addEventListener('click',e=>{const b=e.target.closest('[data-cx]');if(!b)return;edSel=b.dataset.cx;$('#ctx').style.display='none';edR()});
+document.addEventListener('click',e=>{if(!e.target.closest('#ctx'))$('#ctx').style.display='none'});
+$('#edP').addEventListener('click',e=>{let b;
+  if(b=e.target.closest('[data-x]'))edSel='area';else if(b=e.target.closest('[data-et]'))ED.type=b.dataset.et;else if(b=e.target.closest('[data-bg]'))ED.bg=b.dataset.bg;
+  else if(b=e.target.closest('[data-co]'))ED.series[+edSel.slice(3)].color=b.dataset.co;else if(b=e.target.closest('[data-lg]'))ED.legend=b.dataset.lg;else return;edR()});
+$('#edP').addEventListener('input',e=>{if(e.target.id==='edTi'){ED.title=e.target.value;draw('#ch6',ED,edSel);$('#edM').innerHTML=MIS.map(m=>`<li class="${m[2]()?'dn':''}">${esc(m[1])}</li>`).join('');setScore('ed',MIS.filter(m=>m[2]()).length*4)}
+  if(e.target.id==='edFs'){ED.font=+e.target.value;edR()}});
+$('#edP').addEventListener('change',e=>{if(e.target.id==='edLb'||e.target.id==='edLb2'){ED.labels=e.target.checked;edR()}if(e.target.id==='edAx'){ED.axt=e.target.checked?['Напрямок','Кількість путівок']:null;edR()}});
+$('#edQ').addEventListener('click',e=>{const b=e.target.closest('[data-an]');if(!b)return;edAns=b.dataset.an;edR();if(edAns!=='Одеса')toast('Склади висоти: Одеса 30+85+78 = 193')});
+edR();
+
+/* ================= 7 CHECK ================= */
+const DAYS=['Пн','Вт','Ср','Чт','Пт','Сб','Нд'];
+draw('#ch7',{type:'line',title:'Кроки за тиждень, тис.',cats:DAYS,series:[{name:'Оля',vals:[6,7.5,5,8,7,11,9],color:PAL[4]},{name:'Петро',vals:[3,4,5,6,7,8.5,10],color:PAL[0]}],labels:true,legend:'bottom',axt:['День тижня','Тисяч кроків']});
+const TQ=[['Хто пройшов більше кроків у суботу?',['Оля','Петро','однаково']],['У який день Оля пройшла найменше?',['Середа','Понеділок','Неділя','П’ятниця']],['Яка тенденція в Петра протягом тижня?',['кількість кроків щодня зростає','кількість кроків спадає','кількість кроків не змінюється']],
+ ['Що підказує легенда цієї діаграми?',['якому учню належить кожна лінія','скільки кроків пройдено','дні тижня']],['Який тип діаграми обрати, щоб показати частку кожного дня в загальній кількості кроків Олі за тиждень?',['кругову','графік','пелюсткову','лінійчату']]];
+const tqA=TQ.map(()=>null),tqO=TQ.map(q=>shuffle(q[1].map((x,j)=>j)));let tqDone=false;
+function tqR(){$('#tsQ').innerHTML=TQ.map((q,i)=>`<div class="qq ${tqDone?(tqA[i]===0?'r':'w'):''}"><b>${i+1}. ${esc(q[0])}</b><div class="row" style="margin-top:6px">${tqO[i].map(j=>{let c=tqA[i]===j?'on':'';if(tqDone){c=j===0?'r':(tqA[i]===j?'w':'')}return `<button type="button" class="chip ${c}" data-q="${i}" data-j="${j}" ${tqDone?'disabled':''}>${esc(q[1][j])}</button>`}).join('')}</div></div>`).join('')}
+$('#tsQ').onclick=e=>{const b=e.target.closest('[data-j]');if(!b||tqDone)return;tqA[+b.dataset.q]=+b.dataset.j;tqR()};
+$('#tsC').onclick=()=>{if(tqA.includes(null)){$('#tsR').innerHTML='<span class="bad">Дай відповідь на всі запитання</span>';return}tqDone=true;const r=tqA.filter(x=>x===0).length;setScore('ts',r*4);tqR();$('#tsC').disabled=true;$('#tsR').textContent=`${r} з 5 → ${r*4} балів`};tqR();
+
+/* ================= 8 END ================= */
+const LIGHTS=[['g','#22c55e','Усе було просто!'],['y','#facc15','Довелося докласти зусиль'],['r','#ef4444','Нічого не вдалося']];
+function liR(){$('#lights').innerHTML=LIGHTS.map(l=>`<button type="button" class="${S.light===l[0]?'on':''}" data-l="${l[0]}"><i style="background:${l[1]}"></i>${l[2]}</button>`).join('')}
+$('#lights').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;S.light=b.dataset.l;save();liR();drawCert()};liR();
+function code(){const s=S.name+'|'+total()+'|'+new Date().toDateString();let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return 'DG8-'+h.toString(36).toUpperCase().slice(0,6)}
+function drawCert(){const c=$('#cv').getContext('2d'),W=1400,H=900,p=total(),g=grade(p);c.fillStyle='#fff';c.fillRect(0,0,W,H);
+  c.fillStyle='#13203a';c.fillRect(0,0,W,170);[[60,120,40],[110,80,80],[160,100,60],[210,60,100]].forEach(([x,y,h],i)=>{c.fillStyle=PAL[i];c.fillRect(W-260+i*50-x+60,150-h,36,h)});
+  c.fillStyle='#fff';c.textAlign='left';c.font='bold 58px Georgia,serif';c.fillText('СЕРТИФІКАТ',60,90);c.font='26px Arial';c.fillStyle='#cbd5e1';c.fillText('Інформатика · 8 клас · «Вчимося читати діаграми»',60,135);
+  c.fillStyle='#13203a';c.font='bold 52px Arial';c.fillText(S.name||'Учень',60,260);c.font='26px Arial';c.fillStyle='#5a6880';c.fillText((S.cls?'Клас '+S.cls+' · ':'')+new Date().toLocaleDateString('uk-UA'),60,305);
+  c.fillStyle='#e8f0fe';c.beginPath();c.roundRect?c.roundRect(60,350,360,260,20):c.rect(60,350,360,260);c.fill();c.fillStyle='#2563eb';c.textAlign='center';c.font='bold 140px Arial';c.fillText(g,240,510);c.font='26px Arial';c.fillStyle='#13203a';c.fillText('з 12 · '+level(g),240,570);
+  c.textAlign='left';TASKS.forEach((t,i)=>{const v=S.sc[t.k]||0,y=370+i*62;c.fillStyle='#13203a';c.font='24px Arial';c.fillText(t.t,480,y+18);c.textAlign='right';c.font='bold 24px Arial';c.fillText(v+' / '+t.m,1340,y+18);c.textAlign='left';
+    c.fillStyle='#e2e8f0';c.fillRect(480,y+30,860,14);c.fillStyle=PAL[i];c.fillRect(480,y+30,860*v/t.m,14)});
+  c.fillStyle='#13203a';c.font='bold 28px Arial';c.fillText('Разом: '+p+' / 100',480,700);
+  const L=LIGHTS.find(l=>l[0]===S.light);c.font='24px Arial';c.fillStyle='#5a6880';c.fillText('Я вмію: читати діаграму за 4 кроки · називати її складові · обирати тип · змінювати властивості',60,780);
+  c.fillText('🚦 Настрій: '+(L?L[2]:'—')+'   ·   Код: '+code(),60,830)}
+let DLS=null;try{if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{DLS=d;if(d)$('#pr').style.display='none'}).catch(()=>{})}catch(e){}
+$('#dl').onclick=async()=>{drawCert();const fn='Сертифікат_діаграми_'+(S.name||'учень').replace(/[^\p{L}\d]+/gu,'_')+'.png';
+  try{if(DLS){const blob=await new Promise(r=>$('#cv').toBlob(r,'image/png'));await DLS.save({filename:fn,data:blob});return}const a=document.createElement('a');a.download=fn;a.href=$('#cv').toDataURL('image/png');document.body.appendChild(a);a.click();a.remove()}catch(e){if(!e||e.code!=='declined')$('#dlMsg').classList.add('bad')}};
+$('#cp').onclick=()=>{const t=`Урок «Вчимося читати діаграми», 8 клас\n${S.name}${S.cls?', '+S.cls:''}\n`+TASKS.map(x=>`${x.t}: ${S.sc[x.k]||0}/${x.m}`).join('\n')+`\nРазом: ${total()}/100, оцінка ${grade(total())}\nКод: ${code()}`;
+  const ok=()=>$('#dlMsg').textContent='Скопійовано ✓';if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,fb);else fb();function fb(){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');ok()}catch(e){}ta.remove()}};
+$('#pr').onclick=()=>{drawCert();window.print()};
+let rsArm=false;$('#restart').onclick=()=>{if(!rsArm){rsArm=true;$('#restart').textContent='Натисни ще раз, щоб стерти результати';setTimeout(()=>{rsArm=false;$('#restart').textContent='Почати заново (новий учень)'},4000);return}try{localStorage.removeItem(KEY)}catch(e){}location.reload()};
+
+head();show();
+}
+</script>
+</body>
+</html>
