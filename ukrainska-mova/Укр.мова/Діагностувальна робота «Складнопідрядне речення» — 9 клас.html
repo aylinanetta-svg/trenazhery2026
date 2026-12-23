@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Діагностувальна робота «Складнопідрядне речення» — 9 клас</title>
+<meta name="claude:search" content="Інтерактивний аркуш діагностувальної роботи з української мови для 9 класу з теми «Складнопідрядне речення»: види підрядних частин, сполучники і сполучні слова, кілька підрядних (послідовна, однорідна, неоднорідна підрядність), розділові знаки, синтаксична синонімія, схеми. Тест, відповідності з одним зайвим варіантом, пропуски в тексті. Бали автоматично переводяться в 12-бальну шкалу, результат — картка-зображення або текст.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+:root{color-scheme:light dark;--bg:light-dark(#f3f6fb,#0f1522);--ink:light-dark(#172338,#e8eef8);--mut:light-dark(#5b6880,#a9b6cc);--pri:light-dark(#1f4fa0,#7fa8f0);--pri2:light-dark(#163d7d,#9dbcf5);--acc:#f2b632;--ok:light-dark(#15803d,#4ade80);--bad:light-dark(#b91c1c,#f87171);--card:light-dark(#fff,#18223a);--line:light-dark(#d8e0ee,#2c3a58);--soft:light-dark(#e9f0fb,#1f2c48);--top:#14264a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Inter,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip}
+html{scroll-padding-top:80px}
+button,select,input{font:inherit}
+h1,h2{font-family:"Cormorant Garamond",Georgia,serif;line-height:1.05;margin:.2em 0 .3em}
+u{text-decoration-color:var(--acc);text-decoration-thickness:2px;text-underline-offset:3px}
+header{position:sticky;top:0;z-index:20;background:var(--top);color:#fff;padding:10px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header .tt{flex:1;min-width:220px;font-weight:700}header .tt small{display:block;font-weight:400;opacity:.8;font-size:13px}
+.pill{border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);border-radius:999px;padding:4px 12px;font-weight:600;white-space:nowrap;font-size:15px}
+.pbar{height:5px;background:var(--line)}.pbar i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
+main{max-width:980px;margin:0 auto;padding:0 16px 60px}
+.hero{position:relative;background:var(--top);color:#fff;border-radius:0 0 22px 22px;padding:26px 22px 24px;margin:0 -16px 18px;overflow:hidden}
+.hero svg{position:absolute;right:-6px;bottom:6px;width:min(44%,360px);height:auto;pointer-events:none}
+.hero h1{font-size:clamp(34px,6vw,52px);max-width:560px;position:relative}
+.hero p{max-width:520px;margin:.2em 0 0;color:#cfdaf0;position:relative}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+.small{font-size:14px;color:var(--mut)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px}
+.jump{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}
+.jump a{color:var(--pri);text-decoration:none;font-weight:600;font-size:15px;border:1px solid var(--line);border-radius:999px;padding:4px 12px;background:var(--card)}
+table.sc{width:100%;font-size:15px;border-collapse:collapse}table.sc td{padding:3px 0}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:9px 16px;min-height:44px}
+button:hover{border-color:var(--pri)}
+button.pri{background:var(--pri);border-color:var(--pri);color:#fff;font-weight:600}button.pri:hover{background:var(--pri2)}
+:root[data-theme=dark] button.pri{color:#0f1522}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) button.pri{color:#0f1522}}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input[type=text]{border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:16px;background:var(--card);color:var(--ink);width:100%}
+@media (max-width:700px){.grid2{grid-template-columns:1fr}.hero svg{width:60%;opacity:.3}}
+.part{margin-top:28px;scroll-margin-top:80px}
+.phead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;border-bottom:3px solid var(--pri);padding-bottom:6px;margin-bottom:12px}
+.phead h2{font-size:clamp(24px,4vw,32px)}.phead .small{font-weight:600}
+.q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.q .qt{font-weight:600;margin-bottom:8px}
+.q .qn{display:inline-block;min-width:30px;color:var(--pri);font-weight:800}
+.opts{display:grid;gap:6px}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;border-radius:10px;padding:9px 12px;width:100%}
+.opt b{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--mut);display:grid;place-items:center;font-size:13px;color:var(--mut)}
+.opt.sel{border-color:var(--pri);background:var(--soft)}.opt.sel b{background:var(--pri);border-color:var(--pri);color:var(--card)}
+.q.ans{border-left:5px solid var(--pri)}
+.q.r{border-left:5px solid var(--ok)}.q.w{border-left:5px solid var(--bad)}
+.mark{float:right;font-weight:800;font-size:14px}
+.mark.r{color:var(--ok)}.mark.w{color:var(--bad)}
+.mt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.ml .it{display:flex;gap:8px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0;background:var(--soft)}
+.ml .it.r{border-color:var(--ok)}.ml .it.w{border-color:var(--bad)}
+.ml .it select{flex:none;width:76px;font-weight:700}
+.mr div{border:1px dashed var(--line);border-radius:10px;padding:8px 10px;margin:6px 0;background:var(--card)}
+.mr b{color:var(--pri);margin-right:6px}
+.mono{font-family:ui-monospace,Consolas,monospace;font-size:15px}
+select{border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:16px;background:var(--card);color:var(--ink);max-width:100%;min-height:40px}
+.txt{line-height:2.4;font-size:17px}
+.txt select{margin:0 2px;font-weight:600}
+.txt select.r{border:2px solid var(--ok)}.txt select.w{border:2px solid var(--bad)}
+.bank{background:var(--soft);border-radius:10px;padding:8px 12px;margin-bottom:8px;font-size:15px}
+.bank span{display:inline-block;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:1px 8px;margin:2px}
+.locked .opt,.locked select{pointer-events:none}
+@media (max-width:700px){.mt{grid-template-columns:1fr}}
+@media print{header,.noprint,.pbar{display:none!important}.q{break-inside:avoid}}
+.res{background:var(--top);color:#fff;border-radius:16px;padding:20px}
+.res .big{font-size:56px;font-weight:800;line-height:1}
+.res .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:14px}
+.res .box{background:rgba(255,255,255,.08);border-radius:12px;padding:10px 12px}
+.bar{height:10px;background:rgba(255,255,255,.15);border-radius:999px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--acc)}
+#cardimg{display:block;width:100%;height:auto;border-radius:12px;background:#fff;border:1px solid var(--line)}
+</style>
+</head>
+<body>
+<header>
+  <div class="tt">Українська мова · 9 клас<small>Діагностувальна робота з теми «Складнопідрядне речення» (ГР2, ГР4)</small></div>
+  <div class="pill" id="hWho">Учень: —</div>
+  <div class="pill" id="hCnt">0 / 44</div>
+  <div class="pill" id="hTime">0:00</div>
+</header>
+<div class="pbar"><i id="pBar"></i></div>
+<main>
+<section id="intro">
+  <div class="hero">
+    <svg viewBox="0 0 360 200" aria-hidden="true">
+      <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="120" y="22" width="120" height="44" rx="6" stroke="#f2b632" stroke-width="5"/>
+        <rect x="24" y="128" width="96" height="40" rx="20" stroke="#8fb0ea" stroke-width="5"/>
+        <rect x="132" y="128" width="96" height="40" rx="20" stroke="#8fb0ea" stroke-width="5"/>
+        <rect x="240" y="128" width="96" height="40" rx="20" stroke="#8fb0ea" stroke-width="5"/>
+        <path d="M150 66 L72 128 M180 66 L180 128 M210 66 L288 128" stroke="#cfdaf0" stroke-width="3" stroke-dasharray="6 7"/>
+      </g>
+      <g fill="#f2b632" font-family="Georgia,serif" font-size="26" font-weight="700" text-anchor="middle"><text x="180" y="53">[ … ]</text></g>
+      <g fill="#cfdaf0" font-family="Georgia,serif" font-size="20" text-anchor="middle"><text x="72" y="155">(коли…)</text><text x="180" y="155">(що…)</text><text x="288" y="155">(який…)</text></g>
+    </svg>
+    <h1>Складнопідрядне речення</h1>
+    <p>Діагностувальна робота: види підрядних, кілька підрядних, розділові знаки, синтаксичні синоніми.</p>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <b>Що перевіряємо:</b> будову складнопідрядного речення; сполучники і сполучні слова; види підрядних частин — означальні, з'ясувальні, обставинні (місця, часу, способу дії і ступеня, порівняльні, причини, мети, умови, допустові, наслідкові); СПР з кількома підрядними (послідовна підрядність, однорідна й неоднорідна супідрядність); розділові знаки; схеми; заміну простого речення синонімічним складнопідрядним.
+      <div class="jump"><a href="#p1">Частина 1 · тест</a><a href="#p2">Частина 2 · відповідності</a><a href="#p3">Частина 3 · пропуски</a></div>
+    </div>
+    <div class="card">
+      <table class="sc">
+        <tr><td>Частина 1</td><td style="text-align:right">12 × 1 б.</td></tr>
+        <tr><td>Частина 2</td><td style="text-align:right">5 × 4 б.</td></tr>
+        <tr><td>Частина 3</td><td style="text-align:right">3 × 4 б.</td></tr>
+        <tr style="border-top:1px solid var(--line);font-weight:700"><td>Разом</td><td style="text-align:right">44 б. → 12 балів</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="card noprint" id="who">
+    <div class="row">
+      <div style="flex:2;min-width:220px"><label for="inName" class="small">Прізвище та ім'я</label><input type="text" id="inName" maxlength="40" autocomplete="off"></div>
+      <div style="flex:1;min-width:110px"><label for="inCls" class="small">Клас</label><input type="text" id="inCls" maxlength="8" placeholder="9-А" autocomplete="off"></div>
+      <div style="align-self:flex-end"><button class="pri" type="button" id="go">Почати роботу</button></div>
+    </div>
+    <p class="small" id="whoMsg" style="margin:8px 0 0">Відповіді зберігаються автоматично. Після натискання «Завершити роботу» змінити їх буде неможливо.</p>
+  </div>
+</section>
+
+<div id="work" style="display:none">
+  <section class="part" id="p1">
+    <div class="phead"><h2>Частина 1. Оберіть одну правильну відповідь</h2><span class="small">12 завдань · по 1 балу</span></div>
+    <div id="mcq"></div>
+  </section>
+  <section class="part" id="p2">
+    <div class="phead"><h2>Частина 2. Встановіть відповідність</h2><span class="small">5 завдань · по 4 бали (1 бал за пару)</span></div>
+    <p class="small" style="margin-top:0">До кожного пункту ліворуч оберіть букву з правого стовпця. Увага: <b>один варіант праворуч зайвий</b>, кожну букву можна використати лише один раз.</p>
+    <div id="mat"></div>
+  </section>
+  <section class="part" id="p3">
+    <div class="phead"><h2>Частина 3. Заповніть пропуски</h2><span class="small">3 тексти · по 4 бали (1 бал за пропуск)</span></div>
+    <p class="small" style="margin-top:0">Для кожного пропуску оберіть слово зі списку. У кожному списку є <b>два зайві</b> варіанти.</p>
+    <div id="gap"></div>
+  </section>
+  <div class="card noprint" id="finBox" style="margin-top:24px">
+    <div class="row" style="justify-content:space-between"><div><b id="finTxt"></b><div class="small" id="finHint"></div></div><button class="pri" type="button" id="fin">Завершити роботу</button></div>
+  </div>
+  <section id="result" style="display:none;margin-top:24px">
+    <div class="res" id="resBox"></div>
+    <div class="card noprint" style="margin-top:14px">
+      <img id="cardimg" alt="Картка результату діагностувальної роботи">
+      <div class="row" style="margin-top:10px"><button class="pri" type="button" id="dl" hidden>Завантажити результат (PNG)</button><button type="button" id="cp">Копіювати результат</button><span class="small" id="dlMsg"></span></div>
+      <p class="small">Здай роботу так, як скаже вчитель: збережи картку (права кнопка миші → «Зберегти зображення як…», на телефоні — утримуй пальцем) і прикріпи в Classroom або встав скопійований текст у коментар до завдання.</p>
+      <div class="row"><button type="button" id="reset" class="small">Новий учень (стерти результат на цьому пристрої)</button></div>
+    </div>
+  </section>
+</div>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mk=t=>esc(t).replace(/\[\[(.+?)\]\]/g,'<u>$1</u>');
+const L='АБВГДЕ';
+
+/* ================= ЗАВДАННЯ (правильна відповідь — перша) ================= */
+const MCQ=[
+ ['Яке речення складнопідрядне?',['Ми вийшли з дому, коли почало світати.','Почало світати, і ми вийшли з дому.','Почало світати — ми вийшли з дому.','Ми прокинулися й вийшли з дому на світанку.']],
+ ['Укажіть речення з підрядною означальною.',['Ми зупинилися біля хати, де колись жив поет.','Ми зупинилися там, де колись жив поет.','Я знаю, де колись жив поет.','Де колись жив поет, там тепер музей.']],
+ ['Укажіть речення з підрядною з\'ясувальною.',['Учитель запитав, чи всі виконали завдання.','Учитель повторив правило, щоб усі його запам\'ятали.','Учитель, який нас навчає, любить поезію.','Учитель прийшов, коли пролунав дзвоник.']],
+ ['Укажіть речення з підрядною мети.',['Ми посадили дерева, щоб у дворі була тінь.','Мама попросила, щоб я купив хліба.','Ми посадили дерева, бо у дворі не було тіні.','Хоч у дворі була тінь, ми посадили дерева.']],
+ ['Укажіть речення з підрядною допустовою.',['Хоч надворі був мороз, діти гралися на вулиці.','Коли надворі був мороз, діти гралися вдома.','Діти гралися вдома, бо надворі був мороз.','Якщо надворі буде мороз, діти гратимуться вдома.']],
+ ['Укажіть речення з підрядною наслідковою.',['Пішов дощ, так що прогулянку відклали.','Дощ ішов так сильно, що прогулянку відклали.','Прогулянку відклали, бо пішов дощ.','Прогулянку відклали, коли пішов дощ.']],
+ ['У якому реченні «що» — сполучне слово (член речення)?',['Я знаю, що тебе непокоїть.','Я знаю, що ти прийдеш.','Синоптики сказали, що завтра буде сніг.','Вітер такий сильний, що гнуться дерева.']],
+ ['Укажіть речення з послідовною підрядністю.',['Я знаю людину, яка пам\'ятає, як будували наш міст.','Я знаю, що ти прийдеш і що ми підемо в кіно.','Коли ми прийшли додому, мама сказала, що вечеря готова.','Хлопець, який сидів поруч, запитав, котра година.']],
+ ['Укажіть речення з однорідною супідрядністю.',['Скажи, де ти був і що ти бачив.','Коли ми прийшли додому, мама сказала, що вечеря готова.','Ми зайшли в будинок, де жив художник, що малював море.','Якщо матимеш час, прочитай книжку, яку я тобі дав.']],
+ ['Укажіть речення з неоднорідною супідрядністю.',['Якщо матимеш час, прочитай книжку, яку я тобі дав.','Ми чекали, поки зійде сонце і поки розвіється туман.','Мама сказала, що купила книжку, яку я давно хотів прочитати.','Я знаю, що ти прийдеш і що ми підемо в кіно.']],
+ ['У якому реченні правильно розставлено розділові знаки?',['Я знаю, що, коли ти поруч, мені нічого не страшно.','Я знаю, що коли ти поруч, мені нічого не страшно.','Я знаю що, коли ти поруч, мені нічого не страшно.','Я знаю, що, коли ти поруч мені нічого не страшно.']],
+ ['У якому реченні на місці пропуску ( ) кома НЕ потрібна?',['Ми вирішили, що ( ) якщо потеплішає, то підемо в гори.','Мама попросила, щоб ( ) як тільки я прийду, я зателефонував.','Я бачив, що ( ) хоча хлопець утомився, він не здавався.','Учитель сказав, що ( ) коли пролунає дзвоник, урок закінчиться.']]];
+const MAT=[
+ {t:'Вид підрядної частини → речення',l:['означальна','з\'ясувальна','часу','умови'],
+  r:['Я люблю книжки, які змушують думати.','Ніхто не помітив, як настав вечір.','Поки грала музика, ніхто не розмовляв.','Якщо завтра буде сонячно, ми поїдемо до моря.'],x:'Ми замерзли, бо забули теплі куртки.'},
+ {t:'Вид підрядної частини → речення',l:['місця','причини','порівняльна','способу дії і ступеня'],
+  r:['Квіти росли там, де ще вчора лежав сніг.','Оскільки міст зруйнувала повінь, довелося шукати брід.','Сад шумів, наче хтось перешіптувався в гіллі.','Вода була настільки холодна, що зводило ноги.'],x:'Нехай буде важко, я не здамся.'},
+ {t:'Просте речення (підкреслено обставину) → складнопідрядне речення з підрядною частиною того самого значення',l:['[[Після уроків]] ми пішли до бібліотеки.','[[Через ожеледицю]] автобус запізнився.','[[Незважаючи на дощ]], футболісти продовжили гру.','[[У разі потреби]] телефонуй мені.'],
+  r:['Коли зійшло сонце, ми рушили в дорогу.','Ми не пішли в похід, бо цілий день ішов дощ.','Хоч надворі був мороз, діти гралися на вулиці.','Ми встигнемо, якщо вийдемо зараз.'],x:'Говори голосніше, аби тебе всі почули.'},
+ {t:'Тип зв\'язку між частинами → речення',l:['послідовна підрядність','однорідна супідрядність','неоднорідна супідрядність','комбінований зв\'язок (супідрядність і послідовна підрядність)'],
+  r:['Ми зайшли в будинок, де жив художник, що малював море.','Коли закінчилася гра і коли вщухли оплески, тренер підійшов до команди.','Хоч було пізно, ми ще довго говорили про те, що бачили.','Коли ми вийшли на поле, тренер сказав, що гра почнеться, як тільки прийде суддя.'],x:'Чекай, доки я повернуся.'},
+ {t:'Речення → схема',l:['Коли ми прийшли додому, мама сказала, що вечеря готова.','Хлопець, який сидів поруч, запитав, котра година.','Я знаю, що ти прийдеш і що ми підемо в кіно.','Книжка, яку ти подарував, виявилася цікавою.'],
+  r:['(Коли…), [ … ], (що…)','[ … , (який…), … ], (котра…)','[ … ], (що…) і (що…)','[ … , (яку…), … ]'],x:'[ … ], (що…), і (що…)',mono:true}];
+const GAP=[
+ {t:'Будова складнопідрядного речення',s:['Складнопідрядне речення складається з ',0,' і підрядної частини. Підрядну частину приєднують сполучниками або ',1,', які, на відміну від сполучників, є членами речення. Підрядна ',2,' пояснює іменник і відповідає на питання «який?». Якщо кожна наступна підрядна залежить від попередньої, у реченні ',3,' підрядність.'],
+  b:['головної','сполучними словами','означальна','послідовна','однорідна','інтонацією']},
+ {t:'Засоби зв\'язку: оберіть сполучник чи сполучне слово',s:['Я люблю зимові вечори, ',0,' вся родина збирається за столом. Мама розповідає, ',1,' сталося за день. Тато читає вголос, ',2,' молодші швидше заснули. ',3,' за вікном завиває хуртовина, у нас тепло й затишно.'],
+  b:['коли','що','щоб','Хоч','чи','ніби']},
+ {t:'Розділові знаки у складнопідрядному реченні',s:['Між однорідними підрядними, з\'єднаними одиничним сполучником «і», кома ',0,'. Якщо поряд стоять два сполучники, а далі немає «то» чи «так», між ними кома ',1,'. Підрядну частину, що стоїть усередині головної, виділяють комами ',2,'. При складеному сполучнику «тому що» кому ставлять ',3,'.'],
+  b:['не ставиться','ставиться','з обох боків','один раз','двічі','тире']}];
+const TOTAL=MCQ.length+MAT.length*4+GAP.length*4;
+
+/* ================= СТАН ================= */
+const KEY='diagn9-spr';
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const idx=n=>[...Array(n).keys()];
+function fresh(){return{name:'',cls:'',t0:0,t1:0,done:false,
+  ord:{mq:shuf(idx(MCQ.length)),mo:MCQ.map(q=>shuf(idx(q[1].length))),mr:MAT.map(m=>shuf(idx(5))),gb:GAP.map(g=>shuf(idx(g.b.length)))},
+  a:{mq:{},mt:MAT.map(()=>({})),gp:GAP.map(()=>({}))}}}
+let S=fresh();
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.ord&&s.a&&s.ord.mq.length===MCQ.length)S=s}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+/* ================= РЕНДЕР ================= */
+function rMCQ(){$('#mcq').innerHTML=S.ord.mq.map((qi,n)=>{const q=MCQ[qi],a=S.a.mq[qi];let cls=a!=null?'ans':'',m='';
+  if(S.done){const ok=a===0;cls=ok?'r':'w';m=`<span class="mark ${ok?'r':'w'}">${ok?'✓ 1 б.':'✗ 0 б.'}</span>`}
+  return `<div class="q ${cls}" id="mq${qi}">${m}<div class="qt"><span class="qn">${n+1}.</span>${esc(q[0])}</div><div class="opts">${S.ord.mo[qi].map((oi,k)=>`<button type="button" class="opt ${a===oi?'sel':''}" data-q="${qi}" data-o="${oi}"><b>${L[k]}</b><span>${esc(q[1][oi])}</span></button>`).join('')}</div></div>`}).join('')}
+function rMAT(){$('#mat').innerHTML=MAT.map((m,mi)=>{const right=m.r.concat([m.x]),ord=S.ord.mr[mi],a=S.a.mt[mi];let got=0;
+  const left=m.l.map((t,li)=>{const v=a[li];let c='';if(S.done){const ok=v===li;if(ok)got++;c=ok?'r':'w'}
+    return `<div class="it ${c}"><span><b>${li+1}.</b> ${mk(t)}</span><select data-m="${mi}" data-l="${li}" aria-label="Відповідь до пункту ${li+1}"><option value="">—</option>${ord.map((ri,k)=>`<option value="${ri}" ${v===ri?'selected':''}>${L[k]}</option>`).join('')}</select></div>`}).join('');
+  const rt=ord.map((ri,k)=>`<div><b>${L[k]}</b><span class="${m.mono?'mono':''}">${esc(right[ri])}</span></div>`).join('');
+  return `<div class="q ${S.done?(got===4?'r':'w'):''}"><span class="mark ${S.done?(got===4?'r':'w'):''}">${S.done?got+' / 4 б.':''}</span><div class="qt"><span class="qn">${MCQ.length+mi+1}.</span>${esc(m.t)}</div><div class="mt"><div class="ml">${left}</div><div class="mr">${rt}</div></div></div>`}).join('')}
+function rGAP(){$('#gap').innerHTML=GAP.map((g,gi)=>{const a=S.a.gp[gi],ord=S.ord.gb[gi];let got=0;
+  const txt=g.s.map(p=>{if(typeof p==='string')return esc(p);const v=a[p];let c='';if(S.done){const ok=v===p;if(ok)got++;c=ok?'r':'w'}
+    return `<select class="${c}" data-g="${gi}" data-p="${p}" aria-label="Пропуск ${p+1}"><option value="">(${p+1}) ……</option>${ord.map(bi=>`<option value="${bi}" ${v===bi?'selected':''}>${esc(g.b[bi])}</option>`).join('')}</select>`}).join('');
+  return `<div class="q ${S.done?(got===4?'r':'w'):''}"><span class="mark ${S.done?(got===4?'r':'w'):''}">${S.done?got+' / 4 б.':''}</span><div class="qt"><span class="qn">${MCQ.length+MAT.length+gi+1}.</span>${esc(g.t)}</div><div class="bank">Варіанти: ${ord.map(bi=>`<span>${esc(g.b[bi])}</span>`).join('')}</div><div class="txt">${txt}</div></div>`}).join('')}
+function answered(){let n=Object.keys(S.a.mq).length;S.a.mt.forEach(m=>n+=Object.keys(m).length);S.a.gp.forEach(g=>n+=Object.keys(g).length);return n}
+function upd(){const n=answered();$('#hCnt').textContent=`${n} / ${TOTAL}`;$('#pBar').style.width=(n/TOTAL*100)+'%';
+  $('#hWho').textContent='Учень: '+(S.name?S.name+(S.cls?', '+S.cls:''):'—');
+  if(!S.done){$('#finTxt').textContent=n<TOTAL?`Відповідей: ${n} з ${TOTAL}`:'Усі відповіді заповнено ✓';$('#finHint').textContent=n<TOTAL?'Перевір пропущені завдання: незаповнені відповіді оцінюються в 0 балів.':'Перевір себе ще раз і натисни «Завершити роботу».'}}
+function renderAll(){rMCQ();rMAT();rGAP();upd();$('#work').classList.toggle('locked',S.done)}
+
+/* ================= ПОДІЇ ================= */
+$('#mcq').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b||S.done)return;S.a.mq[+b.dataset.q]=+b.dataset.o;save();
+  const qi=+b.dataset.q;$$(`#mq${qi} .opt`).forEach(x=>x.classList.toggle('sel',x===b));$('#mq'+qi).classList.add('ans');upd()});
+$('#mat').addEventListener('change',e=>{const s=e.target.closest('select');if(!s||S.done)return;const m=S.a.mt[+s.dataset.m],li=+s.dataset.l;
+  if(s.value===''){delete m[li]}else{const v=+s.value;for(const k in m)if(m[k]===v&&+k!==li){delete m[k]}m[li]=v}save();rMAT();upd()});
+$('#gap').addEventListener('change',e=>{const s=e.target.closest('select');if(!s||S.done)return;const g=S.a.gp[+s.dataset.g],p=+s.dataset.p;
+  if(s.value===''){delete g[p]}else{const v=+s.value;for(const k in g)if(g[k]===v&&+k!==p){delete g[k]}g[p]=v}save();rGAP();upd()});
+
+/* ================= СТАРТ / ТАЙМЕР ================= */
+$('#inName').value=S.name;$('#inCls').value=S.cls;
+function begin(){$('#who').style.display='none';$('#work').style.display='block';renderAll();if(S.done)showResult()}
+$('#go').onclick=()=>{const n=$('#inName').value.trim(),c=$('#inCls').value.trim();if(n.length<3){$('#whoMsg').innerHTML='<b style="color:var(--bad)">Впиши прізвище та ім\'я.</b>';return}
+  S.name=n;S.cls=c;if(!S.t0)S.t0=Date.now();save();begin();$('#p1').scrollIntoView({behavior:'smooth'})};
+const fmtT=ms=>{const s=Math.max(0,Math.round(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+setInterval(()=>{if(S.t0)$('#hTime').textContent=fmtT((S.done?S.t1:Date.now())-S.t0)},1000);
+
+/* ================= ОЦІНЮВАННЯ ================= */
+function score(){const p1=MCQ.reduce((a,q,i)=>a+(S.a.mq[i]===0?1:0),0);
+  const p2=MAT.reduce((a,m,mi)=>a+m.l.reduce((b,t,li)=>b+(S.a.mt[mi][li]===li?1:0),0),0);
+  const p3=GAP.reduce((a,g,gi)=>a+[0,1,2,3].reduce((b,p)=>b+(S.a.gp[gi][p]===p?1:0),0),0);
+  const raw=p1+p2+p3,g=Math.max(1,Math.round(raw/TOTAL*12));return{p1,p2,p3,raw,g}}
+const lvl=g=>g>=10?'високий':g>=7?'достатній':g>=4?'середній':'початковий';
+let finArm=false;
+$('#fin').onclick=()=>{if(S.done)return;const n=answered();
+  if(!finArm){finArm=true;$('#fin').textContent=n<TOTAL?`Без відповіді: ${TOTAL-n}. Точно завершити?`:'Натисни ще раз для підтвердження';setTimeout(()=>{finArm=false;if(!S.done)$('#fin').textContent='Завершити роботу'},5000);return}
+  S.done=true;S.t1=Date.now();save();renderAll();showResult();$('#result').scrollIntoView({behavior:'smooth'})};
+function showResult(){$('#finBox').style.display='none';$('#result').style.display='block';const r=score();
+  const bx=(t,v,m)=>`<div class="box"><div class="small" style="color:#cfdaf0">${t}</div><b style="font-size:22px">${v} / ${m}</b><div class="bar"><i style="width:${v/m*100}%"></i></div></div>`;
+  $('#resBox').innerHTML=`<div class="row" style="justify-content:space-between;align-items:flex-end"><div><div class="small" style="color:#cfdaf0">${esc(S.name)}${S.cls?', '+esc(S.cls):''}</div><div class="big">${r.g} <span style="font-size:24px">/ 12</span></div><div>Рівень: <b>${lvl(r.g)}</b> · ${r.raw} з ${TOTAL} балів · ${Math.round(r.raw/TOTAL*100)} %</div></div><div class="small" style="color:#cfdaf0">Час виконання: ${fmtT(S.t1-S.t0)}<br>${new Date(S.t1).toLocaleString('uk-UA')}</div></div>
+   <div class="grid">${bx('Частина 1. Тест',r.p1,12)}${bx('Частина 2. Відповідності',r.p2,20)}${bx('Частина 3. Пропуски',r.p3,12)}</div>
+   <p class="small" style="color:#cfdaf0;margin-bottom:0">Біля кожного завдання вище позначено ✓ або ✗ і кількість балів.</p>`;drawCard(r)}
+function code(r){const s=S.name+'|'+r.raw+'|'+S.t1;let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return 'SPR9-'+h.toString(36).toUpperCase().slice(0,6)}
+let PNG='';
+function drawCard(r){const cv=document.createElement('canvas'),W=1400,H=900;cv.width=W;cv.height=H;const c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,W,H);
+  c.fillStyle='#14264a';c.fillRect(0,0,W,150);c.fillStyle='#fff';c.font='bold 42px Arial';c.textAlign='left';c.fillText('Діагностувальна робота «Складнопідрядне речення»',60,80);
+  c.font='26px Arial';c.fillStyle='#cfdaf0';c.fillText('Українська мова · 9 клас · ГР2, ГР4',60,122);
+  c.fillStyle='#172338';c.font='bold 46px Arial';c.fillText(S.name,60,240);c.font='28px Arial';c.fillStyle='#5b6880';c.fillText((S.cls?'Клас '+S.cls+' · ':'')+new Date(S.t1).toLocaleString('uk-UA')+' · час: '+fmtT(S.t1-S.t0),60,285);
+  c.fillStyle='#e9f0fb';c.beginPath();c.roundRect?c.roundRect(60,330,380,260,20):c.rect(60,330,380,260);c.fill();
+  c.fillStyle='#1f4fa0';c.textAlign='center';c.font='bold 150px Arial';c.fillText(r.g,250,490);c.font='28px Arial';c.fillStyle='#172338';c.fillText('з 12 · рівень '+lvl(r.g),250,555);
+  c.textAlign='left';[['Частина 1. Тест (вибір відповіді)',r.p1,12],['Частина 2. Встановлення відповідностей',r.p2,20],['Частина 3. Заповнення пропусків',r.p3,12]].forEach(([t,v,m],i)=>{const y=360+i*85;
+    c.fillStyle='#172338';c.font='26px Arial';c.fillText(t,500,y+20);c.font='bold 26px Arial';c.textAlign='right';c.fillText(v+' / '+m,1340,y+20);c.textAlign='left';
+    c.fillStyle='#e3e9f4';c.fillRect(500,y+36,840,16);c.fillStyle='#f2b632';c.fillRect(500,y+36,840*v/m,16)});
+  c.fillStyle='#172338';c.font='bold 30px Arial';c.fillText('Разом: '+r.raw+' з '+TOTAL+' балів ('+Math.round(r.raw/TOTAL*100)+' %)',500,640);
+  c.font='20px Arial';c.fillStyle='#5b6880';
+  const wrong=[];S.ord.mq.forEach((qi,n)=>{if(S.a.mq[qi]!==0)wrong.push(n+1)});MAT.forEach((m,mi)=>{if(m.l.some((t,li)=>S.a.mt[mi][li]!==li))wrong.push(MCQ.length+mi+1)});GAP.forEach((g,gi)=>{if([0,1,2,3].some(p=>S.a.gp[gi][p]!==p))wrong.push(MCQ.length+MAT.length+gi+1)});
+  c.fillText('Завдання з помилками: '+(wrong.length?wrong.join(', '):'немає'),60,700);
+  c.fillText('Код перевірки: '+code(r),60,H-50);
+  c.textAlign='right';c.globalAlpha=.25;c.font='bold 26px Arial';c.fillStyle='#14264a';c.fillText('АК',W-40,H-30);c.globalAlpha=1;
+  PNG=cv.toDataURL('image/png');$('#cardimg').src=PNG}
+let DLS=null;try{if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{DLS=d;if(d)$('#dl').hidden=false}).catch(()=>{})}catch(e){}
+$('#dl').onclick=async()=>{if(!DLS||!PNG)return;const fn='Діагностувальна_СПР_'+S.name.replace(/[^\p{L}\d]+/gu,'_')+'.png';
+  try{const bytes=Uint8Array.from(atob(PNG.split(',')[1]),ch=>ch.charCodeAt(0));await DLS.save({filename:fn,data:new Blob([bytes],{type:'image/png'})})}catch(e){if(!e||e.code!=='declined')$('#dlMsg').textContent='Не вдалося завантажити — збережи зображення правою кнопкою миші.'}};
+$('#cp').onclick=()=>{const r=score();const t=`Діагностувальна робота «Складнопідрядне речення», 9 клас\n${S.name}${S.cls?', '+S.cls:''}\nЧастина 1: ${r.p1}/12; Частина 2: ${r.p2}/20; Частина 3: ${r.p3}/12\nРазом: ${r.raw}/${TOTAL} → оцінка ${r.g} (${lvl(r.g)})\nЧас: ${fmtT(S.t1-S.t0)} · ${new Date(S.t1).toLocaleString('uk-UA')}\nКод: ${code(r)}`;
+  const ok=()=>$('#dlMsg').textContent='Скопійовано ✓';if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,fb);else fb();
+  function fb(){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');ok()}catch(e){}ta.remove()}};
+let rsArm=false;$('#reset').onclick=()=>{if(!rsArm){rsArm=true;$('#reset').textContent='Натисни ще раз: результат буде стерто';setTimeout(()=>{rsArm=false;$('#reset').textContent='Новий учень (стерти результат на цьому пристрої)'},4000);return}
+  try{localStorage.removeItem(KEY)}catch(e){}location.reload()};
+if(S.name)begin();
+}
+</script>
+</body>
+</html>
